@@ -29,6 +29,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 final class CartCreationType extends AbstractResourceType
 {
@@ -39,11 +40,14 @@ final class CartCreationType extends AbstractResourceType
                 'required' => false,
             ])
             ->add('customer', CustomerSelectionType::class)
+            // A sale cannot be calculated without its store and currency (CartContextResolver).
             ->add('store', StoreChoiceType::class, [
                 'label' => 'coreshop_store',
+                'constraints' => [new NotBlank(groups: $this->validationGroups)],
             ])
             ->add('currency', CurrencyChoiceType::class, [
                 'label' => 'coreshop_currency',
+                'constraints' => [new NotBlank(groups: $this->validationGroups)],
             ])
             ->add('localeCode', LocaleChoiceType::class, [
                 'label' => 'coreshop_locale',

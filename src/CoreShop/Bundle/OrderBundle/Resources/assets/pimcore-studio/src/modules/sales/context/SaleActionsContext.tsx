@@ -11,11 +11,13 @@
  */
 
 import React, { createContext, useContext, useState, useMemo, useCallback, type ReactNode } from 'react'
-import type { Sale } from '../types'
+import type { Sale, SaleType } from '../types'
 import { ButtonRegistry } from './ButtonRegistry'
 
 interface SaleContextType {
   sale: Sale | null
+  /** The kind of sale shown (the detail widget knows it, the loaded data does not say) */
+  saleType?: SaleType
   readonly: boolean
   onChange: (updates: Partial<Sale>) => void
   onReload: () => void
@@ -39,6 +41,7 @@ export const useSaleContext = (): SaleContextType => {
 
 interface SaleContextProviderProps {
   sale: Sale
+  saleType?: SaleType
   onChange: (updates: Partial<Sale>) => void
   onReload: () => void
   children: ReactNode
@@ -46,6 +49,7 @@ interface SaleContextProviderProps {
 
 export const SaleContextProvider: React.FC<SaleContextProviderProps> = ({
   sale,
+  saleType,
   onChange,
   onReload,
   children
@@ -76,6 +80,7 @@ export const SaleContextProvider: React.FC<SaleContextProviderProps> = ({
   // Memoize context value to prevent unnecessary re-renders of consumers
   const contextValue = useMemo<SaleContextType>(() => ({
     sale,
+    saleType,
     readonly,
     onChange,
     onReload,
@@ -83,7 +88,7 @@ export const SaleContextProvider: React.FC<SaleContextProviderProps> = ({
     openAction,
     closeAction,
     buttonRegistry
-  }), [sale, readonly, onChange, onReload, isActionOpen, openAction, closeAction, buttonRegistry])
+  }), [sale, saleType, readonly, onChange, onReload, isActionOpen, openAction, closeAction, buttonRegistry])
 
   return (
     <SaleContext.Provider value={contextValue}>

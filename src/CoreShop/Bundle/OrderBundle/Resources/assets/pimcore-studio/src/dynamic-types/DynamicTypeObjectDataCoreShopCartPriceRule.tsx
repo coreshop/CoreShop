@@ -6,95 +6,41 @@
  */
 
 import React from 'react'
-import { Select } from 'antd'
 import {
   DynamicTypeObjectDataAbstractSelect,
   DynamicTypeFieldFilterMultiselect
 } from '@pimcore/studio-ui-bundle/modules/element'
+import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { cartPriceRuleApi } from '../modules/cart-price-rules/api'
 
-type Option = { value: number, label: string }
+// Module-level cache, invalidated when an entry is created, saved or deleted
+const loader = createOptionsLoader(async () => {
+  const rows = await cartPriceRuleApi.listOptions()
+  return (Array.isArray(rows) ? rows : [])
+    .map((r: any) => ({ value: r.id, label: r.name ?? String(r.id) }))
+    .filter((o: any) => o.value != null && o.label)
+})
 
-// Module-level cache
-let cachedOptions: Option[] | null = null
-let loadPromise: Promise<Option[]> | null = null
-
-export const loadCartPriceRules = async (): Promise<Option[]> => {
-  if (cachedOptions) return cachedOptions
-  if (loadPromise) return loadPromise
-
-  loadPromise = (async () => {
-    try {
-      const rows = await cartPriceRuleApi.list()
-      const list = Array.isArray(rows) ? rows : []
-      cachedOptions = list
-        .map((r: any) => ({ value: r.id, label: r.name ?? String(r.id) }))
-        .filter((o: any) => o.value != null && o.label)
-      return cachedOptions
-    } catch (err) {
-      console.error('Failed to load cart price rules:', err)
-      return []
-    } finally {
-      loadPromise = null
-    }
-  })()
-
-  return loadPromise
-}
-
-export const clearCartPriceRuleCache = () => {
-  cachedOptions = null
-  loadPromise = null
-}
-
-const CartPriceRuleSelectInner: React.FC<{
-  value?: number
-  onChange?: (value: number) => void
-  disabled?: boolean
-  style?: React.CSSProperties
-}> = ({ value, onChange, disabled, style }) => {
-  const [options, setOptions] = React.useState<Option[]>([])
-  const [loading, setLoading] = React.useState(true)
-
-  React.useEffect(() => {
-    (async () => {
-      try {
-        const opts = await loadCartPriceRules()
-        setOptions(opts)
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [])
-
-  return (
-    <Select
-      value={value}
-      onChange={onChange}
-      options={options}
-      loading={loading}
-      disabled={disabled}
-      style={style}
-      showSearch
-      optionFilterProp="label"
-      allowClear
-    />
-  )
-}
+export const loadCartPriceRules = loader.load
+export const clearCartPriceRuleCache = loader.clearCache
 
 export class DynamicTypeObjectDataCoreShopCartPriceRule extends DynamicTypeObjectDataAbstractSelect {
   readonly id = 'coreShopCartPriceRule'
   readonly dynamicTypeFieldFilterType = new DynamicTypeFieldFilterMultiselect()
 
   getObjectDataComponent(props: any): React.ReactElement {
-    const { name, noteditable, defaultFieldWidth, ...rest } = props
+    const { noteditable, defaultFieldWidth, ...rest } = props
 
     return (
-      <CartPriceRuleSelectInner
+      <EntitySelect
         value={rest.value}
         onChange={rest.onChange}
         disabled={noteditable === true}
         style={{ width: defaultFieldWidth?.width ?? '100%' }}
+        loadOptions={loader.load}
+        getCachedOptions={loader.getCache}
+        allowClear
       />
     )
   }

@@ -37,11 +37,13 @@ use CoreShop\Component\Order\Notes;
 use CoreShop\Component\Order\OrderEditPossibleInterface;
 use CoreShop\Component\Order\OrderInvoiceStates;
 use CoreShop\Component\Order\OrderPaymentStates;
+use CoreShop\Component\Order\OrderSaleStates;
 use CoreShop\Component\Order\OrderShipmentStates;
 use CoreShop\Component\Order\OrderStates;
 use CoreShop\Component\Order\OrderTransitions;
 use CoreShop\Component\Order\Processable\ProcessableInterface;
 use CoreShop\Component\Order\Processor\CartProcessorInterface;
+use CoreShop\Component\Order\QuoteStates;
 use CoreShop\Component\Order\Repository\OrderInvoiceRepositoryInterface;
 use CoreShop\Component\Order\Repository\OrderItemRepositoryInterface;
 use CoreShop\Component\Order\Repository\OrderRepositoryInterface;
@@ -61,6 +63,7 @@ use Symfony\Component\EventDispatcher\GenericEvent;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Service\Attribute\SubscribedService;
@@ -179,12 +182,17 @@ class OrderController extends PimcoreController
 
     public function getFolderConfigurationAction(Request $request): Response
     {
-        $this->isGrantedOr403();
-
         $name = null;
         $folderId = null;
 
         $type = $this->getParameterFromRequest($request, 'saleType', 'order');
+
+        // The listings of orders, quotes and carts read it: each needs the permission of its listing
+        if (!in_array($type, ['order', 'quote', 'cart'], true)) {
+            throw new NotFoundHttpException(sprintf('Unknown sale type "%s"', is_scalar($type) ? $type : ''));
+        }
+
+        $this->checkPermission(sprintf('coreshop_permission_%s_list', $type));
 
         $orderClassId = (string) $this->getParameter('coreshop.model.order.pimcore_class_name');
         $folderPath = (string) $this->getParameter('coreshop.folder.' . $type);
@@ -482,6 +490,16 @@ class OrderController extends PimcoreController
             $locale,
         );
 
+        if (OrderSaleStates::STATE_QUOTE === $order->getSaleState()) {
+            // a quote has a workflow of its own, the order workflows do not apply to it
+            $jsonSale['quoteState'] = $this->container->get(WorkflowStateInfoManagerInterface::class)->getStateInfo(
+                'coreshop_quote',
+                $order->getQuoteState() ?? QuoteStates::STATE_NEW,
+                false,
+                $locale,
+            );
+        }
+
         $availableTransitions = $this->container->get(WorkflowStateInfoManagerInterface::class)->parseTransitions(
             $order,
             'coreshop_order',
@@ -710,7 +728,7 @@ class OrderController extends PimcoreController
             $statesHistory[] = [
                 'icon' => 'coreshop_icon_orderstates',
                 'type' => $note->getType(),
-                'date' => $date->isoFormat('DD.MM.YYYY hh:mm'),
+                'date' => $date->isoFormat('DD.MM.YYYY HH:mm'),
                 'avatar' => $avatar,
                 'user' => $user ? $user->getName() : null,
                 'description' => $note->getDescription(),

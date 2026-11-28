@@ -24,6 +24,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
+use Symfony\Component\Form\FormInterface;
 
 final class GatewayConfigType extends AbstractResourceType
 {
@@ -46,18 +47,43 @@ final class GatewayConfigType extends AbstractResourceType
                     return;
                 }
 
-                /** @psalm-suppress DeprecatedMethod */
-                if (!$this->gatewayConfigurationTypeRegistry->has('gateway_config', $gatewayConfig->getFactoryName())) {
+                $this->addConfigForm($event->getForm(), $gatewayConfig->getFactoryName());
+            })
+            // A new gateway config (or one that gets another factory) has no "config" form yet, or
+            // the one of its former factory: add the one of the submitted factory, otherwise the
+            // settings of the gateway would be dropped as extra fields without an error.
+            ->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event): void {
+                $data = $event->getData();
+
+                if (!is_array($data) || !isset($data['factoryName']) || !is_string($data['factoryName'])) {
                     return;
                 }
 
-                /** @psalm-suppress DeprecatedMethod */
-                $configType = $this->gatewayConfigurationTypeRegistry->get('gateway_config', $gatewayConfig->getFactoryName());
-
-                $event->getForm()->add('config', $configType, [
-                    'auto_initialize' => false,
-                ]);
+                $this->addConfigForm($event->getForm(), $data['factoryName']);
             })
         ;
+    }
+
+    private function addConfigForm(FormInterface $form, ?string $factoryName): void
+    {
+        if (null === $factoryName || '' === $factoryName) {
+            return;
+        }
+
+        /** @psalm-suppress DeprecatedMethod */
+        if (!$this->gatewayConfigurationTypeRegistry->has('gateway_config', $factoryName)) {
+            return;
+        }
+
+        /** @psalm-suppress DeprecatedMethod */
+        $configType = $this->gatewayConfigurationTypeRegistry->get('gateway_config', $factoryName);
+
+        if ($form->has('config') && $form->get('config')->getConfig()->getType()->getInnerType()::class === $configType) {
+            return;
+        }
+
+        $form->add('config', $configType, [
+            'auto_initialize' => false,
+        ]);
     }
 }

@@ -21,6 +21,7 @@ use CoreShop\Component\Pimcore\DataObject\Grid\GridActionInterface;
 use CoreShop\Component\Pimcore\DataObject\Grid\StudioGridFilterInterface;
 use CoreShop\Component\Registry\ServiceRegistryInterface;
 use Pimcore\Controller\UserAwareController;
+use Pimcore\Model\DataObject;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -95,6 +96,17 @@ class GridController extends UserAwareController
 
         if (is_string($requestedIds)) {
             $requestedIds = json_decode($requestedIds);
+        }
+
+        // An action changes the objects of the grid: the user must be allowed to save every one of them
+        $user = $this->getPimcoreUser();
+
+        foreach (is_array($requestedIds) ? $requestedIds : [] as $requestedId) {
+            $object = is_scalar($requestedId) ? DataObject::getById((int) $requestedId) : null;
+
+            if (null === $user || !$object instanceof DataObject\AbstractObject || !$object->isAllowed('save', $user)) {
+                throw $this->createAccessDeniedHttpException();
+            }
         }
 
         $success = true;

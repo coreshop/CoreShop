@@ -30,6 +30,8 @@ interface FieldEditModalProps {
   /** Position of `field` in `columns`, or null when a new column is added */
   editingIndex?: number | null
   config?: IndexConfig
+  /** Worker of the index: the column types come from its mapping types */
+  worker?: string
   onClose: () => void
   onSave: (field: IndexColumn) => void
 }
@@ -40,6 +42,7 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
   columns = [],
   editingIndex = null,
   config,
+  worker,
   onClose,
   onSave
 }) => {
@@ -122,7 +125,10 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
 
   if (!field) return null
 
-  const title = `Field (${field.name || field.objectKey || 'Unknown'})`
+  const title = t('coreshop_indexes_column_title', {
+    defaultValue: 'Field ({{name}})',
+    name: field.name || field.objectKey || '?'
+  })
 
   // Get getter and interpreter options from config
   const getterOptions = config?.getters?.map(g => ({
@@ -135,16 +141,17 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
     value: i.type
   })) || []
 
-  // Available column types
-  const typeOptions = [
-    { label: 'Integer', value: 'INTEGER' },
-    { label: 'String', value: 'STRING' },
-    { label: 'Text', value: 'TEXT' },
-    { label: 'Double', value: 'DOUBLE' },
-    { label: 'Boolean', value: 'BOOLEAN' },
-    { label: 'Date', value: 'DATE' },
-    { label: 'Datetime', value: 'DATETIME' }
-  ]
+  // Column types are those the worker of the index maps (`coreshop_index.worker_mapping_types`),
+  // e.g. INTEGER, STRING, … for MySQL and keyword, text, … for OpenSearch.
+  const typeOptions = (worker !== undefined ? config?.fieldTypes?.[worker] ?? [] : []).map(fieldType => ({
+    label: fieldType.name,
+    value: fieldType.type
+  }))
+  // A type that is stored, but not mapped by the worker (any more), is still shown as it is.
+  const storedType = field.columnType
+  if (storedType !== undefined && storedType !== null && storedType !== '' && !typeOptions.some(o => o.value === storedType)) {
+    typeOptions.push({ label: storedType, value: storedType })
+  }
 
   // Resolve getter block prefix from config
   const getterBlockPrefix = selectedGetter ? config?.getters?.find(g => g.type === selectedGetter)?.blockPrefix : undefined
@@ -165,16 +172,17 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
           type="primary"
           onClick={handleApply}
           icon={<span>✓</span>}
+          data-testid="coreshop-index-column-apply"
         >
-          Apply
+          {t('coreshop_indexes_column_apply', { defaultValue: 'Apply' })}
         </Button>,
       ]}
       className={styles.modal}
       destroyOnClose
     >
-      <div className={styles.content}>
+      <div className={styles.content} data-testid="coreshop-index-column-dialog">
         <Tabs defaultActiveKey="settings" className={styles.tabs}>
-          <TabPane tab="Settings" key="settings">
+          <TabPane tab={t('coreshop_settings', { defaultValue: 'Settings' })} key="settings">
             <Form
               form={form}
               layout="horizontal"
@@ -183,18 +191,20 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
               className={styles.form}
             >
               <Form.Item
-                label="Key"
+                label={t('coreshop_indexes_column_key', { defaultValue: 'Key' })}
                 name="objectKey"
-                rules={[{ required: true, message: 'Please enter a key' }]}
+                rules={[{ required: true, message: t('coreshop_indexes_column_key_required', { defaultValue: 'Please enter a key' }) }]}
+                data-testid="coreshop-field-objectKey"
               >
-                <Input placeholder="Enter field key" readOnly disabled />
+                <Input readOnly disabled />
               </Form.Item>
 
               <Form.Item
-                label="Name"
+                label={t('coreshop_name', { defaultValue: 'Name' })}
                 name="name"
+                data-testid="coreshop-field-name"
                 rules={[
-                  { required: true, message: 'Please enter a name' },
+                  { required: true, message: t('coreshop_indexes_column_name_required', { defaultValue: 'Please enter a name' }) },
                   {
                     validator: async (_, value?: string) => {
                       if (value !== undefined && value !== '' && isColumnNameTaken(value, columns, editingIndex)) {
@@ -204,16 +214,17 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
                   }
                 ]}
               >
-                <Input placeholder="Enter field name" />
+                <Input />
               </Form.Item>
 
               <Form.Item
-                label="Type"
+                label={t('coreshop_indexes_type', { defaultValue: 'Type' })}
                 name="columnType"
-                rules={[{ required: true, message: 'Please select a type' }]}
+                rules={[{ required: true, message: t('coreshop_indexes_column_type_required', { defaultValue: 'Please select a type' }) }]}
+                data-testid="coreshop-field-columnType"
               >
                 <Select
-                  placeholder="Select column type"
+                  placeholder={t('coreshop_indexes_column_type_placeholder', { defaultValue: 'Select column type' })}
                   options={typeOptions}
                   showSearch
                   optionFilterProp="label"
@@ -223,13 +234,14 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
 
               {/* Getter Section */}
               <div className={styles.section}>
-                <div className={styles.sectionTitle}>Getter Configuration</div>
+                <div className={styles.sectionTitle}>{t('coreshop_indexes_getter_configuration', { defaultValue: 'Getter Configuration' })}</div>
                 <Form.Item
-                  label="Getter Class"
+                  label={t('coreshop_index_field_getter', { defaultValue: 'Getter Class' })}
                   name="getter"
+                  data-testid="coreshop-field-getter"
                 >
                   <Select
-                    placeholder="Select getter class"
+                    placeholder={t('coreshop_indexes_getter_placeholder', { defaultValue: 'Select getter class' })}
                     allowClear
                     options={getterOptions}
                     showSearch
@@ -241,7 +253,7 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
 
                 {/* Getter Configuration Fields - SchemaForm driven */}
                 {selectedGetter && getterBlockPrefix && (
-                  <div className={styles.configFields}>
+                  <div className={styles.configFields} data-testid="coreshop-field-getterConfig">
                     <SchemaForm
                       blockPrefix={getterBlockPrefix}
                       embedded
@@ -254,13 +266,14 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
 
               {/* Interpreter Section */}
               <div className={styles.section}>
-                <div className={styles.sectionTitle}>Interpreter Configuration</div>
+                <div className={styles.sectionTitle}>{t('coreshop_indexes_interpreter_configuration', { defaultValue: 'Interpreter Configuration' })}</div>
                 <Form.Item
-                  label="Interpreter"
+                  label={t('coreshop_indexes_interpreter', { defaultValue: 'Interpreter' })}
                   name="interpreter"
+                  data-testid="coreshop-field-interpreter"
                 >
                   <Select
-                    placeholder="Select interpreter"
+                    placeholder={t('coreshop_indexes_interpreter_placeholder', { defaultValue: 'Select interpreter' })}
                     allowClear
                     options={interpreterOptions}
                     showSearch
@@ -272,7 +285,7 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
 
                 {/* Interpreter Configuration Fields - SchemaForm driven */}
                 {selectedInterpreter && interpreterBlockPrefix && (
-                  <div className={styles.configFields}>
+                  <div className={styles.configFields} data-testid="coreshop-field-interpreterConfig">
                     <InterpreterSchemaProvider value={interpreterSchemaByType}>
                       <SchemaForm
                         blockPrefix={interpreterBlockPrefix}

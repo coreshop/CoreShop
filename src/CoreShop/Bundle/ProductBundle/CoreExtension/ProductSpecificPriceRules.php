@@ -53,6 +53,13 @@ class ProductSpecificPriceRules extends Data implements
 
     public string $fieldtype = 'coreShopProductSpecificPriceRules';
 
+    /**
+     * Parameter of getDataFromEditmode(): the data is a draft (Studio's automatic save, "Save
+     * draft"), a rule that is still being configured is taken over as it is instead of failing the
+     * save. The rules get validated when the object is saved or published.
+     */
+    public const PARAM_OMIT_VALIDATION = 'coreshop_omit_validation';
+
     //private $formFactory;
     /**
      * @var int
@@ -310,7 +317,9 @@ class ProductSpecificPriceRules extends Data implements
 
                 $form->submit($dataRow);
 
-                if ($form->isValid()) {
+                $isDraft = (bool) ($params[self::PARAM_OMIT_VALIDATION] ?? false);
+
+                if ($form->isValid() || ($isDraft && $form->getData() instanceof ProductSpecificPriceRuleInterface)) {
                     $formData = $form->getData();
                     $formData->setProduct($object->getId());
 

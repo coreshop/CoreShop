@@ -21,6 +21,7 @@ import type { ColumnType } from 'antd/es/table'
 import { StateChangeModal, ShipmentDetailModal, CreateShipmentModal as BaseCreateShipmentModal, CreateShipmentButton } from '../components'
 import { getComponent } from '../registry'
 import { useSaleContext } from '../context/SaleActionsContext'
+import { saleRowTestId, withColumnTestIds } from '../utils/testIds'
 
 interface StateInfo {
   label: string
@@ -107,6 +108,8 @@ export const ShipmentTab: React.FC = () => {
         return (
           <span
             className={`${styles.statusBadge} ${hasTransitions ? styles.statusBadgeClickable : ''}`}
+            data-testid="coreshop-sale-shipment-state"
+            data-coreshop-state={record.stateInfo.state}
             style={{ backgroundColor: record.stateInfo.color }}
             onClick={() => {
               if (hasTransitions) {
@@ -137,6 +140,7 @@ export const ShipmentTab: React.FC = () => {
           icon={<FolderOpenOutlined />}
           size="small"
           title={t('coreshop_open_shipment_details', { defaultValue: 'Open Shipment Details' })}
+          data-testid="coreshop-sale-shipment-open"
           onClick={() => setDetailShipment(record)}
         />
       )
@@ -155,6 +159,7 @@ export const ShipmentTab: React.FC = () => {
               icon={<PlusOutlined />}
               size="small"
               title={t('coreshop_order_add_shipment', { defaultValue: 'Add Shipment' })}
+              data-testid="coreshop-sale-shipment-add"
               onClick={() => openAction('createShipment')}
             />
           )
@@ -165,7 +170,8 @@ export const ShipmentTab: React.FC = () => {
         ) : (
           <Table
             dataSource={shipments}
-            columns={columns}
+            columns={withColumnTestIds(columns)}
+            onRow={saleRowTestId('shipment')}
             rowKey="id"
             pagination={false}
             className={styles.table}
@@ -213,7 +219,12 @@ export const ShipmentTab: React.FC = () => {
                 ? sale.currency
                 : 'EUR'
           }
-          carrierId={(sale as any).carrier}
+          carrierId={
+            // The sale is serialized with JMS: the carrier is an object, the form takes its id.
+            typeof (sale as any).carrier === 'object' && (sale as any).carrier !== null
+              ? (sale as any).carrier.id
+              : (sale as any).carrier
+          }
           onSuccess={() => {
             closeAction('createShipment')
             onReload()

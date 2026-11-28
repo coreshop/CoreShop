@@ -19,6 +19,7 @@ namespace CoreShop\Bundle\MenuBundle\Controller;
 
 use CoreShop\Bundle\MenuBundle\Renderer\StudioRenderer;
 use Knp\Menu\Provider\MenuProviderInterface;
+use Pimcore\Security\User\TokenStorageUserResolver;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -27,6 +28,7 @@ class MenuController
 {
     public function __construct(
         private readonly TranslatorInterface $translator,
+        private readonly ?TokenStorageUserResolver $userResolver = null,
     ) {
     }
 
@@ -68,6 +70,10 @@ class MenuController
 
         if (isset($menuData['children'])) {
             foreach ($menuData['children'] as $child) {
+                if ($this->isEmptyContainer($child)) {
+                    continue;
+                }
+
                 $items[] = $this->transformMenuItem($child);
             }
         }
@@ -77,10 +83,10 @@ class MenuController
         return [
             $menuData['name'] = [
                 'id' => $menuData['name'],
-                'label' => $this->translator->trans($labelKey, [], 'studio'),
+                'label' => $this->translator->trans($labelKey, [], 'studio', $this->getLocale()),
                 'content' => $menuData['attributes']['content'] ?? null,
                 'children' => $items,
-            ]
+            ],
         ];
     }
 
@@ -93,7 +99,7 @@ class MenuController
             'widgetId' => $item['attributes']['widgetId'] ?? null,
             'widgetEvent' => $item['attributes']['widgetEvent'] ?? null,
             'widgetButton' => $item['attributes']['widgetButton'] ?? null,
-            'label' => $this->translator->trans($labelKey, [], 'studio'),
+            'label' => $this->translator->trans($labelKey, [], 'studio', $this->getLocale()),
             'path' => $item['uri'] ?? null,
             'icon' => $item['attributes']['iconCls'] ?? null,
             'content' => $item['attributes']['content'] ?? null,
@@ -123,10 +129,45 @@ class MenuController
         if (isset($item['children']) && !empty($item['children'])) {
             $transformed['children'] = [];
             foreach ($item['children'] as $child) {
+                if ($this->isEmptyContainer($child)) {
+                    continue;
+                }
+
                 $transformed['children'][] = $this->transformMenuItem($child);
             }
         }
 
         return $transformed;
+    }
+
+    /**
+     * Studio does not set the locale of its API requests: the labels are translated into the
+     * language of the user, the way Studio shows its own navigation.
+     */
+    private function getLocale(): ?string
+    {
+        $language = $this->userResolver?->getUser()?->getLanguage();
+
+        return null === $language || '' === $language ? null : $language;
+    }
+
+    /**
+     * A container groups other entries and opens nothing itself. When the guard has removed all of
+     * its entries (the user lacks their permissions), Studio would render it as an entry of its
+     * own that opens an empty widget.
+     */
+    private function isEmptyContainer(array $item): bool
+    {
+        if (true !== ($item['attributes']['container'] ?? false)) {
+            return false;
+        }
+
+        foreach ($item['children'] ?? [] as $child) {
+            if (!$this->isEmptyContainer($child)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

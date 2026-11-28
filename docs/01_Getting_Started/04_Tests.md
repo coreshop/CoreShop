@@ -53,3 +53,24 @@ APP_ENV=test PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop5_0___
 # Run Behat
 CORESHOP_SKIP_DB_SETUP=1 PANTHER_EXTERNAL_BASE_URI=http://127.0.0.1:9080/index_test.php PANTHER_NO_HEADLESS=0 PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop5_0___behat php -d memory_limit=-1 vendor/bin/behat -c behat.yml.dist -p ui -vvv features/ui/frontend/wishlist/adding_product_to_wishlist.feature 
 ```
+
+#### BEHAT UI Studio
+
+The scenarios for the Pimcore Studio UI have their own profile, `ui_studio`. Studio cannot be served through
+`index_test.php`, so the web server itself has to run in the `test` environment:
+
+```
+vendor/bin/bdi detect drivers
+
+# OUTSIDE CONTAINER
+# Run Symfony Server in the test environment, without the debug kernel (much faster, see the testing docs;
+# after changing configuration, translations or PHP code, run cache:warmup again and restart the server)
+APP_ENV=test APP_DEBUG=0 PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop5_0___behat bin/console cache:warmup --no-debug
+APP_ENV=test APP_DEBUG=0 PIMCORE_KERNEL_CLASS=Kernel PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop5_0___behat symfony server:start --port=9080 --dir=public --no-tls
+
+# Run Behat
+CORESHOP_SKIP_DB_SETUP=1 PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop5_0___behat php -d memory_limit=-1 vendor/bin/behat -c behat.yml.dist -p ui_studio -vvv features/ui/studio/login/login.feature
+```
+
+See [Testing the Studio UI](../03_Development/14_Studio/09_Testing.md) for the available steps and for how to write
+new scenarios.

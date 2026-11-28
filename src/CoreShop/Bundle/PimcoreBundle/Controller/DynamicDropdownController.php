@@ -33,6 +33,15 @@ final class DynamicDropdownController extends UserAwareController
 
     public function optionsAction(Request $request): JsonResponse
     {
+        // Only getters of the class: the method is called on every object of the folder
+        $methodName = (string) $request->query->get('methodName');
+        $className = preg_replace("@[^a-zA-Z0-9_\-]@", '', (string) $request->query->get('className'));
+        $fqcn = '\\Pimcore\\Model\\DataObject\\' . ucfirst((string) $className);
+
+        if (!preg_match('/^get[A-Za-z0-9_]+$/', $methodName) || !class_exists($fqcn) || !method_exists($fqcn, $methodName)) {
+            return $this->json(['success' => false, 'message' => 'Invalid class or method.', 'options' => []], 400);
+        }
+
         $folderName = $request->query->getString('folderName', '/');
         $parts = array_map(static function (string $part) {
             return Service::getValidKey($part, 'object');
@@ -51,6 +60,11 @@ final class DynamicDropdownController extends UserAwareController
             $parentFolderPath = str_replace('//', '/', $parentFolderPath);
 
             $folder = DataObject\Folder::getByPath($parentFolderPath);
+
+            // The options are the objects of the folder the user may list
+            if ($folder instanceof DataObject\AbstractObject && !$folder->isAllowed('list', $this->getPimcoreUser())) {
+                throw $this->createAccessDeniedHttpException();
+            }
             $options = $folder instanceof DataObject\AbstractObject ? $this->walkPath($request, $folder) : [];
         } else {
             $message = sprintf('The folder submitted for parentId is not valid: "%s"', $folderName);
@@ -91,6 +105,9 @@ final class DynamicDropdownController extends UserAwareController
 
     public function methodsAction(Request $request, Factory $modelFactory): JsonResponse
     {
+        // Only the class editor asks for the methods of a class
+        $this->checkPermission('classes');
+
         $availableMethods = [];
 
         $className = preg_replace("@[^a-zA-Z0-9_\-]@", '', (string) $request->query->get('className'));
@@ -141,7 +158,13 @@ final class DynamicDropdownController extends UserAwareController
         $classDefinition = DataObject\ClassDefinition::getByName($className);
         $usesI18n = $this->isUsingI18n($classDefinition, $source);
 
+        $user = $this->getPimcoreUser();
+
         foreach ($children as $child) {
+            if (!$child->isAllowed('view', $user)) {
+                continue;
+            }
+
             if ($child instanceof DataObject\Folder) {
                 /**
                  * @var DataObject\Folder $child

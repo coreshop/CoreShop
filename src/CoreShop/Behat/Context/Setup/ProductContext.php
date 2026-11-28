@@ -27,6 +27,8 @@ use CoreShop\Component\Core\Model\ProductUnitDefinitionPriceInterface;
 use CoreShop\Component\Core\Model\StoreInterface;
 use CoreShop\Component\Core\Product\Cloner\ProductQuantityPriceRulesCloner;
 use CoreShop\Component\Core\Product\Cloner\ProductUnitDefinitionsCloner;
+use CoreShop\Component\Currency\Model\CurrencyInterface;
+use CoreShop\Component\Currency\Model\Money;
 use CoreShop\Component\Product\Model\ManufacturerInterface;
 use CoreShop\Component\Product\Model\ProductUnitDefinitionInterface;
 use CoreShop\Component\Product\Model\ProductUnitDefinitionsInterface;
@@ -107,7 +109,7 @@ final class ProductContext implements Context
     #[Given('/^the (product) is priced at (\d+) for (store "[^"]+")$/')]
     public function theProductIsPriced(ProductInterface $product, int $price, StoreInterface $store): void
     {
-        $product->setStores(array_merge($product->getStores(), [$store->getId()]));
+        $product->setStores(array_merge($product->getStores() ?? [], [$store->getId()]));
         $product->setStoreValuesOfType('price', $price, $store);
 
         $this->saveProduct($product);
@@ -491,6 +493,89 @@ final class ProductContext implements Context
 
             $product->setStoreValuesForStore($storeValues, $store);
         }
+
+        $this->saveProduct($product);
+    }
+
+    /**
+     * Unlike the steps above this one takes the numbers as they are, so the unit really gets the
+     * conversion rate: `"12"` with its quotes casts to 0.
+     */
+    #[Given('/^the (product "[^"]+") has the additional (unit "[^"]+") with a conversion rate of ([0-9.]+) and a precision of (\d+)$/')]
+    #[Given('/^the (product "[^"]+") has the additional (unit "[^"]+") with a conversion rate of ([0-9.]+) and a precision of (\d+) priced at (\d+) for (store "[^"]+")$/')]
+    public function theProductHasTheAdditionalUnit(
+        ProductInterface $product,
+        ProductUnitInterface $unit,
+        string $conversionRate,
+        string $precision,
+        ?string $price = null,
+        ?StoreInterface $store = null,
+    ): void {
+        $definitions = $this->getOrCreateUnitDefinitions($product->getUnitDefinitions());
+
+        /** @var ProductUnitDefinitionInterface $unitDefinition */
+        $unitDefinition = $this->productUnitDefinition->createNew();
+        $unitDefinition->setUnit($unit);
+        $unitDefinition->setConversionRate((float) $conversionRate);
+        $unitDefinition->setPrecision((int) $precision);
+
+        $definitions->addAdditionalUnitDefinition($unitDefinition);
+
+        $product->setUnitDefinitions($definitions);
+
+        if (null !== $price && null !== $store) {
+            /** @var ProductUnitDefinitionPriceInterface $unitPrice */
+            $unitPrice = $this->productUnitDefinitionPriceFactory->createNew();
+            $unitPrice->setUnitDefinition($unitDefinition);
+            $unitPrice->setPrice((int) $price);
+
+            /** @var ProductStoreValuesInterface $storeValues */
+            $storeValues = $product->getStoreValuesForStore($store);
+            $storeValues->addProductUnitDefinitionPrice($unitPrice);
+
+            $product->setStoreValuesForStore($storeValues, $store);
+        }
+
+        $this->saveProduct($product);
+    }
+
+    #[Given('/^the (product "[^"]+") has the default (unit "[^"]+") with a precision of (\d+)$/')]
+    public function theProductHasTheDefaultUnitWithPrecision(ProductInterface $product, ProductUnitInterface $unit, string $precision): void
+    {
+        $definitions = $this->getOrCreateUnitDefinitions($product->getUnitDefinitions());
+
+        /** @var ProductUnitDefinitionInterface $unitDefinition */
+        $unitDefinition = $this->productUnitDefinition->createNew();
+        $unitDefinition->setUnit($unit);
+        $unitDefinition->setPrecision((int) $precision);
+
+        $definitions->setDefaultUnitDefinition($unitDefinition);
+
+        $product->setUnitDefinitions($definitions);
+
+        $this->saveProduct($product);
+    }
+
+    #[Given('/^the (product "[^"]+") has a wholesale price of (\d+)$/')]
+    public function theProductHasAWholesalePrice(ProductInterface $product, string $price): void
+    {
+        $product->setWholesalePrice((int) $price);
+
+        $this->saveProduct($product);
+    }
+
+    #[Given('/^the (product "[^"]+") has a wholesale buying price of (\d+) in (currency "[^"]+")$/')]
+    public function theProductHasAWholesaleBuyingPrice(ProductInterface $product, string $price, CurrencyInterface $currency): void
+    {
+        $product->setWholesaleBuyingPrice(new Money((int) $price, $currency));
+
+        $this->saveProduct($product);
+    }
+
+    #[Given('/^the (product "[^"]+") is available in (store "[^"]+")$/')]
+    public function theProductIsAvailableInStore(ProductInterface $product, StoreInterface $store): void
+    {
+        $product->setStores(array_values(array_unique([...($product->getStores() ?? []), $store->getId()])));
 
         $this->saveProduct($product);
     }

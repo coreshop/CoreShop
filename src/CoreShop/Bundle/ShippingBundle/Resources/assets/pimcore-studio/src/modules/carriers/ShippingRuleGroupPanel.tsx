@@ -59,11 +59,13 @@ export const ShippingRuleGroupPanel: React.FC<ShippingRuleGroupPanelProps> = ({
       dataIndex: 'shippingRule',
       key: 'shippingRule',
       render: (value: number, _: ShippingRuleAssignment, index: number) => (
-        <ShippingRuleSelect
-          value={value}
-          onChange={(newValue) => handleUpdate(index, 'shippingRule', newValue ?? 0)}
-          style={{ width: '100%' }}
-        />
+        <div data-testid="coreshop-field-shippingRule">
+          <ShippingRuleSelect
+            value={value}
+            onChange={(newValue) => handleUpdate(index, 'shippingRule', newValue ?? 0)}
+            style={{ width: '100%' }}
+          />
+        </div>
       )
     },
     {
@@ -72,12 +74,14 @@ export const ShippingRuleGroupPanel: React.FC<ShippingRuleGroupPanelProps> = ({
       key: 'priority',
       width: 150,
       render: (value: number, _: ShippingRuleAssignment, index: number) => (
-        <InputNumber
-          value={value}
-          onChange={(newValue) => handleUpdate(index, 'priority', newValue ?? 0)}
-          min={0}
-          style={{ width: '100%' }}
-        />
+        <div data-testid="coreshop-field-priority">
+          <InputNumber
+            value={value}
+            onChange={(newValue) => handleUpdate(index, 'priority', newValue ?? 0)}
+            min={0}
+            style={{ width: '100%' }}
+          />
+        </div>
       )
     },
     {
@@ -86,10 +90,12 @@ export const ShippingRuleGroupPanel: React.FC<ShippingRuleGroupPanelProps> = ({
       key: 'stopPropagation',
       width: 150,
       render: (value: boolean, _: ShippingRuleAssignment, index: number) => (
-        <Switch
-          checked={value}
-          onChange={(checked) => handleUpdate(index, 'stopPropagation', checked)}
-        />
+        <div data-testid="coreshop-field-stopPropagation">
+          <Switch
+            checked={value}
+            onChange={(checked) => handleUpdate(index, 'stopPropagation', checked)}
+          />
+        </div>
       )
     },
     {
@@ -102,8 +108,9 @@ export const ShippingRuleGroupPanel: React.FC<ShippingRuleGroupPanelProps> = ({
           onConfirm={() => handleRemove(index)}
           okText={t('yes', { defaultValue: 'Yes' })}
           cancelText={t('no', { defaultValue: 'No' })}
+          okButtonProps={{ 'data-testid': 'coreshop-collection-remove-confirm' } as any}
         >
-          <Button type="text" danger icon={<DeleteOutlined />} size="small" />
+          <Button data-testid="coreshop-collection-remove" type="text" danger icon={<DeleteOutlined />} size="small" />
         </Popconfirm>
       )
     }
@@ -116,8 +123,10 @@ export const ShippingRuleGroupPanel: React.FC<ShippingRuleGroupPanelProps> = ({
         columns={columns}
         pagination={false}
         size="small"
+        onRow={() => ({ 'data-testid': 'coreshop-collection-row' } as React.HTMLAttributes<HTMLElement>)}
       />
       <Button
+        data-testid="coreshop-collection-add"
         type="dashed"
         onClick={handleAdd}
         icon={<PlusOutlined />}

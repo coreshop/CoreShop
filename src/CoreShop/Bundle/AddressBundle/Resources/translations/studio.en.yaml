@@ -44,6 +44,7 @@ coreshop.address.address_identifier: 'Address Identifier'
 coreshop_country_add: 'Add Country'
 coreshop_country_select: 'Select a country to view details.'
 coreshop_zone_add: 'Add Zone'
+coreshop_name_required: 'Name is required'
 coreshop_zone_select: 'Select a zone to view details.'
 coreshop_zone_configuration: 'Zone Configuration'
 

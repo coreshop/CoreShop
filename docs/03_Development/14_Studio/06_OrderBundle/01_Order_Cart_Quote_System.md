@@ -90,7 +90,7 @@ The detail view uses a grid layout:
 
 | Key | Position | Types | Priority | Description |
 |-----|----------|-------|----------|-------------|
-| `header` | top | all | 10 | Order header with states and summary |
+| `header` | top | all | 10 | Header with the workflow states of the sale type (order: order, payment, shipping, invoice; quote: the quote state, `quoteState` of the sale detail; cart: none) and summary |
 | `info` | left | all | 10 | Carrier and payment provider info |
 | `payment` | left | order | 20 | Payment management |
 | `shipment` | left | order | 30 | Shipment management |
@@ -173,6 +173,7 @@ import { useSaleContext } from '@coreshop/order/src/modules/sales/context/SaleAc
 
 const {
   sale,           // Current sale data
+  saleType,       // 'order' | 'cart' | 'quote' (the detail widget knows it, the data does not say)
   onReload,       // Function to reload sale data
   isActionOpen,   // Check if an action modal is open
   openAction,     // Open an action modal
@@ -289,7 +290,29 @@ instead.
 
 ## Order Creation Wizard
 
-The Order Creation Wizard provides a multi-step interface for creating orders from the backend.
+The Order Creation Wizard provides a multi-step interface for creating orders, quotes and carts
+from the backend.
+
+### Opening it
+
+| Entry | Opens the creation for |
+|-------|------------------------|
+| CoreShop > Order > Create Order (menu button `coreshopCreateOrder`) | an order |
+| CoreShop > Order > Create Quote (menu button `coreshopCreateQuote`) | a quote |
+| CoreShop > Order > Create Cart (menu button `coreshopCreateCart`) | a cart |
+| "Create Order" / "Create Cart" of the orders and carts panels | an order / a cart |
+
+Each asks for the customer in Studio's element selector and opens the widget
+`coreshop-order-creation-detail` with the config `{ customerId, saleType }`
+(`buildSaleCreationWidget(saleType, customerId, customerName)`; orders keep the id
+`coreshop-order-creation-{customerId}`, quotes and carts get `coreshop-{saleType}-creation-{customerId}`).
+The toolbar of the wizard offers "Create Cart", "Create Quote" and "Create Order" for the sale types
+the user may create (`coreshop_permission_{cart,quote,order}_create`, checked again by the
+backend); the one the wizard has been opened for is the primary button.
+
+The orders and carts panels offer their "Create" button also while the shop has no order (cart)
+yet and the folder of the sales does not exist: the first sale creates it, the listing shows a
+hint (`coreshop-{type}-listing-no-folder`) until then and picks the folder up on "Reload".
 
 ### Step Structure
 

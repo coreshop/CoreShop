@@ -36,9 +36,10 @@ export const LocalizedMailDocumentsWidget: React.FC<LocalizedMailDocumentsWidget
 
   const tabItems = languages.map(lang => ({
     key: lang,
-    label: lang.toUpperCase(),
+    // Stable hooks for UI tests: the tab of a language and the field inside it, `mails.en`.
+    label: <span data-testid={`coreshop-form-tab-${lang}`}>{lang.toUpperCase()}</span>,
     children: (
-      <div style={{ padding: 8 }}>
+      <div style={{ padding: 8 }} data-testid={`coreshop-field-${lang}`}>
         <DocumentSelect
           value={mails[lang] ?? null}
           onChange={(id) => handleMailChange(lang, id)}

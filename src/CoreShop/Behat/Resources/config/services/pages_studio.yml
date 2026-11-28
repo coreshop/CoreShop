@@ -1,0 +1,12 @@
+services:
+    CoreShop\Behat\Page\Studio\AbstractStudioPage:
+        abstract: true
+        parent: FriendsOfBehat\PageObjectExtension\Page\Page
+
+    CoreShop\Behat\Page\Studio\LoginPageInterface: '@CoreShop\Behat\Page\Studio\LoginPage'
+    CoreShop\Behat\Page\Studio\LoginPage:
+        parent: CoreShop\Behat\Page\Studio\AbstractStudioPage
+
+    CoreShop\Behat\Page\Studio\DashboardPageInterface: '@CoreShop\Behat\Page\Studio\DashboardPage'
+    CoreShop\Behat\Page\Studio\DashboardPage:
+        parent: CoreShop\Behat\Page\Studio\AbstractStudioPage

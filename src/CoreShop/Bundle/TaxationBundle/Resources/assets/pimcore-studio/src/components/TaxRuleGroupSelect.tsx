@@ -6,7 +6,7 @@ import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { taxRuleGroupApi } from '../modules/tax-rule-groups/api'
 
 const { load: loadTaxRuleGroups, getCache: getTaxRuleGroupCache, clearCache: clearTaxRuleGroupCache } = createOptionsLoader(async () => {
-  const rows = await taxRuleGroupApi.list()
+  const rows = await taxRuleGroupApi.listOptions()
   return (Array.isArray(rows) ? rows : [])
     .map((r: any) => ({ value: r.id, label: r.name ?? String(r.id) }))
     .filter((o: any) => o.value != null && o.label)

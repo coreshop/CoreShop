@@ -30,8 +30,15 @@ use Symfony\Contracts\Service\Attribute\SubscribedService;
 
 class PortletsController extends AdminController
 {
+    /**
+     * The portlets show the sales of the shop, like the reports: Pimcore's permission for reports.
+     */
+    public const string PERMISSION = 'reports';
+
     public function getPortletDataAction(Request $request): Response
     {
+        $this->checkPermission(self::PERMISSION);
+
         $portletName = $this->getParameterFromRequest($request, 'portlet');
         $portletRegistry = $this->container->get('coreshop.registry.portlets');
 
@@ -52,6 +59,8 @@ class PortletsController extends AdminController
         Request $request,
         SerializerInterface $serializer,
     ): Response {
+        $this->checkPermission(self::PERMISSION);
+
         $portletName = $this->getParameterFromRequest($request, 'portlet');
         $portletRegistry = $this->container->get('coreshop.registry.portlets');
 

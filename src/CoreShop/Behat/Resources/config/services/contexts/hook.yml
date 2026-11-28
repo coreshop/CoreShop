@@ -26,3 +26,12 @@ services:
             - '@event_dispatcher'
         tags:
             - { name: fob.context_service }
+
+    coreshop.behat.context.hook.studio_state:
+        class: CoreShop\Behat\Context\Hook\StudioStateContext
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@Pimcore\Bundle\GenericDataIndexBundle\Service\SearchIndex\IndexQueue\SynchronousProcessingServiceInterface'
+            - '@kernel'
+        tags:
+            - { name: fob.context_service }

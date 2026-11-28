@@ -30,6 +30,10 @@ class ProductController extends ResourceController
     public function removeStoreValuesAction(Request $request, RepositoryInterface $productStoreValuesRepository, EntityManagerInterface $entityManager): Response
     {
         $product = $this->findOr404($this->getParameterFromRequest($request, 'id'));
+
+        // The store values are data of the product: Pimcore's permission to save it, not a CoreShop area
+        $this->checkElementPermission($product, 'save');
+
         $storeValue = $productStoreValuesRepository->find($this->getParameterFromRequest($request, 'storeValuesId'));
 
         if (!$storeValue instanceof ProductStoreValuesInterface) {

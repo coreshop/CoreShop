@@ -23,6 +23,7 @@ import { NotificationRuleManager } from './modules/notification-rules/Notificati
 import { LocalizedMailDocumentsWidget } from './modules/notification-rules/widgets/LocalizedMailDocumentsWidget'
 import { StoreLocalizedMailDocumentsWidget } from './modules/notification-rules/widgets/StoreLocalizedMailDocumentsWidget'
 
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 const plugin: IAbstractPlugin = {
   name: 'coreshop-notification',
 
@@ -44,10 +45,10 @@ const plugin: IAbstractPlugin = {
     // ============================================
     const widgets = container.get<WidgetRegistry>(serviceIds.widgetManager)
 
-    widgets.registerWidget({
+    widgets.registerWidget(createCoreShopWidget({
       name: 'coreshop_notification_rules',
       component: NotificationRuleManager
-    })
+    }))
   },
 
   onStartup({ moduleSystem }) {

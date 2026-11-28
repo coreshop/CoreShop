@@ -1,10 +1,11 @@
 import React from 'react'
-import { Button, Card, Select } from 'antd'
+import { Button, Card, Input, InputNumber, Select } from 'antd'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import type { FormSchemaField } from './types'
 import type { WidgetRegistry } from './WidgetRegistry'
 import { toFormBuilderConfig } from './FormSchemaAdapter'
 import { DynamicForm } from '../form-builder/components/DynamicForm'
+import { useStableKeys } from '../utils/useStableKeys'
 
 interface CollectionWidgetProps {
   value?: unknown[]
@@ -22,11 +23,22 @@ export const CollectionWidget: React.FC<CollectionWidgetProps> = ({
   widgetRegistry,
 }) => {
   const values = Array.isArray(value) ? value : []
+  // stable keys: a removed row must not hand its form to the next one
+  const entryKeys = useStableKeys(values)
 
   const prototypeEntries = React.useMemo(
     () => Object.entries(field.prototypes ?? {}),
     [field.prototypes],
   )
+
+  // A collection of plain values (e.g. a CollectionType of TextType) has a prototype without
+  // fields: its entries are edited with one input each instead of a form.
+  const scalarPrototype = prototypeEntries.length === 0 &&
+    field.prototype !== undefined &&
+    (field.prototype.fields ?? []).length === 0
+      ? field.prototype.blockPrefix
+      : undefined
+  const isNumericScalar = scalarPrototype !== undefined && ['integer', 'number', 'money', 'percent'].includes(scalarPrototype)
 
   const defaultType = prototypeEntries[0]?.[0]
   const [newItemType, setNewItemType] = React.useState<string | undefined>(defaultType)
@@ -52,6 +64,11 @@ export const CollectionWidget: React.FC<CollectionWidgetProps> = ({
       return
     }
 
+    if (scalarPrototype !== undefined) {
+      onChange([...values, isNumericScalar ? null : ''])
+      return
+    }
+
     onChange([...values, {}])
   }
 
@@ -61,6 +78,16 @@ export const CollectionWidget: React.FC<CollectionWidgetProps> = ({
     }
 
     onChange(values.filter((_, i) => i !== index))
+  }
+
+  const replaceItem = (index: number, nextValue: unknown) => {
+    if (!onChange) {
+      return
+    }
+
+    const nextValues = [...values]
+    nextValues[index] = nextValue
+    onChange(nextValues)
   }
 
   const updateItem = (index: number, draft: Record<string, any>) => {
@@ -100,10 +127,12 @@ export const CollectionWidget: React.FC<CollectionWidgetProps> = ({
 
         return (
           <Card
-            key={index}
+            key={entryKeys[index]}
+            data-testid="coreshop-collection-row"
             size="small"
             extra={(
               <Button
+                data-testid="coreshop-collection-remove"
                 type="text"
                 danger
                 icon={<DeleteOutlined />}
@@ -112,7 +141,22 @@ export const CollectionWidget: React.FC<CollectionWidgetProps> = ({
               />
             )}
           >
-            {config ? (
+            {scalarPrototype !== undefined ? (
+              isNumericScalar ? (
+                <InputNumber
+                  style={{ width: '100%' }}
+                  value={item as number | null}
+                  onChange={(nextValue) => replaceItem(index, nextValue)}
+                  disabled={disabled}
+                />
+              ) : (
+                <Input
+                  value={typeof item === 'string' || typeof item === 'number' ? String(item) : ''}
+                  onChange={(event) => replaceItem(index, event.target.value)}
+                  disabled={disabled}
+                />
+              )
+            ) : config ? (
               <DynamicForm
                 config={config}
                 data={(item ?? {}) as Record<string, any>}
@@ -126,6 +170,7 @@ export const CollectionWidget: React.FC<CollectionWidgetProps> = ({
       <div style={{ display: 'flex', gap: 8 }}>
         {prototypeEntries.length > 1 ? (
           <Select
+            data-testid="coreshop-collection-type"
             style={{ minWidth: 200 }}
             value={newItemType}
             onChange={setNewItemType}
@@ -135,6 +180,7 @@ export const CollectionWidget: React.FC<CollectionWidgetProps> = ({
         ) : null}
 
         <Button
+          data-testid="coreshop-collection-add"
           icon={<PlusOutlined />}
           onClick={addItem}
           disabled={disabled || (prototypeEntries.length > 1 && !newItemType)}

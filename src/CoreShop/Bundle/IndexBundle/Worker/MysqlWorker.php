@@ -32,6 +32,7 @@ use CoreShop\Component\Index\Order\OrderRendererInterface;
 use CoreShop\Component\Index\Worker\FilterGroupHelperInterface;
 use CoreShop\Component\Index\Worker\MysqlWorkerInterface;
 use CoreShop\Component\Index\Worker\WorkerDeleteableByIdInterface;
+use CoreShop\Component\Index\Worker\WorkerReservedColumnNamesInterface;
 use CoreShop\Component\Registry\ServiceRegistryInterface;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Column;
@@ -43,7 +44,7 @@ use Doctrine\Migrations\Version\ExecutionResult;
 use Doctrine\Migrations\Version\Version;
 use Pimcore\Tool;
 
-class MysqlWorker extends AbstractWorker implements MysqlWorkerInterface, WorkerDeleteableByIdInterface
+class MysqlWorker extends AbstractWorker implements MysqlWorkerInterface, WorkerDeleteableByIdInterface, WorkerReservedColumnNamesInterface
 {
     public function __construct(
         ServiceRegistryInterface $extensionsRegistry,
@@ -428,6 +429,55 @@ QUERY;
             $this->database->executeQuery('DROP TABLE IF EXISTS `' . $this->getRelationTablename($index->getName()) . '`');
         } catch (\Exception $e) {
             $this->logger->error((string) $e);
+        }
+    }
+
+    /**
+     * Columns of the main table (see createTableSchema()).
+     */
+    private const SYSTEM_COLUMNS = ['o_id', 'o_key', 'o_virtualObjectId', 'o_virtualObjectActive', 'o_classId', 'o_className', 'o_type', 'active'];
+
+    /**
+     * Columns of the localized table (see createLocalizedTableSchema()).
+     */
+    private const LOCALIZED_SYSTEM_COLUMNS = ['oo_id', 'language', 'name'];
+
+    public function getReservedColumnNames(IndexInterface $index, IndexColumnInterface $column): array
+    {
+        $localized = $this->isLocalizedColumn($column);
+        $names = $localized ? self::LOCALIZED_SYSTEM_COLUMNS : self::SYSTEM_COLUMNS;
+
+        foreach ($this->getExtensions($index) as $extension) {
+            if (!$extension instanceof IndexColumnsExtensionInterface) {
+                continue;
+            }
+
+            $systemColumns = $localized ? $extension->getLocalizedSystemColumns() : $extension->getSystemColumns();
+
+            foreach ($systemColumns as $systemColumn) {
+                if ($systemColumn instanceof Column) {
+                    $names[] = $systemColumn->getName();
+                }
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Whether the column goes into the localized table (the same decision as the table schemas).
+     */
+    private function isLocalizedColumn(IndexColumnInterface $column): bool
+    {
+        if ($column->getObjectType() === 'localizedfields') {
+            return true;
+        }
+
+        try {
+            return $column->hasInterpreter() && $this->getInterpreterObject($column) instanceof LocalizedInterpreterInterface;
+        } catch (\Throwable) {
+            // An unknown interpreter gets reported by the form, not here.
+            return false;
         }
     }
 

@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 import type { RuleCondition } from '../types'
 import type { ConditionRegistry } from '../registry/ConditionRegistry'
 import { formatTypeLabel } from './type-label'
+import { ruleItemAttributes, ruleTestIds } from './test-ids'
 
 interface ConditionItemProps {
   condition: RuleCondition
@@ -87,6 +88,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
         type="text"
         size="small"
         icon={<ArrowUpOutlined />}
+        data-testid={ruleTestIds.moveUp('condition')}
         disabled={index === 0}
         onClick={() => onMove(index, index - 1)}
       />
@@ -94,6 +96,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
         type="text"
         size="small"
         icon={<ArrowDownOutlined />}
+        data-testid={ruleTestIds.moveDown('condition')}
         disabled={index === total - 1}
         onClick={() => onMove(index, index + 1)}
       />
@@ -101,6 +104,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
         type="text"
         size="small"
         icon={<DeleteOutlined />}
+        data-testid={ruleTestIds.remove('condition')}
         danger
         onClick={onDelete}
       />
@@ -113,6 +117,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
       title={title}
       extra={extra}
       style={{ marginBottom: 8 }}
+      {...ruleItemAttributes('condition', condition.type, index)}
     >
       {ConditionComponent ? (
         <ConditionComponent
@@ -124,7 +129,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
           locales={locales}
         />
       ) : (
-        <div style={{ color: '#999', fontStyle: 'italic' }}>
+        <div style={{ color: '#999', fontStyle: 'italic' }} data-testid={ruleTestIds.unknown('condition')}>
           Unknown condition type: {condition.type}
         </div>
       )}

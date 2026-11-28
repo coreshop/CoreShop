@@ -31,6 +31,7 @@ use CoreShop\Component\Index\Order\OrderRendererInterface;
 use CoreShop\Component\Index\Worker\FilterGroupHelperInterface;
 use CoreShop\Component\Index\Worker\OpenSearchWorkerInterface;
 use CoreShop\Component\Index\Worker\WorkerDeleteableByIdInterface;
+use CoreShop\Component\Index\Worker\WorkerReservedColumnNamesInterface;
 use CoreShop\Component\Registry\ServiceRegistryInterface;
 use Pimcore\SearchClient\SearchClientInterface;
 use Pimcore\Tool;
@@ -40,7 +41,7 @@ use function Symfony\Component\String\u;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Webmozart\Assert\Assert;
 
-class OpenSearchWorker extends AbstractWorker implements OpenSearchWorkerInterface, WorkerDeleteableByIdInterface
+class OpenSearchWorker extends AbstractWorker implements OpenSearchWorkerInterface, WorkerDeleteableByIdInterface, WorkerReservedColumnNamesInterface
 {
     public function __construct(
         ServiceRegistryInterface $extensions,
@@ -126,6 +127,33 @@ class OpenSearchWorker extends AbstractWorker implements OpenSearchWorkerInterfa
         $client->deleteIndex([
             'index' => $indexName,
         ]);
+    }
+
+    /**
+     * A document has one namespace for all of its fields: the system attributes, the localized
+     * system attributes, the columns of the extensions and the relations.
+     */
+    public function getReservedColumnNames(IndexInterface $index, IndexColumnInterface $column): array
+    {
+        $names = [
+            ...array_keys($this->getSystemAttributes()),
+            ...array_keys($this->getLocalizedSystemAttributes()),
+            '_relations',
+        ];
+
+        foreach ($this->getExtensions($index) as $extension) {
+            if (!$extension instanceof IndexColumnsExtensionInterface) {
+                continue;
+            }
+
+            foreach ([...$extension->getSystemColumns(), ...$extension->getLocalizedSystemColumns()] as $name => $type) {
+                if (is_string($name)) {
+                    $names[] = $name;
+                }
+            }
+        }
+
+        return $names;
     }
 
     public function renameIndexStructures(IndexInterface $index, string $oldName, string $newName): void

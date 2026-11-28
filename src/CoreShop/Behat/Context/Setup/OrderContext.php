@@ -49,6 +49,16 @@ final class OrderContext implements Context
         $this->sharedStorage->set('order', $cart);
     }
 
+    #[Given('/^I create a quote from (my cart)$/')]
+    public function transformCartToQuote(OrderInterface $cart): void
+    {
+        $cart->setStore($this->storeContext->getStore());
+
+        $this->stateMachineApplier->apply($cart, OrderSaleTransitions::IDENTIFIER, OrderSaleTransitions::TRANSITION_QUOTE);
+
+        $this->sharedStorage->set('quote', $cart);
+    }
+
     #[Given('/^I apply payment transition "([^"]+)" to (latest order payment)$/')]
     public function iApplyPaymentStateToLatestOrderPayment($paymentTransition, PaymentInterface $payment): void
     {

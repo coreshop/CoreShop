@@ -15,11 +15,14 @@ import { Form, Select, Button, Dropdown, Space, Empty, Card } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
 import { container } from '@pimcore/studio-ui-bundle'
+import { useTranslation } from 'react-i18next'
 import type { ConditionComponentProps } from '../index'
 import type { RuleCondition } from '../types'
 import { coreshopRuleServiceIds } from '../registry'
 import type { ConditionRegistry } from '../registry/ConditionRegistry'
 import { ConditionItem } from '../components/ConditionItem'
+import { ruleTestIds } from '../components/test-ids'
+import { useStableKeys } from '@coreshop/studio-form'
 
 interface NestedConditionData {
   operator?: 'and' | 'or' | 'not'
@@ -31,6 +34,7 @@ export const NestedCondition: React.FC<ConditionComponentProps> = ({
   onChange,
   registryId
 }) => {
+  const { t } = useTranslation()
   const conditionData = data as NestedConditionData
   const operator = conditionData.operator || 'and'
   const conditions = conditionData.conditions || []
@@ -105,46 +109,53 @@ export const NestedCondition: React.FC<ConditionComponentProps> = ({
 
   const menuItems: MenuProps['items'] = availableTypes.map(type => ({
     key: type,
-    label: `Condition: ${type}`,
+    label: (
+      <span data-testid={ruleTestIds.addType('condition', type)} data-coreshop-type={type}>
+        {`Condition: ${type}`}
+      </span>
+    ),
     onClick: () => handleAdd(type)
   }))
 
+  // stable keys: a moved or removed entry must not hand its form to another one
+  const entryKeys = useStableKeys(conditions)
+
   return (
     <Form layout="vertical">
-      <Form.Item label="Operator">
+      <Form.Item label={t('coreshop_condition_conditions_operator', { defaultValue: 'Operator' })} data-testid="coreshop-field-operator">
         <Select
           value={operator}
           onChange={handleOperatorChange}
           style={{ width: '100%' }}
           options={[
-            { value: 'and', label: 'AND - All conditions must match' },
-            { value: 'or', label: 'OR - At least one condition must match' },
-            { value: 'not', label: 'NOT - None of the conditions must match' }
+            { value: 'and', label: t('coreshop_rule_nested_operator_and', { defaultValue: 'AND - All conditions must match' }) },
+            { value: 'or', label: t('coreshop_rule_nested_operator_or', { defaultValue: 'OR - At least one condition must match' }) },
+            { value: 'not', label: t('coreshop_rule_nested_operator_not', { defaultValue: 'NOT - None of the conditions must match' }) }
           ]}
         />
       </Form.Item>
 
-      <Form.Item label="Nested Conditions">
-        <Card size="small" style={{ backgroundColor: '#fafafa' }}>
+      <Form.Item label={t('coreshop_rule_nested_conditions', { defaultValue: 'Nested Conditions' })}>
+        <Card size="small" style={{ backgroundColor: '#fafafa' }} data-testid={ruleTestIds.panel('condition')}>
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
             <div>
               <Dropdown menu={{ items: menuItems }} placement="bottomLeft">
-                <Button type="dashed" icon={<PlusOutlined />} size="small">
-                  Add Condition
+                <Button type="dashed" icon={<PlusOutlined />} size="small" data-testid={ruleTestIds.add('condition')}>
+                  {t('coreshop_rule_add_condition', { defaultValue: 'Add Condition' })}
                 </Button>
               </Dropdown>
             </div>
 
             {conditions.length === 0 ? (
               <Empty
-                description="No nested conditions"
+                description={t('coreshop_rule_no_nested_conditions', { defaultValue: 'No nested conditions' })}
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
               />
             ) : (
-              <div>
+              <div data-testid={ruleTestIds.list('condition')}>
                 {conditions.map((condition, index) => (
                   <ConditionItem
-                    key={index}
+                    key={entryKeys[index]}
                     condition={condition}
                     index={index}
                     total={conditions.length}

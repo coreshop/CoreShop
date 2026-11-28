@@ -26,9 +26,11 @@ class ExchangeRateController extends ResourceController
 {
     public function saveAction(Request $request): JsonResponse
     {
+        $this->isGrantedOr403();
+
         $id = $this->getParameterFromRequest($request, 'id');
         $resource = null;
-        
+
         if ($id) {
             $resource = $this->repository->find($this->getParameterFromRequest($request, 'id'));
         }

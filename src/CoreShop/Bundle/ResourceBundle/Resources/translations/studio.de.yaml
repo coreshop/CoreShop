@@ -10,6 +10,21 @@ coreshop_total_items: 'Gesamt {0}'
 coreshop_permission_group_coreshop: 'CoreShop'
 coreshop_return_concrete: 'Return Type Concrete'
 
+# Entity-Liste (Baum der Entity-Manager)
+entity.list.all: 'Alle'
+entity.inactive: 'Inaktiv'
+entity.group.unknown: 'Unbekannt'
+
+# Entity tabs (detail view of the entity managers)
+entity.tab.close.confirmation: 'Änderungen verwerfen und schließen?'
+entity.list.load.error: 'Liste konnte nicht geladen werden'
+entity.load.error: 'Laden fehlgeschlagen'
+entity.save.success: 'Erfolgreich gespeichert'
+entity.save.error: 'Speichern fehlgeschlagen'
+entity.delete.success: 'Erfolgreich gelöscht'
+entity.delete.error: 'Löschen fehlgeschlagen'
+entity.move.error: 'Der Eintrag konnte nicht verschoben werden'
+
 # ManyToManyRelation Spaltenüberschriften
 relations.id: 'ID'
 relations.reference: 'Referenz'
@@ -52,3 +67,10 @@ coreshop_field_definition_render_type_list: 'Liste'
 coreshop_field_definition_render_type_tags: 'Tags'
 coreshop_field_definition_stack: 'CoreShop-Ressource'
 coreshop_field_definition_return_concrete: 'Konkretes Objekt zurückgeben'
+coreshop_stacks: 'Stacks'
+coreshop_allowed_stack: 'Stack'
+toolbar.delete: 'Löschen'
+toolbar.new: 'Neu'
+toolbar.reload: 'Neu laden'
+toolbar.reload.confirmation: 'Änderungen verwerfen und neu laden?'
+toolbar.save-and-publish: 'Speichern & Veröffentlichen'

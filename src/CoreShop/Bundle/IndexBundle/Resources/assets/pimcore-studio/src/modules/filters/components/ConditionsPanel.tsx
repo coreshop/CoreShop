@@ -17,12 +17,16 @@ import type { MenuProps } from 'antd'
 import { useTranslation } from 'react-i18next'
 import type { FilterCondition } from '../types'
 import { ConditionItem } from './ConditionItem'
+import { filterTestIds, type FilterConditionKind } from '../test-ids'
+import { useStableKeys } from '@coreshop/studio-form'
 
 interface ConditionsPanelProps {
   conditions: FilterCondition[]
   availableTypes: string[]
   onChange: (conditions: FilterCondition[]) => void
   registryId: symbol | string
+  /** Pre-conditions or user conditions, for the test ids */
+  kind?: FilterConditionKind
   indexId?: number
   disabled?: boolean
 }
@@ -32,6 +36,7 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
   availableTypes,
   onChange,
   registryId,
+  kind = 'condition',
   indexId,
   disabled = false
 }) => {
@@ -74,16 +79,23 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
 
   const menuItems: MenuProps['items'] = availableTypes.map(type => ({
     key: type,
-    label: `Filter: ${type}`,
+    label: (
+      <span data-testid={filterTestIds.addType(kind, type)} data-coreshop-type={type}>
+        {`Filter: ${type}`}
+      </span>
+    ),
     onClick: () => handleAdd(type)
   }))
 
+  // stable keys: a moved or removed entry must not hand its form to another one
+  const entryKeys = useStableKeys(conditions)
+
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 24 }} data-testid={filterTestIds.panel(kind)}>
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Dropdown menu={{ items: menuItems }} placement="bottomLeft" disabled={disabled}>
-            <Button type="primary" icon={<PlusOutlined />} disabled={disabled}>
+            <Button type="primary" icon={<PlusOutlined />} disabled={disabled} data-testid={filterTestIds.add(kind)}>
               {t('coreshop_filters_add_condition', { defaultValue: 'Add Condition' })}
             </Button>
           </Dropdown>
@@ -95,10 +107,10 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           />
         ) : (
-          <div>
+          <div data-testid={filterTestIds.list(kind)}>
             {conditions.map((condition, index) => (
               <ConditionItem
-                key={index}
+                key={entryKeys[index]}
                 condition={condition}
                 index={index}
                 total={conditions.length}
@@ -106,6 +118,7 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
                 onMove={handleMove}
                 onDelete={() => handleDelete(index)}
                 registryId={registryId}
+                kind={kind}
                 indexId={indexId}
               />
             ))}

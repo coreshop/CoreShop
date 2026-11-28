@@ -1,9 +1,10 @@
 /**
  * CoreShop Order Creation Menu Nav-Item
  *
- * Provides a useCustomMainNavItem factory that opens the Element Selector
- * for customer selection and, after selection, opens the Order Creation
- * detail widget for that customer.
+ * Provides useCustomMainNavItem factories ("Create Order", "Create Quote",
+ * "Create Cart") that open the Element Selector for customer selection and,
+ * after selection, open the Order Creation detail widget for that customer and
+ * that kind of sale.
  *
  * The factory intentionally avoids React hooks — Pimcore calls it via an
  * IIFE during MainNav render, so any hooks inside would be attributed to
@@ -14,6 +15,7 @@
  */
 
 import { message } from 'antd'
+import i18n from 'i18next'
 import { container } from '@pimcore/studio-ui-bundle'
 import { store, getPimcoreStudioApi } from '@pimcore/studio-ui-bundle/app'
 import { SelectionType } from '@pimcore/studio-ui-bundle/modules/element'
@@ -22,6 +24,7 @@ import { coreshopResourceServiceIds } from '@coreshop/resource/src/config'
 import { getErrorMessage } from '@coreshop/resource/src/entities'
 import type { CustomNavItem } from '@coreshop/menu/src'
 import { orderCreationApi } from '../api'
+import type { SaleType } from '../types'
 
 const loadAllowedCustomerClasses = async (): Promise<string[]> => {
   try {
@@ -33,7 +36,26 @@ const loadAllowedCustomerClasses = async (): Promise<string[]> => {
   }
 }
 
-const openOrderCreationFlow = async (): Promise<void> => {
+/**
+ * The Order Creation widget of a customer for a kind of sale. Orders keep the id they always had
+ * (layouts stored by earlier versions restore it).
+ */
+export const buildSaleCreationWidget = (saleType: SaleType, customerId: number, customerName: string): {
+  name: string
+  id: string
+  component: string
+  config: { customerId: number, saleType: SaleType }
+} => ({
+  name: i18n.t(`coreshop_order_creation_title_${saleType}`, {
+    customer: customerName,
+    defaultValue: `New ${saleType.charAt(0).toUpperCase()}${saleType.slice(1)} - {{customer}}`
+  }),
+  id: saleType === 'order' ? `coreshop-order-creation-${customerId}` : `coreshop-${saleType}-creation-${customerId}`,
+  component: 'coreshop-order-creation-detail',
+  config: { customerId, saleType }
+})
+
+const openSaleCreationFlow = async (saleType: SaleType): Promise<void> => {
   const allowedClasses = await loadAllowedCustomerClasses()
 
   getPimcoreStudioApi().element.openElementSelector({
@@ -57,19 +79,14 @@ const openOrderCreationFlow = async (): Promise<void> => {
       const customerId = event.items[0].data.id
 
       orderCreationApi.getCustomerDetails(customerId).then((details) => {
-        const customerName = [details.firstname, details.lastname].filter(Boolean).join(' ') || `Customer #${customerId}`
+        const customerName = [details.firstname, details.lastname].filter(Boolean).join(' ') || `#${customerId}`
 
         store.dispatch({
           type: 'widget-manager/openMainWidget',
-          payload: {
-            name: `New Order - ${customerName}`,
-            id: `coreshop-order-creation-${customerId}`,
-            component: 'coreshop-order-creation-detail',
-            config: { customerId }
-          }
+          payload: buildSaleCreationWidget(saleType, customerId, customerName)
         })
       }).catch((error) => {
-        void message.error(getErrorMessage(error, 'Failed to load customer'))
+        void message.error(getErrorMessage(error, i18n.t('coreshop_order_creation_customer_load_error', { defaultValue: 'Failed to load customer' })))
       })
     }
   })
@@ -77,6 +94,18 @@ const openOrderCreationFlow = async (): Promise<void> => {
 
 export const useOrderCreationNavItem = (): CustomNavItem => ({
   onClick: () => {
-    void openOrderCreationFlow()
+    void openSaleCreationFlow('order')
+  }
+})
+
+export const useQuoteCreationNavItem = (): CustomNavItem => ({
+  onClick: () => {
+    void openSaleCreationFlow('quote')
+  }
+})
+
+export const useCartCreationNavItem = (): CustomNavItem => ({
+  onClick: () => {
+    void openSaleCreationFlow('cart')
   }
 })

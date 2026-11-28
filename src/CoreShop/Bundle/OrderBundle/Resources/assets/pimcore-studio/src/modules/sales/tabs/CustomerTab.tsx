@@ -59,7 +59,7 @@ export const CustomerTab: React.FC = () => {
   }
 
   // Render address content
-  const renderAddress = (address?: Address) => {
+  const renderAddress = (type: string, address?: Address) => {
     if (!address) {
       return <div className={styles.noData}>No address available</div>
     }
@@ -70,9 +70,9 @@ export const CustomerTab: React.FC = () => {
     }
 
     return (
-      <div className={styles.addressContent}>
+      <div className={styles.addressContent} data-testid="coreshop-sale-address" data-coreshop-address-type={type}>
         <EnvironmentOutlined className={styles.addressIcon} />
-        <div className={styles.addressText}>
+        <div className={styles.addressText} data-testid="coreshop-sale-address-text">
           {address.formatted ? formatAddress(address.formatted) : 'No address data'}
         </div>
         {address.id && (
@@ -94,12 +94,12 @@ export const CustomerTab: React.FC = () => {
     {
       key: 'shipping',
       label: t('coreshop_shipping_address', { defaultValue: 'Shipping Address' }),
-      children: renderAddress(shippingAddress)
+      children: renderAddress('shipping', shippingAddress)
     },
     {
       key: 'invoice',
       label: t('coreshop_invoice_address', { defaultValue: 'Invoice Address' }),
-      children: renderAddress(invoiceAddress)
+      children: renderAddress('invoice', invoiceAddress)
     }
   ]
 
@@ -113,6 +113,7 @@ export const CustomerTab: React.FC = () => {
           icon={<FolderOpenOutlined />}
           onClick={handleOpenCustomer}
           size="small"
+          data-testid="coreshop-sale-customer-open"
           title={t('coreshop_open_customer_data_object', { defaultValue: 'Open Customer DataObject' })}
         />
       }
@@ -124,10 +125,10 @@ export const CustomerTab: React.FC = () => {
             {initials.length > 0 ? initials : <UserOutlined />}
           </div>
           <div className={styles.customerInfo}>
-            <div className={styles.customerName}>
+            <div className={styles.customerName} data-testid="coreshop-sale-customer-name">
               {customer?.firstname || ''} {customer?.lastname || ''}
             </div>
-            <div className={styles.customerEmail}>{customer?.email || '-'}</div>
+            <div className={styles.customerEmail} data-testid="coreshop-sale-customer-email">{customer?.email || '-'}</div>
             <div className={styles.customerSince}>
               {t('coreshop_customer_since', { defaultValue: 'Customer since' })} {formatDateTime(customer?.creationDate)}
             </div>

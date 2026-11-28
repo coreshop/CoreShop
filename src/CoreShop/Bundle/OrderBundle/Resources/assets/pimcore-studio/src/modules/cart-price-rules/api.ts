@@ -100,9 +100,10 @@ export class CartPriceRuleApi extends RuleApi<CartPriceRule> {
   }
 
   /**
-   * Delete a voucher code
+   * Delete a voucher code. The backend looks the cart price rule up before it deletes the code,
+   * without it the request ends in a 404.
    */
-  async deleteVoucherCode(voucherCodeId: number): Promise<void> {
+  async deleteVoucherCode(cartPriceRuleId: number, voucherCodeId: number): Promise<void> {
     const cfg = (this as any).cfg
     const url = `${cfg.basePath}${cfg.resourcePath}/delete-voucher-code`
     const response = await fetch(url, {
@@ -111,7 +112,7 @@ export class CartPriceRuleApi extends RuleApi<CartPriceRule> {
         'Content-Type': 'application/json'
       },
       credentials: 'same-origin',
-      body: JSON.stringify({ id: voucherCodeId })
+      body: JSON.stringify({ cartPriceRule: cartPriceRuleId, id: voucherCodeId })
     })
 
     if (!response.ok) {

@@ -54,9 +54,9 @@ export const CarrierManager: React.FC = () => {
           label: t('coreshop_identifier', { defaultValue: 'Identifier' }),
           rule: { required: true, message: t('coreshop_identifier_required', { defaultValue: 'Identifier is required' }) },
           onOk: async (value: string) => {
-            const res = await carrierApi.add({
-              identifier: value.toLowerCase().replace(/\s+/g, '-')
-            })
+            const identifier = value.toLowerCase().replace(/\s+/g, '-')
+            // The resource add endpoint requires 'name', a carrier is identified by its 'identifier'
+            const res = await carrierApi.add({ name: identifier, identifier })
             resolve(res.data.id!)
           }
         })

@@ -17,6 +17,8 @@ import type { MenuProps } from 'antd'
 import { useTranslation } from 'react-i18next'
 import type { RuleAction } from '@coreshop/rule/src/rules/types'
 import { CartItemActionItem } from './CartItemActionItem'
+import { ruleTestIds } from '@coreshop/rule/src/rules/components/test-ids'
+import { useStableKeys } from '@coreshop/studio-form'
 
 interface CartItemActionsPanelProps {
   actions: RuleAction[]
@@ -67,16 +69,23 @@ export const CartItemActionsPanel: React.FC<CartItemActionsPanelProps> = ({
 
   const menuItems: MenuProps['items'] = availableTypes.map(type => ({
     key: type,
-    label: type,
+    label: (
+      <span data-testid={ruleTestIds.addType('action', type)} data-coreshop-type={type}>
+        {type}
+      </span>
+    ),
     onClick: () => handleAdd(type)
   }))
 
+  // stable keys: a moved or removed entry must not hand its form to another one
+  const entryKeys = useStableKeys(actions)
+
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 24 }} data-testid={ruleTestIds.panel('action')}>
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Dropdown menu={{ items: menuItems }} placement="bottomLeft">
-            <Button type="primary" icon={<PlusOutlined />}>
+            <Button type="primary" icon={<PlusOutlined />} data-testid={ruleTestIds.add('action')}>
               {t('coreshop_cart_item_add_action', { defaultValue: 'Add Action' })}
             </Button>
           </Dropdown>
@@ -88,10 +97,10 @@ export const CartItemActionsPanel: React.FC<CartItemActionsPanelProps> = ({
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           />
         ) : (
-          <div>
+          <div data-testid={ruleTestIds.list('action')}>
             {actions.map((action, index) => (
               <CartItemActionItem
-                key={index}
+                key={entryKeys[index]}
                 action={action}
                 index={index}
                 total={actions.length}

@@ -14,9 +14,12 @@ import React from 'react'
 import { Button, Dropdown, Space, Empty } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
+import { useTranslation } from 'react-i18next'
 import type { RuleCondition } from '../types'
 import { ConditionItem } from './ConditionItem'
 import { formatTypeLabel } from './type-label'
+import { ruleTestIds } from './test-ids'
+import { useStableKeys } from '@coreshop/studio-form'
 
 interface ConditionsPanelProps {
   conditions: RuleCondition[]
@@ -35,7 +38,8 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
   currentLocale,
   locales
 }) => {
-  // Debug logging
+  const { t } = useTranslation()
+
   const handleAdd = (type: string) => {
     const newCondition: RuleCondition = {
       type,
@@ -74,31 +78,38 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
 
   const menuItems: MenuProps['items'] = availableTypes.map(type => ({
     key: type,
-    label: formatTypeLabel('Condition', type),
+    label: (
+      <span data-testid={ruleTestIds.addType('condition', type)} data-coreshop-type={type}>
+        {formatTypeLabel('Condition', type)}
+      </span>
+    ),
     onClick: () => handleAdd(type)
   }))
 
+  // stable keys: a moved or removed entry must not hand its form to another one
+  const entryKeys = useStableKeys(conditions)
+
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 24 }} data-testid={ruleTestIds.panel('condition')}>
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Dropdown menu={{ items: menuItems }} placement="bottomLeft">
-            <Button type="primary" icon={<PlusOutlined />}>
-              Add Condition
+            <Button type="primary" icon={<PlusOutlined />} data-testid={ruleTestIds.add('condition')}>
+              {t('coreshop_rule_add_condition', { defaultValue: 'Add Condition' })}
             </Button>
           </Dropdown>
         </div>
 
         {conditions.length === 0 ? (
           <Empty
-            description="No conditions defined"
+            description={t('coreshop_rule_no_conditions', { defaultValue: 'No conditions defined' })}
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           />
         ) : (
-          <div>
+          <div data-testid={ruleTestIds.list('condition')}>
             {conditions.map((condition, index) => (
               <ConditionItem
-                key={index}
+                key={entryKeys[index]}
                 condition={condition}
                 index={index}
                 total={conditions.length}

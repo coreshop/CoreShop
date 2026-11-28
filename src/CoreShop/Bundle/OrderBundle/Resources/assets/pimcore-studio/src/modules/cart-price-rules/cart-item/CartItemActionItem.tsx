@@ -17,6 +17,7 @@ import { container } from '@pimcore/studio-ui-bundle'
 import type { RuleAction } from '@coreshop/rule/src/rules/types'
 import type { ActionRegistry } from '@coreshop/rule/src/rules/registry'
 import { coreshopOrderServiceIds } from '../service-ids'
+import { ruleItemAttributes, ruleTestIds } from '@coreshop/rule/src/rules/components/test-ids'
 
 interface CartItemActionItemProps {
   action: RuleAction
@@ -60,6 +61,7 @@ export const CartItemActionItem: React.FC<CartItemActionItemProps> = ({
         type="text"
         size="small"
         icon={<ArrowUpOutlined />}
+        data-testid={ruleTestIds.moveUp('action')}
         disabled={index === 0}
         onClick={() => onMove(index, index - 1)}
       />
@@ -67,6 +69,7 @@ export const CartItemActionItem: React.FC<CartItemActionItemProps> = ({
         type="text"
         size="small"
         icon={<ArrowDownOutlined />}
+        data-testid={ruleTestIds.moveDown('action')}
         disabled={index === total - 1}
         onClick={() => onMove(index, index + 1)}
       />
@@ -74,6 +77,7 @@ export const CartItemActionItem: React.FC<CartItemActionItemProps> = ({
         type="text"
         size="small"
         icon={<DeleteOutlined />}
+        data-testid={ruleTestIds.remove('action')}
         danger
         onClick={onDelete}
       />
@@ -86,6 +90,7 @@ export const CartItemActionItem: React.FC<CartItemActionItemProps> = ({
       title={title}
       extra={extra}
       style={{ marginBottom: 8 }}
+      {...ruleItemAttributes('action', action.type, index)}
     >
       {ActionComponent ? (
         <ActionComponent
@@ -93,7 +98,7 @@ export const CartItemActionItem: React.FC<CartItemActionItemProps> = ({
           onChange={handleDataChange}
         />
       ) : (
-        <div style={{ color: '#999', fontStyle: 'italic' }}>
+        <div style={{ color: '#999', fontStyle: 'italic' }} data-testid={ruleTestIds.unknown('action')}>
           Unknown action type: {action.type}
         </div>
       )}

@@ -3,7 +3,9 @@ import type { EntityListItem } from '../types'
 import { EntityApi } from '../api'
 import { EntityTabbedLayout } from './EntityTabbedLayout'
 import { EntityList, type GroupItem } from './EntityList'
-import type { DragAndDropInfo } from '@pimcore/studio-ui-bundle/components'
+import { useMessage, type DragAndDropInfo } from '@pimcore/studio-ui-bundle/components'
+import { useTranslation } from 'react-i18next'
+import { getErrorMessage, renderApiError } from '../../utils/error-handling'
 
 export interface GroupedEntityTabbedManagerProps<TDetail extends Record<string, any>> {
   api: EntityApi<TDetail>
@@ -22,6 +24,8 @@ export interface GroupedEntityTabbedManagerProps<TDetail extends Record<string, 
 }
 
 export function GroupedEntityTabbedManager<TDetail extends Record<string, any>>({ api, loadGroups, resolveGroupId, getTitle, buildSavePayload, onAdd, renderDetail, leftExtras, localizable, applyGroup, buildDragInfo, dragType, leafIcon }: Readonly<GroupedEntityTabbedManagerProps<TDetail>>): React.JSX.Element {
+  const messageApi = useMessage()
+  const { t } = useTranslation()
   const [groups, setGroups] = React.useState<GroupItem[]>([])
   const didInitialLoad = React.useRef(false)
   const computedBuildDragInfo = React.useMemo(() => {
@@ -68,13 +72,22 @@ export function GroupedEntityTabbedManager<TDetail extends Record<string, any>>(
           leafIcon={ leafIcon }
           buildDragInfo={ computedBuildDragInfo }
           dragType={ dragType }
-          onMove={ async (id, targetGroupId) => {
+          onMove={ (id, targetGroupId) => {
             if (!applyGroup) return
-            const detail = await api.get(id)
-            const updated = applyGroup(detail.data, targetGroupId)
-            const payload = buildSavePayload ? buildSavePayload(updated) : (updated as unknown as Record<string, any>)
-            await api.save(payload)
-            await loadList()
+            void (async () => {
+              try {
+                const detail = await api.get(id)
+                const updated = applyGroup(detail.data, targetGroupId)
+                const payload = buildSavePayload ? buildSavePayload(updated) : (updated as unknown as Record<string, any>)
+                await api.save(payload)
+              } catch (error) {
+                // e.g. {"success":false,"message":"addressFormat: ..."}: the entry stays where it was
+                void messageApi.error(renderApiError(getErrorMessage(error, t('entity.move.error', { defaultValue: 'The entry could not be moved' }))))
+              } finally {
+                // the list shows what is stored, whether the move worked or not
+                await loadList()
+              }
+            })()
           } }
           onAdd={ async (gid?: number) => {
             if (!onAdd) return

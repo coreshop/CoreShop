@@ -1,0 +1,125 @@
+services:
+    CoreShop\Behat\Element\Studio\MainNavigationElementInterface: '@CoreShop\Behat\Element\Studio\MainNavigationElement'
+    CoreShop\Behat\Element\Studio\MainNavigationElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Studio\CoreShopPanelElementInterface: '@CoreShop\Behat\Element\Studio\CoreShopPanelElement'
+    CoreShop\Behat\Element\Studio\CoreShopPanelElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Studio\EntityManagerElementInterface: '@CoreShop\Behat\Element\Studio\EntityManagerElement'
+    CoreShop\Behat\Element\Studio\EntityManagerElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $panel: '@CoreShop\Behat\Element\Studio\CoreShopPanelElementInterface'
+
+    CoreShop\Behat\Element\Studio\FormElementInterface: '@CoreShop\Behat\Element\Studio\FormElement'
+    CoreShop\Behat\Element\Studio\FormElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Studio\ExchangeRatesElementInterface: '@CoreShop\Behat\Element\Studio\ExchangeRatesElement'
+    CoreShop\Behat\Element\Studio\ExchangeRatesElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $panel: '@CoreShop\Behat\Element\Studio\CoreShopPanelElementInterface'
+            $form: '@CoreShop\Behat\Element\Studio\FormElementInterface'
+
+    CoreShop\Behat\Element\Studio\RuleEditorElementInterface: '@CoreShop\Behat\Element\Studio\RuleEditorElement'
+    CoreShop\Behat\Element\Studio\RuleEditorElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $entityManager: '@CoreShop\Behat\Element\Studio\EntityManagerElementInterface'
+            $form: '@CoreShop\Behat\Element\Studio\FormElementInterface'
+
+    CoreShop\Behat\Element\Studio\VoucherCodesElementInterface: '@CoreShop\Behat\Element\Studio\VoucherCodesElement'
+    CoreShop\Behat\Element\Studio\VoucherCodesElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $entityManager: '@CoreShop\Behat\Element\Studio\EntityManagerElementInterface'
+            $form: '@CoreShop\Behat\Element\Studio\FormElementInterface'
+
+    CoreShop\Behat\Element\Studio\ObjectEditorElementInterface: '@CoreShop\Behat\Element\Studio\ObjectEditorElement'
+    CoreShop\Behat\Element\Studio\ObjectEditorElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $form: '@CoreShop\Behat\Element\Studio\FormElementInterface'
+
+    CoreShop\Behat\Element\Studio\StoreValuesElementInterface: '@CoreShop\Behat\Element\Studio\StoreValuesElement'
+    CoreShop\Behat\Element\Studio\StoreValuesElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $objectEditor: '@CoreShop\Behat\Element\Studio\ObjectEditorElementInterface'
+            $form: '@CoreShop\Behat\Element\Studio\FormElementInterface'
+
+    CoreShop\Behat\Element\Studio\ObjectRulesElementInterface: '@CoreShop\Behat\Element\Studio\ObjectRulesElement'
+    CoreShop\Behat\Element\Studio\ObjectRulesElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $objectEditor: '@CoreShop\Behat\Element\Studio\ObjectEditorElementInterface'
+
+    CoreShop\Behat\Element\Studio\VariantGeneratorElementInterface: '@CoreShop\Behat\Element\Studio\VariantGeneratorElement'
+    CoreShop\Behat\Element\Studio\VariantGeneratorElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $objectEditor: '@CoreShop\Behat\Element\Studio\ObjectEditorElementInterface'
+
+    CoreShop\Behat\Element\Studio\ClassEditorElementInterface: '@CoreShop\Behat\Element\Studio\ClassEditorElement'
+    CoreShop\Behat\Element\Studio\ClassEditorElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $navigation: '@CoreShop\Behat\Element\Studio\MainNavigationElementInterface'
+
+    CoreShop\Behat\Element\Studio\SaleElementInterface: '@CoreShop\Behat\Element\Studio\SaleElement'
+    CoreShop\Behat\Element\Studio\SaleElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $panel: '@CoreShop\Behat\Element\Studio\CoreShopPanelElementInterface'
+
+    CoreShop\Behat\Element\Studio\OrderCreationElementInterface: '@CoreShop\Behat\Element\Studio\OrderCreationElement'
+    CoreShop\Behat\Element\Studio\OrderCreationElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $form: '@CoreShop\Behat\Element\Studio\FormElementInterface'
+
+    CoreShop\Behat\Element\Studio\CompanyAssignmentElementInterface: '@CoreShop\Behat\Element\Studio\CompanyAssignmentElement'
+    CoreShop\Behat\Element\Studio\CompanyAssignmentElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Studio\IndexColumnsElementInterface: '@CoreShop\Behat\Element\Studio\IndexColumnsElement'
+    CoreShop\Behat\Element\Studio\IndexColumnsElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $entityManager: '@CoreShop\Behat\Element\Studio\EntityManagerElementInterface'
+            $form: '@CoreShop\Behat\Element\Studio\FormElementInterface'
+
+    CoreShop\Behat\Element\Studio\ReportElementInterface: '@CoreShop\Behat\Element\Studio\ReportElement'
+    CoreShop\Behat\Element\Studio\ReportElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $form: '@CoreShop\Behat\Element\Studio\FormElementInterface'
+
+    CoreShop\Behat\Element\Studio\SettingsElementInterface: '@CoreShop\Behat\Element\Studio\SettingsElement'
+    CoreShop\Behat\Element\Studio\SettingsElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $navigation: '@CoreShop\Behat\Element\Studio\MainNavigationElementInterface'
+            $panel: '@CoreShop\Behat\Element\Studio\CoreShopPanelElementInterface'
+
+    CoreShop\Behat\Element\Studio\MessengerElementInterface: '@CoreShop\Behat\Element\Studio\MessengerElement'
+    CoreShop\Behat\Element\Studio\MessengerElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $panel: '@CoreShop\Behat\Element\Studio\CoreShopPanelElementInterface'
+            $form: '@CoreShop\Behat\Element\Studio\FormElementInterface'
+
+    CoreShop\Behat\Element\Studio\AboutDialogElementInterface: '@CoreShop\Behat\Element\Studio\AboutDialogElement'
+    CoreShop\Behat\Element\Studio\AboutDialogElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Studio\StudioApiElementInterface: '@CoreShop\Behat\Element\Studio\StudioApiElement'
+    CoreShop\Behat\Element\Studio\StudioApiElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Studio\StudioLayoutElementInterface: '@CoreShop\Behat\Element\Studio\StudioLayoutElement'
+    CoreShop\Behat\Element\Studio\StudioLayoutElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element

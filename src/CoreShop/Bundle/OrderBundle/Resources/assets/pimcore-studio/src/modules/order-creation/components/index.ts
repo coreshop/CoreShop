@@ -11,5 +11,5 @@
  */
 
 export { OrderCreationPanel } from './OrderCreationPanel'
-export { useOrderCreationNavItem } from './OrderCreationButton'
+export { useOrderCreationNavItem, useQuoteCreationNavItem, useCartCreationNavItem, buildSaleCreationWidget } from './OrderCreationButton'
 export { CustomerInfoCard } from './CustomerSelector'

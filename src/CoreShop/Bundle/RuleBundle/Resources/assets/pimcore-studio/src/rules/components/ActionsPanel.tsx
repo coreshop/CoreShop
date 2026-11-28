@@ -14,9 +14,12 @@ import React from 'react'
 import { Button, Dropdown, Space, Empty } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
+import { useTranslation } from 'react-i18next'
 import type { RuleAction } from '../types'
 import { ActionItem } from './ActionItem'
 import { formatTypeLabel } from './type-label'
+import { ruleTestIds } from './test-ids'
+import { useStableKeys } from '@coreshop/studio-form'
 
 interface ActionsPanelProps {
   actions: RuleAction[]
@@ -35,6 +38,8 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
   currentLocale,
   locales
 }) => {
+  const { t } = useTranslation()
+
   const handleAdd = (type: string) => {
     const newAction: RuleAction = {
       type,
@@ -73,31 +78,38 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
 
   const menuItems: MenuProps['items'] = availableTypes.map(type => ({
     key: type,
-    label: formatTypeLabel('Action', type),
+    label: (
+      <span data-testid={ruleTestIds.addType('action', type)} data-coreshop-type={type}>
+        {formatTypeLabel('Action', type)}
+      </span>
+    ),
     onClick: () => handleAdd(type)
   }))
 
+  // stable keys: a moved or removed entry must not hand its form to another one
+  const entryKeys = useStableKeys(actions)
+
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 24 }} data-testid={ruleTestIds.panel('action')}>
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Dropdown menu={{ items: menuItems }} placement="bottomLeft">
-            <Button type="primary" icon={<PlusOutlined />}>
-              Add Action
+            <Button type="primary" icon={<PlusOutlined />} data-testid={ruleTestIds.add('action')}>
+              {t('coreshop_rule_add_action', { defaultValue: 'Add Action' })}
             </Button>
           </Dropdown>
         </div>
 
         {actions.length === 0 ? (
           <Empty
-            description="No actions defined"
+            description={t('coreshop_rule_no_actions', { defaultValue: 'No actions defined' })}
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           />
         ) : (
-          <div>
+          <div data-testid={ruleTestIds.list('action')}>
             {actions.map((action, index) => (
               <ActionItem
-                key={index}
+                key={entryKeys[index]}
                 action={action}
                 index={index}
                 total={actions.length}

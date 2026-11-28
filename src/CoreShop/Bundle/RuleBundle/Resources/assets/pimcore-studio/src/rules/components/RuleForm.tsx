@@ -19,6 +19,7 @@ import type { Rule, RuleConfig } from '../types'
 import { ConditionsPanel } from './ConditionsPanel'
 import { ActionsPanel } from './ActionsPanel'
 import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { ruleTestIds } from './test-ids'
 
 export interface RuleFormTab {
   key: string
@@ -82,12 +83,12 @@ export const RuleForm: React.FC<RuleFormProps> = ({
   const baseTabs = [
     {
       key: 'settings',
-      label: t('coreshop_settings', { defaultValue: 'Settings' }),
+      label: <span data-testid={ruleTestIds.tab('settings')}>{t('coreshop_settings', { defaultValue: 'Settings' })}</span>,
       children: settingsComponent
     },
     {
       key: 'conditions',
-      label: t('coreshop_conditions', { defaultValue: 'Conditions' }),
+      label: <span data-testid={ruleTestIds.tab('conditions')}>{t('coreshop_conditions', { defaultValue: 'Conditions' })}</span>,
       children: (
         <ConditionsPanel
           conditions={rule.conditions || []}
@@ -101,7 +102,7 @@ export const RuleForm: React.FC<RuleFormProps> = ({
     },
     {
       key: 'actions',
-      label: t('coreshop_actions', { defaultValue: 'Actions' }),
+      label: <span data-testid={ruleTestIds.tab('actions')}>{t('coreshop_actions', { defaultValue: 'Actions' })}</span>,
       children: (
         <ActionsPanel
           actions={rule.actions || []}
@@ -117,7 +118,7 @@ export const RuleForm: React.FC<RuleFormProps> = ({
 
   const additionalTabItems = additionalTabs.map(tab => ({
     key: tab.key,
-    label: tab.label,
+    label: <span data-testid={ruleTestIds.tab(tab.key)}>{tab.label}</span>,
     children: tab.component,
     disabled: tab.disabled
   }))

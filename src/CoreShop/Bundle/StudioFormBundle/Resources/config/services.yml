@@ -7,6 +7,7 @@ services:
         arguments:
             - '@form.factory'
             - '@translator'
+            - '@?Pimcore\Security\User\TokenStorageUserResolver'
 
     # Block Prefix Registry (auto-populated by RegisterStudioFormTypesPass)
     CoreShop\Bundle\StudioFormBundle\Form\Schema\BlockPrefixFormTypeRegistry:

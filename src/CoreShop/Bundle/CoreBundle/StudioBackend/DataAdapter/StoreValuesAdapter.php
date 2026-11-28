@@ -20,12 +20,11 @@ namespace CoreShop\Bundle\CoreBundle\StudioBackend\DataAdapter;
 use CoreShop\Bundle\CoreBundle\CoreExtension\StoreValues;
 use CoreShop\Component\Core\Model\ProductStoreValuesInterface;
 use CoreShop\Component\Store\Repository\StoreRepositoryInterface;
-use JMS\Serializer\SerializationContext;
 use JMS\Serializer\ArrayTransformerInterface;
+use JMS\Serializer\SerializationContext;
 use Pimcore\Bundle\StudioBackendBundle\DataObject\Data\DataNormalizerInterface;
 use Pimcore\Bundle\StudioBackendBundle\DataObject\Data\Model\FieldContextData;
 use Pimcore\Bundle\StudioBackendBundle\DataObject\Data\SetterDataInterface;
-use Pimcore\Model\DataObject\ClassDefinition;
 use Pimcore\Model\DataObject\ClassDefinition\Data;
 use Pimcore\Model\DataObject\Concrete;
 use Pimcore\Model\UserInterface;
@@ -35,43 +34,7 @@ final readonly class StoreValuesAdapter implements SetterDataInterface, DataNorm
     public function __construct(
         private ArrayTransformerInterface $serializer,
         private StoreRepositoryInterface $storeRepository,
-        private int $decimalFactor,
     ) {
-    }
-
-    /**
-     * Convert integer price to display value (e.g., 38200 -> 382.00)
-     */
-    private function toDisplayPrice(int|float|null $integerPrice): float
-    {
-        if ($integerPrice === null) {
-            return 0.0;
-        }
-
-        return (float) $integerPrice / $this->decimalFactor;
-    }
-
-    /**
-     * Convert all prices in the values array from integer to display format.
-     * This ensures the frontend always works with display values.
-     */
-    private function convertPricesToDisplayValues(array $values): array
-    {
-        // Convert main price
-        if (isset($values['price'])) {
-            $values['price'] = $this->toDisplayPrice($values['price']);
-        }
-
-        // Convert unit definition prices
-        if (isset($values['productUnitDefinitionPrices']) && is_array($values['productUnitDefinitionPrices'])) {
-            foreach ($values['productUnitDefinitionPrices'] as $key => $priceData) {
-                if (isset($priceData['price'])) {
-                    $values['productUnitDefinitionPrices'][$key]['price'] = $this->toDisplayPrice($priceData['price']);
-                }
-            }
-        }
-
-        return $values;
     }
 
     public function normalize(
@@ -105,10 +68,10 @@ final readonly class StoreValuesAdapter implements SetterDataInterface, DataNorm
             $context = SerializationContext::create();
             $context->setSerializeNull(true);
             $context->setGroups(['Default', 'Detailed']);
+            // Prices stay in the smallest unit of the currency (38312 for 383.12), the store values
+            // widget converts them for display, and that is what the form expects back from Studio
+            // (MoneyType, option "minor_units").
             $values = $this->serializer->toArray($storeValuesEntity, $context);
-
-            // Convert integer prices to display values for frontend
-            $values = $this->convertPricesToDisplayValues($values);
 
             $store = $storeValuesEntity->getStore();
             $currency = $store->getCurrency();
@@ -191,9 +154,11 @@ final readonly class StoreValuesAdapter implements SetterDataInterface, DataNorm
                 $transformedStoreData['id'] = $values['id'];
             }
 
-            // Copy price
-            if (isset($values['price'])) {
-                $transformedStoreData['price'] = $values['price'];
+            // An emptied price is a price of 0: the store values of a product always have a
+            // price (ProductStoreValues::setPrice(int)), and a store without values is shown with
+            // a price of 0 as well. An inherited store has no values of its own.
+            if (true !== ($storeData['inherited'] ?? false)) {
+                $transformedStoreData['price'] = $values['price'] ?? 0;
             }
 
             // Copy taxRule if exists
@@ -206,8 +171,8 @@ final readonly class StoreValuesAdapter implements SetterDataInterface, DataNorm
             // Transform productUnitDefinitionPrices
             if (isset($values['productUnitDefinitionPrices']) && is_array($values['productUnitDefinitionPrices'])) {
                 $transformedStoreData['productUnitDefinitionPrices'] = array_map(
-                    fn(array $priceData) => $this->transformUnitDefinitionPrice($priceData),
-                    $values['productUnitDefinitionPrices']
+                    fn (array $priceData) => $this->transformUnitDefinitionPrice($priceData),
+                    $values['productUnitDefinitionPrices'],
                 );
             }
 

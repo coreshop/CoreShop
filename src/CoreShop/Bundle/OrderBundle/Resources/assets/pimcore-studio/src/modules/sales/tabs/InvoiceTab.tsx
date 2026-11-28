@@ -19,6 +19,7 @@ import { formatDateTime, formatCurrency, getCurrencyCode } from '@coreshop/pimco
 import type { ColumnType } from 'antd/es/table'
 import { StateChangeModal, InvoiceDetailModal, CreateInvoiceModal, CreateInvoiceButton } from '../components'
 import { useSaleContext } from '../context/SaleActionsContext'
+import { saleRowTestId, withColumnTestIds } from '../utils/testIds'
 
 interface StateInfo {
   label: string
@@ -103,6 +104,8 @@ export const InvoiceTab: React.FC = () => {
         return (
           <span
             className={`${styles.statusBadge} ${hasTransitions ? styles.statusBadgeClickable : ''}`}
+            data-testid="coreshop-sale-invoice-state"
+            data-coreshop-state={record.stateInfo.state}
             style={{ backgroundColor: record.stateInfo.color }}
             onClick={() => {
               if (hasTransitions) {
@@ -133,6 +136,7 @@ export const InvoiceTab: React.FC = () => {
           icon={<FolderOpenOutlined />}
           size="small"
           title={t('coreshop_open_order_invoice', { defaultValue: 'Open Invoice ({0})' }).replace('{0}', record.invoiceNumber)}
+          data-testid="coreshop-sale-invoice-open"
           onClick={() => setDetailInvoice(record)}
         />
       )
@@ -151,6 +155,7 @@ export const InvoiceTab: React.FC = () => {
               icon={<PlusOutlined />}
               size="small"
               title={t('coreshop_invoice_create_short', { defaultValue: 'Create Invoice' })}
+              data-testid="coreshop-sale-invoice-add"
               onClick={() => openAction('createInvoice')}
             />
           )
@@ -161,7 +166,8 @@ export const InvoiceTab: React.FC = () => {
         ) : (
           <Table
             dataSource={invoices}
-            columns={columns}
+            columns={withColumnTestIds(columns)}
+            onRow={saleRowTestId('invoice')}
             rowKey="id"
             pagination={false}
             className={styles.table}

@@ -30,6 +30,8 @@ interface NodeMeta {
   fieldtype: string
   iconName: string
   label: string
+  /** Key of the top level node (`fields`, `systemfields`, `localizedfields`, a brick, …) */
+  section: string
   data: Partial<IndexColumn> | null
 }
 
@@ -47,13 +49,21 @@ export const ClassDefinitionTree: React.FC<ClassDefinitionTreeProps> = ({
   const { t } = useTranslation()
   const { styles } = useTreeLayoutStyles()
 
-  const buildNode = (field: ClassDefinitionField, key: string): TreeDataItem | null => {
+  /**
+   * `section` is the key of the top level node the field belongs to and `objectType` its node
+   * type (`object`, `system`, `localizedfields`, `objectbricks`, `fieldcollections`,
+   * `classificationstore`): the object type of a column is that of its section, the fields
+   * themselves carry no node type.
+   */
+  const buildNode = (field: ClassDefinitionField, key: string, section: string = key, objectType?: string): TreeDataItem | null => {
     const nodeLabel = field.nodeLabel ?? field.name ?? key
     const fieldtype = field.fieldtype ?? field.nodeType ?? 'folder'
     const isLayout = fieldtype === 'layout' || fieldtype === 'panel' || !field.name
 
+    const sectionObjectType = objectType ?? field.nodeType ?? 'object'
+
     const children = Array.isArray(field.childs)
-      ? field.childs.map((child, index) => buildNode(child, `${key}-${index}`)).filter(Boolean) as TreeDataItem[]
+      ? field.childs.map((child, index) => buildNode(child, `${key}-${index}`, section, sectionObjectType)).filter(Boolean) as TreeDataItem[]
       : undefined
 
     const iconName = getIconForFieldType(fieldtype)
@@ -61,7 +71,7 @@ export const ClassDefinitionTree: React.FC<ClassDefinitionTreeProps> = ({
     const fieldData = isLayout ? null : {
       name: field.name ?? nodeLabel,
       objectKey: field.name ?? '',
-      objectType: field.nodeType ?? 'object',
+      objectType: sectionObjectType,
       dataType: field.fieldtype ?? 'input',
       getter: field.getter,
       interpreter: field.interpreter,
@@ -76,8 +86,8 @@ export const ClassDefinitionTree: React.FC<ClassDefinitionTreeProps> = ({
       className: isLayout ? undefined : 'ant-tree-node--has-drag-and-drop',
       isLeaf: children === undefined || children.length === 0,
       children,
-      actions: fieldData !== null ? [{ key: 'add', icon: 'new', translationKey: 'coreshop_indexes_field_add' }] : undefined,
-      meta: { fieldtype, iconName, label: nodeLabel, data: fieldData } satisfies NodeMeta
+      actions: fieldData !== null ? [{ key: 'add', menuKey: 'coreshop-index-class-field-add', icon: 'new', translationKey: 'coreshop_indexes_field_add' }] : undefined,
+      meta: { fieldtype, iconName, label: nodeLabel, section, data: fieldData } satisfies NodeMeta
     }
   }
 
@@ -116,7 +126,13 @@ export const ClassDefinitionTree: React.FC<ClassDefinitionTreeProps> = ({
           data: fieldData
         } as DragAndDropInfo }
       >
-        <span onDoubleClick={ () => { onAddField(fieldData) } }>
+        <span
+          onDoubleClick={ () => { onAddField(fieldData) } }
+          data-testid="coreshop-index-class-field"
+          data-coreshop-section={ meta.section }
+          data-coreshop-field={ fieldData.objectKey }
+          data-coreshop-field-type={ meta.fieldtype }
+        >
           {initialComponent}
         </span>
       </Draggable>
@@ -124,7 +140,7 @@ export const ClassDefinitionTree: React.FC<ClassDefinitionTreeProps> = ({
   }
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-testid="coreshop-index-class-definition" data-coreshop-loading={ loading ? 'true' : 'false' }>
       <div className={styles.header}>
         <Title level={5} className={styles.title}>
           {t('coreshop_indexes_class_definitions')}
