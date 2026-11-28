@@ -18,16 +18,18 @@ export const EntityFooterToolbar: React.FC<EntityFooterToolbarProps> = ({ dirty,
       {dirty
         ? (
           <Popconfirm
+            cancelButtonProps={ { 'data-testid': 'coreshop-entity-reload-cancel' } as any }
+            okButtonProps={ { 'data-testid': 'coreshop-entity-reload-confirm' } as any }
             title={ t('toolbar.reload.confirmation', { defaultValue: 'Discard changes and reload?' }) }
             onConfirm={ onReload }
           >
-            <IconButton icon={ { value: 'refresh' } }>
+            <IconButton data-testid='coreshop-entity-reload' icon={ { value: 'refresh' } }>
               {t('toolbar.reload', { defaultValue: 'Reload' })}
             </IconButton>
           </Popconfirm>
           )
         : (
-          <IconButton icon={ { value: 'refresh' } } onClick={ onReload }>
+          <IconButton data-testid='coreshop-entity-reload' icon={ { value: 'refresh' } } onClick={ onReload }>
             {t('toolbar.reload', { defaultValue: 'Reload' })}
           </IconButton>
           )}
@@ -35,6 +37,7 @@ export const EntityFooterToolbar: React.FC<EntityFooterToolbarProps> = ({ dirty,
       {leftExtras}
 
       <Button
+        data-testid='coreshop-entity-save'
         disabled={ !dirty || loading }
         loading={ loading }
         onClick={ onSave }

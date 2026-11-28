@@ -40,6 +40,9 @@ export const InfoTab: React.FC = () => {
   // Get states history from sale
   const statesHistory: StateHistoryItem[] = (sale as any).statesHistory || []
   const availableTransitions = (sale as any).availableOrderTransitions || []
+  // Quotes have a number of their own, orders and quotes share this block.
+  const isQuote = (sale as any).saleState === 'quote'
+  const saleNumber: string | undefined = isQuote ? (sale as any).quoteNumber : (sale as any).orderNumber
 
   // Open Pimcore DataObject
   const handleOpenObject = () => {
@@ -73,6 +76,7 @@ export const InfoTab: React.FC = () => {
       }),
       okText: t('yes', { defaultValue: 'Yes' }),
       cancelText: t('no', { defaultValue: 'No' }),
+      okButtonProps: { 'data-testid': 'coreshop-sale-transition-confirm' } as any,
       onOk: async () => {
         setLoadingTransition(transitionName)
 
@@ -116,10 +120,19 @@ export const InfoTab: React.FC = () => {
 
   return (
     <Card
-      title={t('coreshop_order_with_number', {
-        defaultValue: 'Order: {{number}}',
-        number: (sale as any).orderNumber || sale.id
-      })}
+      title={
+        <span data-testid="coreshop-sale-title" data-coreshop-number={saleNumber || ''}>
+          {isQuote
+            ? t('coreshop_quote_with_number', {
+              defaultValue: 'Quote: {{number}}',
+              number: saleNumber || sale.id
+            })
+            : t('coreshop_order_with_number', {
+              defaultValue: 'Order: {{number}}',
+              number: saleNumber || sale.id
+            })}
+        </span>
+      }
       className={styles.card}
       extra={
         <Space size={6}>
@@ -133,6 +146,8 @@ export const InfoTab: React.FC = () => {
               <Button
                 key={`${transitionName}-${index}`}
                 size="small"
+                data-testid="coreshop-sale-transition"
+                data-coreshop-transition={transitionName}
                 className={isCancel ? styles.cancelButton : styles.transitionButton}
                 loading={loadingTransition === transitionName}
                 disabled={loadingTransition !== null && loadingTransition !== transitionName}
@@ -155,6 +170,7 @@ export const InfoTab: React.FC = () => {
             icon={<FolderOpenOutlined />}
             onClick={handleOpenObject}
             size="small"
+            data-testid="coreshop-sale-open-object"
             title={t('coreshop_open_data_object', { defaultValue: 'Open DataObject' })}
           />
         </Space>
@@ -172,7 +188,7 @@ export const InfoTab: React.FC = () => {
               : String(item.date)
 
             return (
-              <div key={`${item.title}-${index}`} className={styles.timelineItem}>
+              <div key={`${item.title}-${index}`} className={styles.timelineItem} data-testid="coreshop-sale-history-item">
                 <div className={styles.timelineDot} />
                 {index < statesHistory.length - 1 && <div className={styles.timelineLine} />}
                 <div className={styles.timelineContent}>

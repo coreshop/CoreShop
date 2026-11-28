@@ -1,9 +1,9 @@
 imports:
     - { resource: services/contexts.yml }
     - { resource: services/pages.yml }
-    - { resource: services/pages_pimcore.yml }
+    - { resource: services/pages_studio.yml }
     - { resource: services/elements.yml }
-    - { resource: services/elements_pimcore.yml }
+    - { resource: services/elements_studio.yml }
 
 payum:
     gateways:
@@ -47,6 +47,19 @@ services:
         arguments: [ CoreShop\Behat\Service\Payum\Concurrency\ConcurrencyGatewayFactory ]
         tags:
             - { name: payum.gateway_factory_builder, factory: concurrency }
+
+    CoreShop\Behat\Service\Studio\SynchronousIndexingSubscriber:
+        arguments:
+            - '@Pimcore\Bundle\GenericDataIndexBundle\Service\SearchIndex\IndexQueue\SynchronousProcessingServiceInterface'
+            - '%pimcore_studio_ui.url_path%'
+        tags:
+            - { name: kernel.event_subscriber }
+
+    CoreShop\Behat\Service\Studio\NullPublishService:
+        decorates: Pimcore\Bundle\StudioBackendBundle\Mercure\Service\PublishServiceInterface
+        decoration_on_invalid: ignore
+        arguments:
+            - '@.inner'
 
     CoreShop\Behat\Service\SampleCountryContext:
         autoconfigure: true

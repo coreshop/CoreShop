@@ -38,6 +38,9 @@ class ProductUnitDefinitionsController extends ResourceController
         $product = $coreshopProductStackRepository->find($this->getParameterFromRequest($request, 'productId'));
 
         if ($product instanceof ProductInterface) {
+            // The unit definitions are data of the product: Pimcore's permission to view it
+            $this->checkElementPermission($product, 'view');
+
             $definitions = $this->getUnitDefinitionsForProduct($product, 'all');
         }
 
@@ -56,6 +59,8 @@ class ProductUnitDefinitionsController extends ResourceController
         }
 
         if ($product instanceof ProductInterface) {
+            $this->checkElementPermission($product, 'view');
+
             $definitions = $this->getUnitDefinitionsForProduct($product, 'additional');
         }
 

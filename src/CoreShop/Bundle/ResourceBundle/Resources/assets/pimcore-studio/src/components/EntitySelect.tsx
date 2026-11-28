@@ -1,7 +1,51 @@
 import React from 'react'
 import { Select } from 'antd'
 import type { SelectProps } from 'antd'
-import type { SelectOption } from '../utils/createOptionsLoader'
+import { subscribeToLoader, type SelectOption } from '../utils/createOptionsLoader'
+import { subscribeEntityChanges } from '../utils/entityChanges'
+
+/**
+ * Loads the options on mount and again whenever the cache of their loader is invalidated (an
+ * entry of the resource has been created, saved or deleted), so an open select offers new
+ * entries without being opened again.
+ */
+const useLoadedOptions = (
+  loadOptions: () => Promise<SelectOption[]>,
+  getCachedOptions: (() => SelectOption[] | null) | undefined,
+  setOptions: (options: SelectOption[]) => void,
+  setLoading: (loading: boolean) => void
+): void => {
+  React.useEffect(() => {
+    let active = true
+
+    const refresh = async (): Promise<void> => {
+      if (!getCachedOptions?.()) setLoading(true)
+      try {
+        const opts = await loadOptions()
+        if (active) setOptions(opts)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    void refresh()
+    const unsubscribe = subscribeToLoader(loadOptions, () => { void refresh() }) ??
+      // a load function that is no loader of createOptionsLoader (e.g. a wrapper around one):
+      // load again when an entry of any resource has changed and the cache is gone
+      (getCachedOptions
+        ? subscribeEntityChanges('*', () => {
+          setTimeout(() => {
+            if (active && getCachedOptions() === null) void refresh()
+          }, 0)
+        })
+        : () => {})
+
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [loadOptions])
+}
 
 export interface EntitySelectProps extends Omit<SelectProps, 'options' | 'loading'> {
   loadOptions: () => Promise<SelectOption[]>
@@ -17,17 +61,7 @@ export const EntitySelect: React.FC<EntitySelectProps> = ({
   const [options, setOptions] = React.useState<SelectOption[]>(cached || [])
   const [loading, setLoading] = React.useState(!cached)
 
-  React.useEffect(() => {
-    (async () => {
-      if (!getCachedOptions?.()) setLoading(true)
-      try {
-        const opts = await loadOptions()
-        setOptions(opts)
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [])
+  useLoadedOptions(loadOptions, getCachedOptions, setOptions, setLoading)
 
   return (
     <Select
@@ -54,17 +88,7 @@ export const EntityMultiSelect: React.FC<EntityMultiSelectProps> = ({
   const [options, setOptions] = React.useState<SelectOption[]>(cached || [])
   const [loading, setLoading] = React.useState(!cached)
 
-  React.useEffect(() => {
-    (async () => {
-      if (!getCachedOptions?.()) setLoading(true)
-      try {
-        const opts = await loadOptions()
-        setOptions(opts)
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [])
+  useLoadedOptions(loadOptions, getCachedOptions, setOptions, setLoading)
 
   return (
     <Select

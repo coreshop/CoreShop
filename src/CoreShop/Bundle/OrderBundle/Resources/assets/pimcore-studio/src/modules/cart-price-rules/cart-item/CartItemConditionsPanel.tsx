@@ -17,6 +17,8 @@ import type { MenuProps } from 'antd'
 import { useTranslation } from 'react-i18next'
 import type { RuleCondition } from '@coreshop/rule/src/rules/types'
 import { CartItemConditionItem } from './CartItemConditionItem'
+import { ruleTestIds } from '@coreshop/rule/src/rules/components/test-ids'
+import { useStableKeys } from '@coreshop/studio-form'
 
 interface CartItemConditionsPanelProps {
   conditions: RuleCondition[]
@@ -67,16 +69,23 @@ export const CartItemConditionsPanel: React.FC<CartItemConditionsPanelProps> = (
 
   const menuItems: MenuProps['items'] = availableTypes.map(type => ({
     key: type,
-    label: type,
+    label: (
+      <span data-testid={ruleTestIds.addType('condition', type)} data-coreshop-type={type}>
+        {type}
+      </span>
+    ),
     onClick: () => handleAdd(type)
   }))
 
+  // stable keys: a moved or removed entry must not hand its form to another one
+  const entryKeys = useStableKeys(conditions)
+
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 24 }} data-testid={ruleTestIds.panel('condition')}>
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Dropdown menu={{ items: menuItems }} placement="bottomLeft">
-            <Button type="primary" icon={<PlusOutlined />}>
+            <Button type="primary" icon={<PlusOutlined />} data-testid={ruleTestIds.add('condition')}>
               {t('coreshop_cart_item_add_condition', { defaultValue: 'Add Condition' })}
             </Button>
           </Dropdown>
@@ -88,10 +97,10 @@ export const CartItemConditionsPanel: React.FC<CartItemConditionsPanelProps> = (
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           />
         ) : (
-          <div>
+          <div data-testid={ruleTestIds.list('condition')}>
             {conditions.map((condition, index) => (
               <CartItemConditionItem
-                key={index}
+                key={entryKeys[index]}
                 condition={condition}
                 index={index}
                 total={conditions.length}

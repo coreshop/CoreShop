@@ -18,6 +18,21 @@ toolbar.reload: 'Reload'
 toolbar.reload.confirmation: 'Discard changes and reload?'
 toolbar.save-and-publish: 'Save & Publish'
 
+# Entity list (tree of the entity managers)
+entity.list.all: 'All'
+entity.inactive: 'Inactive'
+entity.group.unknown: 'Unknown'
+
+# Entity tabs (detail view of the entity managers)
+entity.tab.close.confirmation: 'Discard changes and close?'
+entity.list.load.error: 'Failed to load list'
+entity.load.error: 'Failed to load'
+entity.save.success: 'Saved successfully'
+entity.save.error: 'Failed to save'
+entity.delete.success: 'Deleted successfully'
+entity.delete.error: 'Failed to delete'
+entity.move.error: 'The entry could not be moved'
+
 # ManyToManyRelation column headers
 relations.id: 'ID'
 relations.reference: 'Reference'

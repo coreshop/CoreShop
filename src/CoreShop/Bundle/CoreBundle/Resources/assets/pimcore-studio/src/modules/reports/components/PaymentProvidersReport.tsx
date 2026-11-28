@@ -38,7 +38,8 @@ export const PaymentProvidersReport: React.FC = () => {
 
     const config = {
       data: items,
-      angleField: 'count',
+      // The backend delivers the share of the orders in percent
+      angleField: 'data',
       colorField: 'provider',
       radius: 0.8,
       innerRadius: 0.5,
@@ -61,7 +62,7 @@ export const PaymentProvidersReport: React.FC = () => {
     )
   }
 
-  // Table columns (fallback)
+  // Table below the chart: the exact numbers
   const columns = [
     {
       title: t('coreshop_payment_provider', { defaultValue: 'Payment Provider' }),
@@ -75,10 +76,11 @@ export const PaymentProvidersReport: React.FC = () => {
       align: 'right' as const
     },
     {
-      title: t('coreshop_sales', { defaultValue: 'Sales' }),
-      dataIndex: 'salesFormatted',
-      key: 'salesFormatted',
-      align: 'right' as const
+      title: t('coreshop_report_share', { defaultValue: 'Share' }),
+      dataIndex: 'data',
+      key: 'data',
+      align: 'right' as const,
+      render: (value: number) => `${Number(value).toFixed(2)} %`
     }
   ]
 

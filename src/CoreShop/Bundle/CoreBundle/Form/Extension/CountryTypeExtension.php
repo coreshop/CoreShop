@@ -26,7 +26,9 @@ final class CountryTypeExtension extends AbstractTypeExtension
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('currency', CurrencyChoiceType::class);
+        $builder->add('currency', CurrencyChoiceType::class, [
+            'label' => 'coreshop_country_currency',
+        ]);
     }
 
     public static function getExtendedTypes(): iterable

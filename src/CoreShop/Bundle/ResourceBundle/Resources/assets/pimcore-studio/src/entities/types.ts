@@ -17,6 +17,7 @@ export interface EntityApiConfig {
   resourcePath: string // e.g. '/coreshop/zones'
   routes?: {
     list: string
+    listOptions?: string
     get: string
     add: string
     save: string

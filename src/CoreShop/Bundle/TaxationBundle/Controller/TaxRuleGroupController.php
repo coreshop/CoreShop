@@ -27,6 +27,8 @@ class TaxRuleGroupController extends ResourceController
 {
     public function listRulesAction(Request $request, TaxRuleRepositoryInterface $taxRuleRepository): Response
     {
+        $this->isGrantedOr403();
+
         /**
          * @var TaxRuleGroupInterface $ruleGroup
          */

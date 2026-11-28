@@ -17,13 +17,30 @@ declare(strict_types=1);
 
 namespace CoreShop\Bundle\MoneyBundle\DependencyInjection;
 
+use CoreShop\Bundle\MoneyBundle\Form\Type\MoneyType;
 use CoreShop\Bundle\PimcoreBundle\DependencyInjection\Extension\AbstractPimcoreExtension;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
-final class CoreShopMoneyExtension extends AbstractPimcoreExtension
+final class CoreShopMoneyExtension extends AbstractPimcoreExtension implements PrependExtensionInterface
 {
+    public function prepend(ContainerBuilder $container): void
+    {
+        $bundles = $container->getParameter('kernel.bundles');
+
+        if (array_key_exists('PimcoreStudioBackendBundle', $bundles)) {
+            $container->prependExtensionConfig('pimcore_studio_backend', [
+                'data_object_data_adapter_mapping' => [
+                    'CoreShop\\Bundle\\MoneyBundle\\StudioBackend\\DataAdapter\\MoneyAdapter' => [
+                        'coreShopMoney',
+                    ],
+                ],
+            ]);
+        }
+    }
+
     public function load(array $configs, ContainerBuilder $container): void
     {
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
@@ -48,5 +65,10 @@ final class CoreShopMoneyExtension extends AbstractPimcoreExtension
         }
 
         $loader->load('services.yml');
+
+        if (array_key_exists('PimcoreStudioBackendBundle', $bundles)) {
+            // Requests to the Studio API submit money in the smallest unit, see MoneyType.
+            $container->getDefinition(MoneyType::class)->setArgument(2, '%pimcore_studio_backend.url_prefix%');
+        }
     }
 }

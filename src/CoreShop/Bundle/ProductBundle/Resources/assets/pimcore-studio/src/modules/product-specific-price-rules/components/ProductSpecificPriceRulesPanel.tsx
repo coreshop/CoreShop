@@ -22,8 +22,10 @@ import {
   registerSchemaComponentsFromMaps
 } from '@coreshop/rule/src/rules/registry'
 import { useTranslation } from 'react-i18next'
+import { useStableKeys } from '@coreshop/studio-form'
 import type { ProductSpecificPriceRule, ProductSpecificPriceRulesData } from '../types'
 import { coreshopProductServiceIds } from '../../product-price-rules/service-ids'
+import { deepMergeDraft } from '@coreshop/resource/src/entities/components/EntityTabbedLayout'
 import { SettingsForm } from './SettingsForm'
 
 interface Props {
@@ -39,7 +41,12 @@ interface Props {
  */
 const generateTabLabel = (rule: ProductSpecificPriceRule, t: (key: string, opts?: any) => string): React.ReactNode => {
   return (
-    <Space size={4}>
+    <Space
+      size={4}
+      data-testid="coreshop-object-rule-tab"
+      data-coreshop-name={rule.name}
+      data-coreshop-active={rule.active ? 'true' : 'false'}
+    >
       <TagOutlined style={{ color: '#ff6600' }} />
       <span>{rule.name || t('coreshop_new_rule', { defaultValue: 'New Rule' })}</span>
       {rule.priority !== undefined && rule.priority > 0 && (
@@ -69,6 +76,9 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
   locales = ['en', 'de']
 }) => {
   const { t } = useTranslation()
+  // The tabs are addressed by position, their content by a stable key: after a rule has been
+  // removed, the next rule must not take over the forms of the removed one.
+  const ruleKeys = useStableKeys(value.rules)
   const [activeRuleKey, setActiveRuleKey] = React.useState<string | undefined>(
     value.rules.length > 0 ? '0' : undefined
   )
@@ -143,6 +153,7 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
         defaultValue: `Are you sure you want to delete "${value.rules[index]?.name}"?`,
         name: value.rules[index]?.name
       }),
+      okButtonProps: { 'data-testid': 'coreshop-object-rule-delete-confirm' } as any,
       onOk: () => {
         const newRules = value.rules.filter((_, i) => i !== index)
         onChange({ ...value, rules: newRules })
@@ -163,6 +174,7 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
     label: generateTabLabel(rule, t),
     closable: !disabled,
     children: (
+      <div key={ruleKeys[index]} data-testid="coreshop-object-rule" data-coreshop-name={rule.name} data-coreshop-index={index}>
       <RuleForm
         rule={rule}
         config={config}
@@ -173,7 +185,8 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
         settingsComponent={
           <SettingsForm
             rule={rule}
-            onChange={(updatedRule) => handleRuleChange(index, updatedRule)}
+            // The settings form reports the values that changed, not the whole rule.
+            onChange={(draft) => handleRuleChange(index, deepMergeDraft(rule, draft))}
             currentLocale={currentLocale}
             locales={locales}
           />
@@ -181,6 +194,7 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
         onChange={(updatedRule) => handleRuleChange(index, updatedRule as ProductSpecificPriceRule)}
         hideToolbar
       />
+      </div>
     )
   }))
 
@@ -192,7 +206,7 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
   }
 
   return (
-    <div style={{ minHeight: 400 }}>
+    <div style={{ minHeight: 400 }} data-testid="coreshop-specific-price-rules">
       {/* Header with title and add button */}
       <div style={{
         display: 'flex',
@@ -209,6 +223,7 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
             type="primary"
             size="small"
             icon={<PlusOutlined />}
+            data-testid="coreshop-object-rule-add"
             onClick={() => setAddModalVisible(true)}
           />
         )}
@@ -241,6 +256,7 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
+                data-testid="coreshop-object-rule-add"
                 onClick={() => setAddModalVisible(true)}
               >
                 {t('coreshop_add_price_rule', { defaultValue: 'Add Price Rule' })}
@@ -259,12 +275,14 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
           setAddModalVisible(false)
           setNewRuleName('')
         }}
-        okButtonProps={{ disabled: !newRuleName.trim() }}
+        okButtonProps={{ disabled: !newRuleName.trim(), 'data-testid': 'coreshop-object-rule-add-confirm' } as any}
+        cancelButtonProps={{ 'data-testid': 'coreshop-object-rule-add-cancel' } as any}
       >
-        <Form layout="vertical">
+        <Form layout="vertical" data-testid="coreshop-object-rule-add-form">
           <Form.Item
             label={t('coreshop_name', { defaultValue: 'Name' })}
             required
+            data-testid="coreshop-field-name"
           >
             <Input
               value={newRuleName}

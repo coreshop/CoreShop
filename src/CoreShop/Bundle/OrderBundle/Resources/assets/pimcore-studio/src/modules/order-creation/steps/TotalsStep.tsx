@@ -144,12 +144,21 @@ const TotalsStepComponent: React.FC<OrderCreationStepProps> = ({ state }) => {
             ? t(labelConfig.key, { defaultValue: labelConfig.defaultValue })
             : item.key
           return (
-            <div key={item.key} className={`${styles.summaryRow} ${isTotal ? styles.summaryRowTotal : ''}`}>
+            <div
+              key={item.key}
+              className={`${styles.summaryRow} ${isTotal ? styles.summaryRowTotal : ''}`}
+              data-testid="coreshop-sale-summary"
+              data-coreshop-key={item.key}
+            >
               <span className={styles.summaryLabel} style={isTotal ? { fontWeight: 600, color: token.colorText } : undefined}>
                 {label}
               </span>
               <div className={styles.summaryValues}>
-                <span className={styles.summaryValue} style={isTotal ? { fontWeight: 700, fontSize: 15 } : undefined}>
+                <span
+                  className={styles.summaryValue}
+                  style={isTotal ? { fontWeight: 700, fontSize: 15 } : undefined}
+                  data-testid="coreshop-sale-summary-value"
+                >
                   {formatCurrency(item.value, currencyCode)}
                 </span>
                 {showConverted && (

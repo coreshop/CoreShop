@@ -6,6 +6,7 @@
  */
 
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { InputNumber, Select, Space } from 'antd'
 import {
   DynamicTypeObjectDataAbstract,
@@ -37,6 +38,7 @@ const MoneyCurrencyInner: React.FC<MoneyCurrencyInnerProps> = ({
   maxValue,
   decimalPrecision = 2
 }) => {
+  const { t } = useTranslation()
   const [options, setOptions] = React.useState<Option[]>([])
   const [loading, setLoading] = React.useState(true)
 
@@ -50,6 +52,10 @@ const MoneyCurrencyInner: React.FC<MoneyCurrencyInnerProps> = ({
       }
     })()
   }, [])
+
+  // The field definition defaults to a minimum and a maximum of 0, which means "no limit":
+  // taken literally the input would turn every amount into 0 when it loses the focus.
+  const max = maxValue != null && maxValue > (minValue ?? 0) ? maxValue : undefined
 
   const handleValueChange = (newValue: number | null) => {
     onChange?.({
@@ -66,28 +72,32 @@ const MoneyCurrencyInner: React.FC<MoneyCurrencyInnerProps> = ({
   }
 
   return (
-    <Space.Compact style={style}>
-      <InputNumber
-        value={value?.value}
-        onChange={handleValueChange}
-        disabled={disabled}
-        min={minValue ?? undefined}
-        max={maxValue ?? undefined}
-        precision={decimalPrecision}
-        style={{ flex: 1, minWidth: 120 }}
-      />
-      <Select
-        value={value?.currency}
-        onChange={handleCurrencyChange}
-        options={options}
-        loading={loading}
-        disabled={disabled}
-        showSearch
-        optionFilterProp="label"
-        allowClear
-        style={{ minWidth: 100 }}
-        placeholder="Currency"
-      />
+    <Space.Compact style={style} data-testid="coreshop-money-currency">
+      <div data-testid="coreshop-field-value" style={{ flex: 1, minWidth: 120 }}>
+        <InputNumber
+          value={value?.value}
+          onChange={handleValueChange}
+          disabled={disabled}
+          min={minValue ?? undefined}
+          max={max}
+          precision={decimalPrecision}
+          style={{ width: '100%' }}
+        />
+      </div>
+      <div data-testid="coreshop-field-currency" style={{ minWidth: 100 }}>
+        <Select
+          value={value?.currency}
+          onChange={handleCurrencyChange}
+          options={options}
+          loading={loading}
+          disabled={disabled}
+          showSearch
+          optionFilterProp="label"
+          allowClear
+          style={{ width: '100%' }}
+          placeholder={ t('coreshop_currency', { defaultValue: 'Currency' }) }
+        />
+      </div>
     </Space.Compact>
   )
 }

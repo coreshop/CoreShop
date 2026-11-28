@@ -15,6 +15,12 @@ import { Table, Button, Space, InputNumber, Select, Switch } from 'antd'
 import { PlusOutlined, DeleteOutlined, ArrowUpOutlined, ArrowDownOutlined, CopyOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import type { QuantityRange, PricingBehaviour } from '../types'
+// Amounts of a range are in the smallest unit of the currency (8050 for 80.50), like everywhere
+// in CoreShop; the money input converts them for display.
+import { MoneyInput } from '@coreshop/currency/src/components/MoneyInput'
+import { useCurrencyOptions } from '@coreshop/currency/src/components/CurrencySelect'
+import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
+import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
 
 interface RangesPanelProps {
   ranges: QuantityRange[]
@@ -36,42 +42,6 @@ const isAmountBased = (behaviour: PricingBehaviour | undefined): boolean =>
 
 const isPercentBased = (behaviour: PricingBehaviour | undefined): boolean =>
   PERCENT_BASED_BEHAVIOURS.includes(behaviour ?? 'fixed')
-
-/**
- * Module-level cache for currency options
- * Avoids multiple API calls when multiple selects are rendered
- */
-let cachedCurrencyOptions: Array<{ value: number, label: string }> | null = null
-let currencyLoadPromise: Promise<Array<{ value: number, label: string }>> | null = null
-
-const loadCurrencyOptions = async (): Promise<Array<{ value: number, label: string }>> => {
-  if (cachedCurrencyOptions) return cachedCurrencyOptions
-  if (currencyLoadPromise) return currencyLoadPromise
-
-  currencyLoadPromise = (async () => {
-    try {
-      const response = await fetch('/pimcore-studio/api/coreshop/currencies/list', {
-        credentials: 'same-origin'
-      })
-      if (!response.ok) throw new Error('Failed to load currencies')
-      const data = await response.json()
-      // API returns array directly (EntityListResponse extends Array<T>)
-      const items = Array.isArray(data) ? data : []
-      cachedCurrencyOptions = items.map((c: { id: number, name?: string, isoCode?: string }) => ({
-        value: c.id,
-        label: c.name ?? c.isoCode ?? `#${c.id}`
-      }))
-      return cachedCurrencyOptions
-    } catch (err) {
-      console.error('Failed to load currencies:', err)
-      return []
-    } finally {
-      currencyLoadPromise = null
-    }
-  })()
-  return currencyLoadPromise
-}
-
 
 /**
  * Default pricing behaviour types
@@ -96,25 +66,11 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
   objectId
 }) => {
   const { t } = useTranslation()
+  const { decimalFactor } = useCurrencyConfig()
   const [clipboard, setClipboard] = React.useState<QuantityRange[] | null>(null)
-  const [currencyOptions, setCurrencyOptions] = React.useState<Array<{ value: number, label: string }>>(cachedCurrencyOptions || [])
-  const [currencyLoading, setCurrencyLoading] = React.useState(!cachedCurrencyOptions)
+  // shared, module-level cache of the CurrencyBundle (follows created/deleted currencies)
+  const [currencyOptions, currencyLoading] = useCurrencyOptions()
   const [unitOptions, setUnitOptions] = React.useState<Array<{ value: number, label: string }>>([])
-
-  // Load currency options on mount
-  React.useEffect(() => {
-    (async () => {
-      if (!cachedCurrencyOptions) {
-        setCurrencyLoading(true)
-      }
-      try {
-        const opts = await loadCurrencyOptions()
-        setCurrencyOptions(opts)
-      } finally {
-        setCurrencyLoading(false)
-      }
-    })()
-  }, [])
 
   // Load unit definitions via API when objectId is available
   React.useEffect(() => {
@@ -249,18 +205,20 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
       key: 'rangeStartingFrom',
       width: 120,
       render: (value: number, _record: QuantityRange, index: number) => (
-        disabled ? (
-          <span>{value} {t('coreshop_product_quantity_price_rules_units', { defaultValue: 'Units' })}</span>
-        ) : (
-          <InputNumber
-            value={value}
-            min={0}
-            precision={0}
-            size="small"
-            style={{ width: 80 }}
-            onChange={(val) => handleUpdate(index, 'rangeStartingFrom', val ?? 0)}
-          />
-        )
+        <div data-testid="coreshop-field-rangeStartingFrom">
+          {disabled ? (
+              <span>{value} {t('coreshop_product_quantity_price_rules_units', { defaultValue: 'Units' })}</span>
+            ) : (
+              <InputNumber
+                value={value}
+                min={0}
+                precision={0}
+                size="small"
+                style={{ width: 80 }}
+                onChange={(val) => handleUpdate(index, 'rangeStartingFrom', val ?? 0)}
+              />
+          )}
+        </div>
       )
     },
     {
@@ -269,17 +227,19 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
       key: 'pricingBehaviour',
       width: 180,
       render: (value: PricingBehaviour, _record: QuantityRange, index: number) => (
-        disabled ? (
-          <span>{pricingOptions.find(o => o.value === value)?.label || value}</span>
-        ) : (
-          <Select
-            value={value}
-            options={pricingOptions}
-            size="small"
-            style={{ width: '100%' }}
-            onChange={(val) => handleUpdate(index, 'pricingBehaviour', val)}
-          />
-        )
+        <div data-testid="coreshop-field-pricingBehaviour">
+          {disabled ? (
+              <span>{pricingOptions.find(o => o.value === value)?.label || value}</span>
+            ) : (
+              <Select
+                value={value}
+                options={pricingOptions}
+                size="small"
+                style={{ width: '100%' }}
+                onChange={(val) => handleUpdate(index, 'pricingBehaviour', val)}
+              />
+          )}
+        </div>
       )
     },
     // Unit column - only shown if product has unit definitions (via broker event)
@@ -289,18 +249,20 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
       key: 'unitDefinition',
       width: 140,
       render: (value: number | null | undefined, _record: QuantityRange, index: number) => (
-        disabled ? (
-          <span>{value ? (unitOptions.find(o => o.value === value)?.label ?? `#${value}`) : '--'}</span>
-        ) : (
-          <Select
-            value={value}
-            options={unitOptions}
-            size="small"
-            style={{ width: '100%' }}
-            onChange={(val) => handleUpdate(index, 'unitDefinition', val ?? null)}
-            placeholder={t('coreshop_select', { defaultValue: 'Select' })}
-          />
-        )
+        <div data-testid="coreshop-field-unitDefinition">
+          {disabled ? (
+              <span>{value ? (unitOptions.find(o => o.value === value)?.label ?? `#${value}`) : '--'}</span>
+            ) : (
+              <Select
+                value={value}
+                options={unitOptions}
+                size="small"
+                style={{ width: '100%' }}
+                onChange={(val) => handleUpdate(index, 'unitDefinition', val ?? null)}
+                placeholder={t('coreshop_select', { defaultValue: 'Select' })}
+              />
+          )}
+        </div>
       )
     }] : []),
     {
@@ -309,15 +271,17 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
       key: 'highlighted',
       width: 80,
       render: (value: boolean, _record: QuantityRange, index: number) => (
-        disabled ? (
-          <span>{value ? t('yes', { defaultValue: 'Yes' }) : t('no', { defaultValue: 'No' })}</span>
-        ) : (
-          <Switch
-            checked={value}
-            size="small"
-            onChange={(checked) => handleUpdate(index, 'highlighted', checked)}
-          />
-        )
+        <div data-testid="coreshop-field-highlighted">
+          {disabled ? (
+              <span>{value ? t('yes', { defaultValue: 'Yes' }) : t('no', { defaultValue: 'No' })}</span>
+            ) : (
+              <Switch
+                checked={value}
+                size="small"
+                onChange={(checked) => handleUpdate(index, 'highlighted', checked)}
+              />
+          )}
+        </div>
       )
     },
     {
@@ -327,19 +291,22 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
       width: 100,
       render: (value: number | undefined, record: QuantityRange, index: number) => {
         const isEditable = isAmountBased(record.pricingBehaviour)
-        return disabled || !isEditable ? (
-          <span style={{ color: !isEditable ? '#999' : undefined, fontStyle: !isEditable ? 'italic' : undefined }}>
-            {(value ?? 0).toFixed(2)}
-          </span>
-        ) : (
-          <InputNumber
-            value={value ?? 0}
-            min={0}
-            precision={2}
-            size="small"
-            style={{ width: 80 }}
-            onChange={(val) => handleUpdate(index, 'amount', val ?? 0)}
-          />
+        return (
+          <div data-testid="coreshop-field-amount">
+            {disabled || !isEditable ? (
+                <span style={{ color: !isEditable ? '#999' : undefined, fontStyle: !isEditable ? 'italic' : undefined }}>
+                  {minorUnitsToDecimalString(value ?? 0, decimalFactor)}
+                </span>
+              ) : (
+                <MoneyInput
+                  value={value ?? 0}
+                  min={0}
+                  size="small"
+                  style={{ width: 80 }}
+                  onChange={(val) => handleUpdate(index, 'amount', val ?? 0)}
+                />
+            )}
+          </div>
         )
       }
     },
@@ -350,27 +317,31 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
       width: 140,
       render: (value: number | null | undefined, record: QuantityRange, index: number) => {
         const isEditable = isAmountBased(record.pricingBehaviour)
-        return disabled || !isEditable ? (
-          <span style={{ color: '#999', fontStyle: 'italic' }}>
-            {value
-              ? (currencyOptions.find(o => o.value === value)?.label ?? `#${value}`)
-              : t('coreshop_empty', { defaultValue: 'Empty' })}
-          </span>
-        ) : (
-          <Select
-            value={value}
-            options={currencyOptions}
-            loading={currencyLoading}
-            size="small"
-            style={{ width: '100%' }}
-            allowClear
-            onChange={(val) => handleUpdate(index, 'currency', val ?? null)}
-            placeholder={t('coreshop_select', { defaultValue: 'Select' })}
-            showSearch
-            filterOption={(input, option) =>
-              (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
-            }
-          />
+        return (
+          <div data-testid="coreshop-field-currency">
+            {disabled || !isEditable ? (
+                <span style={{ color: '#999', fontStyle: 'italic' }}>
+                  {value
+                    ? (currencyOptions.find(o => o.value === value)?.label ?? `#${value}`)
+                    : t('coreshop_empty', { defaultValue: 'Empty' })}
+                </span>
+              ) : (
+                <Select
+                  value={value}
+                  options={currencyOptions}
+                  loading={currencyLoading}
+                  size="small"
+                  style={{ width: '100%' }}
+                  allowClear
+                  onChange={(val) => handleUpdate(index, 'currency', val ?? null)}
+                  placeholder={t('coreshop_select', { defaultValue: 'Select' })}
+                  showSearch
+                  filterOption={(input, option) =>
+                    (option?.label ?? '').toString().toLowerCase().includes(input.toLowerCase())
+                  }
+                />
+            )}
+          </div>
         )
       }
     },
@@ -381,21 +352,25 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
       width: 100,
       render: (value: number | undefined, record: QuantityRange, index: number) => {
         const isEditable = isPercentBased(record.pricingBehaviour)
-        return disabled || !isEditable ? (
-          <span style={{ color: !isEditable ? '#999' : undefined, fontStyle: !isEditable ? 'italic' : undefined }}>
-            {isEditable ? `${value ?? 0}%` : '0%'}
-          </span>
-        ) : (
-          <InputNumber
-            value={value ?? 0}
-            min={0}
-            max={100}
-            precision={2}
-            size="small"
-            style={{ width: 70 }}
-            addonAfter="%"
-            onChange={(val) => handleUpdate(index, 'percentage', val ?? 0)}
-          />
+        return (
+          <div data-testid="coreshop-field-percentage">
+            {disabled || !isEditable ? (
+                <span style={{ color: !isEditable ? '#999' : undefined, fontStyle: !isEditable ? 'italic' : undefined }}>
+                  {isEditable ? `${value ?? 0}%` : '0%'}
+                </span>
+              ) : (
+                <InputNumber
+                  value={value ?? 0}
+                  min={0}
+                  max={100}
+                  precision={2}
+                  size="small"
+                  style={{ width: 70 }}
+                  addonAfter="%"
+                  onChange={(val) => handleUpdate(index, 'percentage', val ?? 0)}
+                />
+            )}
+          </div>
         )
       }
     },
@@ -406,19 +381,22 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
       width: 100,
       render: (value: number | undefined, record: QuantityRange, index: number) => {
         const isEditable = isAmountBased(record.pricingBehaviour)
-        return disabled || !isEditable ? (
-          <span style={{ color: !isEditable ? '#999' : undefined, fontStyle: !isEditable ? 'italic' : undefined }}>
-            {(value ?? 0).toFixed(2)}
-          </span>
-        ) : (
-          <InputNumber
-            value={value ?? 0}
-            min={0}
-            precision={2}
-            size="small"
-            style={{ width: 80 }}
-            onChange={(val) => handleUpdate(index, 'pseudoPrice', val ?? 0)}
-          />
+        return (
+          <div data-testid="coreshop-field-pseudoPrice">
+            {disabled || !isEditable ? (
+                <span style={{ color: !isEditable ? '#999' : undefined, fontStyle: !isEditable ? 'italic' : undefined }}>
+                  {minorUnitsToDecimalString(value ?? 0, decimalFactor)}
+                </span>
+              ) : (
+                <MoneyInput
+                  value={value ?? 0}
+                  min={0}
+                  size="small"
+                  style={{ width: 80 }}
+                  onChange={(val) => handleUpdate(index, 'pseudoPrice', val ?? 0)}
+                />
+            )}
+          </div>
         )
       }
     },
@@ -432,6 +410,7 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
             type="text"
             size="small"
             icon={<ArrowUpOutlined />}
+            data-testid="coreshop-collection-move-up"
             disabled={disabled || index === 0}
             onClick={() => handleMoveUp(index)}
           />
@@ -439,6 +418,7 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
             type="text"
             size="small"
             icon={<ArrowDownOutlined />}
+            data-testid="coreshop-collection-move-down"
             disabled={disabled || index === ranges.length - 1}
             onClick={() => handleMoveDown(index)}
           />
@@ -447,6 +427,7 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
             size="small"
             danger
             icon={<DeleteOutlined />}
+            data-testid="coreshop-collection-remove"
             disabled={disabled}
             onClick={() => handleDelete(index)}
           />
@@ -456,7 +437,7 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
   ]
 
   return (
-    <div>
+    <div data-testid="coreshop-field-ranges">
       {/* Toolbar */}
       <div style={{ marginBottom: 8 }}>
         <Space>
@@ -464,6 +445,7 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
             size="small"
             type="primary"
             icon={<PlusOutlined />}
+            data-testid="coreshop-collection-add"
             onClick={handleAdd}
             disabled={disabled}
           >
@@ -472,6 +454,7 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
           <Button
             size="small"
             icon={<CopyOutlined />}
+            data-testid="coreshop-quantity-price-rule-ranges-copy"
             onClick={handleCopy}
             disabled={disabled || ranges.length === 0}
           >
@@ -480,6 +463,7 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
           {clipboard && clipboard.length > 0 && (
             <Button
               size="small"
+              data-testid="coreshop-quantity-price-rule-ranges-paste"
               onClick={() => {
                 const newRanges = clipboard.map(r => ({ ...r, id: null }))
                 onChange([...ranges, ...newRanges])
@@ -499,6 +483,7 @@ export const RangesPanel: React.FC<RangesPanelProps> = ({
         pagination={false}
         size="small"
         rowKey="key"
+        onRow={() => ({ 'data-testid': 'coreshop-collection-row' } as React.HTMLAttributes<HTMLTableRowElement>)}
         bordered
         scroll={{ x: 'max-content' }}
         locale={{

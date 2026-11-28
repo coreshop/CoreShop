@@ -53,7 +53,7 @@ export function useEntitySelect<T extends SelectableEntity>(
   // Load entities from API on mount
   useEffect(() => {
     setLoading(true)
-    api.list()
+    api.listOptions()
       .then(response => {
         // EntityListResponse is an Array, not an object with data property
         const entityOptions = response.map(entity => ({

@@ -30,6 +30,7 @@ use CoreShop\Component\Customer\Model\CustomerGroupInterface;
 use CoreShop\Component\Resource\Factory\FactoryInterface;
 use Pimcore\File;
 use Pimcore\Model\DataObject\Folder;
+use Pimcore\Model\DataObject\Service;
 
 final class CustomerContext implements Context
 {
@@ -96,6 +97,17 @@ final class CustomerContext implements Context
     public function iAmCustomer(CustomerInterface $customer): void
     {
         $this->fixedCustomerContext->setCustomer($customer);
+    }
+
+    /**
+     * The Studio panel lists the customers of the configured folder (`coreshop.folder.customer`,
+     * "coreshop/customers" by default); the other steps create customers in the root folder.
+     */
+    #[Given('/^the (customer "[^"]+") is in the folder "([^"]+)"$/')]
+    public function theCustomerIsInTheFolder(CustomerInterface $customer, string $folder): void
+    {
+        $customer->setParent(Service::createFolderByPath('/' . trim($folder, '/')));
+        $customer->save();
     }
 
     #[Given('/^I am (guest "[^"]+")$/')]

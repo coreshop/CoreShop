@@ -42,6 +42,16 @@ export class DynamicTypeFieldDefinitionCoreShopDynamicDropdownMultiple extends D
     return super.getFormFields({ ...context, disableIndex: true })
   }
 
+  /**
+   * The options are the objects of the class in className; the PHP field definition cannot be
+   * saved without one (it builds the PHP types from it): mark the field as invalid instead.
+   */
+  isValid(data: FieldDefinitionData, context: FieldDefinitionContext): boolean {
+    const className = (data as { className?: unknown }).className
+
+    return super.isValid(data, context) && typeof className === 'string' && className !== ''
+  }
+
   getSpecificFormFields(context: FieldDefinitionContext): React.JSX.Element {
     return <DynamicDropdownFormFields multiple />
   }

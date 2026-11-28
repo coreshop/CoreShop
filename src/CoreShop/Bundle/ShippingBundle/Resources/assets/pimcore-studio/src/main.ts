@@ -30,6 +30,7 @@ import { EntityChoiceWidget } from '@coreshop/resource/src/components/EntityChoi
 // inside the reduced document editor iframe app.
 import { registerCoreShopDocumentEditableSelects } from '@coreshop/resource/src/dynamic-types/DynamicTypeDocumentEditableCoreShopSelect'
 import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeObjectDataCoreShopCarrier,
     DynamicTypeObjectDataCoreShopCarrierMultiselect,
@@ -61,16 +62,16 @@ const plugin: IAbstractPlugin = {
 
             // Register Carrier widget
             const widgetManager = container.get<WidgetRegistry>(serviceIds.widgetManager)
-            widgetManager.registerWidget({
+            widgetManager.registerWidget(createCoreShopWidget({
                 name: 'coreshop-shipping-carriers',
                 component: CarrierManager
-            })
+            }))
 
             // Register ShippingRule widget
-            widgetManager.registerWidget({
+            widgetManager.registerWidget(createCoreShopWidget({
                 name: 'coreshop-shipping-shipping-rules',
                 component: ShippingRuleManager
-            })
+            }))
 
             // Create and bind ShippingRule registries
             container.bind(coreshopShippingServiceIds.shippingRuleConditionRegistry).to(ConditionRegistry).inSingletonScope()

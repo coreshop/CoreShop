@@ -3,8 +3,10 @@ import { EntityApi } from '@coreshop/resource/src/entities/api'
 export interface GatewayConfig {
   factoryName: string
   gatewayName: string
-  config: any[]
-  decryptedConfig: any
+  /** Gateway settings: an object, or an empty list when there are none */
+  config: Record<string, any> | any[]
+  /** Plain text settings, only filled when the stored configuration is encrypted */
+  decryptedConfig?: Record<string, any> | any[] | null
   id: number
 }
 

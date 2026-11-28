@@ -153,6 +153,7 @@ export const AssignmentForm: React.FC<AssignmentFormProps> = ({
           })}
           description={
             <Table
+              data-testid="coreshop-company-assignment-duplicates"
               dataSource={duplicates}
               columns={duplicateColumns}
               rowKey="id"

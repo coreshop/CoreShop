@@ -58,6 +58,7 @@ export const StackSelectFormItem = (): React.JSX.Element => {
     <Form.Item
       label={t('coreshop_field_definition_stack')}
       name="stack"
+      required
     >
       <Select
         allowClear

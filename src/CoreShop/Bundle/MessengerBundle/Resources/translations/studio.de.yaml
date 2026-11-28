@@ -24,6 +24,8 @@ coreshop_messenger_reload_all: 'Aktualisieren'
 # Grid
 coreshop_messenger_actions: 'Aktionen'
 coreshop_messenger_reload: 'Aktualisieren'
+coreshop_messenger_total: 'Gesamt'
+coreshop_messenger_queues: 'Warteschlangen'
 coreshop_messenger_show_error: 'Fehler anzeigen'
 coreshop_messenger_delete: 'Löschen'
 coreshop_messenger_retry: 'Wiederholen'

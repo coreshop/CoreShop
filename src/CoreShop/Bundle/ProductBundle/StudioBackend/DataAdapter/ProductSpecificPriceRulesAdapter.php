@@ -19,6 +19,7 @@ namespace CoreShop\Bundle\ProductBundle\StudioBackend\DataAdapter;
 
 use CoreShop\Bundle\ProductBundle\CoreExtension\ProductSpecificPriceRules;
 use CoreShop\Bundle\ResourceBundle\Form\Registry\FormTypeRegistryInterface;
+use CoreShop\Bundle\ResourceBundle\StudioBackend\DraftSaveDetector;
 use CoreShop\Bundle\RuleBundle\Collector\ConditionMetaCollector;
 use CoreShop\Bundle\StudioFormBundle\Form\Schema\RuleFormSchemaCollector;
 use CoreShop\Component\Product\Model\ProductSpecificPriceRuleInterface;
@@ -49,6 +50,7 @@ final readonly class ProductSpecificPriceRulesAdapter implements SetterDataInter
         // Provided by CoreShopStudioFormBundle, which is only registered when
         // Pimcore Studio is installed — null on classic-admin-only setups.
         private ?RuleFormSchemaCollector $schemaCollector = null,
+        private ?DraftSaveDetector $draftSaveDetector = null,
     ) {
     }
 
@@ -67,13 +69,14 @@ final readonly class ProductSpecificPriceRulesAdapter implements SetterDataInter
             ];
         }
 
-        $context = SerializationContext::create();
-        $context->setSerializeNull(true);
-        $context->setGroups(['Default', 'Detailed']);
-
         $serializedRules = [];
         foreach ($value as $rule) {
             if ($rule instanceof ProductSpecificPriceRuleInterface) {
+                // A serialization context can be used once: a shared one fails for the second rule.
+                $context = SerializationContext::create();
+                $context->setSerializeNull(true);
+                $context->setGroups(['Default', 'Detailed']);
+
                 $serializedRules[] = $this->serializer->toArray($rule, $context);
             }
         }
@@ -115,7 +118,11 @@ final readonly class ProductSpecificPriceRulesAdapter implements SetterDataInter
             return [];
         }
 
-        return $fieldDefinition->getDataFromEditmode($rulesData, $element);
+        // A draft (automatic save, "Save draft") may contain a rule that is still being configured,
+        // its conditions and actions get validated when the object is saved or published.
+        return $fieldDefinition->getDataFromEditmode($rulesData, $element, [
+            ProductSpecificPriceRules::PARAM_OMIT_VALIDATION => $this->draftSaveDetector?->isDraftSave() ?? false,
+        ]);
     }
 
     /**

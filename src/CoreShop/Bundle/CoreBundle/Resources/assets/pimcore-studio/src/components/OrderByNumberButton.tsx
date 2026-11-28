@@ -34,7 +34,8 @@ const openOrderWidget = (id: number, saleNumber: string): void => {
     type: 'widget-manager/openMainWidget',
     payload: {
       name: 'Order #' + saleNumber,
-      id: 'coreshop-order-detail' + id,
+      // Same widget id as the order listing uses, so an order that is open already is focused.
+      id: 'coreshop-order-detail-' + id,
       component: 'coreshop-order-detail',
       config: {
         orderId: id,
@@ -62,7 +63,7 @@ const OrderByNumberModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         setOpen(false)
         onClose()
       } else {
-        message.error(i18next.t('element_not_found'))
+        message.error(i18next.t('coreshop_order_by_number_not_found', { defaultValue: 'No order has this number' }))
       }
     } catch (error) {
       message.error(getErrorMessage(error, i18next.t('error') as string))
@@ -85,6 +86,7 @@ const OrderByNumberModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       onOk={() => { void handleOk() }}
       onCancel={handleCancel}
       confirmLoading={loading}
+      okButtonProps={{ 'data-testid': 'coreshop-order-by-number-confirm' } as any}
       destroyOnClose
       afterOpenChange={(visible) => { if (visible) inputRef.current?.focus() }}
     >
@@ -96,6 +98,7 @@ const OrderByNumberModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       >
         <Input
           ref={inputRef}
+          data-testid="coreshop-order-by-number-input"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onPressEnter={() => { void handleOk() }}

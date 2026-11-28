@@ -48,6 +48,29 @@ const KEY_TO_FIELD: Record<string, string> = Object.fromEntries(
   Object.entries(FIELD_TO_KEY).map(([field, key]) => [key, field])
 )
 
+const PER_PAGE_KEYS = ['system.category.list.per_page', 'system.category.grid.per_page']
+
+/**
+ * Turns the comma-separated "per page" texts into sorted lists of numbers. The form keeps the
+ * text as it is typed (converting it on every key stroke would swallow every comma), the
+ * settings are converted when they are saved.
+ */
+export const normalizeStoreSettings = (values: Record<string, any>): Record<string, any> => {
+  const result: Record<string, any> = { ...values }
+
+  for (const key of PER_PAGE_KEYS) {
+    if (typeof result[key] === 'string') {
+      result[key] = result[key]
+        .split(',')
+        .map((s: string) => Number.parseInt(s.trim(), 10))
+        .filter((n: number) => !Number.isNaN(n) && n > 0)
+        .sort((a: number, b: number) => a - b)
+    }
+  }
+
+  return result
+}
+
 /**
  * Convert dot-notation config values to flat field names for the schema form.
  */
@@ -56,8 +79,8 @@ const toFormData = (values: Record<string, any>): Record<string, any> => {
   for (const [key, value] of Object.entries(values)) {
     const field = KEY_TO_FIELD[key]
     if (field) {
-      // Convert per_page arrays to comma-separated strings for text fields
-      if ((field === 'category_list_per_page' || field === 'category_grid_per_page') && Array.isArray(value)) {
+      // Show per_page lists as comma-separated text
+      if (PER_PAGE_KEYS.includes(key) && Array.isArray(value)) {
         result[field] = value.join(', ')
       } else {
         result[field] = value
@@ -81,17 +104,7 @@ export const StoreSettingsForm: React.FC<StoreSettingsFormProps> = ({
     for (const [field, value] of Object.entries(draft)) {
       const key = FIELD_TO_KEY[field]
       if (key) {
-        // Convert comma-separated per_page strings back to arrays
-        if ((field === 'category_list_per_page' || field === 'category_grid_per_page') && typeof value === 'string') {
-          const parsed = value
-            .split(',')
-            .map(s => Number.parseInt(s.trim(), 10))
-            .filter(n => !Number.isNaN(n) && n > 0)
-            .sort((a, b) => a - b)
-          onChange(key, parsed)
-        } else {
-          onChange(key, value)
-        }
+        onChange(key, value)
       }
     }
   }

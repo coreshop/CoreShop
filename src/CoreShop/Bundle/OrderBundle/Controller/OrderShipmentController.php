@@ -48,6 +48,8 @@ class OrderShipmentController extends PimcoreController
 {
     public function getShipAbleItemsAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $orderId = $this->getParameterFromRequest($request, 'id');
         $order = $this->getOrderRepository()->find($orderId);
 
@@ -95,6 +97,8 @@ class OrderShipmentController extends PimcoreController
 
     public function createShipmentAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $orderId = $this->getParameterFromRequest($request, 'id');
 
         $form = $this->container->get('form.factory')->createNamed('', OrderShipmentCreationType::class);
@@ -151,6 +155,8 @@ class OrderShipmentController extends PimcoreController
 
     public function updateStateAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $shipment = $this->getOrderShipmentRepository()->find($this->getParameterFromRequest($request, 'id'));
         $transition = $this->getParameterFromRequest($request, 'transition');
 
@@ -171,6 +177,8 @@ class OrderShipmentController extends PimcoreController
 
     public function renderAction(Request $request): Response
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $shipmentId = (int) $this->getParameterFromRequest($request, 'id');
         $shipment = $this->getOrderShipmentRepository()->find($shipmentId);
 

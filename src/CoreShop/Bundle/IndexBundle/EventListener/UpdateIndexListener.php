@@ -22,8 +22,20 @@ use CoreShop\Component\Index\Worker\WorkerInterface;
 use CoreShop\Component\Registry\ServiceRegistryInterface;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 
+/**
+ * Renames the structures of an index (tables, views) when the index gets renamed.
+ *
+ * The rename is only recorded while the entity is updated and run after the flush: renaming
+ * tables is DDL, which commits the transaction of the flush implicitly in MySQL, so the commit of
+ * the flush failed ("There is no active transaction") and renaming an index was not possible.
+ */
 final class UpdateIndexListener
 {
+    /**
+     * @var list<array{0: IndexInterface, 1: string, 2: string}>
+     */
+    private array $pendingRenames = [];
+
     public function __construct(
         private ServiceRegistryInterface $workerServiceRegistry,
     ) {
@@ -35,20 +47,27 @@ final class UpdateIndexListener
             return;
         }
 
-        $newName = $event->getNewValue('name');
-        $oldName = $event->getOldValue('name');
+        $this->pendingRenames[] = [$index, (string) $event->getOldValue('name'), (string) $event->getNewValue('name')];
+    }
 
-        $workerType = $index->getWorker();
+    public function postFlush(): void
+    {
+        $renames = $this->pendingRenames;
+        $this->pendingRenames = [];
 
-        if (!$this->workerServiceRegistry->has($workerType)) {
-            throw new \InvalidArgumentException(sprintf('%s Worker not found', $workerType));
+        foreach ($renames as [$index, $oldName, $newName]) {
+            $workerType = $index->getWorker();
+
+            if (!$this->workerServiceRegistry->has($workerType)) {
+                throw new \InvalidArgumentException(sprintf('%s Worker not found', $workerType));
+            }
+
+            /**
+             * @var WorkerInterface $worker
+             */
+            $worker = $this->workerServiceRegistry->get($workerType);
+
+            $worker->renameIndexStructures($index, $oldName, $newName);
         }
-
-        /**
-         * @var WorkerInterface $worker
-         */
-        $worker = $this->workerServiceRegistry->get($workerType);
-
-        $worker->renameIndexStructures($index, $oldName, $newName);
     }
 }

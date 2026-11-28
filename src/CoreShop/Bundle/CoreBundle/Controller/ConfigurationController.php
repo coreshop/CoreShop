@@ -32,6 +32,8 @@ class ConfigurationController extends ResourceController
         ConfigurationServiceInterface $configurationService,
         StoreRepositoryInterface $storeRepository,
     ): Response {
+        $this->isGrantedOr403();
+
         $values = json_decode($this->getParameterFromRequest($request, 'values'), true);
         $values = array_htmlspecialchars($values);
 
@@ -51,6 +53,8 @@ class ConfigurationController extends ResourceController
 
     public function getAllAction(StoreRepositoryInterface $storeRepository): Response
     {
+        $this->isGrantedOr403();
+
         $stores = $storeRepository->findAll();
         $valueArray = [];
 

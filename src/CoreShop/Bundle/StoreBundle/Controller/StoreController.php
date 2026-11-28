@@ -26,6 +26,8 @@ class StoreController extends ResourceController
 {
     public function listSitesAction(Request $request): Response
     {
+        $this->isGrantedOr403();
+
         $list = new Site\Listing();
         $list->setOrder('ASC');
         $list->load();

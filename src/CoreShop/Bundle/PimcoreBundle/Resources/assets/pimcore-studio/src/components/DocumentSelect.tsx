@@ -68,16 +68,19 @@ export const DocumentSelect: React.FC<DocumentSelectProps> = ({
     }
   }, [onChange])
 
+  // Stable hook for UI tests: the relation widgets of Studio have no test ids of their own.
   return (
-    <ManyToOneRelation
-      value={relationValue}
-      onChange={handleChange}
-      assetsAllowed={false}
-      documentsAllowed
-      allowedDocumentTypes={documentTypes}
-      dataObjectsAllowed={false}
-      allowToClearRelation
-      disabled={disabled}
-    />
+    <div data-testid="coreshop-relation" data-coreshop-multiple="false">
+      <ManyToOneRelation
+        value={relationValue}
+        onChange={handleChange}
+        assetsAllowed={false}
+        documentsAllowed
+        allowedDocumentTypes={documentTypes}
+        dataObjectsAllowed={false}
+        allowToClearRelation
+        disabled={disabled}
+      />
+    </div>
   )
 }

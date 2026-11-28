@@ -19,7 +19,7 @@ import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { paymentProviderApi } from '../modules/payment-providers/api'
 
 const { load: loadPaymentProviders, getCache: getPaymentProviderCache, clearCache: clearPaymentProviderCache } = createOptionsLoader(async () => {
-  const providers = await paymentProviderApi.list()
+  const providers = await paymentProviderApi.listOptions()
   return providers.map(provider => ({
     value: provider.id!,
     label: provider.identifier ?? `#${provider.id}`

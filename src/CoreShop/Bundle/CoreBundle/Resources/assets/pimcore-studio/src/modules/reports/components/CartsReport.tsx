@@ -21,7 +21,8 @@ const cartsConfig: ReportConfig = {
   name: 'coreshop_report_carts',
   icon: 'ShoppingCartOutlined',
   hasStoreFilter: true,
-  hasGroupBy: true
+  // The report is always per day, the backend has no grouping
+  hasGroupBy: false
 }
 
 /**

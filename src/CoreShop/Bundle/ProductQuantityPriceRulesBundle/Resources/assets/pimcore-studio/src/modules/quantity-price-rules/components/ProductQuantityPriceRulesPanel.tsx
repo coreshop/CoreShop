@@ -20,6 +20,7 @@ import { ConditionRegistry } from '@coreshop/rule/src/rules/registry'
 import { createSchemaCondition, EmptyCondition } from '@coreshop/rule/src/rules/components'
 import type { RuleCondition } from '@coreshop/rule/src/rules/types'
 import { useTranslation } from 'react-i18next'
+import { useStableKeys } from '@coreshop/studio-form'
 import type { QuantityPriceRule, QuantityPriceRulesFieldData, CalculationBehaviour, QuantityRange } from '../types'
 import { coreshopQuantityPriceRulesServiceIds } from '../service-ids'
 import { RangesPanel } from './RangesPanel'
@@ -46,7 +47,12 @@ const DEFAULT_CALCULATION_BEHAVIOURS: Array<[string, string]> = [
  */
 const generateTabLabel = (rule: QuantityPriceRule, t: (key: string, opts?: any) => string): React.ReactNode => {
   return (
-    <Space size={4}>
+    <Space
+      size={4}
+      data-testid="coreshop-object-rule-tab"
+      data-coreshop-name={rule.name}
+      data-coreshop-active={rule.active ? 'true' : 'false'}
+    >
       <TagOutlined style={{ color: '#ff6600' }} />
       <span>{rule.name || t('coreshop_new_rule', { defaultValue: 'New Rule' })}</span>
       {rule.priority !== undefined && rule.priority > 0 && (
@@ -74,6 +80,9 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
   disabled = false
 }) => {
   const { t } = useTranslation()
+  // The tabs are addressed by position, their content by a stable key: after a rule has been
+  // removed, the next rule must not take over the forms of the removed one.
+  const ruleKeys = useStableKeys(value.rules)
 
   // Get objectId from Pimcore's global data object context
   const { context } = useGlobalDataObjectContext()
@@ -178,6 +187,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
         defaultValue: `Are you sure you want to delete "${value.rules[index]?.name}"?`,
         name: value.rules[index]?.name
       }),
+      okButtonProps: { 'data-testid': 'coreshop-object-rule-delete-confirm' } as any,
       onOk: () => {
         const newRules = value.rules.filter((_, i) => i !== index)
         onChange({ ...value, rules: newRules })
@@ -198,7 +208,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
       {
         key: 'settings',
         label: (
-          <Space size={4}>
+          <Space size={4} data-testid="coreshop-form-tab-settings">
             <SettingOutlined />
             {t('settings', { defaultValue: 'Settings' })}
           </Space>
@@ -211,7 +221,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
                   <td style={{ textAlign: 'right', paddingRight: 8, whiteSpace: 'nowrap' }}>
                     {t('name', { defaultValue: 'Name' })}:
                   </td>
-                  <td>
+                  <td data-testid="coreshop-field-name">
                     <Input
                       value={rule.name}
                       onChange={(e) => handleFieldChange(ruleIndex, 'name', e.target.value)}
@@ -224,7 +234,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
                   <td style={{ textAlign: 'right', paddingRight: 8, whiteSpace: 'nowrap' }}>
                     {t('coreshop_product_quantity_price_rules_calculation_behaviour', { defaultValue: 'Calculation Behaviour' })}:
                   </td>
-                  <td>
+                  <td data-testid="coreshop-field-calculationBehaviour">
                     <Select
                       value={rule.calculationBehaviour}
                       options={calculationBehaviourOptions}
@@ -238,7 +248,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
                   <td style={{ textAlign: 'right', paddingRight: 8, whiteSpace: 'nowrap' }}>
                     {t('coreshop_priority', { defaultValue: 'Priority' })}:
                   </td>
-                  <td>
+                  <td data-testid="coreshop-field-priority">
                     <InputNumber
                       value={rule.priority}
                       onChange={(val) => handleFieldChange(ruleIndex, 'priority', val ?? 0)}
@@ -251,7 +261,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
                   <td style={{ textAlign: 'right', paddingRight: 8, whiteSpace: 'nowrap' }}>
                     {t('active', { defaultValue: 'Active' })}:
                   </td>
-                  <td>
+                  <td data-testid="coreshop-field-active">
                     <Switch
                       checked={rule.active}
                       onChange={(checked) => handleFieldChange(ruleIndex, 'active', checked)}
@@ -267,7 +277,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
       {
         key: 'conditions',
         label: (
-          <Space size={4}>
+          <Space size={4} data-testid="coreshop-form-tab-conditions">
             <SearchOutlined />
             {t('coreshop_conditions', { defaultValue: 'Conditions' })}
           </Space>
@@ -292,7 +302,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
       {
         key: 'ranges',
         label: (
-          <Space size={4}>
+          <Space size={4} data-testid="coreshop-form-tab-ranges">
             <TagOutlined />
             {t('coreshop_product_quantity_price_rules_ranges', { defaultValue: 'Quantity Price Ranges' })}
           </Space>
@@ -318,11 +328,13 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
     label: generateTabLabel(rule, t),
     closable: !disabled,
     children: (
-      <Tabs
-        defaultActiveKey="settings"
-        items={buildRuleSubTabs(rule, index)}
-        size="small"
-      />
+      <div key={ruleKeys[index]} data-testid="coreshop-object-rule" data-coreshop-name={rule.name} data-coreshop-index={index}>
+        <Tabs
+          defaultActiveKey="settings"
+          items={buildRuleSubTabs(rule, index)}
+          size="small"
+        />
+      </div>
     )
   }))
 
@@ -334,7 +346,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
   }
 
   return (
-    <div style={{ minHeight: 400 }}>
+    <div style={{ minHeight: 400 }} data-testid="coreshop-quantity-price-rules">
       {/* Header with title and add button */}
       <div style={{
         display: 'flex',
@@ -351,6 +363,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
             type="primary"
             size="small"
             icon={<PlusOutlined />}
+            data-testid="coreshop-object-rule-add"
             onClick={() => setAddModalVisible(true)}
           />
         )}
@@ -383,6 +396,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
+                data-testid="coreshop-object-rule-add"
                 onClick={() => setAddModalVisible(true)}
               >
                 {t('coreshop_add_quantity_price_rule', { defaultValue: 'Add Quantity Price Rule' })}
@@ -401,12 +415,14 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
           setAddModalVisible(false)
           setNewRuleName('')
         }}
-        okButtonProps={{ disabled: !newRuleName.trim() }}
+        okButtonProps={{ disabled: !newRuleName.trim(), 'data-testid': 'coreshop-object-rule-add-confirm' } as any}
+        cancelButtonProps={{ 'data-testid': 'coreshop-object-rule-add-cancel' } as any}
       >
-        <Form layout="vertical">
+        <Form layout="vertical" data-testid="coreshop-object-rule-add-form">
           <Form.Item
             label={t('coreshop_name', { defaultValue: 'Name' })}
             required
+            data-testid="coreshop-field-name"
           >
             <Input
               value={newRuleName}

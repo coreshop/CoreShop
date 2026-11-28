@@ -41,7 +41,7 @@ export const MessengerChart: React.FC<MessengerChartProps> = ({ data, loading, e
 
   if (loading) {
     return (
-      <div className={styles.loadingContainer}>
+      <div className={styles.loadingContainer} data-testid="coreshop-messenger-chart" data-coreshop-loading="true">
         <Spin size="large" />
       </div>
     )
@@ -66,16 +66,16 @@ export const MessengerChart: React.FC<MessengerChartProps> = ({ data, loading, e
   }
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-testid="coreshop-messenger-chart" data-coreshop-loading="false">
       {/* Summary */}
       <div className={styles.summary}>
         <div className={styles.summaryItem}>
-          <span className={styles.summaryValue}>{totalMessages}</span>
+          <span className={styles.summaryValue} data-testid="coreshop-messenger-total">{totalMessages}</span>
           <span className={styles.summaryLabel}>{t('coreshop_messenger_total', { defaultValue: 'Total' })}</span>
         </div>
         <div className={styles.summaryDivider} />
         <div className={styles.summaryItem}>
-          <span className={styles.summaryValue}>{data.length}</span>
+          <span className={styles.summaryValue} data-testid="coreshop-messenger-queues">{data.length}</span>
           <span className={styles.summaryLabel}>{t('coreshop_messenger_queues', { defaultValue: 'Queues' })}</span>
         </div>
       </div>
@@ -100,6 +100,9 @@ export const MessengerChart: React.FC<MessengerChartProps> = ({ data, loading, e
                 >
                   <div
                     className={styles.barWrapper}
+                    data-testid="coreshop-messenger-queue"
+                    data-coreshop-receiver={item.receiver}
+                    data-coreshop-count={item.count ?? ''}
                     onClick={() => onBarClick?.(item.receiver)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onBarClick?.(item.receiver) }}
                     role="button"

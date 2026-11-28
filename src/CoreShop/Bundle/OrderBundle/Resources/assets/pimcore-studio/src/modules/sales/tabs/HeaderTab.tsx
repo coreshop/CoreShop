@@ -11,13 +11,15 @@
  */
 
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { createStyles } from 'antd-style'
 import { formatDateTime, formatCurrency, getCurrencyCode } from '@coreshop/pimcore/src/utils'
 import type { State } from '../types'
 import { useSaleContext } from '../context/SaleActionsContext'
 
 export const HeaderTab: React.FC = () => {
-  const { sale } = useSaleContext()
+  const { t } = useTranslation()
+  const { sale, saleType } = useSaleContext()
   const { styles } = useHeaderTabStyles()
 
   if (!sale) return null
@@ -25,15 +27,18 @@ export const HeaderTab: React.FC = () => {
   const currencyCode = getCurrencyCode(sale.currency)
 
   // Render state pill badge
-  const renderStateBadge = (label: string, state?: string | State) => {
+  const renderStateBadge = (key: string, label: string, state?: string | State) => {
+    const stateKey = typeof state === 'object' ? state.state : state || ''
     const stateLabel = typeof state === 'object' ? state.label || state.state : state || 'N/A'
     const stateColor = typeof state === 'object' ? state.color : '#999'
 
     return (
-      <div className={styles.stateCard}>
+      <div className={styles.stateCard} data-testid="coreshop-sale-state" data-coreshop-state-type={key}>
         <div className={styles.stateLabel}>{label}</div>
         <span
           className={styles.statePill}
+          data-testid="coreshop-sale-state-value"
+          data-coreshop-state={stateKey}
           style={{ backgroundColor: stateColor }}
         >
           {stateLabel}
@@ -51,31 +56,38 @@ export const HeaderTab: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      {/* States Row */}
-      <div className={styles.statesRow}>
-        {renderStateBadge('Order', orderStateInfo)}
-        {renderStateBadge('Payment', paymentStateInfo)}
-        {renderStateBadge('Shipping', shippingStateInfo)}
-        {renderStateBadge('Invoice', invoiceStateInfo)}
-      </div>
+      {/* States Row: the workflows of the sale type (a quote has its own, a cart none) */}
+      {saleType === 'quote' && (
+        <div className={styles.statesRow}>
+          {renderStateBadge('quote', t('coreshop_quote', { defaultValue: 'Quote' }), (sale as any).quoteState)}
+        </div>
+      )}
+      {(saleType === undefined || saleType === 'order') && (
+        <div className={styles.statesRow}>
+          {renderStateBadge('order', t('coreshop_order', { defaultValue: 'Order' }), orderStateInfo)}
+          {renderStateBadge('payment', t('coreshop_sale_payment', { defaultValue: 'Payment' }), paymentStateInfo)}
+          {renderStateBadge('shipping', t('coreshop_shipping', { defaultValue: 'Shipping' }), shippingStateInfo)}
+          {renderStateBadge('invoice', t('coreshop_invoice', { defaultValue: 'Invoice' }), invoiceStateInfo)}
+        </div>
+      )}
 
       {/* Key Metrics Row */}
       <div className={styles.metricsRow}>
-        <div className={styles.metricCard}>
-          <div className={styles.metricLabel}>Date</div>
-          <div className={styles.metricValue}>{formatDateTime(sale.saleDate)}</div>
+        <div className={styles.metricCard} data-testid="coreshop-sale-metric" data-coreshop-metric="date">
+          <div className={styles.metricLabel}>{t('coreshop_date', { defaultValue: 'Date' })}</div>
+          <div className={styles.metricValue} data-testid="coreshop-sale-metric-value">{formatDateTime(sale.saleDate)}</div>
         </div>
-        <div className={styles.metricCardHighlight}>
-          <div className={styles.metricLabel}>Total</div>
-          <div className={styles.metricValueLarge}>{formatCurrency(sale.totalGross, currencyCode)}</div>
+        <div className={styles.metricCardHighlight} data-testid="coreshop-sale-metric" data-coreshop-metric="total">
+          <div className={styles.metricLabel}>{t('coreshop_total', { defaultValue: 'Total' })}</div>
+          <div className={styles.metricValueLarge} data-testid="coreshop-sale-metric-value">{formatCurrency(sale.totalGross, currencyCode)}</div>
         </div>
-        <div className={styles.metricCard}>
-          <div className={styles.metricLabel}>Products</div>
-          <div className={styles.metricValue}>{sale.items?.length || 0}</div>
+        <div className={styles.metricCard} data-testid="coreshop-sale-metric" data-coreshop-metric="products">
+          <div className={styles.metricLabel}>{t('coreshop_products', { defaultValue: 'Products' })}</div>
+          <div className={styles.metricValue} data-testid="coreshop-sale-metric-value">{sale.items?.length || 0}</div>
         </div>
-        <div className={styles.metricCard}>
-          <div className={styles.metricLabel}>Store</div>
-          <div className={styles.metricValue}>{storeName}</div>
+        <div className={styles.metricCard} data-testid="coreshop-sale-metric" data-coreshop-metric="store">
+          <div className={styles.metricLabel}>{t('coreshop_store', { defaultValue: 'Store' })}</div>
+          <div className={styles.metricValue} data-testid="coreshop-sale-metric-value">{storeName}</div>
         </div>
       </div>
     </div>

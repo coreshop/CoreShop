@@ -92,3 +92,18 @@ const plugin: IAbstractPlugin = {
 
 export default plugin
 ```
+
+### What an entry opens in Studio
+
+| Attribute | Studio |
+|-----------|--------|
+| `widgetId` | Opens the widget of that name (registered by a Studio plugin) in the main area, as a singleton (the widget id is the tab id). |
+| `widgetEvent` | Dispatches a `CustomEvent` of that name on `window`, e.g. to open a dialog. |
+| `widgetButton` | Uses the `useCustomMainNavItem` of a menu button a plugin registered with `registerMenuButton({ name, useCustomMainNavItem })` (`@coreshop/menu/src`), e.g. `coreshopCreateOrder`, `coreshopCreateQuote`, `coreshopCreateCart`. |
+| `permission` | The entry is only sent to users who have the permission (`PimcoreGuard`: `User::isAllowed()`, so a CoreShop permission such as `coreshop_permission_country` or a Pimcore one such as `reports` for "CoreShop > Reports"). |
+
+Widgets opened through `widgetId` are restored after a reload by the MenuBundle's `MenuWidgetRestorer`: the entry
+opens its widget itself (config `coreshopMenuPath`, the path of the entry in the navigation) instead of handing
+Studio a `widgetConfig`, because Studio's own `MainNavWidgetRestorer` runs before the CoreShop navigation has been
+loaded from the backend and would close the widget. `MenuWidgetRestorer` waits for the navigation and restores the
+widget only while its entry is still there, i.e. while the user still has the permission.

@@ -30,9 +30,10 @@ final class MysqlWorkerTableIndexType extends AbstractType
     {
         $builder
             ->add('type', ChoiceType::class, [
+                // Label => value: a plain list would label the options "0" and "1".
                 'choices' => [
-                    TableIndex::TABLE_INDEX_TYPE_INDEX,
-                    TableIndex::TABLE_INDEX_TYPE_UNIQUE,
+                    TableIndex::TABLE_INDEX_TYPE_INDEX => TableIndex::TABLE_INDEX_TYPE_INDEX,
+                    TableIndex::TABLE_INDEX_TYPE_UNIQUE => TableIndex::TABLE_INDEX_TYPE_UNIQUE,
                 ],
                 'required' => false,
             ])

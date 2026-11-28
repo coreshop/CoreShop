@@ -41,6 +41,8 @@ class FilterController extends ResourceController
         // Pimcore Studio is installed — null on classic-admin-only setups.
         ?RuleFormSchemaCollector $schemaCollector = null,
     ): Response {
+        $this->isGrantedOr403();
+
         $preConditionTypes = array_keys($this->getPreConditionTypes());
         $userConditionTypes = array_keys($this->getUserConditionTypes());
 
@@ -67,6 +69,8 @@ class FilterController extends ResourceController
 
     public function getFieldsForIndexAction(Request $request, RepositoryInterface $indexRepository): Response
     {
+        $this->isGrantedOr403();
+
         $index = $indexRepository->find($this->getParameterFromRequest($request, 'index'));
 
         if ($index instanceof IndexInterface) {
@@ -87,6 +91,8 @@ class FilterController extends ResourceController
 
     public function getValuesForFilterFieldAction(Request $request, RepositoryInterface $indexRepository, ServiceRegistry $indexWorkersRegistry, ListingFactoryInterface $listingFactory): Response
     {
+        $this->isGrantedOr403();
+
         $index = $indexRepository->find($this->getParameterFromRequest($request, 'index'));
 
         if ($index instanceof IndexInterface) {

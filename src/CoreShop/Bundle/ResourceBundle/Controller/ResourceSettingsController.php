@@ -27,14 +27,16 @@ class ResourceSettingsController extends AdminController
 {
     public function getNicePathAction(Request $request): Response
     {
-        $targets = json_decode($this->getParameterFromRequest($request, 'targets'), true);
+        $targets = json_decode((string) $this->getParameterFromRequest($request, 'targets'), true);
         $detailed = $request->request->getBoolean('detailed');
         $result = [];
+        $user = $this->getPimcoreUser();
 
-        foreach ($targets as $target) {
+        foreach (is_array($targets) ? $targets : [] as $target) {
             $element = Service::getElementById($target['type'], $target['id']);
 
-            if ($element instanceof AbstractElement) {
+            // Only the paths of elements the user may see
+            if ($element instanceof AbstractElement && null !== $user && $element->isAllowed('view', $user)) {
                 if ($detailed) {
                     // Return detailed information
                     $elementData = [

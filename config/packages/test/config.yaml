@@ -26,6 +26,9 @@ framework:
     messenger:
         transports:
             coreshop_index: 'sync://'
+            # The variant generator of Studio creates the variants through a message; the UI
+            # scenarios have no worker, so the request that asks for the variants creates them.
+            coreshop_variant: 'sync://'
         routing:
             'CoreShop\Bundle\IndexBundle\Messenger\IndexMessage': coreshop_index
 

@@ -40,6 +40,8 @@ class NotificationRuleController extends ResourceController
         // Pimcore Studio is installed — null on classic-admin-only setups.
         ?RuleFormSchemaCollector $schemaCollector = null,
     ): Response {
+        $this->isGrantedOr403();
+
         $conditions = [];
         $actions = [];
         $schemas = [];
@@ -140,6 +142,8 @@ class NotificationRuleController extends ResourceController
 
     public function sortAction(Request $request): Response
     {
+        $this->isGrantedOr403();
+
         /**
          * @var EntityRepository&RepositoryInterface $repository
          */

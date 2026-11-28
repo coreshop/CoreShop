@@ -72,6 +72,7 @@ class CartsReport implements ReportInterface, PortletInterface
             return [];
         }
 
+        // A full outer join: every day with orders (LEFT), plus the days with carts only (RIGHT).
         $queries = [];
         foreach (['LEFT', 'RIGHT'] as $join) {
             $queries[] = "
@@ -95,7 +96,7 @@ class CartsReport implements ReportInterface, PortletInterface
                   WHERE store = :storeId AND creationDate > :fromTimestamp AND creationDate < :toTimestamp and carts.saleState = '" . OrderSaleStates::STATE_CART . "'
                   GROUP BY DATE(FROM_UNIXTIME(creationDate))
                 ) as cartsQuery ON cartsQuery.cartDateTimestamp = ordersQuery.orderDateTimestamp
-            ";
+            " . ('RIGHT' === $join ? 'WHERE ordersQuery.orderDateTimestamp IS NULL' : '');
         }
 
         $queryParams = [

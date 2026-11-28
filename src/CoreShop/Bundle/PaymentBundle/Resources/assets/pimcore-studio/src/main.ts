@@ -30,6 +30,7 @@ import { PaymentProviderManager } from './modules/payment-providers/PaymentProvi
 import { PaymentProviderRuleManager } from './modules/payment-provider-rules/PaymentProviderRuleManager'
 import { GatewayRegistry } from './modules/payment-providers/gateways'
 import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeObjectDataCoreShopPaymentProvider,
     DynamicTypeObjectDataCoreShopPaymentProviderMultiselect,
@@ -112,15 +113,15 @@ const plugin: IAbstractPlugin = {
     // ============================================
     const widgets = container.get<WidgetRegistry>(serviceIds.widgetManager)
 
-    widgets.registerWidget({
+    widgets.registerWidget(createCoreShopWidget({
       name: 'coreshop_payment_providers',
       component: PaymentProviderManager
-    })
+    }))
 
-    widgets.registerWidget({
+    widgets.registerWidget(createCoreShopWidget({
       name: 'coreshop_payment_provider_rules',
       component: PaymentProviderRuleManager
-    })
+    }))
     } catch {
       // Main Studio app only — object editor / StudioForm / rule registries are absent in the
       // reduced document editor iframe. The document editables are already registered above.

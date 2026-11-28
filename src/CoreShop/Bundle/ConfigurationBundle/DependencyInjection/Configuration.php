@@ -49,6 +49,8 @@ final class Configuration implements ConfigurationInterface
                             ->addDefaultsIfNotSet()
                             ->children()
                                 ->variableNode('options')->end()
+                                // The settings of CoreShop (`coreshop_permission_settings`, declared by the CoreBundle).
+                                ->scalarNode('permission')->defaultValue('settings')->cannotBeOverwritten()->end()
                                 ->arrayNode('classes')
                                     ->addDefaultsIfNotSet()
                                     ->children()

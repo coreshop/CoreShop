@@ -79,6 +79,7 @@ export const GridToolbar: React.FC<GridToolbarProps> = ({
           <Button
             icon={<ReloadOutlined />}
             onClick={onRefresh}
+            data-testid="coreshop-grid-refresh"
             title={t('coreshop_grid_refresh', { defaultValue: 'Refresh' })}
           />
         )}

@@ -201,31 +201,30 @@ class EntityMerger
                     }
                 }, $visited, true);
 
-                // @todo: check if we really need to build this reference!
-                $newData = &$newCollection;
-
-                if ($newData->isDirty() && count($newData->getSnapshot()) > 0) {
+                if ($newCollection->isDirty() && count($newCollection->getSnapshot()) > 0) {
                     $snapshotEntries = [];
                     $assocClass = $this->em->getClassMetadata($assoc->targetEntity);
 
-                    foreach ($newData->getSnapshot() as $snapshotEntry) {
+                    foreach ($newCollection->getSnapshot() as $snapshotEntry) {
                         $origId = $assocClass->getIdentifierValues($snapshotEntry);
                         $flatId = ($assocClass->containsForeignIdentifier)
-                            ? $this->identifierFlattener->flattenIdentifier($class, $origId)
+                            ? $this->identifierFlattener->flattenIdentifier($assocClass, $origId)
                             : $origId;
 
-                        $managedCopy = $this->em->getUnitOfWork()->tryGetById($flatId, $assocClass->rootEntityName);
+                        // Not $managedCopy: that is the managed copy of $entity, which the next
+                        // associations of this loop still read their original data from.
+                        $managedSnapshotEntry = $this->em->getUnitOfWork()->tryGetById($flatId, $assocClass->rootEntityName);
 
-                        if ($managedCopy) {
-                            $snapshotEntries[] = $managedCopy;
+                        if ($managedSnapshotEntry) {
+                            $snapshotEntries[] = $managedSnapshotEntry;
                         } else {
                             $snapshotEntries[] = $snapshotEntry;
                         }
                     }
 
-                    $reflectionClass = new \ReflectionClass($newData);
+                    $reflectionClass = new \ReflectionClass($newCollection);
                     $property = $reflectionClass->getProperty('snapshot');
-                    $property->setValue($newData, $snapshotEntries);
+                    $property->setValue($newCollection, $snapshotEntries);
                 }
 
                 $class->reflFields[$assoc->fieldName]->setValue($entity, $newCollection);

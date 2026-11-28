@@ -65,7 +65,7 @@ export const GridFilterDropdown: React.FC<GridFilterDropdownProps> = ({
   }
 
   return (
-    <Space style={style}>
+    <Space style={style} data-testid="coreshop-grid-filter">
       <FilterOutlined />
       <Text>{t('coreshop_grid_filter', { defaultValue: 'Filter' })}:</Text>
       <Select

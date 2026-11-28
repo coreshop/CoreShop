@@ -37,6 +37,7 @@ declare global {
  */
 class CoreShopBroker {
   private listeners = new Map<string, Listener[]>()
+  private lastArgs = new Map<string, any[]>()
 
   /**
    * Add a listener for an event
@@ -86,6 +87,7 @@ class CoreShopBroker {
    * Fire an event to all registered listeners
    */
   fireEvent(name: string, ...args: any[]): void {
+    this.lastArgs.set(name, args)
     const list = this.listeners.get(name)
     if (!list) return
 
@@ -99,6 +101,14 @@ class CoreShopBroker {
         this.removeListener(name, listener.callback)
       }
     }
+  }
+
+  /**
+   * The arguments of the last time the event was fired: a listener that is added after the
+   * event (a component mounted later) can catch up with it.
+   */
+  getLastEvent(name: string): any[] | undefined {
+    return this.lastArgs.get(name)
   }
 
   /**

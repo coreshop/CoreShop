@@ -94,7 +94,7 @@ const ShippingStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
       {selectedCarrier && (
         <Typography.Text type="secondary">
           {t('coreshop_shipping_price', { defaultValue: 'Shipping Price' })}:{' '}
-          <Typography.Text strong>
+          <Typography.Text strong data-testid="coreshop-order-creation-shipping-price">
             {formatCurrency(selectedCarrier.price, currencyCode)}
           </Typography.Text>
         </Typography.Text>

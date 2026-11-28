@@ -22,6 +22,7 @@ import { formatDateTime } from '@coreshop/pimcore/src/utils'
 import { useTranslation } from 'react-i18next'
 import type { ColumnType } from 'antd/es/table'
 import { useSaleContext } from '../context/SaleActionsContext'
+import { saleRowTestId, withColumnTestIds } from '../utils/testIds'
 
 interface EmailCorrespondence {
   date: number
@@ -164,7 +165,8 @@ export const CorrespondenceTab: React.FC = () => {
         ) : (
           <Table
             dataSource={correspondence}
-            columns={columns}
+            columns={withColumnTestIds(columns)}
+            onRow={saleRowTestId('correspondence')}
             rowKey={(record, index) => `${record.date}-${index}`}
             pagination={false}
             className={styles.table}

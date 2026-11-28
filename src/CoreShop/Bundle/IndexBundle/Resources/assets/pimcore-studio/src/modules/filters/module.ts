@@ -26,6 +26,7 @@ import { DynamicTypeObjectDataCoreShopFilter } from '../../dynamic-types'
 import { FilterFieldSelect, FilterFieldsMultiSelect, FilterValueSelect, FilterValueMultiSelect } from './widgets'
 import { FilterManager } from './FilterManager'
 import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeFieldDefinitionCoreShopFilter
 } from '../../dynamic-types'
@@ -45,10 +46,10 @@ export const FiltersModule: AbstractModule = {
 
             const widgetManager = container.get<PimcoreWidgetRegistry>(pimcoreServiceIds.widgetManager)
 
-            widgetManager.registerWidget({
+            widgetManager.registerWidget(createCoreShopWidget({
                 name: 'coreshop-index-filter',
                 component: FilterManager
-            })
+            }))
 
             // Custom schema widgets for filter conditions
             const schemaWidgetRegistry = container.get<WidgetRegistry>(widgetRegistryServiceId)

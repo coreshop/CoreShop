@@ -44,6 +44,14 @@ final class CurrencyContext implements Context
         $this->createCurrency($name, $iso);
     }
 
+    #[Given('/^the (currency "[^"]+") has the symbol "([^"]+)"$/')]
+    public function theCurrencyHasTheSymbol(CurrencyInterface $currency, string $symbol): void
+    {
+        $currency->setSymbol($symbol);
+
+        $this->saveCurrency($currency);
+    }
+
     #[Given('/^I am using (currency "[^"]+")$/')]
     public function iAmUsingCurrency(CurrencyInterface $currency): void
     {

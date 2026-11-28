@@ -48,13 +48,23 @@ use Symfony\Contracts\Service\Attribute\SubscribedService;
 
 class OrderCreationController extends PimcoreController
 {
+    /**
+     * The permission to create a sale, by sale type. Reading customers and calculating a preview
+     * needs one of them.
+     */
+    public const array CREATE_PERMISSIONS = [
+        OrderSaleTransitions::TRANSITION_ORDER => 'coreshop_permission_order_create',
+        OrderSaleTransitions::TRANSITION_QUOTE => 'coreshop_permission_quote_create',
+        OrderSaleTransitions::TRANSITION_CART => 'coreshop_permission_cart_create',
+    ];
+
     protected AddressFormatterInterface $addressFormatter;
 
     public function getCustomerDetailsAction(
         Request $request,
         CustomerRepositoryInterface $customerRepository,
     ): Response {
-        //$this->isGrantedOr403();
+        $this->checkPermissionsHasOneOf(self::CREATE_PERMISSIONS);
 
         $customerId = $this->getParameterFromRequest($request, 'customerId');
         $customer = $customerRepository->find($customerId);
@@ -74,7 +84,10 @@ class OrderCreationController extends PimcoreController
         FactoryInterface $orderFactory,
         FormFactoryInterface $formFactory,
         CartProcessorInterface $cartProcessor,
+        ErrorSerializer $errorSerializer,
     ): Response {
+        $this->checkPermissionsHasOneOf(self::CREATE_PERMISSIONS);
+
         /**
          * @var OrderInterface $cart
          */
@@ -89,6 +102,15 @@ class OrderCreationController extends PimcoreController
             $handledForm = $form->handleRequest($request);
 
             $cart = $handledForm->getData();
+
+            // The preview is calculated for a form that is still being filled in, so only what the
+            // calculation cannot do without stops it (the store and the currency of the sale).
+            if (!$cart instanceof OrderInterface || null === $cart->getStore() || null === $cart->getCurrency()) {
+                return $this->viewHandler->handle([
+                    'success' => false,
+                    'message' => $errorSerializer->serializeErrorFromHandledForm($handledForm),
+                ]);
+            }
 
             InheritanceHelper::useInheritedValues(static function () use ($cartProcessor, $cart) {
                 $cartProcessor->process($cart);
@@ -110,10 +132,10 @@ class OrderCreationController extends PimcoreController
         ErrorSerializer $errorSerializer,
         StateMachineManagerInterface $manager,
     ): Response {
-        // TODO: fails with must not be accessed before initialization
-        $this->isGrantedOr403();
-
         $type = $this->getParameterFromRequest($request, 'saleType', OrderSaleTransitions::TRANSITION_CART);
+
+        // Orders, quotes and carts each have their own permission to be created
+        $this->checkPermission(self::CREATE_PERMISSIONS[is_string($type) ? $type : ''] ?? self::CREATE_PERMISSIONS[OrderSaleTransitions::TRANSITION_ORDER]);
 
         /**
          * @var OrderInterface $cart
@@ -270,15 +292,9 @@ class OrderCreationController extends PimcoreController
             ],
             [
                 'key' => 'discount_tax',
-                'value' => -1 * $cart->getDiscount(true) - $cart->getDiscount(false),
-                'convertedValue' => -1 * $cart->getConvertedDiscount(true) - $cart->getConvertedDiscount(false),
+                'value' => -1 * ($cart->getDiscount(true) - $cart->getDiscount(false)),
+                'convertedValue' => -1 * ($cart->getConvertedDiscount(true) - $cart->getConvertedDiscount(false)),
             ],
-            [
-                'key' => 'payment_provider_fee',
-                'value' => $cart->getSubtotal(true),
-                'convertedValue' => -1 * $cart->getConvertedSubtotal(true),
-            ],
-
             [
                 'key' => 'total',
                 'value' => $cart->getTotal(true),

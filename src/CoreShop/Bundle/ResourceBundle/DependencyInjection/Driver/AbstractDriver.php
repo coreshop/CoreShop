@@ -26,6 +26,8 @@ use CoreShop\Component\Resource\Factory\TranslatableFactoryInterface;
 use CoreShop\Component\Resource\Metadata\Metadata;
 use CoreShop\Component\Resource\Metadata\MetadataInterface;
 use CoreShop\Component\Resource\Metadata\RegistryInterface;
+use Pimcore\Controller\UserAwareController;
+use Pimcore\Security\User\TokenStorageUserResolver;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -89,6 +91,12 @@ abstract class AbstractDriver implements DriverInterface
             ->addTag('controller.service_arguments')
             ->addTag('container.service_subscriber')
         ;
+
+        // The definition is not autowired: without this call, Pimcore's checkPermission() and
+        // getPimcoreUser() fail in every resource controller ("must not be accessed before initialization").
+        if (is_a($metadata->getClass('admin_controller'), UserAwareController::class, true)) {
+            $definition->addMethodCall('setTokenResolver', [new Reference(TokenStorageUserResolver::class)]);
+        }
 
         $container->setDefinition($metadata->getServiceId('admin_controller'), $definition);
     }

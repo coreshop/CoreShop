@@ -17,7 +17,7 @@ import { variantGeneratorApi, type AttributeNode } from './api'
 
 interface TreeDataNode {
   key: string
-  title: string
+  title: React.ReactNode
   icon: React.JSX.Element
   isLeaf: boolean
   checkable: boolean
@@ -88,7 +88,7 @@ export const VariantGeneratorModal: React.FC<Props> = ({ open, objectId, onClose
           attrGroupMap.set(attrKey, attr.group_id ?? groupId)
           return {
             key: attrKey,
-            title: attr.text,
+            title: <span data-testid="coreshop-variant-generator-attribute" data-coreshop-name={attr.text}>{attr.text}</span>,
             icon: <Icon value='multi-select' />,
             isLeaf: true,
             checkable: true,
@@ -101,7 +101,7 @@ export const VariantGeneratorModal: React.FC<Props> = ({ open, objectId, onClose
 
         return {
           key: groupKey,
-          title: group.text,
+          title: <span data-testid="coreshop-variant-generator-group" data-coreshop-name={group.text}>{group.text}</span>,
           icon: <Icon value='folder' />,
           isLeaf: false,
           checkable: false,
@@ -182,10 +182,12 @@ export const VariantGeneratorModal: React.FC<Props> = ({ open, objectId, onClose
       onOk={handleApply}
       okText={t('apply', { defaultValue: 'Apply' })}
       cancelText={t('close', { defaultValue: 'Close' })}
-      okButtonProps={{ disabled: !allValid, loading: submitting }}
+      okButtonProps={{ disabled: !allValid, loading: submitting, 'data-testid': 'coreshop-variant-generator-apply' } as any}
+      cancelButtonProps={{ 'data-testid': 'coreshop-variant-generator-cancel' } as any}
       width={600}
       styles={{ body: { minHeight: 300, maxHeight: 500, overflow: 'auto' } }}
     >
+      <div data-testid="coreshop-variant-generator" data-coreshop-loading={loading ? 'true' : 'false'}>
       {loading && (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}>
           <Spin size="large" />
@@ -225,6 +227,7 @@ export const VariantGeneratorModal: React.FC<Props> = ({ open, objectId, onClose
           })}
         />
       )}
+      </div>
     </Modal>
   )
 }

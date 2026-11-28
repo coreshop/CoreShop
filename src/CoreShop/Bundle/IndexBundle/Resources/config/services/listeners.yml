@@ -32,3 +32,4 @@ services:
             - '@coreshop.registry.index.worker'
         tags:
             - { name: doctrine.orm.entity_listener, event: preUpdate, method: onPreUpdate, entity: '%coreshop.model.index.class%' }
+            - { name: doctrine.event_listener, event: postFlush }

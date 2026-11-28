@@ -25,6 +25,7 @@ use CoreShop\Bundle\OrderBundle\Form\Type\AddMultipleToCartType;
 use CoreShop\Bundle\OrderBundle\Form\Type\EditCartType;
 use CoreShop\Bundle\ResourceBundle\Controller\PimcoreController;
 use CoreShop\Bundle\ResourceBundle\Form\Helper\ErrorSerializer;
+use CoreShop\Bundle\ResourceBundle\Pimcore\Repository\StackRepositoryInterface;
 use CoreShop\Component\Order\Cart\CartModifier;
 use CoreShop\Component\Order\Factory\OrderItemFactoryInterface;
 use CoreShop\Component\Order\Manager\CartManagerInterface;
@@ -33,7 +34,7 @@ use CoreShop\Component\Order\Model\OrderItemInterface;
 use CoreShop\Component\Order\Model\PurchasableInterface;
 use CoreShop\Component\Order\Repository\OrderItemRepositoryInterface;
 use CoreShop\Component\Order\Repository\OrderRepositoryInterface;
-use CoreShop\Component\Resource\Repository\RepositoryInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -84,7 +85,11 @@ class OrderEditController extends PimcoreController
     public function addItemsAction(
         Request $request,
         OrderRepositoryInterface $orderRepository,
-        RepositoryInterface $purchasableStackRepository,
+        // The stack repository of everything that can be purchased (products, ...) and the factory
+        // of order items have no autowiring alias: the arguments name their services.
+        #[Autowire(service: 'coreshop.repository.stack.purchasable')]
+        StackRepositoryInterface $purchasableStackRepository,
+        #[Autowire(service: 'coreshop.factory.order_item')]
         OrderItemFactoryInterface $orderItemFactory,
         AddToCartFactoryInterface $addToCartFactory,
         AddMultipleToCartFactoryInterface $addMultipleToCartFactory,
@@ -206,5 +211,10 @@ class OrderEditController extends PimcoreController
         OrderItemInterface $item,
     ): AddToCartInterface {
         return $addToCartFactory->createWithCartAndCartItem($cart, $item);
+    }
+
+    protected function getPermission(): string
+    {
+        return 'coreshop_permission_order_detail';
     }
 }

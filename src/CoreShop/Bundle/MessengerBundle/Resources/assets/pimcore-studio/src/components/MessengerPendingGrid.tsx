@@ -107,6 +107,7 @@ export const MessengerPendingGrid: React.FC<MessengerPendingGridProps> = ({ sele
               size="small"
               icon={<InfoCircleOutlined />}
               onClick={() => handleInfoClick(record)}
+              data-testid="coreshop-messenger-message-info"
             />
           </Tooltip>
         </Space>
@@ -117,6 +118,7 @@ export const MessengerPendingGrid: React.FC<MessengerPendingGridProps> = ({ sele
   return (
     <div className={styles.container}>
       <div className={styles.toolbar}>
+        <div data-testid="coreshop-field-receiver">
         <Select
           className={styles.receiverSelect}
           placeholder={t('coreshop_messenger_receivers', { defaultValue: 'Select receiver' })}
@@ -135,11 +137,13 @@ export const MessengerPendingGrid: React.FC<MessengerPendingGridProps> = ({ sele
             </Select.Option>
           ))}
         </Select>
+        </div>
 
         <Button
           icon={<ReloadOutlined />}
           onClick={reload}
           disabled={!selectedReceiver}
+          data-testid="coreshop-messenger-messages-reload"
         >
           {t('coreshop_messenger_reload', { defaultValue: 'Reload' })}
         </Button>
@@ -162,8 +166,12 @@ export const MessengerPendingGrid: React.FC<MessengerPendingGridProps> = ({ sele
         />
       ) : (
         <Table
-          columns={columns}
+          columns={columns.map(column => ({
+            ...column,
+            onCell: () => ({ 'data-coreshop-column': String(column.key) }) as React.HTMLAttributes<HTMLElement>
+          }))}
           dataSource={messages}
+          onRow={(record) => ({ 'data-testid': 'coreshop-messenger-message', 'data-coreshop-id': String(record.id) }) as React.HTMLAttributes<HTMLElement>}
           rowKey="id"
           loading={messagesLoading}
           scroll={{ y: 'calc(100vh - 520px)' }}
@@ -179,14 +187,14 @@ export const MessengerPendingGrid: React.FC<MessengerPendingGridProps> = ({ sele
         open={infoModalOpen}
         onCancel={() => setInfoModalOpen(false)}
         footer={[
-          <Button key="close" onClick={() => setInfoModalOpen(false)}>
+          <Button key="close" onClick={() => setInfoModalOpen(false)} data-testid="coreshop-messenger-message-close">
             {t('coreshop_messenger_close', { defaultValue: 'Close' })}
           </Button>,
         ]}
         width={700}
       >
         {selectedMessage && (
-          <div className={styles.modalContent}>
+          <div className={styles.modalContent} data-testid="coreshop-messenger-message-details">
             <div className={styles.modalMeta}>
               <Tag>ID: {selectedMessage.id}</Tag>
               <Tag color="blue">{getShortClassName(selectedMessage.class)}</Tag>

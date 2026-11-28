@@ -1,5 +1,5 @@
 /**
- * CoreShop PaymentBundle Studio Plugin
+ * CoreShop PaymentBundle - Payment Provider Rule Select Component
  *
  * This source file is available under the terms of the
  * CoreShop Commercial License (CCL)
@@ -11,75 +11,29 @@
  */
 
 import React from 'react'
-import { Select, type SelectProps } from 'antd'
+import type { SelectProps } from 'antd'
+import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { paymentProviderRuleApi } from '../api'
 
-// Module-level cache to avoid multiple API calls
-let cachedOptions: Array<{ value: number; label: string }> | null = null
-let loadPromise: Promise<Array<{ value: number; label: string }>> | null = null
+// Module-level cache (one request for all selects), invalidated when a rule is created, saved or
+// deleted
+const loader = createOptionsLoader(async () => {
+  const rules = await paymentProviderRuleApi.listOptions()
+  return rules.map(rule => ({
+    value: rule.id!,
+    label: rule.name ?? `#${rule.id}`
+  }))
+})
 
-const loadPaymentProviderRules = async (): Promise<Array<{ value: number; label: string }>> => {
-  if (cachedOptions) {
-    return cachedOptions
-  }
+export const loadPaymentProviderRules = loader.load
+export const clearPaymentProviderRuleCache = loader.clearCache
 
-  if (loadPromise) {
-    return loadPromise
-  }
-
-  loadPromise = (async () => {
-    try {
-      const items = await paymentProviderRuleApi.list()
-      const result = items.map((rule: any) => ({
-        value: rule.id!,
-        label: rule.name ?? `#${rule.id}`
-      }))
-      cachedOptions = result
-      return result
-    } catch (err) {
-      console.error('Failed to load payment provider rules:', err)
-      throw err
-    } finally {
-      loadPromise = null
-    }
-  })()
-
-  return loadPromise
-}
-
-export const clearPaymentProviderRuleCache = () => {
-  cachedOptions = null
-  loadPromise = null
-}
-
-export const PaymentProviderRuleSelect: React.FC<SelectProps> = (props) => {
-  const [options, setOptions] = React.useState<Array<{ value: number; label: string }>>(cachedOptions || [])
-  const [loading, setLoading] = React.useState(!cachedOptions)
-
-  React.useEffect(() => {
-    (async () => {
-      if (!cachedOptions) {
-        setLoading(true)
-      }
-      try {
-        const opts = await loadPaymentProviderRules()
-        setOptions(opts)
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [])
-
-  return (
-    <Select
-      {...props}
-      loading={loading}
-      options={options}
-      placeholder={props.placeholder ?? 'Select a payment provider rule'}
-      showSearch
-      filterOption={(input, option) =>
-        String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-      }
-    />
-  )
-}
+export const PaymentProviderRuleSelect: React.FC<SelectProps> = (props) => (
+  <EntitySelect
+    {...props}
+    placeholder={props.placeholder ?? 'Select a payment provider rule'}
+    loadOptions={loader.load}
+    getCachedOptions={loader.getCache}
+  />
+)
