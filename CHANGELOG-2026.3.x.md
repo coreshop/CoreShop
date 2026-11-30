@@ -1,3 +1,65 @@
+## Unreleased
+
+### The Studio API checks the permission of every action
+
+CoreShop's Studio API now checks permissions in every action, not only where a panel happened to ask for them (#3316).
+See [Permissions of the Studio API](docs/03_Development/14_Studio/02_Base_Infrastructure/07_Permissions.md) for the
+full table.
+
+- `ResourceController` checks the area permission (`coreshop_permission_<permission>`) in **every** action, including
+  `list`, which was not checked before. A resource **without** a `permission` parameter in its definition was open to
+  every Studio user; it is now open to administrators only. Projects with resources of their own (a resource definition
+  with a `ResourceController`) add a `permission` parameter to the definition and give their users that permission, or
+  accept that only administrators reach the resource. Users who worked with a CoreShop panel without its permission
+  (the list was readable) need the permission of the area now.
+- Selects and groups that show the entries of another area must read them through the new `…/list-options` action
+  (`EntityApi::listOptions()`), which every Studio user may call and which returns only identifying fields. Custom
+  Studio code that fills a select with `EntityApi::list()` stays empty for users without the permission of that area.
+- The CoreShop portlets of the dashboard (`portlet/*`) and the reports (`report/*`) show the sales of the shop and need
+  Pimcore's `reports` permission. Give it to the users who should keep seeing them.
+- The settings permission `coreshop_permission_settings` is now also declared by the ConfigurationBundle, so the bundle
+  works without the CoreBundle. Nothing to do for projects with the CoreBundle.
+
+### Money amounts of forms in the Studio API are in the smallest unit
+
+`CoreShop\Bundle\MoneyBundle\Form\Type\MoneyType` (block prefix `coreshop_money`) has a new option `minor_units`. It
+defaults to `true` for requests under the Studio API prefix (`pimcore_studio_backend.url_prefix`) and to `false` for
+everything else (CLI, fixtures, the storefront). With `true` the submitted amount is taken over as it is, in the
+smallest unit of the currency (`38312` for 383.12 EUR) — the same value the API returns and the Studio money input
+works with. Custom Studio code that posts decimal amounts to a CoreShop form (`383.12`) now stores `383` (cents):
+send the amount in the smallest unit, or build the form with `'minor_units' => false` (#3316).
+
+### Renamed form block prefixes
+
+The block prefixes of three form types collided with others and were renamed. Projects that customise these forms
+by block prefix (Twig form themes, Studio form widgets registered for the prefix, `FormSchemaEnricher`s) must use the
+new names (#3316):
+
+| Form type | Before | Now |
+|-----------|--------|-----|
+| `CoreBundle\Form\Type\Payment\Rule\Action\AdditionAmountActionConfigurationType` | `coreshop_shipping_rule_action_addition_amount` | `coreshop_payment_provider_rule_action_addition_amount` |
+| `CoreBundle\Form\Type\Payment\Rule\Action\DiscountAmountActionConfigurationType` | `coreshop_shipping_rule_action_discount_amount` | `coreshop_payment_provider_rule_action_discount_amount` |
+| `CoreBundle\Form\Type\Notification\Action\StoreOrderMailConfigurationType` | `coreshop_notification_rule_action_store_mail` | `coreshop_notification_rule_action_store_order_mail` |
+
+### `active` of payment providers is serialized as a boolean
+
+The serializer configuration of `PaymentProvider` (PaymentBundle and CoreBundle, groups `List` and `Detailed`) exposes
+`active` as a boolean (`true`/`false`) instead of a string (`"1"`/`""`). API consumers that compare the string must
+compare the boolean (#3316).
+
+### Index column names reserved by the worker
+
+Saving an index now validates that no column uses a name the worker reserves for its own columns (#3316): for the
+MySQL worker `o_id`, `o_key`, `o_virtualObjectId`, `o_virtualObjectActive`, `o_classId`, `o_className`, `o_type`,
+`active` and, for localized columns, `oo_id`, `language`, `name`; for the OpenSearch worker, whose documents have one
+namespace for all fields, `o_id`, `oo_id`, `o_key`, `o_classId`, `o_className`, `o_virtualObjectId`,
+`o_virtualObjectActive`, `o_type`, `active`, `name` and `_relations` for every column; plus the system columns of the
+index extensions. For the
+MySQL worker such an index could not be saved before either (it failed with an error 500 while creating the tables).
+An **existing OpenSearch index** with such a column (e.g. a column `name`) was accepted, although its values mixed
+with the system attribute of the same name; it can no longer be saved until the column is renamed. Rename the column
+(and the filters and code that use it), then save and re-index the index.
+
 ## 2026.3.0
 
 ### Pimcore 2026.3

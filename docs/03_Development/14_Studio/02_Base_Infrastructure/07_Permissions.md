@@ -95,6 +95,11 @@ resource.
 | `customer-company-modifier/{duplication-name-check,get-entity-details,validate-assignment}` | one of the two above                       |
 | `report/*`, `portlet/*` (sales figures)                                | Pimcore's `reports`                                            |
 
+The sales endpoints check the CoreShop permission only, not Pimcore's element permissions of the order, its customer or
+its company: `order/detail`, `order-creation/get-customer-details` and `customer-company-modifier/get-entity-details`
+show these objects to every user with the permission of the sales area, whatever the user's workspaces say. This is by
+design — the permission of the area is what grants access to sales data; restrict the area permission to restrict it.
+
 ## Pimcore elements
 
 Endpoints that act on data objects ask Pimcore's element permissions of the user (`ElementInterface::isAllowed()`,
