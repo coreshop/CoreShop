@@ -104,15 +104,23 @@ class VariantController extends AdminController
             throw new \InvalidArgumentException('invalid attributes given');
         }
 
-        foreach ($attributes as $groupAttributeIds) {
+        $groupedAttributeIds = [];
+
+        foreach ($attributes as $groupId => $groupAttributeIds) {
             if (!is_array($groupAttributeIds)) {
                 throw new \InvalidArgumentException('invalid attributes given');
             }
 
             foreach ($groupAttributeIds as $attributeId) {
-                if (!is_numeric($attributeId) || !ctype_digit((string) $attributeId) || (int) $attributeId <= 0) {
+                if (is_string($attributeId) && ctype_digit($attributeId)) {
+                    $attributeId = (int) $attributeId;
+                }
+
+                if (!is_int($attributeId) || $attributeId <= 0) {
                     throw new \InvalidArgumentException('invalid attribute id given');
                 }
+
+                $groupedAttributeIds[$groupId][] = $attributeId;
             }
         }
 
@@ -127,7 +135,7 @@ class VariantController extends AdminController
         }
 
         $combinations = [];
-        $variantGeneratorService->generateCombinations($attributes, [], 0, $combinations);
+        $variantGeneratorService->generateCombinations($groupedAttributeIds, [], 0, $combinations);
 
         foreach ($combinations as $attributeIds) {
             /**
