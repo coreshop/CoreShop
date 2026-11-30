@@ -89,19 +89,38 @@ final class SaleDataContext implements Context
     }
 
     /**
-     * Columns: `product` (name), `quantity`, `total`, `totalNet` (minor units), `itemPrice`.
+     * Columns: `product` (name), `product:<locale>` (name in the locale, e.g. `product:de`), `quantity`, `total`,
+     * `totalNet` (minor units), `itemPrice`, `wholesalePrice`.
      */
     #[Then('/^the ' . self::SALE . ' of ("[^"]+") should have the items:$/')]
     public function theStoredSaleShouldHaveTheItems(string $sale, string $email, TableNode $table): void
     {
+        $locales = [];
+
+        foreach ($table->getRow(0) as $column) {
+            if (1 === preg_match('/^product:(?<locale>[A-Za-z_]+)$/', (string) $column, $matches)) {
+                $locales[] = $matches['locale'];
+            }
+        }
+
         $items = array_map(
-            static fn (OrderItemInterface $item): array => [
-                'product' => (string) $item->getName(),
-                'quantity' => (string) $item->getQuantity(),
-                'total' => (string) $item->getTotal(),
-                'totalNet' => (string) $item->getTotal(false),
-                'itemPrice' => (string) $item->getItemPrice(),
-            ],
+            static function (OrderItemInterface $item) use ($locales): array {
+                $record = [
+                    'product' => (string) $item->getName(),
+                    'quantity' => (string) $item->getQuantity(),
+                    'total' => (string) $item->getTotal(),
+                    'totalNet' => (string) $item->getTotal(false),
+                    'itemPrice' => (string) $item->getItemPrice(),
+                    'wholesalePrice' => (string) $item->getItemWholesalePrice(),
+                ];
+
+                foreach ($locales as $locale) {
+                    // The name is a localized field of the item's class
+                    $record['product:' . $locale] = $item instanceof Concrete ? (string) $item->get('name', $locale) : '';
+                }
+
+                return $record;
+            },
             array_values($this->getSale($sale, $email)->getItems() ?? []),
         );
 

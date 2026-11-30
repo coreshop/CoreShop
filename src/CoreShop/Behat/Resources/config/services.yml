@@ -55,6 +55,12 @@ services:
         tags:
             - { name: kernel.event_subscriber }
 
+    # core_shop_order.allow_order_edit switched by a scenario (Setup\OrderEditContext), for the web server too
+    CoreShop\Behat\Service\Order\OrderEditSwitch:
+        decorates: CoreShop\Component\Order\OrderEditPossibleInterface
+        arguments:
+            - '@.inner'
+
     CoreShop\Behat\Service\Studio\NullPublishService:
         decorates: Pimcore\Bundle\StudioBackendBundle\Mercure\Service\PublishServiceInterface
         decoration_on_invalid: ignore

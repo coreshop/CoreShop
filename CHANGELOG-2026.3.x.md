@@ -20,6 +20,23 @@ full table.
 - The settings permission `coreshop_permission_settings` is now also declared by the ConfigurationBundle, so the bundle
   works without the CoreBundle. Nothing to do for projects with the CoreBundle.
 
+### Editing the items of a placed order follows `allow_order_edit`
+
+The order-edit actions of the Studio API (`order-edit/add-items`, `order-edit/edit-items`, `order-edit/remove-item`) now
+answer 403 unless the sale is editable: `core_shop_order.allow_order_edit` is enabled (it is off by default) and the
+order is not paid, cancelled or complete (`OrderEditPossibleInterface`, the same decision the sale detail shows as
+`editable`). Before, they did not check it. Projects that edit placed orders through these actions enable the option
+(#3317):
+
+```yaml
+core_shop_order:
+    allow_order_edit: true
+```
+
+An item added to a placed order now gets the name of its product in every locale and its wholesale price, like the
+item of a cart (`CartTextProcessor` and `CartItemsWholesaleProcessor` skipped immutable orders entirely); the items
+placed before keep theirs.
+
 ### Money amounts of forms in the Studio API are in the smallest unit
 
 `CoreShop\Bundle\MoneyBundle\Form\Type\MoneyType` (block prefix `coreshop_money`) has a new option `minor_units`. It
