@@ -52,7 +52,7 @@ class ValidAttributesTypeValidator extends ConstraintValidator
         }
 
         $concreteListing = new DataObject\Listing();
-        $concreteListing->setCondition('path LIKE \'' . $parent->getFullPath() . '/%\'');
+        $concreteListing->setCondition('`path` LIKE ?', [addcslashes((string) $parent->getFullPath(), '\\%_') . '/%']);
 
         foreach ($concreteListing as $child) {
             if (!$child instanceof AttributeInterface) {
