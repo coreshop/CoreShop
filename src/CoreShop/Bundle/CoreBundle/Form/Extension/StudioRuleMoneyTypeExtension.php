@@ -88,9 +88,6 @@ final class StudioRuleMoneyTypeExtension extends AbstractTypeExtension
         return null !== $request && str_starts_with($request->getPathInfo(), self::STUDIO_API_PATH_PREFIX);
     }
 
-    /**
-     * @param FormInterface<mixed> $form
-     */
     private function isInsideRuleElement(FormInterface $form): bool
     {
         for ($parent = $form->getParent(); null !== $parent; $parent = $parent->getParent()) {
