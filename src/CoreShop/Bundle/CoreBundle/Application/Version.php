@@ -23,7 +23,7 @@ final class Version
 
     public const string MINOR_VERSION = '0';
 
-    public const string RELEASE_VERSION = '4';
+    public const string RELEASE_VERSION = '5';
 
     public const string EXTRA_VERSION = '';
 
