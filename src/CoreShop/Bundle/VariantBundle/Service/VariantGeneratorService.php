@@ -58,7 +58,7 @@ class VariantGeneratorService implements VariantGeneratorServiceInterface
         $existingVariants = $product::getList();
         $existingVariants->setCondition(
             '`path` LIKE ?',
-            [$this->escapeLikeValue((string) $product->getFullPath()) . '/%'],
+            [$this->escapeLikeValue($product->getFullPath()) . '/%'],
         );
 
         if (count($attributeIds) > 0) {
