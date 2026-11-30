@@ -46,16 +46,30 @@ class VariantGeneratorService implements VariantGeneratorServiceInterface
             return null;
         }
 
+        $attributeIds = $this->normalizeAttributeIds($attributeIds);
+
+        if (null === $attributeIds) {
+            return null;
+        }
+
         if (count($product->getAllowedAttributeGroups()) !== count($attributeIds)) {
             return null;
         }
 
         $existingVariants = $product::getList();
-        $existingVariants->setCondition('path LIKE \'' . $product->getFullPath() . '/%\'');
-        $attributeCondition = implode(' AND ', array_map(static function ($id) {
-            return 'attributes LIKE "%object|' . $id . '%"';
-        }, $attributeIds));
-        $existingVariants->addConditionParam($attributeCondition);
+        $existingVariants->setCondition(
+            '`path` LIKE ?',
+            [$this->escapeLikeValue((string) $product->getFullPath()) . '/%'],
+        );
+
+        if (count($attributeIds) > 0) {
+            // the query column of a many-to-many relation is stored as ",object|1,object|2,"
+            $existingVariants->addConditionParam(
+                implode(' AND ', array_fill(0, count($attributeIds), '`attributes` LIKE ?')),
+                array_map(static fn (int $attributeId): string => '%,object|' . $attributeId . ',%', $attributeIds),
+            );
+        }
+
         $existingVariants->setLimit(1);
         $existingVariants->setUnpublished(true);
 
@@ -112,5 +126,39 @@ class VariantGeneratorService implements VariantGeneratorServiceInterface
             $this->generateCombinations($groupedAttributes, $currentCombination, $groupIndex + 1, $combinations);
             array_pop($currentCombination);
         }
+    }
+
+    /**
+     * Attribute IDs reach this service from request data (via the variant generator controller and the
+     * message queue). Only positive integer IDs are accepted; anything else aborts the generation.
+     *
+     * @return list<int>|null
+     */
+    private function normalizeAttributeIds(array $attributeIds): ?array
+    {
+        $normalized = [];
+
+        foreach ($attributeIds as $attributeId) {
+            if (is_int($attributeId)) {
+                $id = $attributeId;
+            } elseif (is_string($attributeId) && ctype_digit($attributeId)) {
+                $id = (int) $attributeId;
+            } else {
+                return null;
+            }
+
+            if ($id <= 0) {
+                return null;
+            }
+
+            $normalized[] = $id;
+        }
+
+        return $normalized;
+    }
+
+    private function escapeLikeValue(string $value): string
+    {
+        return addcslashes($value, '\\%_');
     }
 }
