@@ -12,6 +12,7 @@
 
 import React from 'react'
 import type { SelectProps } from 'antd'
+import { useTranslation } from 'react-i18next'
 import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
 import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { paymentProviderRuleApi } from '../api'
@@ -29,11 +30,15 @@ const loader = createOptionsLoader(async () => {
 export const loadPaymentProviderRules = loader.load
 export const clearPaymentProviderRuleCache = loader.clearCache
 
-export const PaymentProviderRuleSelect: React.FC<SelectProps> = (props) => (
-  <EntitySelect
-    {...props}
-    placeholder={props.placeholder ?? 'Select a payment provider rule'}
-    loadOptions={loader.load}
-    getCachedOptions={loader.getCache}
-  />
-)
+export const PaymentProviderRuleSelect: React.FC<SelectProps> = (props) => {
+  const { t } = useTranslation()
+
+  return (
+    <EntitySelect
+      {...props}
+      placeholder={props.placeholder ?? t('coreshop_payment_provider_rule_select_placeholder')}
+      loadOptions={loader.load}
+      getCachedOptions={loader.getCache}
+    />
+  )
+}

@@ -38,7 +38,8 @@ export const CollectionWidget: React.FC<CollectionWidgetProps> = ({
     (field.prototype.fields ?? []).length === 0
       ? field.prototype.blockPrefix
       : undefined
-  const isNumericScalar = scalarPrototype !== undefined && ['integer', 'number', 'money', 'percent'].includes(scalarPrototype)
+  // `coreshop_money` is CoreShop's MoneyType (an integer in the smallest unit), `money` Symfony's
+  const isNumericScalar = scalarPrototype !== undefined && ['integer', 'number', 'money', 'coreshop_money', 'percent'].includes(scalarPrototype)
 
   const defaultType = prototypeEntries[0]?.[0]
   const [newItemType, setNewItemType] = React.useState<string | undefined>(defaultType)

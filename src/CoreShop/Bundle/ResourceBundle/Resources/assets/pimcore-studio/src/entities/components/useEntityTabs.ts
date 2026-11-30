@@ -30,7 +30,9 @@ export function useEntityTabs<TDetail extends Record<string, any>>({ api, getTit
   const [list, setList] = useWidgetState<EntityListItem[]>('entity-list', [])
   const [tabs, setTabs] = useWidgetState<Array<EntityTab<TDetail>>>('entity-tabs', [])
   const [activeKey, setActiveKey] = useWidgetState<string | undefined>('entity-active-tab', undefined)
-  const [loadingList, setLoadingList] = React.useState<boolean>(false)
+  // The list is loaded on mount: loading from the first render on, so "loaded" (no skeleton)
+  // always means that the request has been answered
+  const [loadingList, setLoadingList] = React.useState<boolean>(true)
 
   // Studio shows "*" on the widget's tab and asks before it closes it
   useWidgetModified(tabs.some((tab) => tab.dirty))

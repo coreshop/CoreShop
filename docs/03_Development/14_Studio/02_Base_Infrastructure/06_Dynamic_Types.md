@@ -53,6 +53,12 @@ installed) and registers the adapter as a service with the tag `pimcore.studio_b
 
 `coreShopSerializedData` has no adapter: its editor shows a fixed "read-only" note and never sends a value.
 
+`coreShopStoreValues` shows a unit price per additional unit of `coreShopProductUnitDefinitions`: the unit
+definitions announce their units through the CoreShop broker (`CORESHOP_EVENTS.UNIT_DEFINITIONS_CHANGE`, payload
+`{ objectId, availableUnitDefinitions }`), and a store values field that mounts later catches up with
+`coreshopBroker.getLastEvent(name, objectId)` — the last announcement for its own object (events whose first argument
+has an `objectId` are remembered per object, several objects can be open at once).
+
 The price rule adapters take over a rule that is still being configured (a condition whose mandatory
 field is empty) when Studio only saves a draft (automatic save, "Save draft"; ResourceBundle
 `DraftSaveDetector`), like Pimcore omits the mandatory check for drafts. Saving or publishing the object

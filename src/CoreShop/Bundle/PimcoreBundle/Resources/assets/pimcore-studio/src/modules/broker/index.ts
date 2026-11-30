@@ -38,6 +38,8 @@ declare global {
 class CoreShopBroker {
   private listeners = new Map<string, Listener[]>()
   private lastArgs = new Map<string, any[]>()
+  // The last arguments per data object of events about one object (first argument has `objectId`)
+  private lastArgsByObject = new Map<string, Map<number | string, any[]>>()
 
   /**
    * Add a listener for an event
@@ -88,6 +90,13 @@ class CoreShopBroker {
    */
   fireEvent(name: string, ...args: any[]): void {
     this.lastArgs.set(name, args)
+    const objectId: unknown = args[0]?.objectId
+    if (typeof objectId === 'number' || typeof objectId === 'string') {
+      if (!this.lastArgsByObject.has(name)) {
+        this.lastArgsByObject.set(name, new Map())
+      }
+      this.lastArgsByObject.get(name)!.set(objectId, args)
+    }
     const list = this.listeners.get(name)
     if (!list) return
 
@@ -106,8 +115,16 @@ class CoreShopBroker {
   /**
    * The arguments of the last time the event was fired: a listener that is added after the
    * event (a component mounted later) can catch up with it.
+   *
+   * With `objectId`: the last time it was fired for that data object (an event about one object
+   * carries `objectId` in its first argument). Several objects can be open at once, and the last
+   * event overall may be about another one.
    */
-  getLastEvent(name: string): any[] | undefined {
+  getLastEvent(name: string, objectId?: number | string): any[] | undefined {
+    if (objectId !== undefined) {
+      return this.lastArgsByObject.get(name)?.get(objectId)
+    }
+
     return this.lastArgs.get(name)
   }
 

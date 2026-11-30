@@ -85,11 +85,11 @@ const OrderListInner: React.FC = () => {
       // no folder while the shop has no order yet: the first one creates it
       setFolderId(data.success && data.folderId ? data.folderId : null)
     } catch (error) {
-      messageApi.error(renderApiError(getErrorMessage(error, 'Failed to fetch order folder configuration')))
+      messageApi.error(renderApiError(getErrorMessage(error, t('coreshop_sale_list_folder_configuration_error'))))
     } finally {
       setLoading(false)
     }
-  }, [messageApi])
+  }, [messageApi, t])
 
   React.useEffect(() => {
     void fetchFolderConfig()
@@ -102,7 +102,7 @@ const OrderListInner: React.FC = () => {
         const classes = await configProvider.getAllowedClasses('coreshop.customer')
         setAllowedClasses(classes)
       } catch (error) {
-        messageApi.error(renderApiError(getErrorMessage(error, 'Failed to load allowed customer classes')))
+        messageApi.error(renderApiError(getErrorMessage(error, t('coreshop_sale_list_customer_classes_error'))))
         setAllowedClasses(['CoreShopCustomer'])
       } finally {
         setClassesLoaded(true)
@@ -135,7 +135,7 @@ const OrderListInner: React.FC = () => {
           // The widget registry of the container cannot open widgets, the widget manager can.
           widgetManager.openMainWidget(buildSaleCreationWidget('order', customerId, customerName))
         }).catch((error) => {
-          messageApi.error(renderApiError(getErrorMessage(error, 'Failed to load customer')))
+          messageApi.error(renderApiError(getErrorMessage(error, t('coreshop_order_creation_customer_load_error'))))
         })
       }
     }

@@ -16,6 +16,7 @@ import { PlusOutlined } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
 import { container } from '@pimcore/studio-ui-bundle'
 import { useTranslation } from 'react-i18next'
+import { formatTypeLabel } from '../components/type-label'
 import type { ConditionComponentProps } from '../index'
 import type { RuleCondition } from '../types'
 import { coreshopRuleServiceIds } from '../registry'
@@ -111,7 +112,7 @@ export const NestedCondition: React.FC<ConditionComponentProps> = ({
     key: type,
     label: (
       <span data-testid={ruleTestIds.addType('condition', type)} data-coreshop-type={type}>
-        {`Condition: ${type}`}
+        {formatTypeLabel('Condition', type, t)}
       </span>
     ),
     onClick: () => handleAdd(type)

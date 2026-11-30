@@ -13,6 +13,7 @@
 import React, { useMemo } from 'react'
 import { Card, Button, Space } from 'antd'
 import { ArrowUpOutlined, ArrowDownOutlined, DeleteOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { container } from '@pimcore/studio-ui-bundle'
 import type { RuleAction } from '../types'
 import type { ActionRegistry } from '../registry'
@@ -42,6 +43,7 @@ export const ActionItem: React.FC<ActionItemProps> = ({
   currentLocale,
   locales
 }) => {
+  const { t } = useTranslation()
   const handleDataChange = (configuration: Record<string, any>) => {
     onChange({ ...action, configuration })
   }
@@ -56,7 +58,7 @@ export const ActionItem: React.FC<ActionItemProps> = ({
   const title = (
     <Space>
       <span style={{ fontWeight: 600 }}>
-        {formatTypeLabel('Action', action.type)}
+        {formatTypeLabel('Action', action.type, t)}
       </span>
     </Space>
   )

@@ -177,12 +177,17 @@ export function useCachedLoader<T> (loader: Pick<CachedLoader<T>, 'load' | 'getC
   React.useEffect(() => {
     let active = true
     let loaded = loader.getCache() !== null
+    // Only the latest request may set the value: a request from before an invalidation can
+    // answer after the one that follows it and would bring back the outdated value.
+    let latestRequest = 0
 
     const refresh = (): void => {
+      const request = ++latestRequest
       // a reload after an invalidation keeps showing the old value until the new one is there
       if (!loaded) setLoading(true)
       loader.load()
         .then((next) => {
+          if (request !== latestRequest) return
           loaded = true
           if (active) setValue(next)
         })
@@ -190,7 +195,7 @@ export function useCachedLoader<T> (loader: Pick<CachedLoader<T>, 'load' | 'getC
           console.error('Failed to load:', error)
         })
         .finally(() => {
-          if (active) setLoading(false)
+          if (active && request === latestRequest) setLoading(false)
         })
     }
 

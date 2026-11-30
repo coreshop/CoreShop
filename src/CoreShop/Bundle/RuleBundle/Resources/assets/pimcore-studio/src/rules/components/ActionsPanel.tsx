@@ -80,7 +80,7 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
     key: type,
     label: (
       <span data-testid={ruleTestIds.addType('action', type)} data-coreshop-type={type}>
-        {formatTypeLabel('Action', type)}
+        {formatTypeLabel('Action', type, t)}
       </span>
     ),
     onClick: () => handleAdd(type)

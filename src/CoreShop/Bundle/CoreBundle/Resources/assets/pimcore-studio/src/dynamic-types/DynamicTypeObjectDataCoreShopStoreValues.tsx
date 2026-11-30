@@ -91,10 +91,13 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
     coreshopBroker.addListener(CORESHOP_EVENTS.UNIT_DEFINITIONS_CHANGE, onUnitDefinitionsChange)
 
     // The unit definitions may have announced their state before this listener was added (their
-    // product units come from a module-level cache and are there at once): catch up with it.
-    const last = (coreshopBroker as { getLastEvent?: (name: string) => any[] | undefined }).getLastEvent?.(CORESHOP_EVENTS.UNIT_DEFINITIONS_CHANGE)
-    if (last?.[0] !== undefined) {
-      onUnitDefinitionsChange(last[0])
+    // product units come from a module-level cache and are there at once): catch up with the last
+    // announcement of THIS object (another object may have been opened since).
+    if (objectId !== undefined) {
+      const last = coreshopBroker.getLastEvent(CORESHOP_EVENTS.UNIT_DEFINITIONS_CHANGE, objectId)
+      if (last?.[0] !== undefined) {
+        onUnitDefinitionsChange(last[0])
+      }
     }
 
     return () => {
@@ -223,7 +226,7 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
         >
           <span className="coreshop-icon coreshop-icon-store" style={{ marginRight: 4 }} />
           {store.name}
-          {isInherited && <Text type="secondary">(inherited)</Text>}
+          {isInherited && <Text type="secondary">{t('coreshop_store_values_inherited_tab')}</Text>}
         </Space>
       ),
       children: (

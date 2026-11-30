@@ -139,6 +139,8 @@ export const zoneLoader = createOptionsLoader(async () => {
 - Hand-written components use `useCachedLoader(loader, fallback)` → `[value, loading]` with a
   loader created at module level (e.g. `useStores()` of the StoreBundle, `useCurrencyOptions()` of
   the CurrencyBundle).
+- After an invalidation only the answer of the latest load is shown: `useCachedLoader` and the
+  entity selects ignore a request from before the invalidation that answers late.
 - `loader.clearCache()` drops the cache and tells the subscribers, `loader.subscribe(listener)`
   listens to it.
 

@@ -44,7 +44,8 @@ export function EntitySplitManager<TDetail extends Record<string, any>>({
 }: Readonly<EntitySplitManagerProps<TDetail>>): React.JSX.Element {
   const messageApi = useMessage()
   const [list, setList] = React.useState<EntityListItem[]>([])
-  const [loadingList, setLoadingList] = React.useState(false)
+  // loaded on mount: loading from the first render on (see useEntityTabs)
+  const [loadingList, setLoadingList] = React.useState(true)
   const [selectedId, setSelectedId] = React.useState<number | null>(null)
   const [detail, setDetail] = React.useState<TDetail | undefined>(undefined)
   const [editingData, setEditingData] = React.useState<TDetail | undefined>(undefined)

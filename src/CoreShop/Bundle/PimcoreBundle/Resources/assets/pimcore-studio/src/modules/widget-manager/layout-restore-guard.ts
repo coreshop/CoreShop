@@ -12,10 +12,10 @@
 
 import { container } from '@pimcore/studio-ui-bundle'
 import { serviceIds, store } from '@pimcore/studio-ui-bundle/app'
-import { closeWidget, updateInnerModel, type WidgetManagerTabConfig } from '@pimcore/studio-ui-bundle/modules/widget-manager'
+import { closeWidget, openMainWidget, updateInnerModel, type WidgetManagerTabConfig } from '@pimcore/studio-ui-bundle/modules/widget-manager'
 
 /**
- * Works around a race in Pimcore Studio (2026.2.x) that loses the stored layout while Studio boots:
+ * Works around a race in Pimcore Studio (2026.2.x, still in 2026.3.x) that loses the stored layout while Studio boots:
  *
  * The widget manager slice is persisted by a reducer wrapper that writes `innerModel` to local
  * storage (`pimcore_studio_widget_manager_inner_model_{userId}`, debounced 200 ms) on EVERY change of
@@ -26,11 +26,14 @@ import { closeWidget, updateInnerModel, type WidgetManagerTabConfig } from '@pim
  * restores nothing.
  *
  * The guard keeps a copy of the stored layouts from before the app boots (plugins are initialised
- * before the app renders). When Studio has finished its restore (`restored`) and none of the tabs
- * of the copy for the current user is in the layout, Studio has read the overwritten layout: the
- * guard does what WidgetRestorer would have done with the stored one – it loads it and asks the
- * widget restorer registry for every tab, closing the tabs no restorer brings back. When Studio has
- * restored the layout itself, the guard does nothing.
+ * before the app renders) and watches the layout until Studio has finished its restore (`restored`).
+ * When a tab of the copy for the current user was in the layout at any point, Studio has read the
+ * stored layout and restored it itself (tabs its restorers could not bring back, e.g. of deleted
+ * elements, are closed again): the guard does nothing. Otherwise Studio has read the overwritten
+ * layout, and the guard does what WidgetRestorer would have done with the stored one – it loads it
+ * and asks the widget restorer registry for every tab, closing the tabs no restorer brings back.
+ * Tabs that were opened while Studio booted (a deep link) are opened again on top of it, so the
+ * restore never drops them.
  */
 
 const STORAGE_KEY = 'pimcore_studio_widget_manager_inner_model'
@@ -80,10 +83,16 @@ const readStoredLayouts = (): Map<string, JsonModel> => {
   return layouts
 }
 
-const restoreLayout = async (layout: JsonModel): Promise<void> => {
+const restoreLayout = async (layout: JsonModel, openedDuringBoot: JsonNode[]): Promise<void> => {
   const registry = container.get<WidgetRestorerRegistry>(serviceIds.widgetRestorerRegistry)
 
   store.dispatch(updateInnerModel(layout as any))
+
+  // Opened while Studio booted, after the stored layout was overwritten (e.g. the object of a deep
+  // link): replacing the layout dropped them, open them again (the last one becomes the active tab).
+  openedDuringBoot.forEach((tab) => {
+    store.dispatch(openMainWidget(tab as unknown as WidgetManagerTabConfig))
+  })
 
   await Promise.all(tabsOf(layout).map(async (tab) => {
     const config = tab as unknown as WidgetManagerTabConfig
@@ -105,25 +114,32 @@ export const installLayoutRestoreGuard = (): void => {
   const storedLayouts = readStoredLayouts()
   if (storedLayouts.size === 0) return
 
+  // Whether a tab of the stored layout has been in the layout since the app booted: Studio has then
+  // read the stored layout (it may close some of its tabs again when they cannot be restored).
+  let storedLayoutSeen = false
+
   const unsubscribe = store.subscribe(() => {
     const state = store.getState() as Record<string, any>
     const widgetManager = state['widget-manager']
+    const userId = state.auth?.id
+    const key = typeof userId === 'number' && userId !== 0 ? `${STORAGE_KEY}_${userId}` : STORAGE_KEY
+    const stored = storedLayouts.get(key)
+    const storedIds = new Set(tabsOf(stored).map((tab) => tab.id))
+    const currentTabs = tabsOf(widgetManager?.innerModel as JsonModel | undefined)
+
+    if (currentTabs.some((tab) => storedIds.has(tab.id))) {
+      storedLayoutSeen = true
+    }
+
     if (widgetManager?.restored !== true) return
 
     unsubscribe()
 
-    const userId = state.auth?.id
-    const key = typeof userId === 'number' && userId !== 0 ? `${STORAGE_KEY}_${userId}` : STORAGE_KEY
-    const stored = storedLayouts.get(key)
-    const storedTabs = tabsOf(stored)
-    if (stored === undefined || storedTabs.length === 0) return
-
-    const currentIds = new Set(tabsOf(widgetManager.innerModel as JsonModel).map((tab) => tab.id))
-    if (storedTabs.some((tab) => currentIds.has(tab.id))) {
-      // Studio has restored the stored layout itself
+    if (stored === undefined || storedIds.size === 0 || storedLayoutSeen) {
+      // Nothing stored, or Studio has restored the stored layout itself
       return
     }
 
-    void restoreLayout(stored)
+    void restoreLayout(stored, currentTabs.filter((tab) => !storedIds.has(tab.id)))
   })
 }

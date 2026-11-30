@@ -59,7 +59,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
   const title = (
     <Space>
       <span style={{ fontWeight: 600 }}>
-        {formatTypeLabel('Condition', condition.type)}
+        {formatTypeLabel('Condition', condition.type, t)}
       </span>
       {meta?.indexable !== undefined && (
         meta.indexable

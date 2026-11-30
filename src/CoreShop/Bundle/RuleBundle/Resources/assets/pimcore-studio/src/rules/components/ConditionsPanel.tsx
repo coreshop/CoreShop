@@ -80,7 +80,7 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
     key: type,
     label: (
       <span data-testid={ruleTestIds.addType('condition', type)} data-coreshop-type={type}>
-        {formatTypeLabel('Condition', type)}
+        {formatTypeLabel('Condition', type, t)}
       </span>
     ),
     onClick: () => handleAdd(type)

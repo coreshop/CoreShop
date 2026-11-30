@@ -83,3 +83,4 @@ field-definition.core-shop-payment-provider-multiselect: 'CoreShop Zahlungsanbie
 field-definition.core-shop-payment-provider-multiselect.with-prefix.add: "$t(tree.actions.prefix.add)$t(field-definition.core-shop-payment-provider-multiselect)"
 field-definition.core-shop-payment-provider-multiselect.with-prefix.convert: "$t(tree.actions.prefix.convert)$t(field-definition.core-shop-payment-provider-multiselect)"
 coreshop_payment_provider_main_panel: 'Allgemein'
+coreshop_payment_provider_rule_select_placeholder: 'Zahlungsanbieterregel auswählen'

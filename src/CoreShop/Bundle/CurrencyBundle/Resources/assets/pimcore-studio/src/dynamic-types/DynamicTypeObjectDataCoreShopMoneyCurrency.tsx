@@ -53,9 +53,11 @@ const MoneyCurrencyInner: React.FC<MoneyCurrencyInnerProps> = ({
     })()
   }, [])
 
-  // The field definition defaults to a minimum and a maximum of 0, which means "no limit":
-  // taken literally the input would turn every amount into 0 when it loses the focus.
-  const max = maxValue != null && maxValue > (minValue ?? 0) ? maxValue : undefined
+  // The limits mean what the validation of the field means (MoneyCurrency::checkValidity()): the
+  // minimum applies as it is (the default 0 allows no negative amounts), a maximum only when it is
+  // greater than 0 – the default 0 means "no limit" (taken literally, the input would turn every
+  // amount into 0 when it loses the focus).
+  const max = maxValue != null && maxValue > 0 ? maxValue : undefined
 
   const handleValueChange = (newValue: number | null) => {
     onChange?.({

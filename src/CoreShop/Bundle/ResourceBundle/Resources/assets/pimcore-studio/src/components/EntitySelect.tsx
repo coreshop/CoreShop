@@ -17,14 +17,18 @@ const useLoadedOptions = (
 ): void => {
   React.useEffect(() => {
     let active = true
+    // Only the latest request may set the options: a request from before an invalidation can
+    // answer after the one that follows it and would bring back the outdated options.
+    let latestRequest = 0
 
     const refresh = async (): Promise<void> => {
+      const request = ++latestRequest
       if (!getCachedOptions?.()) setLoading(true)
       try {
         const opts = await loadOptions()
-        if (active) setOptions(opts)
+        if (active && request === latestRequest) setOptions(opts)
       } finally {
-        if (active) setLoading(false)
+        if (active && request === latestRequest) setLoading(false)
       }
     }
 
