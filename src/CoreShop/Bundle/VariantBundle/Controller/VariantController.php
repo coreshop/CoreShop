@@ -100,6 +100,22 @@ class VariantController extends AdminController
             throw new \InvalidArgumentException('no attributes given');
         }
 
+        if (!is_array($attributes)) {
+            throw new \InvalidArgumentException('invalid attributes given');
+        }
+
+        foreach ($attributes as $groupAttributeIds) {
+            if (!is_array($groupAttributeIds)) {
+                throw new \InvalidArgumentException('invalid attributes given');
+            }
+
+            foreach ($groupAttributeIds as $attributeId) {
+                if (!is_numeric($attributeId) || !ctype_digit((string) $attributeId) || (int) $attributeId <= 0) {
+                    throw new \InvalidArgumentException('invalid attribute id given');
+                }
+            }
+        }
+
         $product = DataObject::getById($id);
 
         if (!$product instanceof ProductVariantAwareInterface) {
