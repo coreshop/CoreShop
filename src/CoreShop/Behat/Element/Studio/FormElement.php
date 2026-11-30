@@ -515,7 +515,7 @@ class FormElement extends Element implements FormElementInterface
                 ), 0, $exception);
             }
 
-            $this->clickWhenReady($this->waitForVisible('css', '[data-testid$="-selection"] .ant-checkbox-wrapper, [data-testid$="-selection"] .ant-radio-wrapper', $row));
+            $this->selectElementSelectorRow($dialog, $rowXpath, $path);
         }
 
         // The button that applies the selection is the primary button of the dialog (the other
@@ -551,6 +551,38 @@ class FormElement extends Element implements FormElementInterface
             'The element selector did not close',
             self::FIELD_TIMEOUT,
             3.0,
+        );
+    }
+
+    /**
+     * Selects a row of the element selector. A selector for several elements has a selection column
+     * with checkboxes; one for a single element (Studio 2026.3) has none: a click on the row selects
+     * it (and a second click deselects it), the row is then marked as selected.
+     */
+    private function selectElementSelectorRow(NodeElement $dialog, string $rowXpath, string $path): void
+    {
+        $selection = '[data-testid$="-selection"] .ant-checkbox-wrapper, [data-testid$="-selection"] .ant-radio-wrapper';
+        $row = $this->waitForVisible('xpath', $rowXpath, $dialog, self::FIELD_TIMEOUT);
+
+        if (null !== $this->findVisible('css', $selection, $row)) {
+            $this->clickWhenReady($this->waitForVisible('css', $selection, $row));
+
+            return;
+        }
+
+        $selectedRowXpath = sprintf('%s[%s]', $rowXpath, $this->xpathClass('ant-table-row-selected'));
+
+        $this->interactUntil(
+            function () use ($dialog, $rowXpath, $selectedRowXpath): void {
+                if (null !== $dialog->find('xpath', $selectedRowXpath)) {
+                    return;
+                }
+
+                $this->findVisible('xpath', $rowXpath . '//*[contains(@data-testid, "-key-fullpath-")]', $dialog)?->click();
+            },
+            fn (): bool => null !== $dialog->find('xpath', $selectedRowXpath),
+            sprintf('The element selector did not select "%s"', $path),
+            self::FIELD_TIMEOUT,
         );
     }
 

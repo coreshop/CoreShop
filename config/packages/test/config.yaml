@@ -42,3 +42,10 @@ monolog:
 core_shop_resource:
     translation:
         locale_column_length: 8
+
+# The CoreBundle switches the automatic save of data objects off (pimcore.objects.auto_save_interval: 0), and
+# Studio follows that setting since 2026.3. The Studio scenarios cover what the automatic save of a draft does to
+# CoreShop's fields (a project may switch it on), so the test environment saves automatically, as Studio did before.
+pimcore:
+    objects:
+        auto_save_interval: 60

@@ -236,4 +236,6 @@ Feature: Configuring the columns of a product index in Pimcore Studio
             | interpreter | localeMapping  |
         And I try to save the opened entry
         Then the opened entry should not have been saved
-        And I should see the error "name: This column name is reserved by the worker."
+        # The form matches the submitted columns to the stored ones by name (new ones get keys of their own), so
+        # the error of a new column is shown for the columns, not for the name field of the column.
+        And I should see the error "This column name is reserved by the worker."
