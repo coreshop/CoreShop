@@ -17,8 +17,8 @@ already translated.
 ## Sandbox
 
 Because the address format can be edited by back-office users, it is **never** rendered through the application's Twig
-environment. `CoreShop\Component\Address\Formatter\AddressFormatSandboxFactory` creates a dedicated Twig environment
-(service `coreshop.address.formatter.twig`) that is always sandboxed with a strict allow-list policy:
+environment. `CoreShop\Component\Address\Formatter\AddressFormatSandboxFactory` creates a `Twig\Sandbox\Sandbox`
+(service `coreshop.address.formatter.sandbox`) on a dedicated environment with a strict allow-list policy:
 
 | Kind | Allowed |
 |---|---|
@@ -34,7 +34,7 @@ format cannot be stored.
 
 ### Customizing the policy
 
-To allow more, override the `coreshop.address.formatter.twig` service and pass your own (strict)
+To allow more, override the `coreshop.address.formatter.sandbox` service and pass your own (strict)
 `Twig\Sandbox\SecurityPolicyInterface` as second argument to `AddressFormatSandboxFactory::create()`. Never pass the
-application's `@twig` service to the `AddressFormatter`: a non-sandboxed environment is ignored and replaced by the
-default sandbox.
+application's `@twig` service to the `AddressFormatter`: a Twig environment is ignored and replaced by the default
+sandbox.

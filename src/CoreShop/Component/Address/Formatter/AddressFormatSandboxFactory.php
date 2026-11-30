@@ -5,17 +5,15 @@ declare(strict_types=1);
 /*
  * CoreShop
  *
- * This source file is available under two different licenses:
- *  - GNU General Public License version 3 (GPLv3)
- *  - CoreShop Commercial License (CCL)
+ * This source file is available under the terms of the
+ * CoreShop Commercial License (CCL)
  * Full copyright and license information is available in
  * LICENSE.md which is distributed with this source code.
  *
  * @copyright  Copyright (c) CoreShop GmbH (https://www.coreshop.com)
- * @license    https://www.coreshop.com/license     GPLv3 and CCL
+ * @license    CoreShop Commercial License (CCL)
  *
  */
-
 
 namespace CoreShop\Component\Address\Formatter;
 
@@ -25,18 +23,18 @@ use CoreShop\Component\Address\Model\StateInterface;
 use Symfony\Bridge\Twig\Extension\TranslationExtension;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
-use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
+use Twig\Sandbox\Sandbox;
+use Twig\Sandbox\SandboxInterface;
 use Twig\Sandbox\SecurityPolicy;
 use Twig\Sandbox\SecurityPolicyInterface;
 
 /**
- * Creates the Twig environment used to render a country's address format.
+ * Creates the Twig sandbox used to render a country's address format.
  *
  * The address format is editable by back-office users, so it must never be rendered
- * through the application's Twig environment. This environment is dedicated to it
- * (own loader, no application extensions/globals) and always sandboxed with a strict
- * allow-list policy.
+ * through the application's Twig environment. The sandbox uses a dedicated environment
+ * (own loader, no application extensions/globals) and a strict allow-list policy.
  */
 final class AddressFormatSandboxFactory
 {
@@ -85,27 +83,18 @@ final class AddressFormatSandboxFactory
             self::ALLOWED_METHODS,
             self::ALLOWED_PROPERTIES,
             self::ALLOWED_FUNCTIONS,
+            self::ALLOWED_TESTS,
         );
-
-        if (method_exists($policy, 'setAllowedTests')) {
-            $policy->setAllowedTests(self::ALLOWED_TESTS);
-        }
-
-        if (method_exists($policy, 'setStrict')) {
-            $policy->setStrict(true);
-        }
+        $policy->setStrict(true);
 
         return $policy;
     }
 
-    /**
-     * @psalm-suppress InternalClass, InternalMethod
-     */
     public static function create(
         ?TranslatorInterface $translator = null,
         ?SecurityPolicyInterface $securityPolicy = null,
         string|false $cache = false,
-    ): Environment {
+    ): SandboxInterface {
         $environment = new Environment(new ArrayLoader(), [
             'autoescape' => 'html',
             'strict_variables' => false,
@@ -116,20 +105,6 @@ final class AddressFormatSandboxFactory
             $environment->addExtension(new TranslationExtension($translator));
         }
 
-        $environment->addExtension(new SandboxExtension($securityPolicy ?? self::createSecurityPolicy(), true));
-
-        return $environment;
-    }
-
-    /**
-     * @psalm-suppress InternalClass, InternalMethod
-     */
-    public static function isSandboxed(Environment $environment): bool
-    {
-        if (!$environment->hasExtension(SandboxExtension::class)) {
-            return false;
-        }
-
-        return $environment->getExtension(SandboxExtension::class)->isSandboxed();
+        return new Sandbox($environment, $securityPolicy ?? self::createSecurityPolicy());
     }
 }
