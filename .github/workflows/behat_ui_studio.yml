@@ -54,6 +54,7 @@ jobs:
   changes:
     name: "Detect relevant changes"
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       pull-requests: read
     outputs:
@@ -98,6 +99,8 @@ jobs:
     if: ${{ needs.changes.outputs.relevant == 'true' && (github.event_name != 'release' || startsWith(github.event.release.tag_name, '2026.')) }}
     needs: changes
     runs-on: ubuntu-latest
+    # A hanging browser or web server must not hold a runner for the default six hours.
+    timeout-minutes: 90
     continue-on-error: ${{ matrix.allow-failure }}
 
     strategy:
@@ -275,8 +278,9 @@ jobs:
 
           APP_DEBUG=0 PHP_INI_SCAN_DIR=":$RUNNER_TEMP/studio-php" symfony server:start --port=9080 --dir=public --daemon --no-tls
 
-          # The first request fills OPcache, it should not count against a scenario's timeout.
-          curl --silent --show-error --output /dev/null --write-out "%{http_code} %{time_total}s\n" http://localhost:9080/pimcore-studio/login
+          # The first request fills OPcache, it should not count against a scenario's timeout. A
+          # login page that answers with an error fails the job here instead of every scenario.
+          curl --fail --silent --show-error --output /dev/null --write-out "%{http_code} %{time_total}s\n" http://localhost:9080/pimcore-studio/login
 
       - name: Run Behat
         run: |
@@ -322,6 +326,7 @@ jobs:
     needs: [ changes, behat_ui_studio ]
     if: ${{ always() }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check the results
         env:
