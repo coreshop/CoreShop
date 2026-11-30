@@ -29,7 +29,7 @@ export const withColumnTestIds = <T, >(columns: Array<ColumnType<T>>): Array<Col
 /**
  * Row attributes of a sale table: `data-testid="coreshop-sale-{kind}"` and the id of the record.
  */
-export const saleRowTestId = (kind: string) => (record: { id?: number | string }) => ({
+export const saleRowTestId = (kind: string) => <T extends object>(record: T): HTMLAttributes<HTMLElement> => ({
   'data-testid': `coreshop-sale-${kind}`,
-  'data-coreshop-id': record?.id ?? ''
+  'data-coreshop-id': (record as { id?: number | string } | undefined)?.id ?? ''
 }) as HTMLAttributes<HTMLElement>

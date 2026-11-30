@@ -55,10 +55,10 @@ export class DynamicTypeFieldDefinitionCoreShopRelation extends DynamicTypeField
    * The PHP field definition derives the allowed classes and its PHP types from the stack and
    * cannot be saved without one: mark the field as invalid instead of failing the save.
    */
-  isValid(data: FieldDefinitionData, context: FieldDefinitionContext): boolean {
+  isValid(data: FieldDefinitionData): boolean {
     const stack = (data as { stack?: unknown }).stack
 
-    return super.isValid(data, context) && typeof stack === 'string' && stack !== ''
+    return super.isValid(data) && typeof stack === 'string' && stack !== ''
   }
 
   getSpecificFormFields(context: FieldDefinitionContext): React.JSX.Element {

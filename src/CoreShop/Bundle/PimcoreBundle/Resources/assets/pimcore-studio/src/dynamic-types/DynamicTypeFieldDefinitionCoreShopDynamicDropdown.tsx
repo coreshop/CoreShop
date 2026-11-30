@@ -42,10 +42,10 @@ export class DynamicTypeFieldDefinitionCoreShopDynamicDropdown extends DynamicTy
    * The options are the objects of the class in className; the PHP field definition cannot be
    * saved without one (it builds the PHP types from it): mark the field as invalid instead.
    */
-  isValid(data: FieldDefinitionData, context: FieldDefinitionContext): boolean {
+  isValid(data: FieldDefinitionData): boolean {
     const className = (data as { className?: unknown }).className
 
-    return super.isValid(data, context) && typeof className === 'string' && className !== ''
+    return super.isValid(data) && typeof className === 'string' && className !== ''
   }
 
   getSpecificFormFields(context: FieldDefinitionContext): React.JSX.Element {
