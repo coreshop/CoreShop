@@ -32,7 +32,10 @@ Feature: The Studio API of sales without a dialog of their own
         And I create an order from my cart
         And I am logged in to Pimcore Studio as an administrator
 
+    # Editing the items of a sale is an opt-in (core_shop_order.allow_order_edit, switched per
+    # scenario here); OrderEditPossible decides it, the sale detail shows it as "editable".
     Scenario: Adding an item to an order
+        Given editing placed orders is enabled
         Then the Studio API should answer these requests with success:
             | method | path                          | body                                                                                              |
             | POST   | coreshop/order-edit/add-items | id={id:order:1}&items[0][cartItem][purchasable]={id:object:/hat}&items[0][cartItem][quantity]=1 |
@@ -41,15 +44,8 @@ Feature: The Studio API of sales without a dialog of their own
             | 2        | 4800  | 2400      |
             | 1        | 1200  | 1200      |
 
-    # DEFECT: an item added to an order that has been placed gets no name. The order is immutable
-    # once it has been placed, and CartTextProcessor (which copies the product name into the item
-    # for every locale) skips immutable carts, while CartItemProcessor still prices the new item.
-    # The item shows up without a name in the order detail. Editing the items of a placed order is
-    # an opt-in (core_shop_order.allow_order_edit, OrderEditPossible), but the order-edit actions
-    # do not check it (OrderEditController), and the processors do not handle new items of an
-    # immutable order.
-    @wip
     Scenario: An item added to an order has the name of its product
+        Given editing placed orders is enabled
         Then the Studio API should answer these requests with success:
             | method | path                          | body                                                                                              |
             | POST   | coreshop/order-edit/add-items | id={id:order:1}&items[0][cartItem][purchasable]={id:object:/hat}&items[0][cartItem][quantity]=1 |
@@ -57,6 +53,28 @@ Feature: The Studio API of sales without a dialog of their own
             | product | quantity | total |
             | T-Shirt | 2        | 4800  |
             | Hat     | 1        | 1200  |
+
+    Scenario: The items placed before keep their names when an item is added
+        Given editing placed orders is enabled
+        And the product "T-Shirt" is named "Shirt" in locale "en"
+        Then the Studio API should answer these requests with success:
+            | method | path                          | body                                                                                              |
+            | POST   | coreshop/order-edit/add-items | id={id:order:1}&items[0][cartItem][purchasable]={id:object:/hat}&items[0][cartItem][quantity]=1 |
+        And the stored order of "john@example.com" should have the items:
+            | product | quantity |
+            | T-Shirt | 2        |
+            | Hat     | 1        |
+
+    Scenario: The items of an order cannot be edited without the opt-in
+        Given editing placed orders is disabled
+        Then the Studio API should refuse these requests:
+            | method | path                            | body                                                                                              |
+            | POST   | coreshop/order-edit/add-items   | id={id:order:1}&items[0][cartItem][purchasable]={id:object:/hat}&items[0][cartItem][quantity]=1 |
+            | POST   | coreshop/order-edit/edit-items  | id={id:order:1}                                                                                   |
+            | POST   | coreshop/order-edit/remove-item | id={id:order:1}&cartItem=1                                                                        |
+        And the stored order of "john@example.com" should have the items:
+            | product | quantity | total |
+            | T-Shirt | 2        | 4800  |
 
     Scenario: A preview or a sale without store and currency is answered with what is missing
         Then the Studio API should answer these requests with "store: This value should not be blank.":

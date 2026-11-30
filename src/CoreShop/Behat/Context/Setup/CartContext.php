@@ -67,6 +67,19 @@ final class CartContext implements Context
         $this->cartManager->persistCart($cart);
     }
 
+    /**
+     * What editing the items of a placed order does (OrderEditController::addItemsAction()).
+     */
+    #[Given('/^I add the (product "[^"]+") x (\d+) to (the order)$/')]
+    public function addProductToTheOrder(ProductInterface $product, int $quantity, OrderInterface $order): void
+    {
+        $orderItem = $this->factory->createWithPurchasable($product);
+        $this->cartQuantityModifier->modify($orderItem, $quantity);
+
+        $this->cartModifier->addToList($order, $orderItem);
+        $this->cartManager->persistCart($order);
+    }
+
     #[Given('/^I change the quantity of (product "[^"]+") to (.*)$/')]
     public function changeProductQuantityInCart(ProductInterface $product, float $quantity): void
     {

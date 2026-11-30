@@ -42,6 +42,7 @@ default:
                 - coreshop.behat.context.setup.email_document
 
                 - coreshop.behat.context.domain.order
+                - coreshop.behat.context.domain.sale_data
                 - coreshop.behat.context.domain.customer
                 - coreshop.behat.context.domain.notification_rule
                 - coreshop.behat.context.domain.order_mail

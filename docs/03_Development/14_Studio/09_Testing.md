@@ -1610,7 +1610,10 @@ afterwards that nothing changed (`there should be no stored country "Atlantis"`)
 
 Besides the permission suites, the order suite (`ui_studio_order`) has this context for the sale actions without a dialog
 of their own (`features/ui/studio/sales/sale_api.feature`: `order-edit/add-items`, `order-creation/preview|create` with an
-incomplete form).
+incomplete form). Editing the items of a placed order is an opt-in (`core_shop_order.allow_order_edit`, off in the test environment):
+`Given editing placed orders is enabled|disabled` (`Setup\OrderEditContext`) switches it for the scenario, for the web
+server and the Behat process at once (`Behat\Service\Order\OrderEditSwitch` decorates `OrderEditPossibleInterface` and
+reads the switch from Pimcore's settings store); it is removed before and after every scenario.
 
 ### The layout of Studio (`StudioLayoutContext`, `StudioLayoutElement`)
 

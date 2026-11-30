@@ -87,6 +87,7 @@ resource.
 | Endpoint                                                               | Permission                                                     |
 |------------------------------------------------------------------------|----------------------------------------------------------------|
 | `order/detail`, `order/update`, `order/find`, `order/update-order-state`, `order-comment/*`, `order-invoice/*`, `order-shipment/*`, `order-payment/*`, `order-edit/*` | `coreshop_permission_order_detail` (also for quotes and carts) |
+| `order-edit/*` (additionally)                                          | the sale must be editable: `core_shop_order.allow_order_edit` enabled and the order not paid, cancelled or complete (`OrderEditPossibleInterface`, the `editable` flag of `order/detail`) |
 | `order/get-folder-configuration?saleType=<type>` (the listings)        | `coreshop_permission_<type>_list`                              |
 | `order-creation/create?saleType=<type>`                                | `coreshop_permission_<type>_create`                            |
 | `order-creation/preview`, `order-creation/get-customer-details`, `order/customer/create`, `order/address/create` | one of `coreshop_permission_order_create`, `_quote_create`, `_cart_create` |

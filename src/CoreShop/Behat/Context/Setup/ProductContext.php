@@ -245,6 +245,14 @@ final class ProductContext implements Context
         $product->delete();
     }
 
+    #[Given('/^the (product "[^"]+") is named "([^"]+)" in locale "([^"]+)"$/')]
+    public function theProductIsNamedInLocale(ProductInterface $product, string $name, string $locale): void
+    {
+        $product->setName($name, $locale);
+
+        $this->saveProduct($product);
+    }
+
     #[Given('/^the (product "[^"]+") has (tax rule group "[^"]+")$/')]
     #[Given('/^the (product) has the (tax rule group "[^"]+")$/')]
     public function theProductHasTaxRuleGroup(ProductInterface $product, TaxRuleGroupInterface $taxRuleGroup): void

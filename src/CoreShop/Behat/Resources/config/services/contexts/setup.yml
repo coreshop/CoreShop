@@ -405,6 +405,11 @@ services:
         tags:
             - { name: fob.context_service }
 
+    coreshop.behat.context.setup.order_edit:
+        class: CoreShop\Behat\Context\Setup\OrderEditContext
+        tags:
+            - { name: fob.context_service }
+
     coreshop.behat.context.setup.configuration:
         class: CoreShop\Behat\Context\Setup\ConfigurationContext
         arguments:
