@@ -20,9 +20,10 @@ namespace CoreShop\Component\Core\Product\Rule\Condition;
 use CoreShop\Component\Customer\Model\CustomerInterface;
 use CoreShop\Component\Resource\Model\ResourceInterface;
 use CoreShop\Component\Rule\Condition\ConditionCheckerInterface;
+use CoreShop\Component\Rule\Condition\IndexableConditionCheckerInterface;
 use CoreShop\Component\Rule\Model\RuleInterface;
 
-final class CustomerGroupsConditionChecker implements ConditionCheckerInterface
+final class CustomerGroupsConditionChecker implements ConditionCheckerInterface, IndexableConditionCheckerInterface
 {
     public function isValid(
         ResourceInterface $subject,
@@ -48,5 +49,10 @@ final class CustomerGroupsConditionChecker implements ConditionCheckerInterface
         }
 
         return false;
+    }
+
+    public function getPriceIndexDimensions(array $configuration): array
+    {
+        return [self::DIMENSION_CUSTOMER_GROUP];
     }
 }

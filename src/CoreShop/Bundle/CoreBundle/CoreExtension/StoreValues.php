@@ -94,7 +94,8 @@ class StoreValues extends Model\DataObject\ClassDefinition\Data implements
      */
     public function setWidth($width)
     {
-        $this->width = $this->getAsIntegerCast($width);
+        // an empty width must stay null instead of being cast to 0
+        $this->width = strlen((string) $width) === 0 ? null : (int) $width;
 
         return $this;
     }
@@ -380,15 +381,12 @@ class StoreValues extends Model\DataObject\ClassDefinition\Data implements
 
             $reflectionClass = new \ReflectionClass($newStoreValue);
             $property = $reflectionClass->getProperty('id');
-            $property->setAccessible(true);
             $property->setValue($newStoreValue, null);
 
             $property = $reflectionClass->getProperty('product');
-            $property->setAccessible(true);
             $property->setValue($newStoreValue, null);
 
             $property = $reflectionClass->getProperty('productUnitDefinitionPrices');
-            $property->setAccessible(true);
             $property->setValue($newStoreValue, new ArrayCollection());
 
             $newStoreValues[] = $newStoreValue;
