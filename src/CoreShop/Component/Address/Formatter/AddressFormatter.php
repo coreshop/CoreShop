@@ -40,7 +40,7 @@ class AddressFormatter implements AddressFormatterInterface
         if ($sandbox instanceof Environment) {
             trigger_deprecation(
                 'coreshop/address',
-                '5.0',
+                '5.1',
                 'Passing a Twig environment to "%s" is deprecated and ignored for security reasons. Pass a "%s" created by "%s::create()" instead.',
                 self::class,
                 SandboxInterface::class,
