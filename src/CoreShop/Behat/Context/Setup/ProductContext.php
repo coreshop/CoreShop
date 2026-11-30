@@ -559,7 +559,9 @@ final class ProductContext implements Context
     #[Given('/^the (product "[^"]+") has a wholesale price of (\d+)$/')]
     public function theProductHasAWholesalePrice(ProductInterface $product, string $price): void
     {
-        $product->setWholesalePrice((int) $price);
+        // A field of the test class, not of the product interface
+        Assert::isInstanceOf($product, Concrete::class);
+        $product->setValue('wholesalePrice', (int) $price);
 
         $this->saveProduct($product);
     }
@@ -567,7 +569,8 @@ final class ProductContext implements Context
     #[Given('/^the (product "[^"]+") has a wholesale buying price of (\d+) in (currency "[^"]+")$/')]
     public function theProductHasAWholesaleBuyingPrice(ProductInterface $product, string $price, CurrencyInterface $currency): void
     {
-        $product->setWholesaleBuyingPrice(new Money((int) $price, $currency));
+        Assert::isInstanceOf($product, Concrete::class);
+        $product->setValue('wholesaleBuyingPrice', new Money((int) $price, $currency));
 
         $this->saveProduct($product);
     }

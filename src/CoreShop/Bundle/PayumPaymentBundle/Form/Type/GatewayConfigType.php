@@ -47,6 +47,7 @@ final class GatewayConfigType extends AbstractResourceType
                     return;
                 }
 
+                /** @psalm-suppress DeprecatedMethod CoreShop stores the factory name on the gateway config */
                 $this->addConfigForm($event->getForm(), $gatewayConfig->getFactoryName());
             })
             // A new gateway config (or one that gets another factory) has no "config" form yet, or

@@ -149,6 +149,7 @@
                 <referencedMethod name="Pimcore\File::getValidFilename" />
                 <referencedMethod name="Doctrine\DBAL\Schema\Column::__construct" />
                 <referencedMethod name="Doctrine\DBAL\Schema\Schema::__construct" />
+                <referencedMethod name="Doctrine\DBAL\Schema\AbstractAsset::getName" />
                 <referencedMethod name="Pimcore\File::getLocalTempFilePath" />
                 <referencedMethod name="Pimcore\Bundle\StudioBackendBundle\MappedParameter\Filter\ColumnFiltersParameterInterface::getColumnFilters" />
                 <referencedMethod name="Pimcore\Bundle\StudioBackendBundle\Exception\Api\TransformerException::__construct" />

@@ -161,7 +161,7 @@ final class DynamicDropdownController extends UserAwareController
         $user = $this->getPimcoreUser();
 
         foreach ($children as $child) {
-            if (!$child->isAllowed('view', $user)) {
+            if (!$child instanceof DataObject\AbstractObject || !$child->isAllowed('view', $user)) {
                 continue;
             }
 

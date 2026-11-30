@@ -131,6 +131,9 @@ class IndexColumn extends AbstractResource implements IndexColumnInterface, \Str
         return $this->getterConfig;
     }
 
+    /**
+     * @param array|null $getterConfig
+     */
     public function setGetterConfig($getterConfig)
     {
         // A form submits no data for a configuration without fields.
@@ -173,6 +176,9 @@ class IndexColumn extends AbstractResource implements IndexColumnInterface, \Str
         return $this->interpreterConfig;
     }
 
+    /**
+     * @param array|null $interpreterConfig
+     */
     public function setInterpreterConfig($interpreterConfig)
     {
         // A form submits no data for a configuration without fields.
@@ -198,6 +204,9 @@ class IndexColumn extends AbstractResource implements IndexColumnInterface, \Str
         return $this->configuration;
     }
 
+    /**
+     * @param array|null $configuration
+     */
     public function setConfiguration($configuration)
     {
         // A form submits no data for a configuration without fields.

@@ -56,7 +56,7 @@ class ResourceController extends AdminController
      * Fields of an entry that {@see self::listOptionsAction()} returns: what a select or a group in
      * another area needs to show an entry by name, nothing that belongs to its configuration.
      */
-    protected const LIST_OPTIONS_FIELDS = ['id', 'name', 'identifier', 'isoCode', 'code', 'symbol', 'fullLabel', 'countryName', 'active'];
+    protected const array LIST_OPTIONS_FIELDS = ['id', 'name', 'identifier', 'isoCode', 'code', 'symbol', 'fullLabel', 'countryName', 'active'];
 
     /**
      * Every action of a resource requires the permission of its area, the `permission` parameter of

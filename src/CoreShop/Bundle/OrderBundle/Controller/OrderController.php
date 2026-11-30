@@ -189,7 +189,7 @@ class OrderController extends PimcoreController
 
         // The listings of orders, quotes and carts read it: each needs the permission of its listing
         if (!in_array($type, ['order', 'quote', 'cart'], true)) {
-            throw new NotFoundHttpException(sprintf('Unknown sale type "%s"', is_scalar($type) ? $type : ''));
+            throw new NotFoundHttpException(sprintf('Unknown sale type "%s"', is_scalar($type) ? (string) $type : ''));
         }
 
         $this->checkPermission(sprintf('coreshop_permission_%s_list', $type));
