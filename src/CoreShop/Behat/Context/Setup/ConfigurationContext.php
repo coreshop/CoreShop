@@ -61,6 +61,12 @@ final class ConfigurationContext implements Context
         }
     }
 
+    #[Given('/^the configuration "([^"]+)" of the (store "[^"]+") is removed$/')]
+    public function theConfigurationOfTheStoreIsRemoved(string $key, StoreInterface $store): void
+    {
+        $this->configurationService->removeForStore($key, $store);
+    }
+
     private function parseValue(string $value): mixed
     {
         try {

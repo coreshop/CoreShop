@@ -107,8 +107,8 @@ helper `AdminController::checkElementPermission()`), the same the object editor 
 | `product-variant-solidifier/apply`                                | `view` on the product, `save` on every variant                |
 | `products/remove-store-values`                                    | `save` on the product                                         |
 | `grid/apply-action`                                               | `save` on every object of `ids`                               |
-| `dynamic-dropdown/options`                                        | `list` on the folder, only objects with `view`; only `get*` methods of the class (400 otherwise) |
-| `dynamic-dropdown/methods`                                        | Pimcore's `classes` (the class editor)                        |
+| `dynamic-dropdown/options`                                        | `list` on the folder, only objects with `view`; `methodName` only `getKey` or the getter of a field of the class definition (400 otherwise) |
+| `dynamic-dropdown/methods`                                        | Pimcore's `classes` (the class editor); lists the same getters |
 | `helper/get-nice-path`                                            | elements without `view` are left out of the answer            |
 
 ## Open to every Studio user

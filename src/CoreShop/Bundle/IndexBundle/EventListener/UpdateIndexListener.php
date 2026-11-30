@@ -41,6 +41,16 @@ final class UpdateIndexListener
     ) {
     }
 
+    public function preFlush(): void
+    {
+        $this->pendingRenames = [];
+    }
+
+    public function onClear(): void
+    {
+        $this->pendingRenames = [];
+    }
+
     public function onPreUpdate(IndexInterface $index, PreUpdateEventArgs $event): void
     {
         if (!$event->hasChangedField('name')) {

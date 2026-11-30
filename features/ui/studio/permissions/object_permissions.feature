@@ -80,12 +80,21 @@ Feature: CoreShop's actions on data objects follow the permissions of Pimcore's 
             | method | path                          | body                                                   |
             | POST   | coreshop/helper/get-nice-path | targets=[{"type": "object", "id": {id:object:/shirt}}] |
 
-    # The dynamic dropdown calls the method it is given on every object of the folder: only getters.
-    Scenario: The dynamic dropdown calls nothing but getters
+    # The dynamic dropdown calls the method it is given on every object of the folder: only the
+    # getter of the key and the getters of the fields of the class, nothing static, nothing that
+    # needs an argument.
+    Scenario: The dynamic dropdown calls nothing but the getters of the fields
         Given I am logged in to Pimcore Studio as an administrator
+        Then the Studio API should accept these requests:
+            | method | path                                                                                    |
+            | GET    | coreshop/dynamic-dropdown/options?folderName=/&className=CoreShopProduct&methodName=getName |
+            | GET    | coreshop/dynamic-dropdown/options?folderName=/&className=CoreShopProduct&methodName=getKey  |
         When I send these requests to the Studio API:
-            | method | path                                                                                       |
-            | GET    | coreshop/dynamic-dropdown/options?folderName=/&className=CoreShopProduct&methodName=delete |
+            | method | path                                                                                           |
+            | GET    | coreshop/dynamic-dropdown/options?folderName=/&className=CoreShopProduct&methodName=delete     |
             | GET    | coreshop/dynamic-dropdown/options?folderName=/&className=CoreShopProduct&methodName=getNothing |
+            | GET    | coreshop/dynamic-dropdown/options?folderName=/&className=CoreShopProduct&methodName=getById    |
+            | GET    | coreshop/dynamic-dropdown/options?folderName=/&className=CoreShopProduct&methodName=getList    |
+            | GET    | coreshop/dynamic-dropdown/options?folderName=/&className=CoreShopProduct&methodName=getChildren |
         Then the Studio API should have answered every request with 400
         And there should be a stored product "Shirt"
