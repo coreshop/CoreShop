@@ -1,0 +1,13 @@
+# Environment of the Behat profile ui_cache (front controller public/index_test_cache.php): the test environment
+# with Pimcore's full page cache ON, as in production. Its scenarios (tag @ui_cache) prove that cached storefront
+# pages never show the state of another visitor (FrontendBundle: FullPageCacheExclusionListener,
+# core_shop_frontend.full_page_cache). Docs: docs/03_Development/15_Frontend_Bundle/03_Testing.md
+imports:
+    - { resource: ../test/config.yaml }
+    - { resource: '@PimcoreCoreBundle/config/pimcore/prod.yaml' }
+    - { resource: '@PimcoreCoreBundle/config/pimcore/dev.yaml' }
+    - { resource: '@PimcoreCoreBundle/config/pimcore/test.yaml' }
+
+pimcore:
+    full_page_cache:
+        enabled: true

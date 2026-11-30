@@ -18,14 +18,25 @@ declare(strict_types=1);
 namespace CoreShop\Bundle\FrontendBundle\Controller;
 
 use CoreShop\Bundle\CoreBundle\Form\Type\Order\PaymentType;
+use CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface;
 use CoreShop\Component\Core\Model\OrderInterface;
+use CoreShop\Component\Core\Model\OrderItemInterface;
+use CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface;
+use CoreShop\Component\Order\Cart\CartModifierInterface;
+use CoreShop\Component\Order\Context\CartContextInterface;
+use CoreShop\Component\Order\Factory\OrderItemFactoryInterface;
+use CoreShop\Component\Order\Manager\CartManagerInterface;
+use CoreShop\Component\Order\Model\PurchasableInterface;
+use CoreShop\Component\Order\OrderTransitions;
 use CoreShop\Component\Order\Repository\OrderRepositoryInterface;
 use CoreShop\Component\Payment\Model\PaymentInterface;
 use CoreShop\Component\Payment\Repository\PaymentRepositoryInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Contracts\Service\Attribute\SubscribedService;
 
 class OrderController extends FrontendController
 {
@@ -43,7 +54,8 @@ class OrderController extends FrontendController
         $paymentId = $request->query->get('paymentId');
 
         foreach ($this->getPaymentRepository()->findForPayable($order) as $orderPayment) {
-            if ($orderPayment->getState() === PaymentInterface::STATE_COMPLETED) {
+            // a completed voucher payment (credit voucher) paid a part of the order only, the rest is paid here
+            if ($orderPayment->getState() === PaymentInterface::STATE_COMPLETED && !$this->container->get(VoucherCreditPaymentManagerInterface::class)->isVoucherCreditPayment($orderPayment)) {
                 $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.error.order_already_paid'));
 
                 return $this->redirectToRoute('coreshop_index');
@@ -64,7 +76,24 @@ class OrderController extends FrontendController
             $cancelButton = $form->get('cancel');
 
             if ($cancelButton instanceof ClickableInterface && $form->isSubmitted() && $cancelButton->isClicked()) {
-                throw new \Exception('fix me');
+                // The payment fields need no value to cancel; the form's own errors (CSRF token) must be absent.
+                if (count($form->getErrors()) > 0) {
+                    $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.error.invalid_csrf_token'));
+
+                    return $this->redirectToRoute('coreshop_order_revise', ['token' => $token]);
+                }
+
+                $workflow = $this->container->get(StateMachineManagerInterface::class)->get($order, OrderTransitions::IDENTIFIER);
+
+                if ($workflow->can($order, OrderTransitions::TRANSITION_CANCEL)) {
+                    $workflow->apply($order, OrderTransitions::TRANSITION_CANCEL);
+                    $this->restoreCart($order);
+                    $this->addFlash('success', $this->container->get('translator')->trans('coreshop.ui.order.revise.cancelled'));
+                } else {
+                    $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.order_revise_payment_change_not_allowed'));
+                }
+
+                return $this->redirectToRoute('coreshop_cart_summary');
             }
 
             if ($form->isValid()) {
@@ -82,6 +111,38 @@ class OrderController extends FrontendController
         ];
 
         return $this->render($this->getTemplateConfigurator()->findTemplate('Order/revise.html'), $args);
+    }
+
+    /**
+     * "Cancel order and restore cart": the items of the cancelled order (gift items excepted, the cart price rules
+     * add them again) go back into the current cart, so the customer can change it and check out again.
+     */
+    protected function restoreCart(OrderInterface $order): void
+    {
+        $cart = $this->container->get(CartContextInterface::class)->getCart();
+
+        foreach ($order->getItems() as $item) {
+            if (!$item instanceof OrderItemInterface || $item->getIsGiftItem()) {
+                continue;
+            }
+
+            $product = $item->getProduct();
+
+            if (!$product instanceof PurchasableInterface) {
+                continue;
+            }
+
+            $cartItem = $this->container->get('coreshop.factory.order_item')->createWithPurchasable($product);
+            $cartItem->setQuantity($item->getQuantity());
+
+            if ($cartItem instanceof OrderItemInterface && $item->hasUnitDefinition()) {
+                $cartItem->setUnitDefinition($item->getUnitDefinition());
+            }
+
+            $this->container->get(CartModifierInterface::class)->addToList($cart, $cartItem);
+        }
+
+        $this->container->get(CartManagerInterface::class)->persistCart($cart);
     }
 
     protected function getOrderRepository(): OrderRepositoryInterface
@@ -106,6 +167,11 @@ class OrderController extends FrontendController
             [
                 'coreshop.repository.order' => OrderRepositoryInterface::class,
                 'coreshop.repository.payment' => PaymentRepositoryInterface::class,
+                StateMachineManagerInterface::class => StateMachineManagerInterface::class,
+                VoucherCreditPaymentManagerInterface::class => VoucherCreditPaymentManagerInterface::class,
+                CartModifierInterface::class => CartModifierInterface::class,
+                CartManagerInterface::class => CartManagerInterface::class,
+                new SubscribedService('coreshop.factory.order_item', OrderItemFactoryInterface::class, attributes: new Autowire(service: 'coreshop.factory.order_item')),
             ],
         );
     }

@@ -54,6 +54,17 @@ final class CustomerGroupContext implements Context
         $this->saveCustomerGroup($group);
     }
 
+    /**
+     * Customer groups are created unpublished: Pimcore hides unpublished objects in relations outside
+     * of the admin, so the storefront sees a customer without the group until it is published.
+     */
+    #[Given('/^the (customer-group "[^"]+") is published$/')]
+    public function theCustomerGroupIsPublished(CustomerGroupInterface $group): void
+    {
+        $group->setPublished(true);
+        $group->save();
+    }
+
     private function createCustomerGroup(string $name, ?Folder $parent = null): CustomerGroupInterface
     {
         /** @var CustomerGroupInterface $group */

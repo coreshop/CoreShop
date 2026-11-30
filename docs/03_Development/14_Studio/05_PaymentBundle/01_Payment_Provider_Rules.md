@@ -146,7 +146,7 @@ export const coreshopPaymentServiceIds = {
 
 | Key | Source Bundle | Description |
 |-----|-------------|-------------|
-| `amount` | PaymentBundle | Cart amount range (min/max, gross/net, total) |
+| `amount` | PaymentBundle | Amount range (min/max) of the amount paid with the payment provider (after credit vouchers) or of the order total, setting `base` (see [Payment](../../10_Payment/index.md#base-of-percentage-fees-and-amount-conditions)) |
 | `paymentProviderRule` | PaymentBundle | Reference another payment provider rule |
 | `carriers` | CoreBundle | Selected shipping carriers |
 | `categories` | CoreBundle | Product categories in cart |
@@ -170,9 +170,9 @@ export const coreshopPaymentServiceIds = {
 
 | Key | Source Bundle | Description |
 |-----|-------------|-------------|
-| `additionPercent` | PaymentBundle | Add percentage surcharge |
+| `additionPercent` | PaymentBundle | Add percentage surcharge of the amount paid with the payment provider or of the order total (setting `base`) |
 | `additionAmount` | PaymentBundle | Add fixed amount surcharge |
-| `discountPercent` | PaymentBundle | Percentage discount |
+| `discountPercent` | PaymentBundle | Percentage discount, same `base` as `additionPercent` |
 | `discountAmount` | CoreBundle | Fixed amount discount |
 | `price` | PaymentBundle | Fixed price override |
 | `paymentProviderRule` | PaymentBundle | Apply another payment provider rule |

@@ -22,13 +22,16 @@ use Behat\Step\Given;
 use CoreShop\Bundle\TestBundle\Service\SharedStorageInterface;
 use CoreShop\Bundle\WorkflowBundle\Applier\StateMachineApplier;
 use CoreShop\Component\Core\Model\OrderInterface;
+use CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface;
 use CoreShop\Component\Order\OrderInvoiceTransitions;
 use CoreShop\Component\Order\OrderSaleTransitions;
 use CoreShop\Component\Order\OrderShipmentTransitions;
 use CoreShop\Component\Order\OrderTransitions;
 use CoreShop\Component\Payment\Model\PaymentInterface;
 use CoreShop\Component\Payment\PaymentTransitions;
+use CoreShop\Component\Payment\Repository\PaymentRepositoryInterface;
 use CoreShop\Component\Store\Context\StoreContextInterface;
+use Webmozart\Assert\Assert;
 
 final class OrderContext implements Context
 {
@@ -36,7 +39,27 @@ final class OrderContext implements Context
         private SharedStorageInterface $sharedStorage,
         private StoreContextInterface $storeContext,
         private StateMachineApplier $stateMachineApplier,
+        private ?PaymentRepositoryInterface $paymentRepository = null,
     ) {
+    }
+
+    /**
+     * The payment a credit voucher booked when the order was created (a refund gives the credit back).
+     */
+    #[Given('/^I apply payment transition "([^"]+)" to the voucher payment "([^"]+)" of (my order)$/')]
+    public function iApplyPaymentTransitionToTheVoucherPayment(string $transition, string $code, OrderInterface $order): void
+    {
+        Assert::notNull($this->paymentRepository);
+
+        foreach ($this->paymentRepository->findForPayable($order) as $payment) {
+            if (($payment->getDetails()[VoucherCreditPaymentManagerInterface::DETAIL_VOUCHER_CODE] ?? null) === $code) {
+                $this->stateMachineApplier->apply($payment, PaymentTransitions::IDENTIFIER, $transition, false);
+
+                return;
+            }
+        }
+
+        throw new \RuntimeException(sprintf('The order has no payment of the voucher "%s".', $code));
     }
 
     #[Given('/^I create an order from (my cart)$/')]

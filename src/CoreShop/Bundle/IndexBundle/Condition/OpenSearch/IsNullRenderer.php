@@ -27,6 +27,8 @@ use Webmozart\Assert\Assert;
 
 class IsNullRenderer implements DynamicRendererInterface
 {
+    use OpenSearchFieldTrait;
+
     public function render(WorkerInterface $worker, ConditionInterface $condition, array $params = []): array
     {
         /**
@@ -34,7 +36,7 @@ class IsNullRenderer implements DynamicRendererInterface
          */
         Assert::isInstanceOf($condition, IsNullCondition::class);
 
-        $fieldName = $params['mappedFieldName'] ?? $condition->getFieldName();
+        $fieldName = $this->getFieldPath($worker, $condition, $params);
         $conditionType = $condition instanceof IsNotNullCondition ? 'must' : 'must_not';
 
         return [

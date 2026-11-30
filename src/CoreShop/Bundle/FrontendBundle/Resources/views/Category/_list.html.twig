@@ -1,7 +1,7 @@
 {% import "@CoreShopFrontend/Common/Macro/product_price.html.twig" as product_price %}
 
 <div class="col-12 mb-4">
-    <div class="product-category product-col list clearfix">
+    <div class="product-category product-col list clearfix" {{ coreshop_test_html_attribute('product-tile', product.name) }}>
         <div class="row" {{ coreshop_test_html_attribute('category-products') }}>
             <div class="col-12 col-sm-3">
                 <div class="position-relative image">
@@ -10,7 +10,7 @@
                             {{ product.image|pimcore_image_thumbnail_html("coreshop_productList", {"imgAttributes": {"class": "img-fluid"}}) }}
                         </a>
                     {% endif %}
-                    {% if coreshop_add_to_cart_available(product) and coreshop_inventory_is_available(product) and is_granted('CORESHOP_CART') and is_granted('CORESHOP_CART_ADD_ITEM')  %}
+                    {% if coreshop_add_to_cart_available(product) and is_granted('CORESHOP_WISHLIST') and is_granted('CORESHOP_WISHLIST_ADD_ITEM') %}
                         {%  if not coreshop_wishlist_product_in(product) %}
                             <div class="position-absolute top-0 end-0 pt-2 pe-1 btn-wishlist-wrapper-white">
                                 {{ render(url('coreshop_partial_wishlist_add', {'product': product.id|coreshop_string})) }}
@@ -19,15 +19,18 @@
                             <div class="position-absolute top-0 end-0 pt-2 pe-1 btn-wishlist-wrapper-white">
                                 {% set wishlist_product_id = coreshop_wishlist_product_id(product) %}
                                 {% if wishlist_product_id %}
-                                    <a
-                                            href="{{ path('coreshop_wishlist_remove', {item: wishlist_product_id|coreshop_string}) }}"
-                                            title="{{ 'coreshop.ui.remove'|trans }}"
-                                            class="btn btn-link pb-0"
-                                            data-id="{{ wishlist_product_id }}"
-                                            {{ coreshop_test_html_attribute('wishlist-remove-button', product.name) }}
-                                    >
-                                        <i class="bi bi-heart-fill"></i>
-                                    </a>
+                                    <form method="post" action="{{ path('coreshop_wishlist_remove', {item: wishlist_product_id|coreshop_string}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('coreshop_wishlist_remove') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_wishlist_remove') }}>
+                                        <button
+                                                type="submit"
+                                                title="{{ 'coreshop.ui.remove'|trans }}"
+                                                class="btn btn-link pb-0"
+                                                data-id="{{ wishlist_product_id }}"
+                                                {{ coreshop_test_html_attribute('wishlist-remove-button', product.name) }}
+                                        >
+                                            <i class="bi bi-heart-fill"></i>
+                                        </button>
+                                    </form>
                                 {% endif %}
                             </div>
                         {%  endif %}
@@ -55,7 +58,7 @@
                         {% endfor %}
                     </div>
 
-                    <div class="price py-3">
+                    <div class="price py-3" {{ coreshop_test_html_attribute('product-tile-price') }}>
                         {{ product_price.display_product_price(product) }}
                     </div>
 

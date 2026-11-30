@@ -102,11 +102,19 @@ interface SaleElementInterface
     public function getRows(string $kind): array;
 
     /**
-     * The summary below the products: key (`total`, `total_tax`, `shipping`, ...) => amount.
+     * The summary below the products: key (`total`, `total_tax`, `shipping`, ..., what a credit voucher paid as
+     * `voucher_credit:<code>`, `amount_to_pay`) => amount.
      *
      * @return array<string, string>
      */
     public function getSummary(): array;
+
+    /**
+     * The labels of the summary rows: key (as in getSummary()) => label as shown.
+     *
+     * @return array<string, string>
+     */
+    public function getSummaryLabels(): array;
 
     /**
      * @return array{name: string, email: string}

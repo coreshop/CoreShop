@@ -19,7 +19,8 @@ namespace CoreShop\Behat\Element\Studio;
 
 use Behat\Mink\Element\NodeElement;
 use Behat\Mink\Session;
-use CoreShop\Behat\Page\Studio\StudioInteractionTrait;
+use CoreShop\Bundle\TestBundle\Element\Studio\ObjectEditorElementInterface;
+use CoreShop\Bundle\TestBundle\Page\Studio\StudioInteractionTrait;
 use FriendsOfBehat\PageObjectExtension\Element\Element;
 
 class ObjectRulesElement extends Element implements ObjectRulesElementInterface
@@ -138,7 +139,17 @@ class ObjectRulesElement extends Element implements ObjectRulesElementInterface
         }
 
         $this->clickWhenReady($close);
-        $this->clickWhenReady($this->waitForVisible('css', $this->testId(self::PREFIX . '-delete-confirm'), null, self::TIMEOUT));
+
+        // The confirmation zooms in from the tab: at the real animation speed (recorded runs) a
+        // click while it moves misses the button, and nothing happens.
+        $confirm = $this->testId(self::PREFIX . '-delete-confirm');
+        $this->waitForVisible('css', $confirm, null, self::TIMEOUT);
+        $this->interactUntil(
+            fn () => $this->clickWhenReady($this->waitForVisible('css', $confirm, null, 1), 1),
+            fn (): bool => !$this->hasVisible('css', $confirm),
+            sprintf('The deletion of the rule "%s" could not be confirmed', $name),
+            self::TIMEOUT,
+        );
 
         array_splice($names, (int) $position, 1);
 

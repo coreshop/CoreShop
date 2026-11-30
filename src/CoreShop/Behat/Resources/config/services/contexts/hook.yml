@@ -27,11 +27,6 @@ services:
         tags:
             - { name: fob.context_service }
 
-    coreshop.behat.context.hook.studio_state:
-        class: CoreShop\Behat\Context\Hook\StudioStateContext
-        arguments:
-            - '@doctrine.orm.entity_manager'
-            - '@Pimcore\Bundle\GenericDataIndexBundle\Service\SearchIndex\IndexQueue\SynchronousProcessingServiceInterface'
-            - '@kernel'
-        tags:
-            - { name: fob.context_service }
+    coreshop.behat.context.hook.studio_state: '@CoreShop\Bundle\TestBundle\Context\Hook\StudioStateContext'
+
+    coreshop.behat.context.hook.storefront_state: '@CoreShop\Bundle\TestBundle\Context\Hook\StorefrontStateContext'

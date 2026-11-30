@@ -60,6 +60,9 @@ final class AddressType extends AbstractResourceType
             ->add('state', StateChoiceType::class, [
                 'active' => true,
                 'label' => 'coreshop.form.address.state',
+                // most countries have no states: without the empty option the browser preselected the first state
+                // of any country and every saved address got it
+                'required' => false,
             ])
             ->add('phoneNumber', TextType::class, [
                 'label' => 'coreshop.form.address.phone_number',

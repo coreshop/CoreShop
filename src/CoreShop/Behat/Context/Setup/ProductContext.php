@@ -216,6 +216,13 @@ final class ProductContext implements Context
                             $attribute3->getName(),
                         ),
                     );
+                    $variant->setKey(File::getValidFilename(sprintf(
+                        '%s %s %s %s',
+                        $product->getName(),
+                        $attribute1->getName(),
+                        $attribute2->getName(),
+                        $attribute3->getName(),
+                    )));
                     $variant->setAttributes([
                         $attribute1,
                         $attribute2,
@@ -237,6 +244,14 @@ final class ProductContext implements Context
         $this->saveProduct($product);
     }
 
+    #[Given('/^the (product "[^"]+") is also in (category "[^"]+")$/')]
+    public function theProductIsAlsoInCategory(ProductInterface $product, CategoryInterface $category): void
+    {
+        $product->setCategories([...($product->getCategories() ?? []), $category]);
+
+        $this->saveProduct($product);
+    }
+
     #[Given('/^the (product "[^"]+") has (tax rule group "[^"]+")$/')]
     #[Given('/^the (product) has the (tax rule group "[^"]+")$/')]
     public function theProductHasTaxRuleGroup(ProductInterface $product, TaxRuleGroupInterface $taxRuleGroup): void
@@ -248,11 +263,23 @@ final class ProductContext implements Context
         $this->saveProduct($product);
     }
 
-    #[Given('/^the (product "[^"]+") host description is "([^"]+)"$/')]
+    #[Given('/^the (product "[^"]+") short description is "([^"]+)"$/')]
     #[Given('/^the (products) short description is "([^"]+)"$/')]
     public function theProductHasAShortDescription(ProductInterface $product, $description): void
     {
         $product->setShortDescription($description);
+
+        $this->saveProduct($product);
+    }
+
+    /**
+     * The long description (HTML, shown in the description tab of the product page).
+     */
+    #[Given('/^the (product "[^"]+") description is "(.+)"$/')]
+    #[Given('/^the (products) description is "(.+)"$/')]
+    public function theProductHasADescription(ProductInterface $product, string $description): void
+    {
+        $product->setDescription($description);
 
         $this->saveProduct($product);
     }
@@ -288,6 +315,17 @@ final class ProductContext implements Context
         if (null !== $store) {
             $product->setStores([$store->getId()]);
         }
+
+        $this->saveProduct($product);
+    }
+
+    #[Given('/^the (product "[^"]+") is also available for (store "[^"]+")$/')]
+    public function theProductIsAlsoAvailableForStore(ProductInterface $product, StoreInterface $store): void
+    {
+        $stores = array_map('intval', $product->getStores() ?? []);
+        $stores[] = (int) $store->getId();
+
+        $product->setStores(array_values(array_unique($stores)));
 
         $this->saveProduct($product);
     }
@@ -559,7 +597,9 @@ final class ProductContext implements Context
     #[Given('/^the (product "[^"]+") has a wholesale price of (\d+)$/')]
     public function theProductHasAWholesalePrice(ProductInterface $product, string $price): void
     {
-        $product->setWholesalePrice((int) $price);
+        // A field of the test class, not of the product interface
+        Assert::isInstanceOf($product, Concrete::class);
+        $product->setValue('wholesalePrice', (int) $price);
 
         $this->saveProduct($product);
     }
@@ -567,8 +607,31 @@ final class ProductContext implements Context
     #[Given('/^the (product "[^"]+") has a wholesale buying price of (\d+) in (currency "[^"]+")$/')]
     public function theProductHasAWholesaleBuyingPrice(ProductInterface $product, string $price, CurrencyInterface $currency): void
     {
-        $product->setWholesaleBuyingPrice(new Money((int) $price, $currency));
+        Assert::isInstanceOf($product, Concrete::class);
+        $product->setValue('wholesaleBuyingPrice', new Money((int) $price, $currency));
 
+        $this->saveProduct($product);
+    }
+
+    /**
+     * Assigns the product to a store id that starts with the id of the given store (`12` → `121`):
+     * a query matching store ids as substrings (`stores LIKE '%12%'`) wrongly finds it. The store
+     * id does not need to exist; the field does not enforce its options.
+     */
+    #[Given('/^the (product "[^"]+") is only available for a store whose id starts with the id of (store "[^"]+")$/')]
+    public function theProductIsOnlyAvailableForAStoreWhoseIdStartsWith(ProductInterface $product, StoreInterface $store): void
+    {
+        $product->setStores([$store->getId() . '1']);
+        $this->saveProduct($product);
+    }
+
+    /**
+     * Products created in the same second have no order by creation date (latest products).
+     */
+    #[Given('/^the (product "[^"]+") was created (\d+) days? ago$/')]
+    public function theProductWasCreatedDaysAgo(ProductInterface $product, int $days): void
+    {
+        $product->setCreationDate(time() - $days * 86400);
         $this->saveProduct($product);
     }
 

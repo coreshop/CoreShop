@@ -58,7 +58,7 @@ abstract class SymfonyPage extends BaseSymfonyPage implements SymfonyPageInterfa
     public function verifyRoute(array $requiredUrlParameters = []): void
     {
         $url = $this->getDriver()->getCurrentUrl();
-        $path = $this->stripFrontController((string) parse_url($url, PHP_URL_PATH));
+        $path = $this->stripFrontController((string) parse_url($url, \PHP_URL_PATH));
 
         $matchedRoute = $this->router->match($path);
 
@@ -86,7 +86,7 @@ abstract class SymfonyPage extends BaseSymfonyPage implements SymfonyPageInterfa
     protected function verifyUrl(array $urlParameters = []): void
     {
         $url = $this->getDriver()->getCurrentUrl();
-        $path = $this->stripFrontController((string) parse_url($url, PHP_URL_PATH));
+        $path = $this->stripFrontController((string) parse_url($url, \PHP_URL_PATH));
 
         $matchedRoute = $this->router->match($path);
 
@@ -106,7 +106,7 @@ abstract class SymfonyPage extends BaseSymfonyPage implements SymfonyPageInterfa
     private function stripFrontController(string $path): string
     {
         return preg_replace(
-            '#^/(app(_dev|_test|_test_cached)?|index(_test|_test_precision)?)\.php/#',
+            '#^/(app(_dev|_test|_test_cached)?|index(_test|_test_precision|_test_cache)?)\.php/#',
             '/',
             $path,
         );

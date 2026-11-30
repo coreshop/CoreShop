@@ -19,7 +19,9 @@ namespace CoreShop\Behat\Element\Studio;
 
 use Behat\Mink\Element\NodeElement;
 use Behat\Mink\Session;
-use CoreShop\Behat\Page\Studio\StudioInteractionTrait;
+use CoreShop\Bundle\TestBundle\Element\Studio\EntityManagerElementInterface;
+use CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface;
+use CoreShop\Bundle\TestBundle\Page\Studio\StudioInteractionTrait;
 use FriendsOfBehat\PageObjectExtension\Element\Element;
 
 class IndexColumnsElement extends Element implements IndexColumnsElementInterface

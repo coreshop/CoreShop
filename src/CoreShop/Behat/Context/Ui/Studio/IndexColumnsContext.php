@@ -21,8 +21,10 @@ use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
-use CoreShop\Behat\Element\Studio\FormElementInterface;
 use CoreShop\Behat\Element\Studio\IndexColumnsElementInterface;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\PollingTrait;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\StepArgumentTrait;
+use CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface;
 use CoreShop\Bundle\TestBundle\Service\ClassStorageInterface;
 use Webmozart\Assert\Assert;
 

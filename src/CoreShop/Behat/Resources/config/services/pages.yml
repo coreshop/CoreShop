@@ -88,3 +88,6 @@ services:
     CoreShop\Behat\Page\Frontend\CategoryPageInterface: '@CoreShop\Behat\Page\Frontend\CategoryPage'
     CoreShop\Behat\Page\Frontend\CategoryPage:
         parent: CoreShop\Bundle\TestBundle\Page\Frontend\AbstractFrontendPage
+
+    CoreShop\Behat\Page\Frontend\StorefrontPageInterface: '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
+    CoreShop\Behat\Page\Frontend\StorefrontPage: '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPage'

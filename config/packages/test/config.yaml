@@ -1,6 +1,8 @@
 imports:
     - { resource: ../../config.yaml }
     - { resource: ../../../src/CoreShop/Behat/Resources/config/services.yml }
+    # Isolation of the parallel Behat lanes of the testing kit (no effect without the lane variables, e.g. in CI).
+    - { resource: ../../../src/CoreShop/Bundle/TestBundle/Resources/config/app/lanes.php }
 
 doctrine:
     dbal:
@@ -16,6 +18,20 @@ doctrine:
 parameters:
     pimcore_test.db.dsn: '%env(PIMCORE_TEST_DB_DSN)%'
     env(PIMCORE_TEST_DB_DSN): ~
+
+services:
+    # One session store for all test environments (test, test_precision, test_cache) instead of one per cache
+    # directory: the browser has one MOCKSESSID cookie per host, and requests without the front controller of the
+    # profile (/favicon.ico, ...) reach index.php (environment test). With separate stores such a request found no
+    # session, saved it empty and cleared the cookie of the test_precision/test_cache session.
+    session.storage.factory.mock_file:
+        class: Symfony\Component\HttpFoundation\Session\Storage\MockFileSessionStorageFactory
+        arguments:
+            - '%kernel.cache_dir%/../sessions'
+            - 'MOCKSESSID'
+            - !service
+                class: Symfony\Component\HttpFoundation\Session\Storage\MetadataBag
+                arguments: ['%session.metadata.storage_key%', '%session.metadata.update_threshold%', '%session.metadata.cookie_lifetime%']
 
 framework:
     session:
@@ -42,3 +58,21 @@ monolog:
 core_shop_resource:
     translation:
         locale_column_length: 8
+
+# The frontend scenarios switch the store with the "_store_id" cookie (debug store context). It is only
+# registered with the debug kernel by default; the test web server may run without it (APP_DEBUG=0).
+core_shop_store:
+    debug: true
+
+# Pimcore's full page cache is on by default and only skipped by the debug kernel. The test web server may run
+# without it (APP_DEBUG=0); the scenarios must see every page as rendered for their own session, not a copy cached
+# for an earlier request (the login page without its error message, the cart of a logged out customer).
+pimcore:
+    full_page_cache:
+        enabled: false
+    # Sender of every mail whose document names none (the email documents of the installation have no "from"; a
+    # Pimcore mail without a sender is not sent). Projects configure it in the system settings.
+    email:
+        sender:
+            name: 'CoreShop'
+            email: 'shop@example.com'

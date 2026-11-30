@@ -37,7 +37,9 @@ interface Transition {
 interface Payment {
   id: number
   datePayment: number
-  provider: string
+  provider: string | null
+  // a payment by credit voucher has no provider but the voucher code
+  voucherCode?: string | null
   paymentNumber: string
   details: any[]
   amount: number
@@ -96,7 +98,9 @@ export const PaymentTab: React.FC = () => {
       dataIndex: 'provider',
       key: 'provider',
       width: 120,
-      render: (provider) => provider || '\u2013'
+      render: (provider, record) => provider ?? (record.voucherCode !== undefined && record.voucherCode !== null
+        ? t('coreshop_paid_with_voucher', { code: record.voucherCode, defaultValue: `Paid with voucher ${record.voucherCode}` })
+        : '\u2013')
     },
     {
       title: t('coreshop_amount', { defaultValue: 'Amount' }),
@@ -226,7 +230,11 @@ export const PaymentTab: React.FC = () => {
 
             <div className={styles.detailRow} data-coreshop-field="provider">
               <div className={styles.detailLabel}>{t('coreshop_paymentProvider', { defaultValue: 'Payment Provider' })}</div>
-              <div className={styles.detailValue}>{selectedPayment.provider}</div>
+              <div className={styles.detailValue}>
+                {selectedPayment.provider ?? (selectedPayment.voucherCode !== undefined && selectedPayment.voucherCode !== null
+                  ? t('coreshop_paid_with_voucher', { code: selectedPayment.voucherCode, defaultValue: `Paid with voucher ${selectedPayment.voucherCode}` })
+                  : '\u2013')}
+              </div>
             </div>
 
             <div className={styles.detailRow} data-coreshop-field="amount">

@@ -17,7 +17,7 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Element\Studio;
 
-use CoreShop\Behat\Page\Studio\StudioInteractionTrait;
+use CoreShop\Bundle\TestBundle\Page\Studio\StudioInteractionTrait;
 use FriendsOfBehat\PageObjectExtension\Element\Element;
 
 class AboutDialogElement extends Element implements AboutDialogElementInterface

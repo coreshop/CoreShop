@@ -1,4 +1,4 @@
-<div class="list-group">
+<div class="list-group" {{ coreshop_test_html_attribute('filter-condition', (fieldName ?? label ?? '')) }} {{ coreshop_test_html_attribute('filter-type', 'search') }}>
     {% if label %}
         <div class="list-group-item">
             {{ label|trans }}
@@ -8,7 +8,7 @@
     <div class="list-group-item">
         <div class="filter-group filter-group-input">
             <label class="input">
-                <input name="{{ fieldName }}" type="input" value="{{ currentValue }}" {{ coreshop_test_html_attribute('category-search-field') }}>
+                <input name="{{ fieldName }}" type="text" value="{{ currentValue }}" {{ coreshop_test_html_attribute('category-search-field') }}>
             </label>
         </div>
     </div>

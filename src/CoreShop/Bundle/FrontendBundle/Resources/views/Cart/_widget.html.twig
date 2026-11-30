@@ -1,8 +1,8 @@
 {% import '@CoreShopFrontend/Common/Macro/currency.html.twig' as currency %}
 
-<div id="cart" class="cart-widget btn-group btn-block">
-    <button type="button" class="btn btn-link dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
-        <span class="cart-number">{% if cart.hasItems %}{{ cart.items|length }}{% else %}0{% endif %}</span>
+<div id="cart" class="cart-widget btn-group btn-block" {{ coreshop_test_html_attribute('mini-cart') }}>
+    <button type="button" class="btn btn-link dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" {{ coreshop_test_html_attribute('mini-cart-toggle') }}>
+        <span class="cart-number" {{ coreshop_test_html_attribute('mini-cart-count') }}>{% if cart.hasItems %}{{ cart.items|length }}{% else %}0{% endif %}</span>
         <i class="bi bi-cart"></i>
         <span class="cart-total" {{ coreshop_test_html_attribute('cart-total') }}>{{ currency.convertAndFormat(cart.total) }}</span>
     </button>
@@ -13,15 +13,18 @@
                 <div class="mb-2">
                     <ul class="list-group">
                         {% for item in cart.items %}
-                            <li class="cart-widget-item list-group-item">
+                            <li class="cart-widget-item list-group-item" {{ coreshop_test_html_attribute('mini-cart-item', item.product.name) }}>
                                 <div><a href="{{ pimcore_object_path(item.product) }}">{{ item.product.name }}</a></div>
                                 <div class="d-flex justify-content-between align-items-center">
-                                    <div>x{{ item.quantity }} - <span>{{ currency.convertAndFormat(item.total) }}</span></div>
+                                    <div><span {{ coreshop_test_html_attribute('mini-cart-item-quantity') }}>x{{ item.quantity }}</span> - <span {{ coreshop_test_html_attribute('mini-cart-item-total') }}>{{ currency.convertAndFormat(item.total) }}</span></div>
                                     <div class="cart-close-item">
-                                        {% if not item.isGiftItem %}
-                                            <a href="{{ path('coreshop_cart_remove', {cartItem: item.id|coreshop_string}) }}" class="removeFromCart" data-id="{{ item.id }}" data-refresh="true">
-                                                <i class="bi bi-trash"></i>
-                                            </a>
+                                        {% if not item.isGiftItem and is_granted('CORESHOP_CART_REMOVE_ITEM') %}
+                                            <form method="post" action="{{ path('coreshop_cart_remove', {cartItem: item.id|coreshop_string}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('coreshop_cart_remove') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_cart_remove') }}>
+                                                <button type="submit" class="btn btn-link p-0 removeFromCart" title="{{ 'coreshop.ui.remove'|trans }}" data-id="{{ item.id }}" data-refresh="true" {{ coreshop_test_html_attribute('mini-cart-item-remove', item.product.name) }}>
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -29,16 +32,16 @@
                         {% endfor %}
                     </ul>
                 </div>
-                <div class="my-1">{{ 'coreshop.ui.subtotal'|trans }}: <span>{{ currency.convertAndFormat(cart.subtotal) }}</span></div>
-                <div class="mb-3">{{ 'coreshop.ui.total'|trans }}: <span>{{ currency.convertAndFormat(cart.total) }}</span></div>
+                <div class="my-1">{{ 'coreshop.ui.subtotal'|trans }}: <span {{ coreshop_test_html_attribute('mini-cart-subtotal') }}>{{ currency.convertAndFormat(cart.subtotal) }}</span></div>
+                <div class="mb-3">{{ 'coreshop.ui.total'|trans }}: <span {{ coreshop_test_html_attribute('mini-cart-total') }}>{{ currency.convertAndFormat(cart.total) }}</span></div>
             {% endif %}
             <div class="d-flex gap-2">
                 {% if is_granted('CORESHOP_CART_SUMMARY') %}
-                    <a class="btn btn-secondary  d-flex align-items-center justify-content-center  " target="_self" href="{{ path('coreshop_cart_summary') }}">{{ 'coreshop.ui.cart'|trans }}</a>
+                    <a class="btn btn-secondary  d-flex align-items-center justify-content-center  " target="_self" href="{{ path('coreshop_cart_summary') }}" {{ coreshop_test_html_attribute('mini-cart-cart-link') }}>{{ 'coreshop.ui.cart'|trans }}</a>
                 {% endif %}
 
                 {% if is_granted('CORESHOP_CHECKOUT') %}
-                    <a class="btn btn-primary  d-flex align-items-center justify-content-center  " target="_self" href="{{ path('coreshop_checkout', {'stepIdentifier': coreshop_checkout_steps_get_first()}) }}">{{ 'coreshop.ui.checkout'|trans }}</a>
+                    <a class="btn btn-primary  d-flex align-items-center justify-content-center  " target="_self" href="{{ path('coreshop_checkout', {'stepIdentifier': coreshop_checkout_steps_get_first()}) }}" {{ coreshop_test_html_attribute('mini-cart-checkout-link') }}>{{ 'coreshop.ui.checkout'|trans }}</a>
                 {% endif %}
             </div>
         </div>

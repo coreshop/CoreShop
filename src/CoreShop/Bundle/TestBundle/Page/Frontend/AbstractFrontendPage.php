@@ -21,9 +21,17 @@ use CoreShop\Bundle\TestBundle\Page\SymfonyPage;
 
 abstract class AbstractFrontendPage extends SymfonyPage implements FrontendPageInterface
 {
+    /**
+     * Whether the browser shows this path (`/en/t-shirt`, compared without the front controller of the
+     * test environments and without the query string). Until 2026-11 this compared the full URL with
+     * the path using `!==` and was therefore always true.
+     */
     public function isOpenWithUri(string $uri): bool
     {
-        return $this->getSession()->getCurrentUrl() !== $uri;
+        $path = (string) parse_url($this->getSession()->getCurrentUrl(), \PHP_URL_PATH);
+        $path = (string) preg_replace('#^/index(_test|_test_precision|_test_cache)?\.php#', '', $path);
+
+        return $path === (string) parse_url($uri, \PHP_URL_PATH);
     }
 
     protected function getUrl(array $urlParameters = []): string

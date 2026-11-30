@@ -40,10 +40,10 @@ documents:
             </p>
         head:
           type: 'input'
-          value: 'Registrierung erfolgreich abgeschlossen'
+          value: 'Registration completed'
         subject:
           type: 'objectProperty'
-          value: 'Registrierung erfolgreich abgeschlossen'
+          value: 'Registration completed'
       it:
         text:
           type: 'wysiwyg'
@@ -227,7 +227,7 @@ documents:
           value: >
             <p>
               Hallo {{ firstname }} {{ lastname }},<br/>
-              Ihre Bestellung mit der Nummer {{ orderNumber }} ist bei uns eingangen.
+              Ihre Bestellung mit der Nummer {{ orderNumber }} ist bei uns eingegangen.
             </p>
         head:
           type: 'input'

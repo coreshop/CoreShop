@@ -21,6 +21,16 @@
             <directory name="src/CoreShop/Bundle/*/Migrations" />
             <directory name="src/CoreShop/Bundle/*/Fixtures" />
             <directory name="src/CoreShop/Behat" />
+            <!-- Browser test code of the testing kit, moved from src/CoreShop/Behat (not analysed either) -->
+            <directory name="src/CoreShop/Bundle/TestBundle/bin" />
+            <directory name="src/CoreShop/Bundle/TestBundle/Context/Ui" />
+            <directory name="src/CoreShop/Bundle/TestBundle/Element" />
+            <directory name="src/CoreShop/Bundle/TestBundle/Page/Studio" />
+            <directory name="src/CoreShop/Bundle/TestBundle/Recording" />
+            <file name="src/CoreShop/Bundle/TestBundle/Page/Frontend/StorefrontPage.php" />
+            <file name="src/CoreShop/Bundle/TestBundle/Page/Frontend/FrontendInteractionTrait.php" />
+            <file name="src/CoreShop/Bundle/TestBundle/Context/Setup/StudioUserContext.php" />
+            <file name="src/CoreShop/Bundle/TestBundle/Context/Domain/ResourceDataContext.php" />
 
             <directory name="src/CoreShop/Bundle/FrontendBundle" />
             <directory name="vendor" />
@@ -149,6 +159,7 @@
                 <referencedMethod name="Pimcore\File::getValidFilename" />
                 <referencedMethod name="Doctrine\DBAL\Schema\Column::__construct" />
                 <referencedMethod name="Doctrine\DBAL\Schema\Schema::__construct" />
+                <referencedMethod name="Doctrine\DBAL\Schema\AbstractAsset::getName" />
                 <referencedMethod name="Pimcore\File::getLocalTempFilePath" />
                 <referencedMethod name="Pimcore\Bundle\StudioBackendBundle\MappedParameter\Filter\ColumnFiltersParameterInterface::getColumnFilters" />
                 <referencedMethod name="Pimcore\Bundle\StudioBackendBundle\Exception\Api\TransformerException::__construct" />

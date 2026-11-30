@@ -74,6 +74,9 @@ coreshop_condition_amount_minAmount: 'Mindestbetrag'
 coreshop_condition_amount_maxAmount: 'Höchstbetrag'
 coreshop_condition_amount_gross: 'Bruttobetrag verwenden'
 coreshop_condition_amount_use_total: 'Gesamtbetrag verwenden'
+coreshop_payment_rule_base: 'Bezogen auf'
+coreshop_payment_rule_base_amount_to_pay: 'Mit dem Zahlungsanbieter bezahlter Betrag (nach Gutscheinen)'
+coreshop_payment_rule_base_order_total: 'Gesamter Bestellbetrag (inklusive Gutscheinzahlungen)'
 
 # Studio class editor (field definitions)
 field-definition.core-shop-payment-provider: 'CoreShop Zahlungsanbieter'

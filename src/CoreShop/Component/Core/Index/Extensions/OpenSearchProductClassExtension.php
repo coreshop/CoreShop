@@ -66,7 +66,8 @@ final class OpenSearchProductClassExtension implements IndexColumnsExtensionInte
                     $parents = $c->getHierarchy();
 
                     foreach ($parents as $p) {
-                        $parentCategoryIds[] = $p->getId();
+                        // keyed: sibling categories share their parents (counted once per product)
+                        $parentCategoryIds[$p->getId()] = $p->getId();
                     }
                 }
             }
@@ -81,7 +82,7 @@ final class OpenSearchProductClassExtension implements IndexColumnsExtensionInte
 
             return [
                 'categoryIds' => array_values($categoryIds),
-                'parentCategoryIds' => $parentCategoryIds,
+                'parentCategoryIds' => array_values($parentCategoryIds),
                 'stores' => $stores,
             ];
         }

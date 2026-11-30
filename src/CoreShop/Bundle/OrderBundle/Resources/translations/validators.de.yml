@@ -1,0 +1,8 @@
+coreshop:
+    cart_item:
+        quantity:
+            not_blank: 'Bitte geben Sie eine Menge ein.'
+            numeric: 'Die Menge muss eine Zahl sein.'
+            min: 'Die Menge eines Produktes im Warenkorb kann nicht kleiner als 1 sein.'
+            integer: 'Die Menge muss eine ganze Zahl sein.'
+            precision: 'Die Menge darf höchstens {{ precision }} Nachkommastellen haben.'

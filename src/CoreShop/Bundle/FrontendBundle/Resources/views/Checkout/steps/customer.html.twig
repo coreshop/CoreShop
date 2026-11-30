@@ -6,7 +6,8 @@
 {% endblock %}
 
 {% block checkout %}
-    {% set currentUrl = app.request.requestUri %}
+    {# the path without the base URL (front controller, sub directory): the security handlers prepend it #}
+    {% set currentUrl = app.request.pathInfo ~ (app.request.queryString ? '?' ~ app.request.queryString : '') %}
     {{ render(controller('CoreShop\\Bundle\\FrontendBundle\\Controller\\SecurityController::loginAction', {renderLayout: false, failure: currentUrl, target: currentUrl})) }}
 
     {% if coreshop_configuration('system.guest.checkout') %}

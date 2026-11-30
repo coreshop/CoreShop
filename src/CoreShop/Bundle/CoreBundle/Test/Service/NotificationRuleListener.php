@@ -38,6 +38,34 @@ final class NotificationRuleListener implements NotificationRuleListenerInterfac
         return $finder->count() > 0;
     }
 
+    /**
+     * The parameters of every notification of a type the rules processor received (what a mail
+     * would be rendered with: `recipient`, `type`, `resetLink`, `confirmLink`, ...), oldest first.
+     * Objects in the parameters are not restored.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getFiredParameters(string $type): array
+    {
+        $this->checkDirExists();
+
+        $finder = new Finder();
+        $finder->files()->name(sprintf('*.%s.notification', $type))->in($this->cacheDir)->sortByName();
+
+        $parameters = [];
+
+        foreach ($finder as $file) {
+            $data = unserialize((string) file_get_contents($file->getPathname()), ['allowed_classes' => false]);
+            $params = is_array($data) ? ($data['arguments']['params'] ?? null) : null;
+
+            if (is_array($params)) {
+                $parameters[] = $params;
+            }
+        }
+
+        return $parameters;
+    }
+
     public function clear(): void
     {
         if (!is_dir($this->cacheDir)) {

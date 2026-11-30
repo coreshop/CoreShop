@@ -17,8 +17,10 @@ declare(strict_types=1);
 
 namespace CoreShop\Bundle\FrontendBundle\Controller;
 
+use CoreShop\Bundle\CoreBundle\Checkout\Step\SummaryCheckoutStep;
 use CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface;
 use CoreShop\Component\Core\Model\OrderInterface;
+use CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface;
 use CoreShop\Component\Order\Checkout\CheckoutException;
 use CoreShop\Component\Order\Checkout\CheckoutManagerFactoryInterface;
 use CoreShop\Component\Order\Checkout\CheckoutStepInterface;
@@ -40,6 +42,11 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class CheckoutController extends FrontendController
 {
+    /**
+     * CSRF token id of `coreshop_checkout_do` (query or form field `_token`).
+     */
+    public const CHECKOUT_DO_TOKEN_ID = SummaryCheckoutStep::CHECKOUT_DO_TOKEN_ID;
+
     public function processAction(Request $request): Response
     {
         $this->denyAccessUnlessGranted('CORESHOP_CHECKOUT');
@@ -51,6 +58,13 @@ class CheckoutController extends FrontendController
         $checkoutManager = $this->getCheckoutManagerFactory()->createCheckoutManager($this->getCart());
 
         $stepIdentifier = $this->getParameterFromRequest($request, 'stepIdentifier');
+
+        // an unknown step, or an optional step this cart skips (shipping without shippable items, payment of a
+        // cart without total): the checkout manager has no such step
+        if (!is_string($stepIdentifier) || !in_array($stepIdentifier, $checkoutManager->getSteps(), true)) {
+            return $this->redirectToRoute('coreshop_index');
+        }
+
         $step = $checkoutManager->getStep($stepIdentifier);
         $dataForStep = [];
         $cart = $this->getCart();
@@ -154,6 +168,18 @@ class CheckoutController extends FrontendController
     {
         $this->denyAccessUnlessGranted('CORESHOP_ORDER_CREATE');
 
+        /*
+         * Placing the order changes data: the last checkout step (SummaryCheckoutStep) redirects here with a CSRF
+         * token after the customer submitted the summary. A link or a form of another site cannot place an order.
+         */
+        $token = $request->query->get('_token', $request->request->get('_token'));
+
+        if (!$this->isCsrfTokenValid(self::CHECKOUT_DO_TOKEN_ID, is_string($token) ? $token : null)) {
+            $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.error.invalid_csrf_token'));
+
+            return $this->redirectToRoute('coreshop_checkout', $this->stepParams($request, 'summary'));
+        }
+
         $cart = $this->getCart();
         $checkoutManager = $this->getCheckoutManagerFactory()->createCheckoutManager($cart);
 
@@ -227,7 +253,9 @@ class CheckoutController extends FrontendController
 
         $response = $this->redirectToRoute('coreshop_payment_token', ['token' => (string) $order->getToken()]);
 
-        if (0 === $order->getTotal()) {
+        // nothing to pay with a payment provider: a total of 0, or credit vouchers paid everything (their payments
+        // were booked when the order was created)
+        if (0 === $order->getTotal() || 0 >= $this->container->get(VoucherCreditPaymentManagerInterface::class)->getAmountToPay($order)) {
             $orderStateMachine = $this->container->get(StateMachineManagerInterface::class)->get($order, 'coreshop_order');
             $orderPaymentStateMachine = $this->container->get(StateMachineManagerInterface::class)->get($order, 'coreshop_order_payment');
 
@@ -239,8 +267,7 @@ class CheckoutController extends FrontendController
                 $orderPaymentStateMachine->apply($order, OrderPaymentTransitions::TRANSITION_PAY);
             }
 
-            $this->container->get('event_dispatcher')->dispatch(new CheckoutEvent($this->getCart(), ['order' => $order]), CheckoutEvents::CHECKOUT_DO_POST);
-
+            // CHECKOUT_DO_POST is dispatched once for every order, below.
             $response = $this->redirectToRoute('coreshop_checkout_thank_you', ['token' => $order->getToken()]);
         }
 
@@ -295,6 +322,7 @@ class CheckoutController extends FrontendController
                 'event_dispatcher' => EventDispatcherInterface::class,
                 TrackerInterface::class => TrackerInterface::class,
                 StateMachineManagerInterface::class,
+                VoucherCreditPaymentManagerInterface::class => VoucherCreditPaymentManagerInterface::class,
             ],
         );
     }

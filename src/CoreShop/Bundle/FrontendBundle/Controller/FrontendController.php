@@ -24,6 +24,7 @@ use CoreShop\Component\Order\Context\CartContextInterface;
 use CoreShop\Component\SEO\SEOPresentationInterface;
 use Pimcore\Http\RequestHelper;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -52,6 +53,28 @@ abstract class FrontendController extends AbstractController
             RequestHelper::class => RequestHelper::class,
             SEOPresentationInterface::class => SEOPresentationInterface::class,
         ]);
+    }
+
+    /**
+     * Sends a visitor to the login page; after the login the firewall leads back to `$target`, a path without the
+     * base URL (default: the page the visitor asked for, for GET requests).
+     */
+    protected function redirectVisitorToLogin(?string $target = null): RedirectResponse
+    {
+        $request = $this->container->get('request_stack')->getCurrentRequest();
+
+        // without the base URL (front controller): the firewall prepends it to a path target
+        if (null === $target && $request instanceof Request && $request->isMethod('GET')) {
+            $query = $request->getQueryString();
+            $target = $request->getPathInfo() . (null !== $query ? '?' . $query : '');
+        }
+
+        // a generated URL (generateUrl()) carries the base URL
+        if (null !== $target && $request instanceof Request && '' !== $request->getBaseUrl() && str_starts_with($target, $request->getBaseUrl() . '/')) {
+            $target = substr($target, strlen($request->getBaseUrl()));
+        }
+
+        return $this->redirectToRoute('coreshop_login', null === $target ? [] : ['target' => $target]);
     }
 
     /**

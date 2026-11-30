@@ -17,45 +17,19 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Element\Studio;
 
-/**
- * The main navigation of Pimcore Studio. Entries are addressed by their (translated) labels,
- * from the top level down, e.g. `['CoreShop', 'Localization', 'Countries']`.
+use CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElementInterface as TestKitMainNavigationElementInterface;
+
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElementInterface}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
  */
-interface MainNavigationElementInterface
-{
-    public function open(): void;
+class_exists(TestKitMainNavigationElementInterface::class);
 
-    public function isOpen(): bool;
-
+if (false) {
     /**
-     * Opens every entry along the path and clicks the last one.
-     *
-     * @param list<string> $path
+     * @deprecated since CoreShop 2026.2, use {@see TestKitMainNavigationElementInterface} of coreshop/test-bundle instead
      */
-    public function openEntry(array $path): void;
-
-    /**
-     * @param list<string> $path
-     */
-    public function hasEntry(array $path): bool;
-
-    /**
-     * Labels of the entries directly below the given one.
-     *
-     * @param list<string> $path
-     *
-     * @return list<string>
-     */
-    public function getChildLabels(array $path): array;
-
-    /**
-     * Every entry below the given one that opens something (a widget, a dialog), as its path
-     * below the given entry, in the order of the navigation: `['Localization > Countries',
-     * 'About CoreShop']`. Entries with children are expanded, they do not count themselves.
-     *
-     * @param list<string> $path
-     *
-     * @return list<string>
-     */
-    public function getLeafPaths(array $path): array;
+    interface MainNavigationElementInterface extends TestKitMainNavigationElementInterface
+    {
+    }
 }

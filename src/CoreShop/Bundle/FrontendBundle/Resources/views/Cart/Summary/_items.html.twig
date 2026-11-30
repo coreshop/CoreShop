@@ -20,8 +20,30 @@
    {{ form_row(form._token) }}
    {{ form_end(form, {'render_rest': false}) }}
 
+   {# Removing an item or a voucher changes the cart: POST with a CSRF token. The buttons are inside the cart form
+      (Cart/Summary/_item, Cart/Summary/_rules) and point to these forms with their "form" attribute. #}
+   {% if is_granted('CORESHOP_CART_REMOVE_ITEM') %}
+       {% for item in cart.items %}
+           {% if not item.isGiftItem %}
+               <form id="coreshop-cart-remove-{{ item.id }}" method="post" action="{{ path('coreshop_cart_remove', {cartItem: item.id|coreshop_string}) }}" class="d-none">
+                   <input type="hidden" name="_token" value="{{ csrf_token('coreshop_cart_remove') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_cart_remove') }}>
+               </form>
+           {% endif %}
+       {% endfor %}
+   {% endif %}
+   {% if cart.hasPriceRules and is_granted('CORESHOP_CART_REMOVE_PRICE_RULE') %}
+       {% for priceRule in cart.priceRuleItems %}
+           {% if priceRule.cartPriceRule.isVoucherRule %}
+               <form id="coreshop-cart-remove-voucher-{{ loop.index }}" method="post" action="{{ path('coreshop_cart_remove_price_rule') }}" class="d-none">
+                   <input type="hidden" name="code" value="{{ priceRule.voucherCode }}">
+                   <input type="hidden" name="_token" value="{{ csrf_token('coreshop_cart_remove_price_rule') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_cart_remove_price_rule') }}>
+               </form>
+           {% endif %}
+       {% endfor %}
+   {% endif %}
+
 </div>
 
-{% if cart.shipping(false) is null and is_granted('CORESHOP_CART_CALCULATE_SHIPMENT') %}
-    {{ render(controller('CoreShop\\Bundle\\FrontendBundle\\Controller\\CartController:shipmentCalculationAction')) }}
+{% if cart.hasItems and cart.hasShippableItems and is_granted('CORESHOP_CART_CALCULATE_SHIPMENT') %}
+    {{ render(controller('CoreShop\\Bundle\\FrontendBundle\\Controller\\CartController::shipmentCalculationAction')) }}
 {% endif %}

@@ -3,45 +3,54 @@
         initQuantityFields(options);
     }
 
+    /**
+     * Quantity fields (`input.cs-unit-input`) follow the precision of their unit: the server renders
+     * `step` and `data-cs-unit-precision` for the unit of the item (or the default unit of the product),
+     * a unit select (`select.cs-unit-selector`) with the same `data-cs-unit-identifier` updates them from
+     * the `data-cs-unit-precision` of the chosen option.
+     */
     function initQuantityFields(options) {
-        const fields = document.querySelectorAll('input.cs-unit-input');
-        const precisionPresetSelector = document.querySelector('select.cs-unit-selector');
-
-        if(precisionPresetSelector) {
-            // Listen to unit definition selector
-            precisionPresetSelector.addEventListener('change', function () {
+        document.querySelectorAll('select.cs-unit-selector').forEach(function (unitSelector) {
+            unitSelector.addEventListener('change', function () {
                 if (!this.dataset.csUnitIdentifier) {
                     return;
                 }
-                const quantityIdentifier = this.dataset.csUnitIdentifier;
-                const quantityInput = document.querySelector(`input[data-cs-unit-identifier="${quantityIdentifier}"]`);
 
-                // Set step to 1 or whatever integer value you want
-                const step = 1; // Change this if you want a different increment
+                const quantityInput = document.querySelector(`input.cs-unit-input[data-cs-unit-identifier="${this.dataset.csUnitIdentifier}"]`);
+                const selectedOption = this.options[this.selectedIndex];
 
-                if (!quantityInput) {
+                if (!quantityInput || !selectedOption) {
                     return;
                 }
 
-                // Use integer step directly
-                quantityInput.step = step; // Set step as an integer
-                quantityInput.dataset.csUnitPrecision = 0; // Optional, since precision is no longer relevant
-
-                // Update input settings
-                updateTouchSpinSettings(quantityInput, 0, step.toString());
+                updateTouchSpinSettings(quantityInput, getPrecision(selectedOption));
             });
-        }
+        });
 
-        if(fields) {
-            // Initialize quantity fields with integer step
-            fields.forEach(function (field) {
-                // You might not need precision anymore
-                initializeTouchSpin(field, 0, '1', options); // Change '1' to your desired integer increment
-            });
-        }
+        document.querySelectorAll('input.cs-unit-input').forEach(function (field) {
+            initializeTouchSpin(field, options);
+        });
     }
 
-    function initializeTouchSpin(input, precision, step, options) {
+    function getPrecision(element) {
+        const precision = parseInt(element.dataset.csUnitPrecision, 10);
+
+        return isNaN(precision) || precision < 0 ? 0 : precision;
+    }
+
+    function getStep(precision) {
+        return precision > 0 ? (1 / Math.pow(10, precision)).toFixed(precision) : '1';
+    }
+
+    function roundToPrecision(value, precision) {
+        return parseFloat(value.toFixed(precision));
+    }
+
+    function initializeTouchSpin(input, options) {
+        if (input.closest('.touchspin-container')) {
+            return;
+        }
+
         const container = document.createElement('div');
         container.classList.add('touchspin-container');
 
@@ -60,36 +69,37 @@
         container.appendChild(input);
         container.appendChild(incrementButton);
 
-        // Set up event listeners for increment and decrement
+        // The step and the precision are read on every click: choosing another unit changes them.
         decrementButton.addEventListener('click', function () {
-            let value = parseInt(input.value) || 0; // Ensure value is an integer
-            value -= parseInt(step); // Decrement by integer step
-            if (value >= 0) {
-                input.value = value;
-            }
+            spin(input, -1);
         });
 
         incrementButton.addEventListener('click', function () {
-            let value = parseInt(input.value) || 0; // Ensure value is an integer
-            value += parseInt(step); // Increment by integer step
-            input.value = value;
-        });
-
-        // Add input validation based on integer value
-        input.addEventListener('input', function () {
-            let value = parseInt(input.value);
-            if (isNaN(value)) {
-                input.value = 0; // Default to zero if invalid input
-            } else {
-                input.value = value; // Keep it as an integer
-            }
+            spin(input, 1);
         });
     }
 
-    function updateTouchSpinSettings(input, precision, step) {
-        input.min = 0;
-        input.max = 1000000000;
-        input.step = step;
+    function spin(input, direction) {
+        if (input.disabled || input.readOnly) {
+            return;
+        }
+
+        const precision = getPrecision(input);
+        const step = parseFloat(input.step) || 1;
+        const min = parseFloat(input.min);
+        const current = parseFloat(input.value) || 0;
+        const value = roundToPrecision(current + direction * step, precision);
+
+        if (direction < 0 && !isNaN(min) && value < min) {
+            return;
+        }
+
+        input.value = value.toFixed(precision);
+        input.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+
+    function updateTouchSpinSettings(input, precision) {
+        input.step = getStep(precision);
         input.dataset.csUnitPrecision = precision;
     }
 

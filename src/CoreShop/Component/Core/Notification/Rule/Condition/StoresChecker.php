@@ -46,6 +46,11 @@ class StoresChecker extends AbstractConditionChecker
             return in_array($store->getId(), $configuration['stores']);
         }
 
+        // customers (notifications of the type "user") belong to no store: the store the customer used
+        if (isset($params['store_id'])) {
+            return in_array($params['store_id'], $configuration['stores']);
+        }
+
         return false;
     }
 }

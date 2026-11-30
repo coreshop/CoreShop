@@ -1,5 +1,12 @@
+# CoreShop's Behat profiles are the testing kit's profile templates (TestBundle Resources/config/behat/, the same ones
+# a bundle imports) plus what is specific to this app: the kernel (profiles/default.yml) and the environments of the
+# front controllers (profiles/ui_precision.yml, profiles/ui_cache.yml). Keep the order: Behat merges the `default`
+# profile first, so the browser templates' tag filters replace the domain filter.
+# Docs: docs/03_Development/16_Testing_Kit/index.md
 imports:
+    - ../../../Bundle/TestBundle/Resources/config/behat/default.yml
     - profiles/default.yml
     - profiles/ui.yml
     - profiles/ui_studio.yml
     - profiles/ui_precision.yml
+    - profiles/ui_cache.yml

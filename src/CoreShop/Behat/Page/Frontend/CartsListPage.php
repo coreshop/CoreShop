@@ -18,10 +18,38 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Page\Frontend;
 
 use CoreShop\Bundle\TestBundle\Page\Frontend\AbstractFrontendPage;
+use CoreShop\Bundle\TestBundle\Page\Frontend\FrontendInteractionTrait;
 use CoreShop\Bundle\TestBundle\Service\DriverHelper;
 
 class CartsListPage extends AbstractFrontendPage implements CartsListPageInterface
 {
+    use FrontendInteractionTrait;
+
+    public function getNamedCarts(): array
+    {
+        $carts = [];
+
+        foreach ($this->getDocument()->findAll('css', $this->testAttribute('named-cart')) as $card) {
+            $radio = $card->find('css', $this->testAttribute('cart'));
+            $total = $card->find('css', $this->testAttribute('total'));
+
+            $carts[] = [
+                'name' => (string) $card->getAttribute('data-test-named-cart'),
+                'total' => null !== $total ? trim(str_replace("\u{a0}", ' ', $this->textOf($total))) : '',
+                'selected' => null !== $radio && $radio->isChecked() ? 'yes' : 'no',
+            ];
+        }
+
+        return $carts;
+    }
+
+    public function deleteNamedCart(string $name): void
+    {
+        $radio = $this->waitForElement($this->testAttribute('cart', $name));
+        $this->setChecked($radio, true);
+        $this->clickAndNavigate($this->waitForVisible($this->testAttribute('cart-delete-button')));
+    }
+
     public function getRouteName(): string
     {
         return 'coreshop_cart_list';
@@ -42,9 +70,7 @@ class CartsListPage extends AbstractFrontendPage implements CartsListPageInterfa
         $value = $this->getElement('cart', ['%name%' => $name])->getAttribute('value');
 
         $this->getElement('cart_select')->selectOption($value);
-        $this->getElement('cart_select_button')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('cart_select_button')->click());
     }
 
     protected function getDefinedElements(): array

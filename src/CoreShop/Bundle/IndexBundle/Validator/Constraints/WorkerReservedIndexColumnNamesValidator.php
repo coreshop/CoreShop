@@ -49,7 +49,9 @@ final class WorkerReservedIndexColumnNamesValidator extends ConstraintValidator
 
         $workerName = $index->getWorker();
 
-        if (!is_string($workerName) || !$this->workerRegistry->has($workerName)) {
+        // A new index has no worker yet, whatever the docblock says.
+        /** @psalm-suppress DocblockTypeContradiction */
+        if (!is_string($workerName) ||!$this->workerRegistry->has($workerName)) {
             return;
         }
 
@@ -66,7 +68,9 @@ final class WorkerReservedIndexColumnNamesValidator extends ConstraintValidator
 
             $name = $column->getName();
 
-            if (!is_string($name) || $name === '') {
+            // A column submitted without a name has none, whatever the docblock says.
+            /** @psalm-suppress DocblockTypeContradiction */
+            if (!is_string($name) ||$name === '') {
                 continue;
             }
 

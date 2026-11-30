@@ -29,6 +29,7 @@ use CoreShop\Component\Address\Model\AddressInterface;
 use CoreShop\Component\Address\Model\CountryInterface;
 use CoreShop\Component\Currency\Model\CurrencyInterface;
 use CoreShop\Component\Order\Manager\CartManagerInterface;
+use CoreShop\Component\Order\Model\AdjustmentInterface;
 use CoreShop\Component\Order\Model\CartPriceRuleInterface;
 use CoreShop\Component\Order\Model\OrderInterface;
 use CoreShop\Component\Order\Model\OrderItemInterface;
@@ -189,7 +190,7 @@ class OrderController extends PimcoreController
 
         // The listings of orders, quotes and carts read it: each needs the permission of its listing
         if (!in_array($type, ['order', 'quote', 'cart'], true)) {
-            throw new NotFoundHttpException(sprintf('Unknown sale type "%s"', is_scalar($type) ? $type : ''));
+            throw new NotFoundHttpException(sprintf('Unknown sale type "%s"', is_scalar($type) ? (string) $type : ''));
         }
 
         $this->checkPermission(sprintf('coreshop_permission_%s_list', $type));
@@ -676,6 +677,45 @@ class OrderController extends PimcoreController
             'factor' => 100,
         ];
 
+        return array_merge($summary, $this->getVoucherCreditSummary($order));
+    }
+
+    /**
+     * Credit vouchers paid the order (neutral `voucher_credit` adjustments, a means of payment: the total stays):
+     * one row per voucher code (`voucherCode`), then the amount left to pay with the payment provider.
+     */
+    protected function getVoucherCreditSummary(OrderInterface $order): array
+    {
+        $voucherPayments = array_values($order->getAdjustments(AdjustmentInterface::VOUCHER_CREDIT));
+
+        if ([] === $voucherPayments) {
+            return [];
+        }
+
+        $convertedVoucherPayments = array_values($order->getConvertedAdjustments(AdjustmentInterface::VOUCHER_CREDIT));
+        $summary = [];
+        $paid = 0;
+        $convertedPaid = 0;
+
+        foreach ($voucherPayments as $index => $voucherPayment) {
+            $converted = isset($convertedVoucherPayments[$index]) ? $convertedVoucherPayments[$index]->getAmount() : $voucherPayment->getAmount();
+            $paid += $voucherPayment->getAmount();
+            $convertedPaid += $converted;
+
+            $summary[] = [
+                'key' => 'voucher_credit',
+                'voucherCode' => $voucherPayment->getLabel(),
+                'value' => $voucherPayment->getAmount(),
+                'convertedValue' => $converted,
+            ];
+        }
+
+        $summary[] = [
+            'key' => 'amount_to_pay',
+            'value' => $order->getTotal() + $paid,
+            'convertedValue' => $order->getConvertedTotal() + $convertedPaid,
+        ];
+
         return $summary;
     }
 
@@ -776,7 +816,9 @@ class OrderController extends PimcoreController
             $return[] = [
                 'id' => $payment->getId(),
                 'datePayment' => $payment->getDatePayment() ? $payment->getDatePayment()->getTimestamp() : '',
-                'provider' => $payment->getPaymentProvider()->getIdentifier(),
+                // a payment without provider: a credit voucher (details voucher_code) or a payment added without one
+                'provider' => $payment->getPaymentProvider()?->getIdentifier(),
+                'voucherCode' => null === $payment->getPaymentProvider() ? ($payment->getDetails()['voucher_code'] ?? null) : null,
                 'paymentNumber' => $payment->getNumber(),
                 'details' => $details,
                 'amount' => $payment->getTotalAmount(),

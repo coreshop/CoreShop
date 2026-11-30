@@ -38,11 +38,13 @@ coreshop_customer_address_delete:
     path:       /customer/addresses/delete/{address}
     controller: CoreShop\Bundle\FrontendBundle\Controller\CustomerController::addressDeleteAction
     requirements: { address: '\d+' }
+    methods:    [POST]
 
 coreshop_customer_address_edit:
     path:       /customer/address/{name}~a{address}
     controller: CoreShop\Bundle\FrontendBundle\Controller\CustomerController::addressAction
-    requirements: { name: '[^/]+', address: '\d+' }
+    # the name is the street, which may contain "/" (e.g. "Hauptplatz 1/2")
+    requirements: { name: '.+', address: '\d+' }
 
 coreshop_customer_addresses:
     path:       /customer/addresses

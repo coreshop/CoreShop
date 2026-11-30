@@ -163,6 +163,9 @@ jobs:
           ini-values: display_errors=On, display_startup_errors=On, error_reporting=32767
           extensions: intl, gd, simpleXML, dom, exif, fileinfo, iconv, mbstring, mysqli, pdo_mysql, zip, zlib
           tools: symfony
+          # No coverage is collected here. A loaded Xdebug (mode "develop" by default) only adds
+          # overhead to the web server and to Behat.
+          coverage: none
 
       - name: Check PHP Version
         run: php -v
@@ -226,8 +229,36 @@ jobs:
       - name: Install Browser Drivers
         run: vendor/bin/bdi detect drivers
 
+      # The web server runs like the one of behat_ui_studio.yml (see the comments there):
+      # - APP_DEBUG=0: the debug kernel checks the freshness of its container and of every cached
+      #   catalogue on each request. The storefront front controllers (public/index_test.php,
+      #   public/index_test_precision.php, public/index_test_cache.php) set the environment but take the debug flag from
+      #   APP_DEBUG, so both environments are warmed up once, up front. Two settings of
+      #   config/packages/test/config.yaml keep the storefront independent of the debug flag:
+      #   Pimcore's full page cache is disabled (only the debug kernel skips it otherwise) and the
+      #   debug store context (`core_shop_store.debug: true`, the `_store_id` cookie) is on.
+      # - OPcache sized for Pimcore + CoreShop: the defaults overflow, and every file beyond the
+      #   limit is compiled again on every request. PHP_INI_SCAN_DIR with a leading ":" adds the
+      #   directory to the default scan directories of whichever SAPI the Symfony CLI starts.
       - name: Run Symfony Webserver
-        run: symfony server:start --port=9080 --dir=public --daemon --no-tls
+        run: |
+          mkdir -p "$RUNNER_TEMP/behat-php"
+          cat > "$RUNNER_TEMP/behat-php/zz-behat.ini" << 'EOF'
+          opcache.memory_consumption=512
+          opcache.interned_strings_buffer=64
+          opcache.max_accelerated_files=100000
+          EOF
+
+          APP_DEBUG=0 bin/console cache:warmup --no-debug
+          APP_ENV=test_precision APP_DEBUG=0 bin/console cache:warmup --no-debug
+          APP_ENV=test_cache APP_DEBUG=0 bin/console cache:warmup --no-debug
+
+          APP_DEBUG=0 PHP_INI_SCAN_DIR=":$RUNNER_TEMP/behat-php" symfony server:start --port=9080 --dir=public --daemon --no-tls
+
+          # The first request fills OPcache, it should not count against a scenario's timeout.
+          # Without a store (nothing is set up before the first scenario) the shop answers 500;
+          # only the warm-up matters here.
+          curl --silent --show-error --output /dev/null --write-out "%{http_code} %{time_total}s\n" http://localhost:9080/index_test.php/en/shop/ || true
 
       - name: Run Behat
         run: |
@@ -248,6 +279,62 @@ jobs:
             echo "::group::behat --suite=$suite"
 
             vendor/bin/behat --strict --no-interaction -vvv -f progress --config behat.yml.dist -p ui --suite "$suite" || status=1
+
+            echo "::endgroup::"
+          done
+
+          exit $status
+
+      # The precision scenarios (profile ui_precision, money factor 1 000 000) run through their own
+      # front controller and environment (public/index_test_precision.php, test_precision). They
+      # are few, so only the first shard runs them, after the suites of the ui profile.
+      - name: Run Behat (precision)
+        if: matrix.shard == 1
+        env:
+          PANTHER_EXTERNAL_BASE_URI: "http://localhost:9080/index_test_precision.php"
+        run: |
+          suites=$(php -d display_errors=stderr .github/bin/behat-shard.php --profile=ui_precision --shard=1 --shards=1)
+
+          if [ -z "$suites" ]; then
+            echo "No precision scenarios."
+
+            exit 0
+          fi
+
+          status=0
+
+          for suite in $suites; do
+            echo "::group::behat -p ui_precision --suite=$suite"
+
+            vendor/bin/behat --strict --no-interaction -vvv -f progress --config behat.yml.dist -p ui_precision --suite "$suite" || status=1
+
+            echo "::endgroup::"
+          done
+
+          exit $status
+
+      # The scenarios with Pimcore's full page cache ON (profile ui_cache, tag @ui_cache) run through
+      # their own front controller and environment (public/index_test_cache.php, test_cache), on the
+      # second shard after the suites of the ui profile.
+      - name: Run Behat (full page cache)
+        if: matrix.shard == 2
+        env:
+          PANTHER_EXTERNAL_BASE_URI: "http://localhost:9080/index_test_cache.php"
+        run: |
+          suites=$(php -d display_errors=stderr .github/bin/behat-shard.php --profile=ui_cache --shard=1 --shards=1)
+
+          if [ -z "$suites" ]; then
+            echo "No full page cache scenarios."
+
+            exit 0
+          fi
+
+          status=0
+
+          for suite in $suites; do
+            echo "::group::behat -p ui_cache --suite=$suite"
+
+            vendor/bin/behat --strict --no-interaction -vvv -f progress --config behat.yml.dist -p ui_cache --suite "$suite" || status=1
 
             echo "::endgroup::"
           done

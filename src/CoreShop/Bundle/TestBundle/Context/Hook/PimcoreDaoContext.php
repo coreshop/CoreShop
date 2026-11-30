@@ -64,11 +64,33 @@ class PimcoreDaoContext implements Context
         $list->load();
 
         foreach ($list->getObjects() as $obj) {
-            $obj->delete();
+            $this->deleteObject($obj);
         }
 
         //Force
         $this->connection->executeQuery('DELETE FROM objects WHERE id <> 1');
+    }
+
+    /**
+     * Deletes an object of an earlier scenario. Scenarios without synchronous indexing (the domain suites) can leave
+     * objects of a class whose Generic Data Index index was never created (the class mapping is queued and nothing
+     * consumes the queue). With synchronous indexing on ({@see StudioStateContext}) their deletion fails with
+     * "index_not_found_exception" after the object is gone from the database, although there is nothing to remove
+     * from the index: only that error is ignored.
+     */
+    protected function deleteObject(DataObject\AbstractObject $object): void
+    {
+        try {
+            $object->delete();
+        } catch (\RuntimeException $exception) {
+            for ($e = $exception; null !== $e; $e = $e->getPrevious()) {
+                if (str_contains($e->getMessage(), 'index_not_found_exception')) {
+                    return;
+                }
+            }
+
+            throw $exception;
+        }
     }
 
     #[BeforeScenario]
@@ -117,6 +139,9 @@ class PimcoreDaoContext implements Context
     {
         $this->connection->executeQuery('DELETE FROM sites');
         $this->connection->executeQuery('DELETE FROM object_url_slugs');
+        // Versions of the elements of earlier scenarios (all purged above): without this the table grew by every
+        // saved element of every scenario (1.7 GB on a lane after a few full runs, which filled the database tmpfs).
+        $this->connection->executeQuery('DELETE FROM versions');
     }
 
     #[BeforeScenario]

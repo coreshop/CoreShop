@@ -35,9 +35,7 @@ class HomePage extends AbstractFrontendPage implements HomePageInterface
 
     public function logOut(): void
     {
-        $this->getElement('logout_button')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('logout_button')->click());
     }
 
     public function hasLogoutButton(): bool
@@ -59,9 +57,7 @@ class HomePage extends AbstractFrontendPage implements HomePageInterface
     {
         $this->getElement('currency_selector')->click();
 
-        $this->getElement('currency_selector_code', ['%code%' => $currencyCode])->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('currency_selector_code', ['%code%' => $currencyCode])->click());
     }
 
     public function getActiveLocale(): string
@@ -91,16 +87,12 @@ class HomePage extends AbstractFrontendPage implements HomePageInterface
 
     public function switchToCategoryOnMenuLeft(string $name): void
     {
-        $this->getElement('category_menu_left_selector', ['%name%' => $name])->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('category_menu_left_selector', ['%name%' => $name])->click());
     }
 
     public function switchToCategoryOnMenuMain(string $name): void
     {
-        $this->getElement('category_menu_top_selector', ['%name%' => $name])->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('category_menu_top_selector', ['%name%' => $name])->click());
     }
 
     protected function getDefinedElements(): array

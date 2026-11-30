@@ -6,7 +6,18 @@ imports:
     - ui/customer_profile.yml
     - ui/product.yml
     - ui/cart.yml
+    - ui/cart_rules.yml
+    - ui/multi_cart.yml
     - ui/checkout.yml
     - ui/domain_payment.yml
+    - ui/payment.yml
     - ui/wishlist.yml
     - ui/category.yml
+    - ui/storefront.yml
+    - ui/catalog.yml
+    - ui/filter.yml
+    - ui/account.yml
+    - ui/quote.yml
+    - ui/notification.yml
+    - ui/context.yml
+    - ui/crosscutting.yml

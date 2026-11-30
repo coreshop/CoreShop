@@ -17,35 +17,20 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Context\Ui\Studio;
 
-/**
- * Studio shows messages and validation errors asynchronously, and some of them disappear again.
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\PollingTrait as TestKitPollingTrait;
+
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Context\Ui\Studio\PollingTrait}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
  */
-trait PollingTrait
-{
+class_exists(TestKitPollingTrait::class);
+
+if (false) {
     /**
-     * Polls until the value read is an accepted one and returns the last value read.
-     *
-     * @template T
-     *
-     * @param callable(): T     $read
-     * @param callable(T): bool $accept
-     *
-     * @return T
+     * @deprecated since CoreShop 2026.2, use {@see TestKitPollingTrait} of coreshop/test-bundle instead
      */
-    private function waitFor(callable $read, callable $accept, int $timeout = 10): mixed
+    trait PollingTrait
     {
-        $end = microtime(true) + $timeout;
-
-        do {
-            $value = $read();
-
-            if ($accept($value)) {
-                return $value;
-            }
-
-            usleep(50000);
-        } while (microtime(true) < $end);
-
-        return $value;
+        use TestKitPollingTrait;
     }
 }

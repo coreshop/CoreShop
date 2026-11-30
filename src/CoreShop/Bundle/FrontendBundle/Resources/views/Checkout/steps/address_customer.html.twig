@@ -1,7 +1,5 @@
 {% form_theme form 'bootstrap_5_layout.html.twig' %}
 
-{% include '@CoreShopFrontend/Common/flash_messages.html.twig' %}
-
 <div class="card border-0">
     <div class="px-3 pt-3 border-0">
         <h3 class="mb-0">{{ 'coreshop.ui.address'|trans }}</h3>
@@ -44,12 +42,12 @@
                                 {{ 'coreshop.ui.invoice_address'|trans }}
                             </h4>
                         </div>
-                        <div class="card-body panel-invoice-address mb-2">
+                        <div class="card-body panel-invoice-address mb-2" {{ coreshop_test_html_attribute('invoice-address-panel') }}>
                             <!-- filled by js -->
                         </div>
                         <div class="p-3 border-0">
                             <a href="{{ path('coreshop_customer_address_new', {'_redirect': path('coreshop_checkout', {stepIdentifier: identifier}), address_identifier: 'invoice'}) }}"
-                               class="btn btn-secondary">
+                               class="btn btn-secondary" {{ coreshop_test_html_attribute('add-invoice-address') }}>
                                 {{ 'coreshop.ui.add_new_invoice_address'|trans }}
 
                                 <i class="bi bi-plus-circle ms-2"></i>
@@ -66,10 +64,10 @@
                                     {{ 'coreshop.ui.shipping_address'|trans }}
                                 </h4>
                             </div>
-                            <div class="card-body panel-shipping-address mb-2">
+                            <div class="card-body panel-shipping-address mb-2" {{ coreshop_test_html_attribute('shipping-address-panel') }}>
                                 <!-- filled by js -->
                             </div>
-                            <div class="card-footer p-3 bg-light border-0 d-none">
+                            <div class="card-footer shipping-address-add p-3 bg-light border-0 {% if hideShipmentSelector %}d-none{% endif %}" {{ coreshop_test_html_attribute('add-shipping-address') }}>
                                 <a href="{{ path('coreshop_customer_address_new', {'_redirect': path('coreshop_checkout', {stepIdentifier: identifier}), address_identifier: 'shipping'}) }}"
                                    class="btn btn-secondary">
                                     {{ 'coreshop.ui.add_new_shipping_address'|trans }}
@@ -101,11 +99,11 @@
             {{ form_end(form) }}
 
         {% else %}
-            <p>{{ 'coreshop.ui.no_address_found'|trans }}</p>
+            <p {{ coreshop_test_html_attribute('no-address-found') }}>{{ 'coreshop.ui.no_address_found'|trans }}</p>
             <div class="row">
                 <div class="col-12">
                     <a href="{{ path('coreshop_customer_address_new', {'_redirect': path('coreshop_checkout', {stepIdentifier: identifier}), address_identifier: 'invoice'}) }}"
-                       class="btn btn-secondary">
+                       class="btn btn-secondary" {{ coreshop_test_html_attribute('add-invoice-address') }}>
                         {{ 'coreshop.ui.add_new_invoice_address'|trans }}
                         <i class="bi bi-plus-circle ms-2"></i>
                     </a>

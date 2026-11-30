@@ -19,9 +19,18 @@ namespace CoreShop\Bundle\PayumBundle\Storage;
 
 use CoreShop\Component\Payment\Model\PaymentInterface;
 use Doctrine\DBAL\LockMode;
-use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Payum\Core\Bridge\Doctrine\Storage\DoctrineStorage;
 
+/**
+ * Loads payments with a row lock (SELECT ... FOR UPDATE) while a transaction is active.
+ *
+ * Payum's capture, authorize, notify and after-capture requests run in a transaction
+ * (`TransactionListener`). Two of them for the same payment (a notify of the provider arriving
+ * while the customer returns from the capture) must not both read the payment in its old state
+ * and both apply the same transition: the second request waits for the lock until the first one
+ * has committed and then reads the payment as the first one left it.
+ */
 class LockingStorage extends DoctrineStorage
 {
     protected function doFind($id)
@@ -30,17 +39,24 @@ class LockingStorage extends DoctrineStorage
         /** @psalm-var class-string $modelClass */
         $modelClass = $this->modelClass;
 
-        if ($objectManager instanceof EntityManager) {
-            $implements = class_implements($modelClass) ?: [];
+        if (
+            $objectManager instanceof EntityManagerInterface &&
+            is_a($modelClass, PaymentInterface::class, true) &&
+            $objectManager->getConnection()->isTransactionActive()
+        ) {
+            $managed = $objectManager->getUnitOfWork()->tryGetById(
+                $id,
+                $objectManager->getClassMetadata($modelClass)->rootEntityName,
+            );
 
-            if (
-                in_array(PaymentInterface::class, $implements, true) &&
-                $objectManager->getConnection()->isTransactionActive()
-            ) {
-                $objectManager->getConnection()->setAutoCommit(false);
+            if (is_object($managed)) {
+                // find() would only lock the row and return the object as it was read before
+                $objectManager->refresh($managed, LockMode::PESSIMISTIC_WRITE);
 
-                return $objectManager->find($modelClass, $id, LockMode::PESSIMISTIC_WRITE);
+                return $managed;
             }
+
+            return $objectManager->find($modelClass, $id, LockMode::PESSIMISTIC_WRITE);
         }
 
         return parent::doFind($id);

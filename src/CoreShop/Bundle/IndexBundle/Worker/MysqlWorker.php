@@ -435,12 +435,12 @@ QUERY;
     /**
      * Columns of the main table (see createTableSchema()).
      */
-    private const SYSTEM_COLUMNS = ['o_id', 'o_key', 'o_virtualObjectId', 'o_virtualObjectActive', 'o_classId', 'o_className', 'o_type', 'active'];
+    private const array SYSTEM_COLUMNS = ['o_id', 'o_key', 'o_virtualObjectId', 'o_virtualObjectActive', 'o_classId', 'o_className', 'o_type', 'active'];
 
     /**
      * Columns of the localized table (see createLocalizedTableSchema()).
      */
-    private const LOCALIZED_SYSTEM_COLUMNS = ['oo_id', 'language', 'name'];
+    private const array LOCALIZED_SYSTEM_COLUMNS = ['oo_id', 'language', 'name'];
 
     public function getReservedColumnNames(IndexInterface $index, IndexColumnInterface $column): array
     {

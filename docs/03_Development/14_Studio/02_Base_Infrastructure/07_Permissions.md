@@ -68,7 +68,7 @@ id, name, identifier, isoCode, code, symbol, fullLabel, countryName, active
 ```
 
 (`ResourceController::LIST_OPTIONS_FIELDS`; fields that are objects or lists are never included, a subclass can change
-the constant). Configuration of an entry — gateway configuration, conditions and actions of rules, prices, rates,
+the constant, declared as `protected const array LIST_OPTIONS_FIELDS = [...]`). Configuration of an entry — gateway configuration, conditions and actions of rules, prices, rates,
 settings — is never part of it.
 
 In the frontend, `EntityApi::list()` is for the panel of the resource itself, `EntityApi::listOptions()` for selects and

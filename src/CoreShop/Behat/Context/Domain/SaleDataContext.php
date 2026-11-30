@@ -21,16 +21,23 @@ use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use CoreShop\Component\Core\Model\OrderInterface;
+use CoreShop\Component\Core\Model\OrderItemInterface as CoreOrderItemInterface;
+use CoreShop\Component\Order\Model\AdjustmentInterface;
 use CoreShop\Component\Order\Model\OrderDocumentInterface;
 use CoreShop\Component\Order\Model\OrderInvoiceInterface;
 use CoreShop\Component\Order\Model\OrderItemInterface;
+use CoreShop\Component\Order\Model\PriceRuleItemInterface;
 use CoreShop\Component\Order\Notes;
 use CoreShop\Component\Order\Repository\OrderDocumentRepositoryInterface;
 use CoreShop\Component\Payment\Model\PaymentInterface;
 use CoreShop\Component\Payment\Repository\PaymentRepositoryInterface;
 use CoreShop\Component\Pimcore\DataObject\NoteServiceInterface;
 use CoreShop\Component\Resource\Repository\RepositoryInterface;
+use CoreShop\Component\StorageList\Model\NameableStorageListInterface;
+use CoreShop\Component\Taxation\Model\TaxItemInterface;
+use Pimcore\Cache\RuntimeCache;
 use Pimcore\Model\DataObject\Concrete;
+use Pimcore\Model\DataObject\Fieldcollection;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\PropertyAccess\PropertyAccessorInterface;
 use Webmozart\Assert\Assert;
@@ -76,54 +83,252 @@ final class SaleDataContext implements Context
     #[Then('/^the ' . self::SALE . ' of ("[^"]+") should have these values:$/')]
     public function theStoredSaleShouldHave(string $sale, string $email, TableNode $table): void
     {
-        $order = $this->getSale($sale, $email);
-
-        foreach ($table->getRowsHash() as $path => $expected) {
-            $actual = $this->normalize($this->read($order, (string) $path));
-
-            Assert::true(
-                $this->sameValue((string) $expected, $actual),
-                sprintf('The %s of %s should have "%s" as "%s", but has "%s".', $sale, $email, $expected, $path, $actual),
-            );
-        }
+        $this->assertValues(sprintf('%s of %s', $sale, $email), $this->getSale($sale, $email), $table);
     }
 
     /**
-     * Columns: `product` (name), `quantity`, `total`, `totalNet` (minor units), `itemPrice`.
+     * The sale created last (highest id) with that sale state, whoever it belongs to: the cart
+     * of a visitor, the order of a guest checkout.
+     */
+    #[Then('/^the (latest stored (?:order|quote|cart)) should have these values:$/')]
+    public function theLatestStoredSaleShouldHave(string $sale, TableNode $table): void
+    {
+        $this->assertValues($sale, $this->getLatestSale($sale), $table);
+    }
+
+    #[Then('/^there should be (\d+) (stored (?:order|quote|cart))s? in total$/')]
+    public function thereShouldBeStoredSalesInTotal(string $count, string $sale): void
+    {
+        $sales = $this->findAllSales($sale);
+
+        Assert::count($sales, (int) $count, sprintf('There are %d %ss, expected %d.', count($sales), $sale, (int) $count));
+    }
+
+    /**
+     * Columns: `product` (name), `quantity`, `total`, `totalNet`, `itemPrice`, `discount` (minor units), `unit`
+     * (name of the unit, "" for the default), `defaultUnitQuantity`, `gift` (`true` for gift items),
+     * `priceRules` (names of the cart price rules applied to the item, comma separated).
      */
     #[Then('/^the ' . self::SALE . ' of ("[^"]+") should have the items:$/')]
     public function theStoredSaleShouldHaveTheItems(string $sale, string $email, TableNode $table): void
     {
+        $this->assertItems(sprintf('items of the %s of %s', $sale, $email), $this->getSale($sale, $email), $table);
+    }
+
+    #[Then('/^the (latest stored (?:order|quote|cart)) should have the items:$/')]
+    public function theLatestStoredSaleShouldHaveTheItems(string $sale, TableNode $table): void
+    {
+        $this->assertItems(sprintf('items of the %s', $sale), $this->getLatestSale($sale), $table);
+    }
+
+    private function assertItems(string $description, OrderInterface $order, TableNode $table): void
+    {
         $items = array_map(
-            static fn (OrderItemInterface $item): array => [
+            fn (OrderItemInterface $item): array => [
                 'product' => (string) $item->getName(),
                 'quantity' => (string) $item->getQuantity(),
                 'total' => (string) $item->getTotal(),
                 'totalNet' => (string) $item->getTotal(false),
                 'itemPrice' => (string) $item->getItemPrice(),
+                'unit' => $item instanceof CoreOrderItemInterface && $item->hasUnitDefinition() ? (string) $item->getUnitDefinition()?->getUnit()?->getName() : '',
+                'defaultUnitQuantity' => $item instanceof CoreOrderItemInterface ? (string) $item->getDefaultUnitQuantity() : '',
+                'gift' => $item->getIsGiftItem() ? 'true' : 'false',
+                'discount' => (string) $item->getDiscount(),
+                'priceRules' => implode(', ', $this->priceRuleNames($item->getPriceRuleItems())),
             ],
-            array_values($this->getSale($sale, $email)->getItems() ?? []),
+            array_values($order->getItems() ?? []),
         );
 
-        $this->assertRecords(sprintf('items of the %s of %s', $sale, $email), $items, $table);
+        $this->assertRecords($description, $items, $table);
     }
 
     /**
-     * Columns: `provider` (identifier), `amount` (minor units), `state`.
+     * The cart price rules applied to the sale. Columns (any subset): `rule` (name), `voucherCode`
+     * ("" for automatic rules), `discount`, `discountNet` (minor units, negative for discounts). An
+     * empty table (header only) asserts no rules.
+     */
+    #[Then('/^the ' . self::SALE . ' of ("[^"]+") should have the price rules:$/')]
+    public function theStoredSaleShouldHaveThePriceRules(string $sale, string $email, TableNode $table): void
+    {
+        $this->assertPriceRules(sprintf('price rules of the %s of %s', $sale, $email), $this->getSale($sale, $email), $table);
+    }
+
+    #[Then('/^the (latest stored (?:order|quote|cart)) should have the price rules:$/')]
+    public function theLatestStoredSaleShouldHaveThePriceRules(string $sale, TableNode $table): void
+    {
+        $this->assertPriceRules(sprintf('price rules of the %s', $sale), $this->getLatestSale($sale), $table);
+    }
+
+    /**
+     * Names of the cart price rules applied to the sale, in any order; `""` for none.
+     */
+    #[Then('/^the (latest stored (?:order|quote|cart)) should have the price rules ("[^"]*")$/')]
+    public function theLatestStoredSaleShouldHaveThePriceRuleNames(string $sale, string $names): void
+    {
+        $expected = array_values(array_filter(array_map('trim', explode(',', trim($names, '"'))), static fn (string $name): bool => '' !== $name));
+        $actual = [];
+
+        foreach ($this->getLatestSale($sale)->getPriceRuleItems()?->getItems() ?? [] as $item) {
+            if ($item instanceof PriceRuleItemInterface) {
+                $actual[] = (string) $item->getCartPriceRule()?->getName();
+            }
+        }
+
+        sort($expected);
+        sort($actual);
+
+        Assert::same($actual, $expected, sprintf('The %s has the price rules "%s".', $sale, implode(', ', $actual)));
+    }
+
+    /**
+     * Names of the (named) carts of a customer in any order, "" for an unnamed one (multi-cart).
+     */
+    #[Then('/^the stored carts of ("[^"]+") should be named ("[^"]*")$/')]
+    public function theStoredCartsShouldBeNamed(string $email, string $names): void
+    {
+        $expected = array_map('trim', explode(',', trim($names, '"')));
+        $actual = array_map(
+            static fn (OrderInterface $cart): string => $cart instanceof NameableStorageListInterface ? (string) $cart->getName() : '',
+            $this->findSales('stored cart', $email),
+        );
+        sort($expected);
+        sort($actual);
+
+        Assert::same($actual, $expected, sprintf('The carts of %s are named "%s".', trim($email, '"'), implode(', ', $actual)));
+    }
+
+    private function assertPriceRules(string $description, OrderInterface $order, TableNode $table): void
+    {
+        $rules = [];
+
+        foreach ($order->getPriceRuleItems()?->getItems() ?? [] as $item) {
+            if ($item instanceof PriceRuleItemInterface) {
+                $rules[] = [
+                    'rule' => (string) $item->getCartPriceRule()?->getName(),
+                    'voucherCode' => (string) $item->getVoucherCode(),
+                    'discount' => (string) $item->getDiscount(),
+                    'discountNet' => (string) $item->getDiscount(false),
+                ];
+            }
+        }
+
+        $this->assertRecords($description, $rules, $table);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function priceRuleNames(mixed $priceRuleItems): array
+    {
+        $names = [];
+
+        foreach ($priceRuleItems instanceof Fieldcollection ? $priceRuleItems->getItems() : [] as $item) {
+            if ($item instanceof PriceRuleItemInterface) {
+                $names[] = (string) $item->getCartPriceRule()?->getName();
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Columns: `provider` (identifier, empty for a payment by credit voucher), `voucher` (its code), `amount` (minor
+     * units of 100), `state`; oldest first.
      */
     #[Then('/^the (stored order) of ("[^"]+") should have the payments:$/')]
     public function theStoredOrderShouldHaveThePayments(string $sale, string $email, TableNode $table): void
     {
-        $payments = array_map(
+        $this->assertPayments(sprintf('payments of the order of %s', $email), $this->getSale($sale, $email), $table);
+    }
+
+    #[Then('/^the (latest stored order) should have the payments:$/')]
+    public function theLatestStoredOrderShouldHaveThePayments(string $sale, TableNode $table): void
+    {
+        $this->assertPayments(sprintf('payments of the %s', $sale), $this->getLatestSale($sale), $table);
+    }
+
+    private function assertPayments(string $description, OrderInterface $order, TableNode $table): void
+    {
+        $payments = array_values($this->paymentRepository->findForPayable($order));
+        usort($payments, static fn (PaymentInterface $a, PaymentInterface $b): int => (int) $a->getId() <=> (int) $b->getId());
+
+        $this->assertRecords($description, array_map(
             static fn (PaymentInterface $payment): array => [
-                'provider' => (string) $payment->getPaymentProvider()->getIdentifier(),
+                // a payment by credit voucher has no provider
+                'provider' => (string) $payment->getPaymentProvider()?->getIdentifier(),
+                'voucher' => (string) ($payment->getDetails()['voucher_code'] ?? ''),
                 'amount' => (string) $payment->getTotalAmount(),
                 'state' => (string) $payment->getState(),
             ],
-            array_values($this->paymentRepository->findForPayable($this->getSale($sale, $email))),
-        );
+            $payments,
+        ), $table);
+    }
 
-        $this->assertRecords(sprintf('payments of the order of %s', $email), $payments, $table);
+    /**
+     * The taxes of the sale (items and shipping, merged per tax rate). Columns (any subset): `name`, `rate`,
+     * `amount` (minor units).
+     */
+    #[Then('/^the ' . self::SALE . ' of ("[^"]+") should have the taxes:$/')]
+    public function theStoredSaleShouldHaveTheTaxes(string $sale, string $email, TableNode $table): void
+    {
+        $this->assertTaxes(sprintf('taxes of the %s of %s', $sale, $email), $this->getSale($sale, $email), $table);
+    }
+
+    #[Then('/^the (latest stored (?:order|quote|cart)) should have the taxes:$/')]
+    public function theLatestStoredSaleShouldHaveTheTaxes(string $sale, TableNode $table): void
+    {
+        $this->assertTaxes(sprintf('taxes of the %s', $sale), $this->getLatestSale($sale), $table);
+    }
+
+    private function assertTaxes(string $description, OrderInterface $order, TableNode $table): void
+    {
+        $taxes = [];
+
+        foreach ($order->getTaxes()?->getItems() ?? [] as $tax) {
+            if ($tax instanceof TaxItemInterface) {
+                $taxes[] = [
+                    'name' => (string) $tax->getName(),
+                    'rate' => (string) $tax->getRate(),
+                    'amount' => (string) $tax->getAmount(),
+                ];
+            }
+        }
+
+        $this->assertRecords($description, $taxes, $table);
+    }
+
+    /**
+     * The adjustments of the sale itself (not of its items) in the order they were added. Columns (any subset):
+     * `type` (`shipping`, `payment`, `cart_price_rule`), `label`, `amount`, `amountNet` (minor units).
+     */
+    #[Then('/^the ' . self::SALE . ' of ("[^"]+") should have the adjustments:$/')]
+    public function theStoredSaleShouldHaveTheAdjustments(string $sale, string $email, TableNode $table): void
+    {
+        $this->assertAdjustments(sprintf('adjustments of the %s of %s', $sale, $email), $this->getSale($sale, $email), $table);
+    }
+
+    #[Then('/^the (latest stored (?:order|quote|cart)) should have the adjustments:$/')]
+    public function theLatestStoredSaleShouldHaveTheAdjustments(string $sale, TableNode $table): void
+    {
+        $this->assertAdjustments(sprintf('adjustments of the %s', $sale), $this->getLatestSale($sale), $table);
+    }
+
+    private function assertAdjustments(string $description, OrderInterface $order, TableNode $table): void
+    {
+        $adjustments = [];
+
+        foreach ($order->getAdjustments() ?? [] as $adjustment) {
+            if ($adjustment instanceof AdjustmentInterface) {
+                $adjustments[] = [
+                    'type' => (string) $adjustment->getTypeIdentifier(),
+                    'label' => (string) $adjustment->getLabel(),
+                    'amount' => (string) $adjustment->getAmount(true),
+                    'amountNet' => (string) $adjustment->getAmount(false),
+                ];
+            }
+        }
+
+        $this->assertRecords($description, $adjustments, $table);
     }
 
     /**
@@ -214,11 +419,54 @@ final class SaleDataContext implements Context
         return $sales[0];
     }
 
+    private function assertValues(string $description, OrderInterface $order, TableNode $table): void
+    {
+        foreach ($table->getRowsHash() as $path => $expected) {
+            $actual = $this->normalize($this->read($order, (string) $path));
+
+            Assert::true(
+                $this->sameValue((string) $expected, $actual),
+                sprintf('The %s should have "%s" as "%s", but has "%s".', $description, $expected, $path, $actual),
+            );
+        }
+    }
+
+    private function getLatestSale(string $sale): OrderInterface
+    {
+        $sales = $this->findAllSales($sale);
+
+        Assert::notEmpty($sales, sprintf('There is no %s.', preg_replace('/^latest /', '', $sale)));
+
+        usort($sales, static fn (OrderInterface $a, OrderInterface $b): int => (int) $b->getId() <=> (int) $a->getId());
+
+        return $sales[0];
+    }
+
+    /**
+     * Sales of any customer (or of none) with the sale state named in `$sale` ("stored order",
+     * "latest stored cart"), read anew from the database.
+     *
+     * @return list<OrderInterface>
+     */
+    private function findAllSales(string $sale): array
+    {
+        RuntimeCache::clear();
+
+        $saleState = (string) preg_replace('/^(?:latest )?stored /', '', $sale);
+
+        return array_values(array_filter(
+            $this->orderRepository->findAll(),
+            static fn (mixed $order): bool => $order instanceof OrderInterface && $order->getSaleState() === $saleState,
+        ));
+    }
+
     /**
      * @return list<OrderInterface>
      */
     private function findSales(string $sale, string $email): array
     {
+        RuntimeCache::clear();
+
         $saleState = (string) preg_replace('/^stored /', '', $sale);
         $email = trim($email, '"');
 

@@ -24,6 +24,7 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use CoreShop\Bundle\IndexBundle\Form\Type\IndexType;
 use CoreShop\Bundle\IndexBundle\Worker\MysqlWorker\TableIndex;
+use CoreShop\Bundle\IndexBundle\Worker\OpenSearchWorker;
 use CoreShop\Bundle\TestBundle\Service\ClassStorageInterface;
 use CoreShop\Bundle\TestBundle\Service\SharedStorageInterface;
 use CoreShop\Component\Index\Model\IndexableInterface;
@@ -223,6 +224,11 @@ final class IndexContext implements Context
         $index->setClass($class);
         $index->setWorker($type);
 
+        if ('opensearch' === $type) {
+            // The OpenSearch worker needs a search client; one node, no replicas.
+            $index->setConfiguration(['client' => 'default', 'numberOfShards' => 1, 'numberOfReplicas' => 0]);
+        }
+
         $this->saveIndex($index);
     }
 
@@ -362,6 +368,14 @@ final class IndexContext implements Context
                 continue;
             }
             $this->indexUpdater->updateIndices($object);
+        }
+
+        // OpenSearch makes documents searchable with its next refresh (every second); the page
+        // opened right after this step has to find them.
+        $worker = $this->workerServiceRegistry->get($index->getWorker());
+
+        if ($worker instanceof OpenSearchWorker) {
+            $worker->getClient($index)->refreshIndex(['index' => $worker->getIndexName($index->getName())]);
         }
     }
 }

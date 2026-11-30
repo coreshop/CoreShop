@@ -37,7 +37,7 @@ class QuoteController extends FrontendController
         try {
             $currentCustomer = $this->container->get(CustomerContextInterface::class)->getCustomer();
         } catch (CustomerNotFoundException) {
-            return $this->redirectToRoute('coreshop_index');
+            return $this->redirectVisitorToLogin();
         }
 
         if (!$quote instanceof OrderInterface || $quote->getSaleState() !== OrderSaleStates::STATE_QUOTE) {

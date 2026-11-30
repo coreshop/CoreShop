@@ -17,25 +17,19 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Element\Studio;
 
-/**
- * Requests to the Studio API sent from the browser, with the session of the user who is logged in:
- * what a user could do without the UI (a hand-written request, a deep link the UI does not offer).
- */
-interface StudioApiElementInterface
-{
-    /**
-     * Sends a request below `/pimcore-studio/api/` and returns its status and the beginning of its
-     * body (whitespace collapsed). A body that starts with "{" or "[" is sent as JSON, any other body
-     * as a form (`key=value&key=value`).
-     *
-     * @return array{status: int, body: string}
-     */
-    public function request(string $method, string $path, ?string $body = null): array;
+use CoreShop\Bundle\TestBundle\Element\Studio\StudioApiElementInterface as TestKitStudioApiElementInterface;
 
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Element\Studio\StudioApiElementInterface}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
+ */
+class_exists(TestKitStudioApiElementInterface::class);
+
+if (false) {
     /**
-     * Like {@see self::request()}, with the complete body as it was answered.
-     *
-     * @return array{status: int, body: string}
+     * @deprecated since CoreShop 2026.2, use {@see TestKitStudioApiElementInterface} of coreshop/test-bundle instead
      */
-    public function requestComplete(string $method, string $path, ?string $body = null): array;
+    interface StudioApiElementInterface extends TestKitStudioApiElementInterface
+    {
+    }
 }

@@ -28,6 +28,7 @@ use CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface;
 use CoreShop\Component\Address\Model\AddressInterface;
 use CoreShop\Component\Core\Context\ShopperContextInterface;
 use CoreShop\Component\Core\Order\Modifier\CartItemQuantityModifier;
+use CoreShop\Component\Order\Cart\CartContextResolverInterface;
 use CoreShop\Component\Order\Cart\CartModifierInterface;
 use CoreShop\Component\Order\Cart\Rule\CartPriceRuleProcessorInterface;
 use CoreShop\Component\Order\Cart\Rule\CartPriceRuleUnProcessorInterface;
@@ -40,6 +41,7 @@ use CoreShop\Component\Order\Model\OrderItemInterface;
 use CoreShop\Component\Order\Model\PurchasableInterface;
 use CoreShop\Component\Order\OrderSaleTransitions;
 use CoreShop\Component\Order\Repository\CartPriceRuleVoucherRepositoryInterface;
+use CoreShop\Component\Resource\Factory\FactoryInterface;
 use CoreShop\Component\Resource\Repository\RepositoryInterface;
 use CoreShop\Component\Shipping\Calculator\TaxedShippingCalculatorInterface;
 use CoreShop\Component\Shipping\Resolver\CarriersResolverInterface;
@@ -70,7 +72,9 @@ class CartController extends FrontendController
             'multi_cart_enabled' => $this->getParameter('coreshop.storage_list.multi_list.order'),
         ];
 
-        if ($multiCartEnabled) {
+        // Named carts belong to logged-in customers. The form's CSRF token would otherwise put every visitor's page
+        // into a session (and out of the full page cache) although the template of the mini cart does not render it.
+        if ($multiCartEnabled && null !== $this->getUser()) {
             $form = $this->container->get('form.factory')->createNamed('coreshop', CartListType::class, ['list' => $this->getCart()], [
                 'context' => $this->container->get(ShopperContextInterface::class)->getContext(),
             ]);
@@ -85,8 +89,37 @@ class CartController extends FrontendController
     {
         $this->denyAccessUnlessGranted('CORESHOP_QUOTE_CREATE');
 
+        if (!$this->isCsrfTokenValid('coreshop_cart_create_quote', (string) $request->request->get('_token'))) {
+            return $this->redirectWithInvalidCsrfToken();
+        }
+
+        // A quote is shown to its customer only: a visitor's cart would turn into a quote nobody can open
+        // (and the visitor would lose the cart).
+        if (!$this->container->get(ShopperContextInterface::class)->hasCustomer()) {
+            return $this->redirectVisitorToLogin($this->generateUrl('coreshop_cart_summary'));
+        }
+
         $order = $this->getCart();
+
+        if (!$order->hasItems()) {
+            $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.error.quote.cart_empty'));
+
+            return $this->redirectToRoute('coreshop_cart_summary');
+        }
+
+        // the quote keeps copies of the invoice and shipping address (QuoteCommitter)
+        if (!$order->getInvoiceAddress() instanceof AddressInterface) {
+            $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.error.quote.address_missing'));
+
+            return $this->redirectToRoute('coreshop_cart_summary');
+        }
+
         $workflow = $machineManager->get($order, OrderSaleTransitions::IDENTIFIER);
+
+        if (!$workflow->can($order, OrderSaleTransitions::TRANSITION_QUOTE)) {
+            return $this->redirectToRoute('coreshop_cart_summary');
+        }
+
         $workflow->apply($order, OrderSaleTransitions::TRANSITION_QUOTE);
 
         return $this->redirectToRoute('coreshop_quote_detail', ['quote' => $order->getId()]);
@@ -106,11 +139,13 @@ class CartController extends FrontendController
                 $cart = $form->getData();
                 $code = $form->get('cartRuleCoupon')->getData();
 
+                // A typed code is applied by any submit button: Enter in the voucher field submits the form with its
+                // first button ("Update cart"), the browser never "clicks" "Apply Voucher" for it.
+                $validateVoucherCode = '' !== trim((string) $code);
+
                 if (method_exists($form, 'getClickedButton')) {
                     $submit = $form->getClickedButton();
-                    $validateVoucherCode = $submit && 'submit_voucher' === $submit->getName();
-                } else {
-                    $validateVoucherCode = (bool) $code;
+                    $validateVoucherCode = $validateVoucherCode || ($submit && 'submit_voucher' === $submit->getName());
                 }
 
                 if ($validateVoucherCode) {
@@ -149,7 +184,8 @@ class CartController extends FrontendController
             $session = $request->getSession();
 
             if ($session instanceof Session) {
-                foreach ($form->getErrors() as $error) {
+                // deep: the errors of the item quantities belong to their fields
+                foreach ($form->getErrors(true, true) as $error) {
                     $session->getFlashBag()->add('error', $error->getMessage());
                 }
 
@@ -169,7 +205,8 @@ class CartController extends FrontendController
         $this->denyAccessUnlessGranted('CORESHOP_CART_CALCULATE_SHIPMENT');
 
         $cart = $this->getCart();
-        $form = $this->container->get('form.factory')->createNamed('coreshop', ShippingCalculatorType::class, null, [
+        // the name the shipping calculator script of shop.js looks for (and not the name of the cart form)
+        $form = $this->container->get('form.factory')->createNamed('coreshop_shipping_calculator', ShippingCalculatorType::class, null, [
             'action' => $this->generateUrl('coreshop_cart_check_shipment'),
         ]);
 
@@ -187,10 +224,13 @@ class CartController extends FrontendController
             $virtualAddress->setCountry($shippingCalculatorFormData['country']);
             $virtualAddress->setPostcode($shippingCalculatorFormData['zip']);
 
+            // the calculator needs the context of the cart (store, currencies), like CartShippingProcessor
+            $context = $this->container->get(CartContextResolverInterface::class)->resolveCartContext($cart);
+
             $carriers = $carriersResolver->resolveCarriers($cart, $virtualAddress);
             foreach ($carriers as $carrier) {
-                $price = $carrierPriceCalculator->getPrice($carrier, $cart, $virtualAddress);
-                $priceWithoutTax = $carrierPriceCalculator->getPrice($carrier, $cart, $virtualAddress, false);
+                $price = $carrierPriceCalculator->getPrice($carrier, $cart, $virtualAddress, true, $context);
+                $priceWithoutTax = $carrierPriceCalculator->getPrice($carrier, $cart, $virtualAddress, false, $context);
                 $availableCarriers[] = [
                     'name' => $carrier->getTitle(),
                     'isFreeShipping' => $price === 0,
@@ -199,9 +239,7 @@ class CartController extends FrontendController
                     'data' => $carrier,
                 ];
             }
-            uasort($availableCarriers, function ($a, $b) {
-                return $a['price'] > $b['price'];
-            });
+            usort($availableCarriers, static fn (array $a, array $b): int => $a['price'] <=> $b['price']);
         }
 
         return $this->render($this->getTemplateConfigurator()->findTemplate('Cart/ShipmentCalculator/_widget.html'), [
@@ -324,6 +362,10 @@ class CartController extends FrontendController
         $this->denyAccessUnlessGranted('CORESHOP_CART');
         $this->denyAccessUnlessGranted('CORESHOP_CART_REMOVE_ITEM');
 
+        if (!$this->isCsrfTokenValid('coreshop_cart_remove', (string) $request->request->get('_token'))) {
+            return $this->redirectWithInvalidCsrfToken();
+        }
+
         $cartItem = $this->container->get('coreshop.repository.order_item')->find($this->getParameterFromRequest($request, 'cartItem'));
 
         if (!$cartItem instanceof OrderItemInterface) {
@@ -351,7 +393,11 @@ class CartController extends FrontendController
         $this->denyAccessUnlessGranted('CORESHOP_CART');
         $this->denyAccessUnlessGranted('CORESHOP_CART_REMOVE_PRICE_RULE');
 
-        $code = $this->getParameterFromRequest($request, 'code');
+        if (!$this->isCsrfTokenValid('coreshop_cart_remove_price_rule', (string) $request->request->get('_token'))) {
+            return $this->redirectWithInvalidCsrfToken();
+        }
+
+        $code = (string) $this->getParameterFromRequest($request, 'code', '');
         $cart = $this->getCart();
 
         $voucherCode = $this->getCartPriceRuleVoucherRepository()->findByCode($code);
@@ -364,6 +410,19 @@ class CartController extends FrontendController
 
         $this->getCartPriceRuleUnProcessor()->unProcess($cart, $priceRule, $voucherCode);
         $this->getCartManager()->persistCart($cart);
+
+        $this->addFlash('success', $this->container->get('translator')->trans('coreshop.ui.success.voucher.successfully_removed'));
+
+        return $this->redirectToRoute('coreshop_cart_summary');
+    }
+
+    /**
+     * A data-changing request without the CSRF token of the page (a link or form of another site, an expired
+     * session): nothing changes, the customer is sent back to the cart.
+     */
+    protected function redirectWithInvalidCsrfToken(): Response
+    {
+        $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.error.invalid_csrf_token'));
 
         return $this->redirectToRoute('coreshop_cart_summary');
     }
@@ -434,6 +493,11 @@ class CartController extends FrontendController
                 new SubscribedService('coreshop.storage', CartPriceRuleUnProcessorInterface::class),
                 new SubscribedService('coreshop.storage_list.context_provider.order', ContextProviderInterface::class, attributes: new Autowire(service: 'coreshop.storage_list.context_provider.order')),
                 new SubscribedService('coreshop.storage_list.storage.order', StorageListStorageInterface::class, attributes: new Autowire(service: 'coreshop.storage_list.storage.order')),
+                // shipping estimate (shipmentCalculationAction)
+                new SubscribedService(TaxedShippingCalculatorInterface::class, TaxedShippingCalculatorInterface::class),
+                new SubscribedService(CarriersResolverInterface::class, CarriersResolverInterface::class),
+                new SubscribedService(CartContextResolverInterface::class, CartContextResolverInterface::class),
+                new SubscribedService('coreshop.factory.address', FactoryInterface::class, attributes: new Autowire(service: 'coreshop.factory.address')),
             ],
         );
     }

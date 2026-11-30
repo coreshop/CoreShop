@@ -1,4 +1,5 @@
-CoreShop\Component\Order\Model\CartItem:
+# Cart items are order items (the Pimcore class CoreShopOrderItem extends CoreShop\Component\Core\Model\OrderItem).
+CoreShop\Component\Order\Model\OrderItem:
     getters:
         quantity:
             - NotBlank: { message: coreshop.cart_item.quantity.not_blank, groups: [coreshop] }

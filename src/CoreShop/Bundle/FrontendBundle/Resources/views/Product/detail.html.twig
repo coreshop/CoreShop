@@ -8,14 +8,14 @@
     {% set wishlist_allowed = is_granted('CORESHOP_WISHLIST') and is_granted('CORESHOP_WISHLIST_ADD_ITEM') %}
 
     <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('coreshop_index') }}">{{ 'coreshop.ui.home'|trans }}</a></li>
+        <ol class="breadcrumb" {{ coreshop_test_html_attribute('breadcrumbs') }}>
+            <li class="breadcrumb-item"><a href="{{ path('coreshop_index') }}" {{ coreshop_test_html_attribute('breadcrumb', 'coreshop.ui.home'|trans) }}>{{ 'coreshop.ui.home'|trans }}</a></li>
             {% if product.categories|length > 0 %}
                 {% for cat in product.categories|first.hierarchy %}
-                    <li class="breadcrumb-item"><a href="{{ pimcore_object_path(cat) }}">{{ cat.name }}</a></li>
+                    <li class="breadcrumb-item"><a href="{{ pimcore_object_path(cat) }}" {{ coreshop_test_html_attribute('breadcrumb', cat.name) }}>{{ cat.name }}</a></li>
                 {% endfor %}
             {% endif %}
-            <li class="breadcrumb-item active">{{ product.name }}</li>
+            <li class="breadcrumb-item active" {{ coreshop_test_html_attribute('breadcrumb', product.name) }}>{{ product.name }}</li>
         </ol>
     </nav>
 
@@ -25,7 +25,7 @@
                 <div class="swiper js-slider mb-2">
                     <div class="swiper-wrapper">
                     {% for image in product.images %}
-                        <div class="swiper-slide">{{ image|pimcore_image_thumbnail_html("coreshop_productDetail", {'imgAttributes': {'class': 'img-fluid img-thumbnail'}}) }}</div>
+                        <div class="swiper-slide" {{ coreshop_test_html_attribute('product-image', image.filename) }}>{{ image|pimcore_image_thumbnail_html("coreshop_productDetail", {'imgAttributes': {'class': 'img-fluid img-thumbnail'}}) }}</div>
                     {% endfor %}
                     </div>
                 </div>
@@ -33,7 +33,7 @@
                 <div class="swiper js-slider-thumbnail">
                     <div class="swiper-wrapper">
                         {% for image in product.images %}
-                        <div class="swiper-slide">{{ image|pimcore_image_thumbnail_html("coreshop_productDetailThumbnail", {'imgAttributes': {'class': 'img-fluid img-thumbnail'}}) }}</div>
+                        <div class="swiper-slide" {{ coreshop_test_html_attribute('product-image-thumbnail', image.filename) }}>{{ image|pimcore_image_thumbnail_html("coreshop_productDetailThumbnail", {'imgAttributes': {'class': 'img-fluid img-thumbnail'}}) }}</div>
                         {% endfor %}
                     </div>
                 </div>
@@ -52,15 +52,18 @@
                         <div class="d-flex align-items-center">
                             {% set wishlist_product_id = coreshop_wishlist_product_id(product) %}
                             {% if wishlist_product_id %}
-                                <a
-                                        href="{{ path('coreshop_wishlist_remove', {item: wishlist_product_id|coreshop_string}) }}"
-                                        title="{{ 'coreshop.ui.remove'|trans }}"
-                                        class="btn btn-link pb-0 ps-0"
-                                        data-id="{{ wishlist_product_id }}"
-                                        {{ coreshop_test_html_attribute('wishlist-remove-button', product.name) }}
-                                >
-                                    <i class="bi bi-heart-fill me-3"></i><span class="link-description">Remove to favorites</span>
-                                </a>
+                                <form method="post" action="{{ path('coreshop_wishlist_remove', {item: wishlist_product_id|coreshop_string}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('coreshop_wishlist_remove') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_wishlist_remove') }}>
+                                    <button
+                                            type="submit"
+                                            title="{{ 'coreshop.ui.remove'|trans }}"
+                                            class="btn btn-link pb-0 ps-0"
+                                            data-id="{{ wishlist_product_id }}"
+                                            {{ coreshop_test_html_attribute('wishlist-remove-button', product.name) }}
+                                    >
+                                        <i class="bi bi-heart-fill me-3"></i><span class="link-description">{{ 'coreshop.ui.remove_from_wishlist'|trans }}</span>
+                                    </button>
+                                </form>
                             {% endif %}
 
                         </div>
@@ -71,8 +74,8 @@
             <h2 {{ coreshop_test_html_attribute('product-name', product.name) }}>{{ product.name }}</h2>
 
             <div class="d-flex justify-content-between mb-3 text-14">
-                {% if product.ean %}<div class="mb-2"><strong>EAN:</strong> {{ product.ean }} </div>{% endif %}
-                <div class="d-flex align-items-center gap-2 stock">
+                {% if product.ean %}<div class="mb-2" {{ coreshop_test_html_attribute('product-ean', product.ean) }}><strong>EAN:</strong> {{ product.ean }} </div>{% endif %}
+                <div class="d-flex align-items-center gap-2 stock" {{ coreshop_test_html_attribute('product-stock', not product.isTracked or coreshop_inventory_is_available(product) ? 'in-stock' : 'out-of-stock') }}>
                     {% if product.isTracked %}
                         {% if coreshop_inventory_is_available(product) %}
                             <i class="bi bi-circle-fill stock-available"></i><span>{{ 'coreshop.ui.in_stock'|trans }}</span>
@@ -89,27 +92,27 @@
             </div>
 
             {% if product.shortDescription|length > 0 %}
-                <div class="description">
+                <div class="description" {{ coreshop_test_html_attribute('product-short-description') }}>
                     {{ product.shortDescription }}
                 </div>
             {% endif %}
 
             {% if product.manufacturer %}
-                <div class="manufacturer">
+                <div class="manufacturer" {{ coreshop_test_html_attribute('product-brand', product.manufacturer.name) }}>
                     <span>{{ 'coreshop.ui.brand'|trans }}:</span> {{ product.manufacturer.name }}
                 </div>
             {% endif %}
             {% include '@CoreShopFrontend/Product/_variants.html.twig' %}
 
             {% if product.hasUnitDefinitions == true %}
-                <div class="product-price d-flex flex-column">
-                    {{ product_price.display_product_unit_prices(product, true, false, true) }}
+                <div class="product-price d-flex flex-column" {{ coreshop_test_html_attribute('product-price-block') }}>
+                    {{ product_price.display_product_unit_prices(product, null, false, true) }}
                 </div>
             {% else %}
-                <div class="product-price d-flex flex-column">
+                <div class="product-price d-flex flex-column" {{ coreshop_test_html_attribute('product-price-block') }}>
                     {{ product_price.display_product_price(product, null, false, true) }}
                 </div>
-                <div class="tax">
+                <div class="tax" {{ coreshop_test_html_attribute('product-tax-line') }}>
                     <span {{ coreshop_test_html_attribute('product-tax-rate', product|coreshop_product_tax_rate(coreshop.context)) }}>
                         {{ 'coreshop.ui.product.tax.inc'|trans|format(product|coreshop_product_tax_rate(coreshop.context)) }}
                     </span>
@@ -146,7 +149,7 @@
         </ul>
 
         <div class="tab-content clearfix">
-            <div class="tab-pane active" id="tab-description">
+            <div class="tab-pane active" id="tab-description" {{ coreshop_test_html_attribute('product-description') }}>
                 {% if product.description|length > 0 %}
                     {{ product.description|raw }}
                 {% else %}

@@ -25,7 +25,16 @@
             _attributeGroups.forEach((group, index) => {
                 group.prevGroup = _attributeGroups[index - 1] || null;
                 group.nextGroup = _attributeGroups[index + 1] || null;
-                group.selected ? _configureGroup(group) : _clearGroup(group);
+            });
+
+            // A group can be chosen when it has a selection, when it is the first group (the master product
+            // has no selection at all) or when the group before it has a selection.
+            _attributeGroups.forEach((group) => {
+                if (group.selected || !group.prevGroup || group.prevGroup.selected) {
+                    _configureGroup(group);
+                } else {
+                    _clearGroup(group);
+                }
             });
         };
 

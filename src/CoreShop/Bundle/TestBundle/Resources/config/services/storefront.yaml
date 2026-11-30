@@ -1,0 +1,80 @@
+# Storefront part of the testing kit: generic page object, elements and contexts for any page of a Symfony
+# storefront rendered with test attributes (data-test-*, see coreshop_test_html_attribute()).
+# Docs: docs/03_Development/16_Testing_Kit/index.md
+services:
+    CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface: '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPage'
+    CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPage:
+        parent: CoreShop\Bundle\TestBundle\Page\Frontend\AbstractFrontendPage
+
+    CoreShop\Bundle\TestBundle\Element\Frontend\FrontendFormElementInterface: '@CoreShop\Bundle\TestBundle\Element\Frontend\FrontendFormElement'
+    CoreShop\Bundle\TestBundle\Element\Frontend\FrontendFormElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Bundle\TestBundle\Element\Frontend\FlashMessagesElementInterface: '@CoreShop\Bundle\TestBundle\Element\Frontend\FlashMessagesElement'
+    CoreShop\Bundle\TestBundle\Element\Frontend\FlashMessagesElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Bundle\TestBundle\Element\Frontend\HeaderElementInterface: '@CoreShop\Bundle\TestBundle\Element\Frontend\HeaderElement'
+    CoreShop\Bundle\TestBundle\Element\Frontend\HeaderElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Bundle\TestBundle\Element\Frontend\PaginationElementInterface: '@CoreShop\Bundle\TestBundle\Element\Frontend\PaginationElement'
+    CoreShop\Bundle\TestBundle\Element\Frontend\PaginationElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    # Contexts (CoreShop's old ids coreshop.behat.context.ui.storefront_* are aliases)
+    CoreShop\Bundle\TestBundle\Context\Ui\Frontend\StorefrontContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Service\SharedStorageInterface'
+            - '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Frontend\FlashMessagesElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Frontend\PaginationElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Frontend\HeaderContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Frontend\HeaderElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    # what the page told Google's tags and other trackers (dataLayer, ga.q, _paq)
+    CoreShop\Bundle\TestBundle\Context\Ui\Frontend\DataLayerContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
+        tags:
+            - { name: fob.context_service }
+
+    # another window size (a phone), reset after the scenario
+    CoreShop\Bundle\TestBundle\Context\Ui\Frontend\ViewportContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
+        tags:
+            - { name: fob.context_service }
+
+    # basic accessibility of a page (lang, alt, labels)
+    CoreShop\Bundle\TestBundle\Context\Ui\Frontend\AccessibilityContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Frontend\StorefrontFormContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Frontend\FrontendFormElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Frontend\StorefrontRouteContext:
+        public: true
+        arguments:
+            - '@router'
+            - '%coreshop_test.storefront.route_checks%'
+        tags:
+            - { name: fob.context_service }

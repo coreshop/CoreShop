@@ -123,3 +123,16 @@ class PaymentCheckoutStep implements CheckoutStepInterface, OptionalCheckoutStep
 }
 
 ```
+
+## The last step and placing the order
+
+The last step implements `RedirectCheckoutStepInterface`; its response leads to `coreshop_checkout_do`, which places the
+order. That route checks the CSRF token `coreshop_checkout_do` (query or form field `_token`), so that no link or form
+of another site can place an order: the default `SummaryCheckoutStep` redirects with
+`['_token' => $csrfTokenManager->getToken(SummaryCheckoutStep::CHECKOUT_DO_TOKEN_ID)->getValue()]`, a custom last step
+must do the same. The forms of the default steps are CSRF protected (`csrf_protection: true`); a custom step form
+based on `AbstractResourceType` has to turn it on.
+
+An optional step (`OptionalCheckoutStepInterface`) the cart does not need is not part of the checkout of that cart:
+its URL leads to the homepage like an unknown step.
+

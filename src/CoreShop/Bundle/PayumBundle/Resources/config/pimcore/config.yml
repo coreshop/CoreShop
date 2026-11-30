@@ -1,2 +1,3 @@
 parameters:
-#    payum.storage.doctrine.orm.class: CoreShop\Bundle\PayumBundle\Storage\LockingStorage
+    # payments are read with a row lock inside Payum's request transaction (TransactionListener)
+    payum.storage.doctrine.orm.class: CoreShop\Bundle\PayumBundle\Storage\LockingStorage

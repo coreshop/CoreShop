@@ -39,14 +39,14 @@ final class PaymentWorkflowListener extends AbstractNotificationRuleListener
             return;
         }
 
-        $this->rulesProcessor->applyRules('payment', $subject, [
-            'order_id' => $event->getSubject()->getOrder()->getId(),
-            '_locale' => $order->getLocaleCode(),
-            'paymentState' => $event->getSubject()->getState(),
+        $this->rulesProcessor->applyRules('payment', $subject, array_merge($this->orderParameters($order), [
+            'states' => $this->states($subject),
+            'order_id' => $order->getId(),
+            'paymentState' => $subject->getState(),
             'transition' => $event->getTransition()?->getName(),
             'workflow' => $event->getWorkflowName(),
             'fromState' => $event->getMarking()->getPlaces(),
             'toState' => $event->getTransition()?->getTos(),
-        ]);
+        ]));
     }
 }

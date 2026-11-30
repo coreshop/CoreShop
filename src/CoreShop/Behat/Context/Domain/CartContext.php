@@ -350,6 +350,45 @@ final class CartContext implements Context
         );
     }
 
+    /**
+     * A credit voucher pays the cart: the neutral `voucher_credit` adjustment of the code (the amount it pays, positive).
+     */
+    #[Then('/^the voucher "([^"]+)" should pay "([^"]+)" of the cart$/')]
+    public function theVoucherShouldPayOfTheCart(string $code, string $amount): void
+    {
+        $paid = [];
+
+        foreach ($this->cartContext->getCart()->getAdjustments(AdjustmentInterface::VOUCHER_CREDIT) as $adjustment) {
+            Assert::true($adjustment->getNeutral(), 'A voucher payment must be a neutral adjustment.');
+            $paid[(string) $adjustment->getLabel()] = (string) (-1 * $adjustment->getAmount(true));
+        }
+
+        Assert::same($paid[$code] ?? '0', $amount, sprintf('The voucher "%s" pays %s of the cart, expected %s (voucher payments: %s).', $code, $paid[$code] ?? '0', $amount, json_encode($paid)));
+    }
+
+    /**
+     * The total minus what credit vouchers pay.
+     */
+    #[Then('/^the cart amount to pay should be "([^"]+)"$/')]
+    public function theCartAmountToPayShouldBe(string $amount): void
+    {
+        $cart = $this->cartContext->getCart();
+        $actual = (string) ($cart->getTotal(true) + $cart->getNeutralAdjustmentsTotal(AdjustmentInterface::VOUCHER_CREDIT));
+
+        Assert::same($actual, $amount, sprintf('The amount to pay of the cart is %s, expected %s.', $actual, $amount));
+    }
+
+    /**
+     * The payment provider fee of the cart (`payment` adjustments).
+     */
+    #[Then('/^the cart payment fee should be "([^"]+)"$/')]
+    public function theCartPaymentFeeShouldBe(string $amount): void
+    {
+        $actual = (string) $this->cartContext->getCart()->getAdjustmentsTotal(AdjustmentInterface::PAYMENT, true);
+
+        Assert::same($actual, $amount, sprintf('The payment fee of the cart is %s, expected %s.', $actual, $amount));
+    }
+
     #[Then('/^the cart discount should be "([^"]+)" including tax$/')]
     public function cartDiscountShouldBeIncludingTax($total): void
     {

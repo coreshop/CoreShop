@@ -37,7 +37,7 @@ final class CurrentPageResolver implements CurrentPageResolverInterface
     {
         $path = (string) parse_url($this->session->getCurrentUrl(), \PHP_URL_PATH);
         $path = preg_replace(
-            '#^/(app(_dev|_test|_test_cached)?|index(_test|_test_precision)?)\.php/#',
+            '#^/(app(_dev|_test|_test_cached)?|index(_test|_test_precision|_test_cache)?)\.php/#',
             '/',
             $path,
         );

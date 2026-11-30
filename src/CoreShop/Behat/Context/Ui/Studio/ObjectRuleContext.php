@@ -22,7 +22,9 @@ use Behat\Hook\BeforeScenario;
 use Behat\Step\Then;
 use Behat\Step\When;
 use CoreShop\Behat\Element\Studio\ObjectRulesElementInterface;
-use CoreShop\Behat\Element\Studio\RuleEditorElementInterface;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\PollingTrait;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\StepArgumentTrait;
+use CoreShop\Bundle\TestBundle\Element\Studio\RuleEditorElementInterface;
 use Webmozart\Assert\Assert;
 
 /**

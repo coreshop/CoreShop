@@ -4,7 +4,7 @@
     <hr>
 
     {% for priceRule in cart.priceRuleItems %}
-        <div class="d-flex justify-content-between align-items-center gap-2">
+        <div class="d-flex justify-content-between align-items-center gap-2" {{ coreshop_test_html_attribute('cart-price-rule', priceRule.cartPriceRule.name) }}>
             <span class="d-inline-block">
                 <strong>{{ priceRule.cartPriceRule.label ?: priceRule.cartPriceRule.name }}:</strong>
                 {% if priceRule.cartPriceRule.description %}
@@ -12,14 +12,15 @@
                 {% endif %}
             </span>
             {% if priceRule.discount != 0 %}
-                <span>
+                <span {{ coreshop_test_html_attribute('cart-price-rule-discount') }}>
                     {{ currency.convertAndFormat(priceRule.discount(true)) }} <small>({{ currency.convertAndFormat(priceRule.discount(false)) }})</small>
                 </span>
             {% endif %}
             {% if priceRule.cartPriceRule.isVoucherRule and is_granted('CORESHOP_CART_REMOVE_PRICE_RULE') %}
-                <a title="{{ 'coreshop.ui.remove'|trans }}" class="btn btn-icon" href="{{ path('coreshop_cart_remove_price_rule', {'code' : priceRule.voucherCode }) }}">
+                {# submits the form "coreshop-cart-remove-voucher-<n>" of Cart/Summary/_items (forms cannot be nested in the cart form) #}
+                <button type="submit" form="coreshop-cart-remove-voucher-{{ loop.index }}" title="{{ 'coreshop.ui.remove'|trans }}" class="btn btn-icon" {{ coreshop_test_html_attribute('cart-price-rule-remove', priceRule.voucherCode) }}>
                     <i class="bi bi-trash"></i>
-                </a>
+                </button>
             {% endif %}
         </div>
     {% endfor %}

@@ -18,15 +18,18 @@
                 <div class="position-absolute top-0 end-0 pt-3 pe-2 btn-wishlist-wrapper-white">
                     {% set wishlist_product_id = coreshop_wishlist_product_id(product) %}
                     {% if wishlist_product_id %}
-                        <a
-                                href="{{ path('coreshop_wishlist_remove', {item: wishlist_product_id|coreshop_string}) }}"
-                                title="{{ 'coreshop.ui.remove'|trans }}"
-                                class="btn btn-link pb-0"
-                                data-id="{{ wishlist_product_id }}"
-                                {{ coreshop_test_html_attribute('wishlist-remove-button', product.name) }}
-                        >
-                            <i class="bi bi-heart-fill"></i>
-                        </a>
+                        <form method="post" action="{{ path('coreshop_wishlist_remove', {item: wishlist_product_id|coreshop_string}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('coreshop_wishlist_remove') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_wishlist_remove') }}>
+                            <button
+                                    type="submit"
+                                    title="{{ 'coreshop.ui.remove'|trans }}"
+                                    class="btn btn-link pb-0"
+                                    data-id="{{ wishlist_product_id }}"
+                                    {{ coreshop_test_html_attribute('wishlist-remove-button', product.name) }}
+                            >
+                                <i class="bi bi-heart-fill"></i>
+                            </button>
+                        </form>
                     {% endif %}
                 </div>
             {%  endif %}
@@ -39,7 +42,7 @@
     </div>
     {{ product.shortDescription }}
 </div>
-<div class="product-price d-flex flex-column mb-2 mt-auto px-3">
+<div class="product-price d-flex flex-column mb-2 mt-auto px-3" {{ coreshop_test_html_attribute('product-tile-price') }}>
     {{ product_price.display_product_price(product) }}
 </div>
 {% if coreshop_inventory_is_available(product) %}

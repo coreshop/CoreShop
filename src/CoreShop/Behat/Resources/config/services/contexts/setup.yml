@@ -199,6 +199,9 @@ services:
             - '@doctrine.orm.entity_manager'
             - '@coreshop.factory.filter'
             - '@coreshop.factory.filter_condition'
+            - '@coreshop.form_registry.filter.user_condition_types'
+            - '@coreshop.form_registry.filter.pre_condition_types'
+            - '@form.factory'
         tags:
             - { name: fob.context_service }
 
@@ -232,6 +235,7 @@ services:
             - '@coreshop.behat.shared_storage'
             - '@CoreShop\Component\Store\Context\StoreContextInterface'
             - '@CoreShop\Bundle\WorkflowBundle\Applier\StateMachineApplierInterface'
+            - '@coreshop.repository.payment'
         tags:
             - { name: fob.context_service }
 
@@ -278,6 +282,47 @@ services:
             - '@coreshop.repository.notification_rule'
             - '@coreshop.factory.rule_condition'
             - '@coreshop.factory.rule_action'
+        tags:
+            - { name: fob.context_service }
+
+    # active notification rules from the JSON of their forms, the mail documents and rules of the installation
+    coreshop.behat.context.setup.notification_rule_configuration:
+        class: CoreShop\Behat\Context\Setup\NotificationRuleConfigurationContext
+        arguments:
+            - '@coreshop.behat.shared_storage'
+            - '@doctrine.orm.entity_manager'
+            - '@form.factory'
+            - '@coreshop.factory.notification_rule'
+            - '@coreshop.repository.notification_rule'
+            - '@coreshop.behat.context.transform.store'
+            - '@coreshop.behat.context.transform.shipping'
+            - '@coreshop.resource.installer.documents'
+            - '@CoreShop\Bundle\CoreBundle\Fixtures\Data\Application\NotificationRulesFixture'
+        tags:
+            - { name: fob.context_service }
+
+    # backend actions on storefront orders (ship, invoice, payment, cancel, comment, backend edit)
+    coreshop.behat.context.setup.order_administration:
+        class: CoreShop\Behat\Context\Setup\OrderAdministrationContext
+        arguments:
+            - '@coreshop.repository.order'
+            - '@coreshop.repository.payment'
+            - '@CoreShop\Component\Order\Transformer\OrderToShipmentTransformer'
+            - '@coreshop.factory.order_shipment'
+            - '@CoreShop\Component\Order\Transformer\OrderToInvoiceTransformer'
+            - '@coreshop.factory.order_invoice'
+            - '@CoreShop\Bundle\WorkflowBundle\Applier\StateMachineApplierInterface'
+            - '@workflow.registry'
+            - '@CoreShop\Component\Pimcore\DataObject\NoteServiceInterface'
+            - '@event_dispatcher'
+        tags:
+            - { name: fob.context_service }
+
+    # names of products, categories, countries, carriers and payment providers in another language
+    coreshop.behat.context.setup.localized_data:
+        class: CoreShop\Behat\Context\Setup\LocalizedDataContext
+        arguments:
+            - '@doctrine.orm.entity_manager'
         tags:
             - { name: fob.context_service }
 
@@ -332,6 +377,49 @@ services:
             - '@CoreShop\Component\Order\Cart\Rule\CartPriceRuleProcessorInterface'
             - '@CoreShop\Component\Order\Manager\CartManagerInterface'
             - '@coreshop.factory.cart_price_rule_voucher_code'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.setup.cart_price_rule_configuration:
+        class: CoreShop\Behat\Context\Setup\CartPriceRuleConfigurationContext
+        arguments:
+            - '@coreshop.behat.shared_storage'
+            - '@doctrine.orm.entity_manager'
+            - '@form.factory'
+            - '@coreshop.repository.cart_price_rule_voucher_code'
+            - '@coreshop.behat.context.transform.product'
+            - '@coreshop.behat.context.transform.category'
+            - '@coreshop.behat.context.transform.currency'
+            - '@coreshop.behat.context.transform.country'
+            - '@coreshop.behat.context.transform.zone'
+            - '@coreshop.behat.context.transform.store'
+            - '@coreshop.behat.context.transform.shipping'
+            - '@coreshop.behat.context.transform.cart_price_rule'
+            - '@coreshop.behat.context.transform.customer'
+            - '@coreshop.behat.context.transform.customer_group'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.setup.checkout_rule_configuration:
+        class: CoreShop\Behat\Context\Setup\CheckoutRuleConfigurationContext
+        arguments:
+            - '@coreshop.behat.shared_storage'
+            - '@doctrine.orm.entity_manager'
+            - '@form.factory'
+            - '@coreshop.factory.shipping_rule'
+            - '@coreshop.factory.shipping_rule_group'
+            - '@coreshop.factory.payment_provider_rule'
+            - '@coreshop.factory.payment_provider_rule_group'
+            - '@coreshop.behat.context.transform.product'
+            - '@coreshop.behat.context.transform.category'
+            - '@coreshop.behat.context.transform.currency'
+            - '@coreshop.behat.context.transform.country'
+            - '@coreshop.behat.context.transform.zone'
+            - '@coreshop.behat.context.transform.store'
+            - '@coreshop.behat.context.transform.shipping'
+            - '@coreshop.behat.context.transform.payment'
+            - '@coreshop.behat.context.transform.customer'
+            - '@coreshop.behat.context.transform.customer_group'
         tags:
             - { name: fob.context_service }
 
@@ -397,13 +485,7 @@ services:
         tags:
             - { name: fob.context_service }
 
-    coreshop.behat.context.setup.backend_security:
-        class: CoreShop\Behat\Context\Setup\BackendSecurityContext
-        arguments:
-            - '@coreshop.behat.shared_storage'
-            - '@coreshop.security_service.backend'
-        tags:
-            - { name: fob.context_service }
+    coreshop.behat.context.setup.backend_security: '@CoreShop\Bundle\TestBundle\Context\Setup\BackendSecurityContext'
 
     coreshop.behat.context.setup.configuration:
         class: CoreShop\Behat\Context\Setup\ConfigurationContext
@@ -470,7 +552,12 @@ services:
         tags:
             - { name: fob.context_service }
 
-    coreshop.behat.context.setup.studio_user:
-        class: CoreShop\Behat\Context\Setup\StudioUserContext
+    coreshop.behat.context.setup.studio_user: '@CoreShop\Bundle\TestBundle\Context\Setup\StudioUserContext'
+
+    coreshop.behat.context.setup.storefront_account:
+        class: CoreShop\Behat\Context\Setup\StorefrontAccountContext
+        arguments:
+            - '@coreshop.behat.shared_storage'
+            - '@coreshop.repository.user'
         tags:
             - { name: fob.context_service }

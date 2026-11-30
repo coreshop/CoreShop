@@ -1,6 +1,9 @@
 imports:
   - { resource: services/contexts.yaml }
   - { resource: services/pages.yaml }
+  - { resource: services/kit.yaml }
+  - { resource: services/studio.yaml }
+  - { resource: services/storefront.yaml }
 
 services:
   CoreShop\Bundle\TestBundle\Service\ClassStorageInterface: '@CoreShop\Bundle\TestBundle\Service\ClassStorage'

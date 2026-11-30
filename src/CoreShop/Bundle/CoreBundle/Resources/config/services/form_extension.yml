@@ -39,6 +39,8 @@ services:
             - { name: form.type_extension, extended_type: CoreShop\Bundle\OrderBundle\Form\Type\CartType }
 
     CoreShop\Bundle\CoreBundle\Form\Extension\CartItemTypeExtension:
+        arguments:
+            - '%coreshop.form.type.cart_item.validation_groups%'
         tags:
             - { name: form.type_extension, extended_type: CoreShop\Bundle\OrderBundle\Form\Type\CartItemType }
 

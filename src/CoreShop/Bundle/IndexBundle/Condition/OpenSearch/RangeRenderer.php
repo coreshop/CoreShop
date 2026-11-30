@@ -26,6 +26,8 @@ use Webmozart\Assert\Assert;
 
 class RangeRenderer implements DynamicRendererInterface
 {
+    use OpenSearchFieldTrait;
+
     public function render(WorkerInterface $worker, ConditionInterface $condition, array $params = []): array
     {
         /**
@@ -33,7 +35,7 @@ class RangeRenderer implements DynamicRendererInterface
          */
         Assert::isInstanceOf($condition, RangeCondition::class);
 
-        $fieldName = $params['mappedFieldName'] ?? $condition->getFieldName();
+        $fieldName = $this->getFieldPath($worker, $condition, $params);
         $from = $condition->getFrom();
         $to = $condition->getTo();
 

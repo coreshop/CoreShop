@@ -61,16 +61,15 @@ class SearchConditionProcessor implements FilterConditionProcessorInterface
             $pattern = $condition->getConfiguration()['pattern'];
 
             foreach ($fields as $field) {
-                $fieldName = $isPrecondition ? 'PRECONDITION_' . $field : $field;
-
-                $likeConditions[] = new LikeCondition($fieldName, $pattern, $value);
+                $likeConditions[] = new LikeCondition($field, $pattern, $value);
 
                 unset($field);
             }
 
             $concatenator = $condition->getConfiguration()['concatenator'] ?: 'OR';
 
-            $list->addCondition(new ConcatCondition($name, $concatenator, $likeConditions), $name);
+            // The prefix of a pre-condition belongs to its key in the listing, not to the columns.
+            $list->addCondition(new ConcatCondition($name, $concatenator, $likeConditions), $isPrecondition ? 'PRECONDITION_' . $name : $name);
         }
 
         return $currentFilter;

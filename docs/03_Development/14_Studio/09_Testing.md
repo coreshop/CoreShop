@@ -1,17 +1,24 @@
 # Testing the Studio UI with Behat
 
 CoreShop tests its Pimcore Studio integration in a real browser. The scenarios live next to the other Behat tests and
-run with their own profile, `ui_studio`:
+run with their own profile, `ui_studio`. The generic part of the test code — Studio pages, elements and steps that are
+not about CoreShop's model, the hooks, the recording and the run tooling — is the **testing kit** in the TestBundle,
+shared with the separate CoreShop bundles and projects: see [Testing Kit](../16_Testing_Kit/index.md) for what it
+provides, how a bundle registers its panels, routes, resources and types, and how to run the tests in parallel lanes.
 
 | What | Where |
 |------|-------|
 | Features | `features/ui/studio/` |
-| Profile | `src/CoreShop/Behat/Resources/config/profiles/ui_studio.yml` |
+| Profile | `ui_studio`: the testing kit's template `src/CoreShop/Bundle/TestBundle/Resources/config/behat/ui_studio.yml`, imported by `src/CoreShop/Behat/Resources/config/profiles/ui_studio.yml` (kernel: `profiles/default.yml`) |
 | Suites | `src/CoreShop/Behat/Resources/config/suites/ui_studio/` |
-| Contexts (step definitions) | `src/CoreShop/Behat/Context/Ui/Studio/` |
-| Page objects | `src/CoreShop/Behat/Page/Studio/` |
-| Elements | `src/CoreShop/Behat/Element/Studio/` |
+| Contexts (step definitions) | generic: `src/CoreShop/Bundle/TestBundle/Context/Ui/Studio/` (testing kit); CoreShop-specific: `src/CoreShop/Behat/Context/Ui/Studio/` |
+| Page objects | `src/CoreShop/Bundle/TestBundle/Page/Studio/` (testing kit) |
+| Elements | generic: `src/CoreShop/Bundle/TestBundle/Element/Studio/` (testing kit); CoreShop-specific (sales, settings, reports, …): `src/CoreShop/Behat/Element/Studio/` |
+| CoreShop's registry entries (panels, resources, types, routes) | `src/CoreShop/Behat/Resources/config/testkit.yml` |
 | CI | `.github/workflows/behat_ui_studio.yml` |
+
+The old class names below `CoreShop\Behat\` of the moved classes (and their service ids) still work as aliases; the
+class names in this chapter are the short names, see the tables above for where they live.
 
 Scenarios are tagged `@ui_studio` plus the tag of their suite. They are **not** tagged `@ui`, so the frontend profile
 `ui` never picks them up.
@@ -78,8 +85,9 @@ APP_ENV=test bin/console messenger:consume pimcore_generic_data_index_queue --ti
 ```
 
 No messenger worker is needed while the scenarios run: in the test environment both sides index synchronously —
-the web server for Studio's requests (`CoreShop\Behat\Service\Studio\SynchronousIndexingSubscriber`) and Behat itself
-for fixtures and for the purge before every scenario (`StudioStateContext`).
+the web server for Studio's requests (`CoreShop\Bundle\TestBundle\Service\Studio\SynchronousIndexingSubscriber`,
+switched on by `core_shop_test.studio.synchronous_indexing` in `testkit.yml`) and Behat itself for fixtures and for the
+purge before every scenario (`StudioStateContext`).
 
 The Studio bundles are served from the build archives in `Resources/build-dist/`. After changing a React component
 (for example to add a `data-testid`), rebuild the frontend (`npm run build`) and clear the cache before running the
@@ -142,6 +150,10 @@ example of a scenario outline counts as a scenario.
 
 ### Running suites in parallel locally
 
+The run tooling of the testing kit (`vendor/bin/coreshop-testkit`, see
+[Running the tests](../16_Testing_Kit/02_Running.md)) implements everything in this section: lane set-up, web
+servers, the lane plan and the watchdog. This section explains what a lane consists of.
+
 A single lane — one database, one web server, one browser, the commands above — is the default and what CI does on
 each shard. To run several suites at the same time on one machine, every lane needs its own copy of everything a
 scenario purges or reads back. Nothing in the tracked configuration has to change for that; a lane is a set of
@@ -152,8 +164,8 @@ environment variables plus two untracked files:
 | Database (`PIMCORE_TEST_DB_DSN`, `DATABASE_URL`) | `coreshop_test` | a copy, e.g. `coreshop_test_lN` (`mysqldump coreshop_test \| mysql coreshop_test_lN`) |
 | Symfony and Pimcore cache, mock-file sessions (`APP_CACHE_DIR`, `PIMCORE_CACHE_DIRECTORY`) | `var/cache` | e.g. `var/studio-lanes/lN/cache` |
 | Logs, temp files (`PIMCORE_LOG_DIRECTORY`, `PIMCORE_SYSTEM_TEMP_DIRECTORY`) | `var/log`, `var/tmp` | per lane |
-| Versions, recycle bin, email logs, temporary and admin files (Flysystem storages `pimcore.version.storage`, `pimcore.recycle_bin.storage`, `pimcore.email_log.storage`, `pimcore.temp.storage`, `pimcore.admin.storage`) | `var/versions`, … | per lane, set in the same untracked `config/local/*.php`: the copied databases hand out the **same element ids**, and versions are files named by id — shared, the lanes overwrite and purge each other's versions ("cannot read version data") |
-| Generic Data Index | prefix `pimcore_` | own prefix through an untracked `config/local/*.php` that sets `pimcore_generic_data_index.index_service.client_params.index_prefix` from an environment variable; then `generic-data-index:update:index -r` once per lane |
+| Versions, recycle bin, email logs, temporary and admin files (Flysystem storages `pimcore.version.storage`, `pimcore.recycle_bin.storage`, `pimcore.email_log.storage`, `pimcore.temp.storage`, `pimcore.admin.storage`) | `var/versions`, … | per lane, set by the kit's `Resources/config/app/lanes.php` (imported by `config/packages/test/config.yaml`) from `TESTKIT_LANE_VAR_DIR`: the copied databases hand out the **same element ids**, and versions are files named by id — shared, the lanes overwrite and purge each other's versions ("cannot read version data") |
+| Generic Data Index | prefix `pimcore_` | own prefix, set by the same `lanes.php` from `TESTKIT_LANE_INDEX_PREFIX` (`pimcore_generic_data_index.index_service.client_params.index_prefix`); then `generic-data-index:update:index -r` once per lane |
 | Web server | `:9080`, `--dir=public` | `:908N`; the Symfony CLI keeps one server per project directory, so start it with `--dir=<an empty directory of the lane> --document-root=$PWD/public --passthru=index.php` |
 | Behat | `behat.yml.dist` | an untracked config that imports `behat.yml.dist` and overrides, in the `ui_studio` profile, `Behat\MinkExtension.base_url`, the Panther `manager_options.port` (chromedriver), its `--log-path` and `FriendsOfBehat\MinkDebugExtension.directory` (screenshots) |
 
@@ -185,6 +197,84 @@ Balance the lanes by the measured duration of the suites, longest first (the pin
 12-core laptop the whole Studio profile (348 scenarios) took about 41 minutes of suite time in one lane, 21 minutes
 in two lanes, 15 in three and about 14 in four: every lane slows each scenario down a little (two lanes +5 %, three
 +10 %, four +20 %), and the longest suite (`ui_studio_object_product`, about 9 minutes) is the floor.
+
+### Recording the scenarios as videos
+
+Every scenario of the browser profiles (`ui_studio`, `ui`, `ui_precision`, `ui_cache`) can be recorded as a video, opt-in:
+
+```bash
+BEHAT_RECORD=1 vendor/bin/behat -c behat.yml.dist -p ui_studio --suite ui_studio_login
+open var/behat-videos/latest/index.html
+```
+
+Without `BEHAT_RECORD` nothing is registered (no listener, no process): normal runs and CI behave exactly as before.
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `BEHAT_RECORD` | off | `1` records every scenario and outline example |
+| `BEHAT_RECORD_DIR` | `var/behat-videos/<date-time>` (+ symlink `var/behat-videos/latest`) | directory of the run (`var/` is git-ignored) |
+| `BEHAT_RECORD_FINALIZE` | `1` | `0`: only record; encode later with `node src/CoreShop/Bundle/TestBundle/Resources/recording/render.mjs <dir>` (for drivers that run many Behat processes into one directory) |
+| `BEHAT_RECORD_NODE` | `node` | Node.js >= 22 (built-in WebSocket client) |
+| `BEHAT_RECORD_FFMPEG`, `BEHAT_RECORD_FFPROBE` | `ffmpeg`, `ffprobe` | any build with libx264; no text filters needed |
+| `BEHAT_RECORD_CHROME` | Google Chrome / Chromium found on the system | renders the text of the videos |
+| `BEHAT_RECORD_JOBS` | half of the CPUs | parallel encodes |
+| `BEHAT_RECORD_CRF`, `BEHAT_RECORD_PRESET` | `30`, `veryfast` | x264 quality and speed |
+| `BEHAT_RECORD_JPEG_QUALITY`, `BEHAT_RECORD_EVERY_NTH_FRAME` | `80`, `1` | screencast frames |
+| `BEHAT_RECORD_FINAL_CARD` | `3` | seconds of the result card |
+| `BEHAT_RECORD_KEEP_FRAMES` | off | keep the raw frames after encoding |
+
+While recording, the Studio accelerations of `LoginPage` default to off (animation rate 1, boot outro kept), so the
+videos show the UI at its real speed; `STUDIO_BEHAT_ANIMATION_RATE` / `STUDIO_BEHAT_SKIP_BOOT_OUTRO` still override that.
+
+How it works (testing kit: `src/CoreShop/Bundle/TestBundle/Recording/`, `src/CoreShop/Bundle/TestBundle/Resources/recording/`):
+
+- `RecordingExtension` (a Behat extension, registered in the three profile files) adds
+  `ScenarioRecordingListener` to Behat's event dispatcher, for every suite of the profile. It starts the recording when
+  the `BeforeScenario` hooks are done (it starts the browser at that point, which the first step would do anyway),
+  reports every step (text, table/PyString, start, end, result, failure message) and stops after the last step with
+  the result of the scenario. Recording never changes the outcome of a scenario; if anything goes wrong, recording is
+  switched off for the rest of the run and a line is written to stderr / `<dir>/recorder.log`.
+- php-webdriver can send DevTools commands but never receives DevTools events, and a screencast consists of events.
+  `RecorderProcess` therefore starts a Node.js sidecar (`recorder.mjs`, one per Behat process) that attaches to the
+  same Chrome as a second DevTools client, through the debugger address chromedriver reports in the session
+  capabilities (`goog:chromeOptions.debuggerAddress`). Parallel lanes have their own browsers and Behat processes, so
+  each sidecar records its own browser. Chromedriver's window handles are DevTools target ids: the sidecar follows
+  the window the test works with, a tab opened during a step, the remaining tab when one is closed, and reconnects
+  when the debugger address changes (browser restarted).
+- The sidecar writes the `Page.startScreencast` frames (JPEG) with the browser's timestamp. Chrome sends a frame only
+  when the page changes, so the frames are not evenly spaced: `render.mjs` gives every frame exactly the time until
+  the next one (ffmpeg concat list with millisecond durations, variable frame rate H.264). Nothing is sped up or
+  slowed down; a page that does not change stays on screen as long as it did in the browser.
+- `render.mjs` (after the run) adds a bar below the page with profile, feature, scenario and the current step (red
+  with the message when the step failed), replaces the frames that still show the previous scenario's page with a
+  title card, ends with a card bordered green (passed) or red (failed, with the failed step and the message), and
+  writes for each feature one video of all its scenarios. ffmpeg builds without freetype have no text filter, so the
+  texts are rendered by a separate headless Chrome into pictures that ffmpeg overlays.
+- `<dir>/index.html` lists every scenario by profile, area and feature with status, duration, steps (click a step to
+  jump there in the video), a filter for failed scenarios (`index.html#failed` opens with it) and a text filter.
+  Videos load only when a scenario is opened. Self-contained, open it from disk.
+
+Output: `<dir>/<profile>/<feature path>/<line>-<scenario>.mp4` (+ `.json` with the scenario data, `.jpg` thumbnail),
+`<dir>/<profile>/<feature path>/_feature.mp4`, `<dir>/index.html`. Raw frames are deleted after encoding.
+
+What it costs, measured with `coreshop-testkit all 6 everything` (771 scenarios, six lanes, 12-core laptop):
+
+| | Without recording | Recording, real speed (default) | Recording, accelerated (`STUDIO_BEHAT_ANIMATION_RATE=20 STUDIO_BEHAT_SKIP_BOOT_OUTRO=1`) |
+|---|---|---|---|
+| Scenarios | 14.5 min | 26.4 min | 25.1 min |
+| Encoding afterwards (6 parallel ffmpeg) | – | 5.0 min | 4.9 min |
+| CPU idle while the scenarios run | 27 % | 12 % | – |
+| Chrome processes (sum, % of one core) | ~390 % | ~660 % | – |
+| Raw frames (peak, deleted after encoding) | – | 6.6 GB, ~150 000 JPEGs | 6.6 GB |
+| Result | – | 491 MB: 238 MB scenario videos, 237 MB feature videos | 447 MB |
+
+Six lanes already keep the CPU busy without recording; the screencast (Chrome encodes a JPEG for every changed
+frame) is what makes the run slower, the real animation speed adds only about a minute. Encoding while the scenarios
+run would put another ~40 CPU-minutes on a saturated machine, so the driver encodes once afterwards. Studio videos are
+about 0.4 MB per scenario (1600 x 1000), storefront videos about 0.1 MB. With fewer lanes the slowdown is smaller.
+
+At the real animation speed a click can land on a dialog that is still zooming in and get lost; such interactions
+need `interactUntil()` like any other lost interaction (`ObjectRulesElement::deleteRule()` confirms that way).
 
 ## How the tests find things
 
@@ -279,7 +369,7 @@ Elements are located by `data-testid` wherever possible. Pimcore Studio ships ma
 | `coreshop-sale-metric` (`data-coreshop-metric`: `date`, `total`, `products`, `store`), `coreshop-sale-metric-value` | `HeaderTab` | Values of the header |
 | `coreshop-sale-title` (`data-coreshop-number`), `coreshop-sale-transition` (`data-coreshop-transition`), `coreshop-sale-transition-confirm`, `coreshop-sale-history-item`, `coreshop-sale-open-object` | `InfoTab` | Number, order transitions and their confirmation, state history |
 | `coreshop-sale-{kind}` with `data-coreshop-id`, cells `td[data-coreshop-column]` | `DetailTab`, `PaymentTab`, `ShipmentTab`, `InvoiceTab`, `CorrespondenceTab` | Rows of the tables of a sale (`item`, `price-rule`, `payment`, `shipment`, `invoice`, `correspondence`); every cell carries the key of its column (`utils/testIds.ts`) |
-| `coreshop-sale-summary` (`data-coreshop-key`), `coreshop-sale-summary-value` | `DetailTab`, `TotalsStep` | A line of the totals |
+| `coreshop-sale-summary` (`data-coreshop-key`), `coreshop-sale-summary-value`, `coreshop-sale-summary-label` | `DetailTab`, `TotalsStep` | A line of the totals; what a credit voucher paid has the key `voucher_credit:<code>`, then `amount_to_pay` |
 | `coreshop-sale-{payment,shipment,invoice}-state` (`data-coreshop-state`, `role="button"` when it can change), `-open`, `-add` | `PaymentTab`, `ShipmentTab`, `InvoiceTab` | State badge, details and "add" button of a document |
 | `coreshop-state-change`, `coreshop-state-change-transition` (`data-coreshop-transition`) | `StateChangeModal` | Dialog that changes the state of a document |
 | `coreshop-sale-{payment,shipment,invoice}-create`, `…-create-confirm` | `CreatePaymentModal`, `CreateShipmentModal`, `CreateInvoiceModal` | Content (with `data-coreshop-loading`) and OK button of the creation dialogs; their fields are `coreshop-field-*` |
@@ -393,7 +483,7 @@ Then the about dialog should be closed
 
 The version is compared with `CoreShop\Bundle\CoreBundle\Application\Version::getVersion()`.
 
-### CoreShop panels (`CoreShopPanelContext`)
+### CoreShop panels (`PanelContext`)
 
 ```gherkin
 When I open the CoreShop countries panel
@@ -410,8 +500,9 @@ from Pimcore's Generic Data Index and shows the full path of an object, so the o
 `should load without errors` waits until the panel shows neither skeletons nor spinners any more and then fails when
 Studio shows an error dialog, message or notification.
 
-The panel name is looked up in `CoreShopPanelElement::PANELS`, which maps it to the navigation path and the widget
-id of the panel — both mirror `MainMenuBuilder`. Known panels: `settings`, `cart price rules`,
+The panel name is looked up in the panel registry of the testing kit (`core_shop_test.studio.panels`, CoreShop's
+entries in `src/CoreShop/Behat/Resources/config/testkit.yml`), which maps it to the navigation path and the widget id
+of the panel — both mirror `MainMenuBuilder`; bundles register their own panels the same way. Known CoreShop panels: `settings`, `cart price rules`,
 `product price rules`, `countries`, `states`, `zones`, `currencies`, `exchange rates`, `tax rates`,
 `tax rule groups`, `orders`, `quotes`, `carts`, `carriers`, `shipping rules`, `notification rules`, `indices`,
 `filters`, `product units`, `customers`, `customer groups`, `payment providers`, `payment provider rules`, `stores`
@@ -419,6 +510,14 @@ and `messenger`. The reports have no navigation entry, see [reports](#reports-re
 
 `features/ui/studio/smoke/panels.feature` opens every one of them. A new panel belongs into that list, so it is
 covered from the day it exists.
+
+```gherkin
+Then every registered panel should open without errors
+Then every registered panel of the group "coreshop" should open without errors
+```
+
+opens every panel of the registry (or of one group: CoreShop's are in the group `coreshop`) in one scenario and lists
+every panel that failed — the smoke test a bundle gets for its panels without writing an outline.
 
 ### Entries of a list/detail panel (`EntityManagerContext`)
 
@@ -771,6 +870,12 @@ Then the opened sale should list these products:
 Then the opened sale should have the summary:
     | shipping | 12,00 € |
     | total    | 72,00 € |
+# what credit vouchers paid and the rest (sales/order_voucher_credit.feature)
+Then the opened sale should have the summary:
+    | voucher_credit:CREDIT | -30,00 € |
+    | amount_to_pay         | 42,00 €  |
+Then the summary of the opened sale should label the rows:
+    | voucher_credit:CREDIT | Paid with voucher CREDIT |
 Then the opened sale should list these payments:
     | provider | amount  | state      |
     | Bankwire | 72,00 € | Processing |
@@ -933,6 +1038,10 @@ Then the stored order of "john@example.com" should have the comments "Ships tomo
 Then the comment "Ships tomorrow" of the stored order of "john@example.com" should be marked to be sent to the customer
 ```
 
+Sales without a known customer (the cart of a visitor, the order of a guest) are addressed as the latest one of their
+sale state (`Then the latest stored cart should have the items:`, `... should have these values:`, `Then there should be
+1 stored order in total`), see [Testing the storefront](../15_Frontend_Bundle/03_Testing.md#what-is-stored).
+
 Amounts are minor units; documents are listed oldest first. Companies and the company of a customer are asserted with
 `ResourceDataContext` (`there should be a stored company "ACME"`, `the stored customer "john@example.com" should have:
 | company.name | ACME |`).
@@ -959,9 +1068,11 @@ Then there should be 5 entries of the stored voucher code
 Known resources: `country`, `state`, `zone`, `currency`, `exchange rate`, `tax rate`, `tax rule group`, `store`,
 `product unit`, `payment provider`, `carrier`, `cart price rule`, `voucher code`, `product price rule`,
 `shipping rule`, `payment provider rule`, `notification rule`, `product`, `category`, `customer`, `customer group`,
-`company`, `product specific price rule`, `product quantity price rule`, `manufacturer`, `address`, `attribute group`,
-`index`, `filter` — add a repository to the service definition for more. An entry is found by the first of `name`,
-`identifier`, `code`, `email` and `key` it has a value for. Booleans compare as `true`/`false`, numbers as numbers,
+`company`, `product specific price rule`, `product quantity price rule`, `manufacturer`, `address`, `user`,
+`wishlist`, `attribute group`, `index`, `filter`, `order`, `store values` — the resource registry of the testing kit
+(`core_shop_test.resources` in `src/CoreShop/Behat/Resources/config/testkit.yml`; bundles add theirs the same way, the
+Studio API steps use the same registry). The exchange rate steps are CoreShop's addition to the kit's context. An entry is
+found by the first of `name`, `identifier`, `code`, `email`, `loginIdentifier` and `key` it has a value for. Booleans compare as `true`/`false`, numbers as numbers,
 collections as the names (identifiers, ids) of their entries separated by ", ", `null` as an empty cell; an expected
 value written as `/pattern/` is a regular expression. The conditions and actions of a rule have steps of their own, see
 [conditions and actions of a rule](#conditions-and-actions-of-a-rule-ruleeditorcontext). The existing domain steps (`there should be a tax rate "VAT 13" with "13.5%" rate`) work too.
@@ -1109,7 +1220,8 @@ Fixtures come from `Setup\VariantContext` (`the site has a attribute group "Colo
 `the site has a color attribute "Red" with hex code "#FF0000" in attribute group "Color"`,
 `the product "Shoe" is allowed attribute group "Color"`, `the product "Shoe" has a variant "Red Shoe"`). The generator
 creates variants through a messenger message: the test environment routes the `coreshop_variant` transport to
-`sync://`, and it replaces Studio's Mercure publisher by `CoreShop\Behat\Service\Studio\NullPublishService` — the test
+`sync://`, and it replaces Studio's Mercure publisher by `CoreShop\Bundle\TestBundle\Service\Studio\NullPublishService`
+(`core_shop_test.studio.drop_mercure_updates`) — the test
 environment has no Mercure hub, and the notification the generator sends for every variant would fail the request.
 
 #### What is stored in a product (`ProductDataContext`)
@@ -1561,6 +1673,13 @@ the password `StudioUserContext::PASSWORD`; `I am logged in … as "clerk"` sign
 CoreShop has one permission per area (`users_permission_definitions`, category `coreshop_permission_group_coreshop`),
 no separate permission to view or to change: a user who may open a panel may also save in it.
 
+```gherkin
+Then every Studio permission of the category "coreshop_permission_group_coreshop" should be covered by the examples of this feature
+```
+
+(`CoverageContext` of the testing kit) fails when a permission of the category has no example in the `permission` column
+of the feature's outlines — for a bundle that adds permissions, the check that its permission feature stays complete.
+
 ### Requests to the Studio API (`StudioApiContext`)
 
 Requests sent from the browser with the session of the user who is logged in, the way a hand-written request or a deep
@@ -1724,9 +1843,12 @@ moves and releases the mouse at viewport coordinates (flexlayout drags tabs with
    one: every suite needs the hook contexts (including `coreshop.behat.context.hook.studio_state`), the transform and
    setup contexts of its fixtures and the `ui_studio` contexts it uses (`login`, `navigation`, `coreshop_panel`,
    `entity_manager`, `form`).
-5. New panels are added to `CoreShopPanelElement::PANELS`. Interactions that are specific to one panel belong into an
-   element of their own in `src/CoreShop/Behat/Element/Studio/`, registered in `services/elements_studio.yml`
-   (`ExchangeRatesElement` is an example that reuses the form element for its rows).
+5. New panels are added to the panel registry (`core_shop_test.studio.panels` in
+   `src/CoreShop/Behat/Resources/config/testkit.yml`). Interactions that are specific to one CoreShop panel belong into
+   an element of their own in `src/CoreShop/Behat/Element/Studio/`, registered in `services/elements_studio.yml`
+   (`ExchangeRatesElement` is an example that reuses the form element for its rows). Generic interactions (a kind of
+   widget, a polling helper, a step any bundle could use) belong into the testing kit, see
+   [where code goes](../16_Testing_Kit/index.md#where-code-goes).
 6. A scenario that fails because the product misbehaves stays in the feature, tagged `@wip` (the profile skips those)
    with a comment that describes the defect.
 
@@ -1743,7 +1865,7 @@ The Studio step definitions therefore never capture a bare word:
 - names and values are captured together with their quotes — `("[^"]+")`, not `"([^"]+)"` — and unquoted with
   `StepArgumentTrait::unquote()`,
 - panels are captured with the words around them — `(CoreShop [a-z ]+ panel)` — and resolved by
-  `CoreShopPanelElement`,
+  `PanelElement`,
 - resources are captured as `(stored [a-z ]+)`.
 
 Keep to that pattern in new step definitions. It does not change how features are written.

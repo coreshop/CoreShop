@@ -311,6 +311,7 @@ final class CoreShopStorageListExtension extends AbstractModelExtension
 
                     $blamer = new Definition(StorageListBlamerListener::class);
                     $blamer->setArgument('$context', new Reference($contextCompositeServiceName));
+                    $blamer->setArgument('$manager', new Reference($list['services']['manager']));
                     $blamer->addTag('kernel.event_listener', ['event' => 'security.interactive_login', 'method' => 'onInteractiveLogin']);
                     $blamer->addTag('kernel.event_listener', ['event' => 'coreshop.customer.register', 'method' => 'onRegisterEvent']);
 

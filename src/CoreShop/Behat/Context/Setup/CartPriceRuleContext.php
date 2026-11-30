@@ -393,15 +393,30 @@ final class CartPriceRuleContext implements Context
     #[Given('/^the (cart rule) has a action discount with ([^"]+) in (currency "[^"]+") off$/')]
     #[Given('/^the (cart rule "[^"]+") has a action discount with ([^"]+) in (currency "[^"]+") off applied on ([^"]+)$/')]
     #[Given('/^the (cart rule) has a action discount with ([^"]+) in (currency "[^"]+") off applied on ([^"]+)$/')]
-    public function theCartPriceRuleHasADiscountAmountAction(CartPriceRuleInterface $rule, $amount, CurrencyInterface $currency, string $appliedOn = 'total'): void
+    public function theCartPriceRuleHasADiscountAmountAction(CartPriceRuleInterface $rule, $amount, CurrencyInterface $currency, string $appliedOn = 'total', bool $gross = false): void
     {
         $this->assertActionForm(DiscountAmountConfigurationType::class, 'discountAmount');
 
-        $this->addAction($rule, $this->createActionWithForm('discountAmount', [
+        $data = [
             'amount' => (int) $amount,
             'currency' => $currency->getId(),
             'applyOn' => $appliedOn,
-        ]));
+        ];
+
+        if ($gross) {
+            $data['gross'] = true;
+        }
+
+        $this->addAction($rule, $this->createActionWithForm('discountAmount', $data));
+    }
+
+    /**
+     * The amount is a gross amount (taxes included), spread over the items.
+     */
+    #[Given('/^the (cart rule) has a action discount with ([^"]+) in (currency "[^"]+") off including tax$/')]
+    public function theCartPriceRuleHasAGrossDiscountAmountAction(CartPriceRuleInterface $rule, $amount, CurrencyInterface $currency): void
+    {
+        $this->theCartPriceRuleHasADiscountAmountAction($rule, $amount, $currency, 'total', true);
     }
 
     #[Given('/^the (cart rule "[^"]+") has a action free-shipping$/')]

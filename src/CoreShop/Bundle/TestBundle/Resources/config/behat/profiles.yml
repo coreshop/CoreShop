@@ -1,0 +1,11 @@
+# Behat profile templates of the CoreShop testing kit: default (domain, no browser), ui_studio (Pimcore Studio),
+# ui (storefront through /index_test.php), ui_precision (storefront through /index_test_precision.php, environment
+# test_precision), ui_cache (storefront through /index_test_cache.php, environment test_cache, Pimcore's full page
+# cache on). A profile whose features the app does not have is never run by the kit's tooling.
+# See the comment at the top of each file; docs: docs/03_Development/16_Testing_Kit/03_Adopting.md
+imports:
+    - default.yml
+    - ui_studio.yml
+    - ui.yml
+    - ui_precision.yml
+    - ui_cache.yml

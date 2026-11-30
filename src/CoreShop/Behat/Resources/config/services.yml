@@ -4,6 +4,9 @@ imports:
     - { resource: services/pages_studio.yml }
     - { resource: services/elements.yml }
     - { resource: services/elements_studio.yml }
+    # CoreShop's entries in the registries of the testing kit (coreshop/test-bundle): panels, resources, types,
+    # storefront routes. Bundles importing this file get them too and add their own the same way.
+    - { resource: testkit.yml }
 
 payum:
     gateways:
@@ -48,18 +51,42 @@ services:
         tags:
             - { name: payum.gateway_factory_builder, factory: concurrency }
 
-    CoreShop\Behat\Service\Studio\SynchronousIndexingSubscriber:
+    # Test gateway "behat_status": the payment ends in the status chosen in the payment settings (checkout, revise)
+    payum.behat_status_gateway_factory:
+        class: Payum\Bundle\PayumBundle\Builder\GatewayFactoryBuilder
+        arguments: [ CoreShop\Behat\Service\Payum\Status\StatusGatewayFactory ]
+        tags:
+            - { name: payum.gateway_factory_builder, factory: behat_status }
+
+    CoreShop\Behat\Service\Payum\Status\Form\StatusGatewayConfigurationType:
+        tags:
+            - { name: form.type }
+            - { name: coreshop.gateway_configuration_type, type: behat_status }
+
+    CoreShop\Behat\Service\Payum\Status\Form\StatusPaymentSettingsType:
+        tags:
+            - { name: form.type }
+            - { name: coreshop.payment.form.settings, payum-factory: behat_status }
+
+    # every checkout event the web server dispatches, for "Then the checkout should have dispatched ..."
+    # no wkhtmltopdf in the test environments: documents that cannot be converted become a minimal PDF of their text
+    CoreShop\Behat\Service\Print\FallbackPdfProcessor:
+        decorates: CoreShop\Component\Pimcore\Print\ProcessorInterface
         arguments:
-            - '@Pimcore\Bundle\GenericDataIndexBundle\Service\SearchIndex\IndexQueue\SynchronousProcessingServiceInterface'
-            - '%pimcore_studio_ui.url_path%'
+            - '@CoreShop\Behat\Service\Print\FallbackPdfProcessor.inner'
+
+    # the trackers of a storefront request from the cookie coreshop_behat_trackers (crosscutting/tracking.feature)
+    CoreShop\Behat\Service\Tracking\TrackerSwitch:
+        arguments:
+            - '@coreshop.registry.tracking.tracker'
         tags:
             - { name: kernel.event_subscriber }
 
-    CoreShop\Behat\Service\Studio\NullPublishService:
-        decorates: Pimcore\Bundle\StudioBackendBundle\Mercure\Service\PublishServiceInterface
-        decoration_on_invalid: ignore
+    CoreShop\Behat\Service\CheckoutEventRecorder:
         arguments:
-            - '@.inner'
+            - '%kernel.cache_dir%/behat_checkout_events'
+        tags:
+            - { name: kernel.event_subscriber }
 
     CoreShop\Behat\Service\SampleCountryContext:
         autoconfigure: true

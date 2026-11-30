@@ -1,7 +1,7 @@
 {% extends '@CoreShopFrontend/layout-full.html.twig' %}
 
 {% block center %}
-<div id="main-container" class="container p-0">
+<div id="main-container" class="container p-0" {{ coreshop_test_html_attribute('page-content', 'newsletter-confirmation') }}>
     {% include '@CoreShopFrontend/Common/flash_messages.html.twig' %}
 </div>
 {% endblock %}
