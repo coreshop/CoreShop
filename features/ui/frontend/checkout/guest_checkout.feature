@@ -25,6 +25,8 @@ Feature: Ability to complete the checkout
     And I specify the guest checkout address city "Musterstadt"
     And I specify the guest checkout address country "Austria"
     And I specify the guest checkout address phone number "+00 000000"
+    # the guest has to accept the terms (IsTrue since 2026.4)
+    And I accept the guest checkout terms of service
     Then I submit the guest checkout
     Then I should be on the address checkout step
     And I submit the address step

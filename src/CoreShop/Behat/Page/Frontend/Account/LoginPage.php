@@ -34,9 +34,7 @@ class LoginPage extends AbstractFrontendPage implements LoginPageInterface
 
     public function logIn(): void
     {
-        $this->getElement('login_button')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('login_button')->click());
     }
 
     public function specifyPassword(string $password): void

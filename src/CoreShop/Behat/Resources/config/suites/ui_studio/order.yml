@@ -22,6 +22,7 @@ default:
                 - coreshop.behat.context.transform.address
                 - coreshop.behat.context.transform.payment
                 - coreshop.behat.context.transform.shipping
+                - coreshop.behat.context.transform.cart_price_rule
 
                 - coreshop.behat.context.setup.tax_rate
                 - coreshop.behat.context.setup.tax_rule_group
@@ -40,6 +41,7 @@ default:
                 - coreshop.behat.context.setup.order_invoice
                 - coreshop.behat.context.setup.shipping
                 - coreshop.behat.context.setup.order_edit
+                - coreshop.behat.context.setup.cart_price_rule
 
                 - coreshop.behat.context.domain.order
                 - coreshop.behat.context.domain.resource_data

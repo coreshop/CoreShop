@@ -19,7 +19,8 @@ namespace CoreShop\Behat\Element\Studio;
 
 use Behat\Mink\Element\NodeElement;
 use Behat\Mink\Session;
-use CoreShop\Behat\Page\Studio\StudioInteractionTrait;
+use CoreShop\Bundle\TestBundle\Element\Studio\PanelElementInterface;
+use CoreShop\Bundle\TestBundle\Page\Studio\StudioInteractionTrait;
 use FriendsOfBehat\PageObjectExtension\Element\Element;
 
 class SaleElement extends Element implements SaleElementInterface
@@ -36,7 +37,7 @@ class SaleElement extends Element implements SaleElementInterface
     public function __construct(
         Session $session,
         array|\ArrayAccess $minkParameters,
-        private CoreShopPanelElementInterface $panel,
+        private PanelElementInterface $panel,
     ) {
         parent::__construct($session, $minkParameters);
     }
@@ -197,6 +198,18 @@ class SaleElement extends Element implements SaleElementInterface
         }
 
         return $summary;
+    }
+
+    public function getSummaryLabels(): array
+    {
+        $labels = [];
+
+        foreach ($this->getOpenedSale()->findAll('css', $this->testId('coreshop-sale-summary')) as $row) {
+            $label = $row->find('css', $this->testId('coreshop-sale-summary-label'));
+            $labels[(string) $row->getAttribute('data-coreshop-key')] = null === $label ? '' : $this->text($label);
+        }
+
+        return $labels;
     }
 
     public function getCustomer(): array

@@ -23,9 +23,9 @@ use CoreShop\Bundle\CoreBundle\Form\Type\CustomerRegistrationType;
 use CoreShop\Bundle\UserBundle\Event\RequestPasswordChangeEvent;
 use CoreShop\Bundle\UserBundle\Form\Type\RequestResetPasswordType;
 use CoreShop\Bundle\UserBundle\Form\Type\ResetPasswordType;
+use CoreShop\Component\Core\Context\ShopperContextInterface;
 use CoreShop\Component\Core\Model\CustomerInterface;
 use CoreShop\Component\Core\Model\UserInterface;
-use CoreShop\Component\Customer\Context\CustomerContextInterface;
 use CoreShop\Component\Locale\Context\LocaleContextInterface;
 use CoreShop\Component\Resource\Factory\FactoryInterface;
 use CoreShop\Component\User\Repository\UserRepositoryInterface;
@@ -88,7 +88,8 @@ class RegisterController extends FrontendController
 
                 /** @var UserRepositoryInterface $userRepository */
                 $userRepository = $this->container->get('coreshop.repository.user');
-                $user = $userRepository->findByLoginIdentifier($passwordResetData['email']);
+                // the form has one field, named after the login identifier ("email" or "username")
+                $user = $userRepository->findByLoginIdentifier((string) ($passwordResetData[$resetIdentifier] ?? ''));
 
                 // Process the request only if user exists, but always show the same response
                 // to prevent user enumeration (CWE-204)
@@ -186,17 +187,18 @@ class RegisterController extends FrontendController
 
     protected function getCustomer(): ?CustomerInterface
     {
-        try {
-            /**
-             * @var CustomerInterface $customer
-             */
-            $customer = $this->container->get(CustomerContextInterface::class)->getCustomer();
+        // The shopper context is a subscribed service of every frontend controller. This controller never
+        // subscribed CustomerContextInterface: getting it failed, and a logged-in customer was shown the
+        // registration form instead of being sent to the profile.
+        $shopperContext = $this->container->get(ShopperContextInterface::class);
 
-            return $customer;
-        } catch (\Exception) {
+        if (!$shopperContext->hasCustomer()) {
+            return null;
         }
 
-        return null;
+        $customer = $shopperContext->getCustomer();
+
+        return $customer instanceof CustomerInterface ? $customer : null;
     }
 
     /**

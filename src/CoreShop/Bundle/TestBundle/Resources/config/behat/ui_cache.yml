@@ -1,0 +1,88 @@
+# Behat profile template of the CoreShop testing kit (coreshop/test-bundle):
+# the storefront through /index_test_cache.php (Pimcore's full page cache on).
+# The browser setup CoreShop core uses: Chrome/Panther options, screenshots of failed steps (etc/build), recording
+# (BEHAT_RECORD=1) and the tag filter. CoreShop core and the bundles import it unchanged through profiles.yml; the app
+# adds its kernel in the `default` profile (Behat merges `default` into every profile)
+# and the environment of this profile:
+#
+#     imports:
+#         - vendor/coreshop/core-shop/src/CoreShop/Bundle/TestBundle/Resources/config/behat/profiles.yml
+#           # (vendor/coreshop/test-bundle/Resources/config/behat/profiles.yml without coreshop/core-shop)
+#     default:
+#         extensions:
+#             FriendsOfBehat\SymfonyExtension:
+#                 bootstrap: vendor/coreshop/test-setup/behat-bootstrap.php
+#                 kernel: { class: BehatKernel, environment: test }
+#
+#     ui_cache:
+#         extensions:
+#             FriendsOfBehat\SymfonyExtension:
+#                 kernel: { environment: test_cache }
+#
+# Lane N of the kit's tooling overrides base_url, the screenshot directory and the chromedriver port (lanes.sh).
+# Docs: docs/03_Development/16_Testing_Kit/03_Adopting.md
+ui_cache:
+    formatters:
+        pretty:
+            verbose: true
+            paths: false
+            snippets: false
+
+    extensions:
+        FriendsOfBehat\MinkDebugExtension:
+            directory: etc/build
+            clean_start: false
+            screenshot: true
+
+        Behat\MinkExtension:
+            base_url: "http://localhost:9080/index_test_cache.php"
+            default_session: panther
+            sessions:
+                panther:
+                    panther:
+                        manager_options:
+                            connection_timeout_in_ms: 5000
+                            request_timeout_in_ms: 120000
+                            chromedriver_arguments:
+                                - --log-path=etc/build/chromedriver.log
+                                - --verbose
+                            capabilities:
+                                acceptSslCerts: true
+                                acceptInsecureCerts: true
+                                unexpectedAlertBehaviour: accept
+                        options:
+                            browser: chrome
+                            browser_arguments:
+                                - --window-size=1200,1000
+                                - --headless
+                                - --no-sandbox
+                                - --disable-dev-shm-usage
+                                - --disable-gpu
+                                - --disable-infobars
+                                - --disable-features=TranslateUI
+                                - --disable-translate
+                                - --disable-popup-blocking
+                                - --disable-blink-features=AutomationControlled
+                                - --disable-component-extensions-with-background-pages
+                                - --disable-background-networking
+                                - --disable-dev-tools
+                                - --disable-extensions
+                                - --guest
+            show_auto: false
+
+        Robertfausk\Behat\PantherExtension: ~
+
+        # Screen recording of every scenario, only with BEHAT_RECORD=1 (docs: 14_Studio/09_Testing.md).
+        CoreShop\Bundle\TestBundle\Recording\RecordingExtension:
+            profile: ui_cache
+
+    calls:
+        # Deprecations must never fail a scenario: Behat's runtime call handler turns every
+        # reported error into a failing step, while Pimcore's own test setup (Codeception's
+        # default error_level) reports deprecations without escalating them. 8191 is
+        # E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED.
+        error_reporting: 8191
+
+    gherkin:
+        filters:
+            tags: '@ui_cache&&~@wip'

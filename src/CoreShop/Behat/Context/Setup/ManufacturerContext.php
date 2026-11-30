@@ -48,4 +48,15 @@ final class ManufacturerContext implements Context
 
         $this->sharedStorage->set('manufacturer', $manufacturer);
     }
+
+    /**
+     * Manufacturers are created unpublished; the storefront shows only published ones (brand of
+     * the product page).
+     */
+    #[Given('/^the (manufacturer "[^"]+") is published$/')]
+    public function theManufacturerIsPublished(ManufacturerInterface $manufacturer): void
+    {
+        $manufacturer->setPublished(true);
+        $manufacturer->save();
+    }
 }

@@ -19,6 +19,7 @@ namespace CoreShop\Behat\Page\Frontend;
 
 use Behat\Mink\Element\NodeElement;
 use CoreShop\Bundle\TestBundle\Page\Frontend\AbstractFrontendPage;
+use CoreShop\Bundle\TestBundle\Page\Frontend\SluggablePageTrait;
 use CoreShop\Bundle\TestBundle\Service\DriverHelper;
 use CoreShop\Component\Product\Model\ProductUnitDefinitionInterface;
 use CoreShop\Component\Product\Model\ProductUnitInterface;
@@ -90,41 +91,31 @@ class ProductPage extends AbstractFrontendPage implements ProductPageInterface
 
     public function addToCart(): void
     {
-        $this->getElement('add_to_cart')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('add_to_cart')->click());
     }
 
     public function addToWishlist(): void
     {
-        $this->getElement('add_to_wishlist')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('add_to_wishlist')->click());
     }
 
     public function addToCartWithQuantity(string $quantity): void
     {
         $this->getElement('quantity')->setValue($quantity);
-        $this->getElement('add_to_cart')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('add_to_cart')->click());
     }
 
     public function addToCartInUnit(ProductUnitDefinitionInterface $unit): void
     {
         $this->getElement('unit')->setValue($unit->getId());
-        $this->getElement('add_to_cart')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('add_to_cart')->click());
     }
 
     public function addToCartInUnitWithQuantity(ProductUnitDefinitionInterface $unit, string $quantity): void
     {
         $this->getElement('unit')->setValue($unit->getId());
         $this->getElement('quantity')->setValue($quantity);
-        $this->getElement('add_to_cart')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('add_to_cart')->click());
     }
 
     public function clickAttribute(AttributeInterface $attribute): void

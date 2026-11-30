@@ -37,6 +37,9 @@ final class Configuration implements ConfigurationInterface
         $rootNode
             ->children()
             ->scalarNode('autoconfigure_with_attributes')->defaultFalse()->end()
+            // Enables the debug store context (store switched by the "_store_id" query parameter or cookie).
+            // Defaults to kernel.debug when not set.
+            ->booleanNode('debug')->defaultNull()->end()
             ->end()
         ;
         $this->addModelsSection($rootNode);

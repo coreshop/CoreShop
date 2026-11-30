@@ -150,6 +150,21 @@ Fast path for schema-driven forms:
   list that now shows other data). Values that only echo the user's own edits — also edits the
   parent hands back late — are left alone, so typing is never interrupted.
 
+### Default values of new entries (`studio_default`)
+
+A field without a value in `data` (a new rule action, a configuration stored before the field existed) shows the
+value of the form option `studio_default` (form type extension `StudioDefaultValueExtension`; the schema carries it as
+`extra.studio_default`, `DynamicForm` passes it as antd `initialValue`). Only what the user changes reaches `onChange`,
+so give the field the same `empty_data`: saving without touching it then stores the default as well.
+
+```php
+$builder->add('base', ChoiceType::class, [
+    'choices' => ['coreshop_payment_rule_base_amount_to_pay' => 'amount_to_pay', 'coreshop_payment_rule_base_order_total' => 'order_total'],
+    'empty_data' => 'amount_to_pay',
+    'studio_default' => 'amount_to_pay',
+]);
+```
+
 ### Lists of forms (`useStableKeys`)
 
 A list whose entries can be moved or removed (conditions, actions, collection rows, rules) must not

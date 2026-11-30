@@ -55,6 +55,8 @@ services:
         arguments:
             - '@form.factory'
             - '@router'
+            - '@security.csrf.token_manager'
+            - '@CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface'
 
     # Forms
     CoreShop\Bundle\CoreBundle\Form\Type\Checkout\AddressType:

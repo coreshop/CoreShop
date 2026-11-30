@@ -1,0 +1,20 @@
+{% if values|length > 0 %}
+<div class="list-group" {{ coreshop_test_html_attribute('filter-condition', (fieldName ?? label ?? '')) }} {{ coreshop_test_html_attribute('filter-type', 'range') }}>
+    {% if label %}
+        <div class="list-group-item">
+            {{ label|trans }}
+        </div>
+    {% endif %}
+
+    <div class="list-group-item">
+        <div class="filter-group filter-group-range d-flex align-items-center gap-2">
+            <label class="visually-hidden" for="filter-{{ fieldName }}-min">{{ label|trans }} ({{ 'coreshop.ui.filter.range_from'|trans }})</label>
+            <input id="filter-{{ fieldName }}-min" class="form-control form-control-sm" name="{{ fieldName }}-min" type="number" step="any" min="{{ minValue }}" max="{{ maxValue }}" value="{{ currentValueMin }}" {{ coreshop_test_html_attribute('filter-range-min') }}>
+            <span>&ndash;</span>
+            <label class="visually-hidden" for="filter-{{ fieldName }}-max">{{ label|trans }} ({{ 'coreshop.ui.filter.range_to'|trans }})</label>
+            <input id="filter-{{ fieldName }}-max" class="form-control form-control-sm" name="{{ fieldName }}-max" type="number" step="any" min="{{ minValue }}" max="{{ maxValue }}" value="{{ currentValueMax }}" {{ coreshop_test_html_attribute('filter-range-max') }}>
+            {% if quantityUnit %} <span>{{ quantityUnit.abbreviation }}</span> {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}

@@ -40,8 +40,14 @@ services:
         arguments:
             - '@coreshop.payment_provider_rule.conditions.processor'
 
+    # the amount a percentage fee and the amount condition refer to (setting "base" of their configuration)
+    CoreShop\Component\Payment\Resolver\PayableAmountResolverInterface: '@CoreShop\Component\Payment\Resolver\PayableAmountResolver'
+    CoreShop\Component\Payment\Resolver\PayableAmountResolver: ~
+
     # payment CONDITIONS
     CoreShop\Component\Payment\Rule\Condition\AmountConditionChecker:
+        arguments:
+            - '@CoreShop\Component\Payment\Resolver\PayableAmountResolverInterface'
         tags:
             - { name: coreshop.payment_provider_rule.condition, type: amount, form-type: CoreShop\Bundle\PaymentBundle\Form\Type\Rule\Condition\AmountConfigurationType }
 
@@ -61,10 +67,14 @@ services:
 
     # payment Rule ACTIONS
     CoreShop\Component\Payment\Rule\Action\AdditionPercentActionProcessor:
+        arguments:
+            - '@CoreShop\Component\Payment\Resolver\PayableAmountResolverInterface'
         tags:
             - { name: coreshop.payment_provider_rule.action, type: additionPercent, form-type: CoreShop\Bundle\PaymentBundle\Form\Type\Rule\Action\AdditionPercentActionConfigurationType }
 
     CoreShop\Component\Payment\Rule\Action\DiscountPercentActionProcessor:
+        arguments:
+            - '@CoreShop\Component\Payment\Resolver\PayableAmountResolverInterface'
         tags:
             - { name: coreshop.payment_provider_rule.action, type: discountPercent, form-type: CoreShop\Bundle\PaymentBundle\Form\Type\Rule\Action\DiscountPercentActionConfigurationType }
 

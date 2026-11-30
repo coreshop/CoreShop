@@ -17,35 +17,10 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Service\Studio;
 
-use Pimcore\Bundle\StudioBackendBundle\Mercure\Service\PublishServiceInterface;
+use CoreShop\Bundle\TestBundle\Service\Studio\NullPublishService as TestKitNullPublishService;
 
-/**
- * Pimcore Studio pushes notifications to the browser through a Mercure hub. The test
- * environment has none, and publishing to a hub that is not there throws: everything that
- * notifies a user (the variant generator does, for every variant it creates) would fail.
- * Updates are dropped instead.
- *
- * Only registered in the test environment.
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Service\Studio\NullPublishService}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
  */
-final class NullPublishService implements PublishServiceInterface
-{
-    public function __construct(
-        private PublishServiceInterface $inner,
-    ) {
-    }
-
-    public function publish(
-        string|array $topics,
-        mixed $data,
-        bool $private = true,
-        ?string $id = null,
-        ?string $type = null,
-        ?int $retry = null,
-    ): void {
-    }
-
-    public function getJsonData(mixed $data): string
-    {
-        return $this->inner->getJsonData($data);
-    }
-}
+class_exists(TestKitNullPublishService::class);

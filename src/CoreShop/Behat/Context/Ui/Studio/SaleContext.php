@@ -21,8 +21,10 @@ use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
-use CoreShop\Behat\Element\Studio\FormElementInterface;
 use CoreShop\Behat\Element\Studio\SaleElementInterface;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\PollingTrait;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\StepArgumentTrait;
+use CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface;
 use Webmozart\Assert\Assert;
 
 /**
@@ -168,6 +170,23 @@ final class SaleContext implements Context
 
         foreach ($expected as $key => $value) {
             Assert::same($summary[$key] ?? null, $value, sprintf('The summary of the opened sale shows "%s" as %s, expected "%s". It shows: %s', $summary[$key] ?? '', $key, $value, json_encode($summary, \JSON_UNESCAPED_UNICODE)));
+        }
+    }
+
+    /**
+     * Labels of summary rows: | voucher_credit:CREDIT | Paid with voucher CREDIT |.
+     */
+    #[Then('/^the summary of the opened sale should label the rows:$/')]
+    public function theSummaryOfTheOpenedSaleShouldLabelTheRows(TableNode $table): void
+    {
+        $expected = $table->getRowsHash();
+        $labels = $this->waitFor(
+            fn (): array => $this->sale->getSummaryLabels(),
+            static fn (array $labels): bool => array_intersect_key($labels, $expected) == $expected,
+        );
+
+        foreach ($expected as $key => $value) {
+            Assert::same($labels[$key] ?? null, $value, sprintf('The summary of the opened sale labels %s "%s", expected "%s". Labels: %s', $key, $labels[$key] ?? '', $value, json_encode($labels, \JSON_UNESCAPED_UNICODE)));
         }
     }
 

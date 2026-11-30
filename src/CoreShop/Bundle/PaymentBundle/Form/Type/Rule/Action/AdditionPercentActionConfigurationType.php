@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace CoreShop\Bundle\PaymentBundle\Form\Type\Rule\Action;
 
+use CoreShop\Bundle\PaymentBundle\Form\Type\Rule\Common\PayableAmountBaseChoiceType;
+use CoreShop\Component\Payment\Resolver\PayableAmountResolverInterface;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -45,6 +47,7 @@ class AdditionPercentActionConfigurationType extends AbstractType
                     new Range(min: 0, max: 100, groups: $this->validationGroups),
                 ],
             ])
+            ->add(PayableAmountResolverInterface::CONFIGURATION_KEY, PayableAmountBaseChoiceType::class)
         ;
     }
 

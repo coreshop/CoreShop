@@ -65,7 +65,7 @@ class CustomerController extends FrontendController
         $customer = $this->getCustomer();
 
         if (!$customer instanceof CustomerInterface) {
-            return $this->redirectToRoute('coreshop_index');
+            return $this->redirectVisitorToLogin();
         }
 
         return $this->render($this->getTemplateConfigurator()->findTemplate('Customer/profile.html'), [
@@ -80,7 +80,7 @@ class CustomerController extends FrontendController
         $customer = $this->getCustomer();
 
         if (!$customer instanceof CustomerInterface) {
-            return $this->redirectToRoute('coreshop_index');
+            return $this->redirectVisitorToLogin();
         }
 
         return $this->render($this->getTemplateConfigurator()->findTemplate('Customer/orders.html'), [
@@ -97,7 +97,7 @@ class CustomerController extends FrontendController
         $customer = $this->getCustomer();
 
         if (!$customer instanceof CustomerInterface) {
-            return $this->redirectToRoute('coreshop_index');
+            return $this->redirectVisitorToLogin();
         }
 
         $order = $this->container->get('coreshop.repository.order')->find($orderId);
@@ -123,7 +123,7 @@ class CustomerController extends FrontendController
         $customer = $this->getCustomer();
 
         if (!$customer instanceof CustomerInterface) {
-            return $this->redirectToRoute('coreshop_index');
+            return $this->redirectVisitorToLogin();
         }
 
         return $this->render($this->getTemplateConfigurator()->findTemplate('Customer/addresses.html'), [
@@ -136,7 +136,7 @@ class CustomerController extends FrontendController
         $customer = $this->getCustomer();
 
         if (!$customer instanceof CustomerInterface) {
-            return $this->redirectToRoute('coreshop_index');
+            return $this->redirectVisitorToLogin();
         }
 
         $addressId = $this->getParameterFromRequest($request, 'address');
@@ -174,6 +174,8 @@ class CustomerController extends FrontendController
         $addressFormOptions = [
             'available_affiliations' => $addressAssignmentManager->getAddressAffiliationTypesForCustomer($customer),
             'selected_affiliation' => $addressAssignmentManager->detectAddressAffiliationForCustomer($customer, $address),
+            // AddressType (a resource form type) has no CSRF protection by default; this form changes the address book
+            'csrf_protection' => true,
         ];
 
         $form = $this->container->get('form.factory')->createNamed('coreshop', AddressType::class, $address, $addressFormOptions);
@@ -220,7 +222,14 @@ class CustomerController extends FrontendController
         $addressAssignmentManager = $this->container->get(AddressAssignmentManagerInterface::class);
 
         if (!$customer instanceof CustomerInterface) {
-            return $this->redirectToRoute('coreshop_index');
+            return $this->redirectVisitorToLogin($this->generateUrl('coreshop_customer_addresses'));
+        }
+
+        // Deleting changes data: only the form of the address book (POST, see the route) with its token.
+        if (!$this->isCsrfTokenValid('coreshop_customer_address_delete', (string) $request->request->get('_token'))) {
+            $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.error.invalid_csrf_token'));
+
+            return $this->redirectToRoute('coreshop_customer_addresses');
         }
 
         $address = $this->container->get('coreshop.repository.address')->find(
@@ -251,7 +260,7 @@ class CustomerController extends FrontendController
         $customer = $this->getCustomer();
 
         if (!$customer instanceof CustomerInterface) {
-            return $this->redirectToRoute('coreshop_index');
+            return $this->redirectVisitorToLogin();
         }
 
         $form = $this->container->get('form.factory')->createNamed('coreshop', CustomerType::class, $customer, [
@@ -286,7 +295,7 @@ class CustomerController extends FrontendController
         $customer = $this->getCustomer();
 
         if (!$customer instanceof CustomerInterface) {
-            return $this->redirectToRoute('coreshop_index');
+            return $this->redirectVisitorToLogin();
         }
 
         if (!$customer->getUser() instanceof UserInterface) {

@@ -2,15 +2,15 @@
 
 {% block center %}
     <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ path('coreshop_index') }}">{{ 'coreshop.ui.home'|trans }}</a></li>
+        <ol class="breadcrumb" {{ coreshop_test_html_attribute('breadcrumbs') }}>
+            <li class="breadcrumb-item"><a href="{{ path('coreshop_index') }}" {{ coreshop_test_html_attribute('breadcrumb', 'coreshop.ui.home'|trans) }}>{{ 'coreshop.ui.home'|trans }}</a></li>
             {% for cat in category.hierarchy %}
-                <li class="breadcrumb-item active"><a href="{{ pimcore_object_path(cat) }}">{{ cat.name }}</a></li>
+                <li class="breadcrumb-item active"><a href="{{ pimcore_object_path(cat) }}" {{ coreshop_test_html_attribute('breadcrumb', cat.name) }}>{{ cat.name }}</a></li>
             {% endfor %}
         </ol>
     </nav>
 
-    <h2 class="main-heading2">
+    <h2 class="main-heading2" {{ coreshop_test_html_attribute('category-name', category.name) }}>
         {{ category.name }}
     </h2>
 
@@ -18,10 +18,10 @@
         <div class="row">
             <div class="col-md-4">
                 <div class="d-flex gap-2">
-                    <a href="{{ pimcore_url({'type': 'list'})  }}" class="text-decoration-none {% if type == 'list' %} active {% endif %}" {{ coreshop_test_html_attribute('view-list') }}>
+                    <a href="{{ pimcore_url(coreshop_current_route_parameters()|merge({'type': 'list'}))  }}" class="text-decoration-none {% if type == 'list' %} active {% endif %}" {{ coreshop_test_html_attribute('view-list') }}{% if type == 'list' %} {{ coreshop_test_html_attribute('view-active', 'list') }}{% endif %}>
                         <i class="bi bi-view-list " title="" data-original-title="{{ 'coreshop.ui.list_view'|trans }}"></i>
                     </a>
-                    <a href="{{ pimcore_url({'type': 'grid'})  }}" class="text-decoration-none {% if type == 'grid' %} active {% endif %}" {{ coreshop_test_html_attribute('view-grid') }}>
+                    <a href="{{ pimcore_url(coreshop_current_route_parameters()|merge({'type': 'grid'}))  }}" class="text-decoration-none {% if type == 'grid' %} active {% endif %}" {{ coreshop_test_html_attribute('view-grid') }}{% if type == 'grid' %} {{ coreshop_test_html_attribute('view-active', 'grid') }}{% endif %}>
                         <i class="bi bi-grid" title="" data-original-title="{{ 'coreshop.ui.grid_view'|trans }}"></i>
                     </a>
                 </div>
@@ -42,7 +42,7 @@
                 </div>
                 <div class="d-sm-flex align-items-center gap-sm-2">
                     <label for="show-per-page">{{ 'coreshop.ui.show'|trans }}</label>
-                    <select id="show-per-page" class="form-control-sm site-reload" name="perPage">
+                    <select id="show-per-page" class="form-control-sm site-reload" name="perPage" {{ coreshop_test_html_attribute('per-page-selection') }}>
                         {% for perPageList in perPageAllowed %}
                             <option value="{{ perPageList }}" {% if perPageList == perPage %} selected="selected" {% endif %}>{{ perPageList }}</option>
                         {% endfor %}
@@ -71,6 +71,13 @@
     {% if conditions is defined %}
         {% if conditions|length > 0 %}
             <form class="form" method="get">
+                {# Filtering keeps the view, the sort order and the page size; it starts on the first page. #}
+                {% set listingQuery = app.request.query.all %}
+                {% for parameter in ['type', 'sort', 'perPage'] %}
+                    {% if listingQuery[parameter] is defined and listingQuery[parameter] is not iterable %}
+                        <input type="hidden" name="{{ parameter }}" value="{{ listingQuery[parameter] }}">
+                    {% endif %}
+                {% endfor %}
                 <br/><br/>
             {%  for condition in conditions %}
                 {% include '@CoreShopFrontend/Category/filter/_'~condition['type']~'.html.twig' with condition only %}

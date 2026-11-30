@@ -1,0 +1,87 @@
+# Registries of the testing kit (filled from the core_shop_test configuration of every bundle), the generic
+# DB assertions, completeness checks and hooks. Docs: docs/03_Development/16_Testing_Kit/index.md
+services:
+    FriendsOfBehat\PageObjectExtension\Element\Element:
+        arguments:
+            $session: '@behat.mink.default_session'
+            $minkParameters: '@behat.mink.parameters'
+
+    CoreShop\Bundle\TestBundle\Registry\PanelRegistryInterface: '@CoreShop\Bundle\TestBundle\Registry\PanelRegistry'
+    CoreShop\Bundle\TestBundle\Registry\PanelRegistry:
+        arguments:
+            - '%coreshop_test.studio.panels%'
+
+    CoreShop\Bundle\TestBundle\Registry\ResourceRegistryInterface: '@CoreShop\Bundle\TestBundle\Registry\ResourceRegistry'
+    CoreShop\Bundle\TestBundle\Registry\ResourceRegistry:
+        arguments:
+            - ~ # service locator of core_shop_test.resources, set by CoreShopTestExtension
+
+    CoreShop\Bundle\TestBundle\Registry\TypeRegistryInterface: '@CoreShop\Bundle\TestBundle\Registry\TypeRegistry'
+    CoreShop\Bundle\TestBundle\Registry\TypeRegistry:
+        arguments:
+            - [] # core_shop_test.type_registries with the parameters of the types, set by CoreShopTestExtension
+
+    CoreShop\Bundle\TestBundle\Context\Domain\ResourceDataContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Registry\ResourceRegistryInterface'
+            - '%coreshop_test.resource_references%'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\CoverageContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Registry\TypeRegistryInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Hook\StorefrontStateContext:
+        public: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Setup\BackendSecurityContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Service\SharedStorageInterface'
+            - '@coreshop.security_service.backend'
+        tags:
+            - { name: fob.context_service }
+
+    # Mails: every mail handed to the Symfony mailer is recorded in the cache directory (web server and Behat process
+    # of a lane share it); MailContext checks them after handling the messages of core_shop_test.mails.transports.
+    CoreShop\Bundle\TestBundle\Service\Mail\MailRecorderInterface: '@CoreShop\Bundle\TestBundle\Service\Mail\MailRecorder'
+    CoreShop\Bundle\TestBundle\Service\Mail\MailRecorder:
+        arguments:
+            - '%kernel.cache_dir%/testkit_mails'
+        tags:
+            - { name: kernel.event_listener, event: Symfony\Component\Mailer\Event\MessageEvent, method: onMessage, priority: -1024 }
+            - { name: kernel.event_listener, event: pimcore.mail.preSend, method: keepRecipients }
+
+    CoreShop\Bundle\TestBundle\Service\Messenger\TransportConsumerInterface: '@CoreShop\Bundle\TestBundle\Service\Messenger\TransportConsumer'
+    CoreShop\Bundle\TestBundle\Service\Messenger\TransportConsumer:
+        arguments:
+            - '@?messenger.receiver_locator'
+            - '@?messenger.routable_message_bus'
+
+    CoreShop\Bundle\TestBundle\Context\MailContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Service\Mail\MailRecorderInterface'
+            - '@CoreShop\Bundle\TestBundle\Service\Messenger\TransportConsumerInterface'
+            - '@behat.mink.default_session'
+            - '%coreshop_test.mails.transports%'
+        tags:
+            - { name: fob.context_service }
+
+    # every message of a language translated to another one ("every "messages" message starting with "app." in "en"
+    # should be translated to "de"")
+    CoreShop\Bundle\TestBundle\Context\TranslationCatalogueContext:
+        public: true
+        arguments:
+            - '@translator'
+        tags:
+            - { name: fob.context_service }

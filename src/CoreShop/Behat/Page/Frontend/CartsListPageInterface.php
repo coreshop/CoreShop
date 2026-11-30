@@ -26,4 +26,11 @@ interface CartsListPageInterface extends FrontendPageInterface
     public function getNamedCartTotal(string $name = 'default'): string;
 
     public function selectNamedCart(string $name = 'default'): void;
+
+    /**
+     * @return list<array{name: string, total: string, selected: string}> the carts of the customer as listed
+     */
+    public function getNamedCarts(): array;
+
+    public function deleteNamedCart(string $name): void;
 }

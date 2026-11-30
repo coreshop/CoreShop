@@ -1,7 +1,7 @@
 {
     "name": "coreshop/test-bundle",
     "type": "pimcore-bundle",
-    "description": "CoreShop - Test Bundle",
+    "description": "CoreShop - Test Bundle: the testing kit for Behat browser tests of Pimcore Studio and the storefront (page objects, elements, contexts, registries, lanes, recording)",
     "keywords": [
         "coreshop",
         "pimcore",
@@ -24,20 +24,29 @@
         }
     ],
     "require": {
-        "pimcore/pimcore": "^2026.3",
-        "coreshop/pimcore": "^2026.1",
         "behat/behat": "^3.17",
-        "robertfausk/behat-panther-extension": "^1.0",
         "behat/mink": "^1.8",
+        "coreshop/pimcore": "^2026.1",
         "dbrekelmans/bdi": "^1.0.0",
-        "doctrine/orm": "^3.0",
         "doctrine/data-fixtures": "^1.5",
+        "doctrine/dbal": "^4.2",
+        "doctrine/orm": "^3.0",
+        "doctrine/persistence": "^3.0 || ^4.0",
         "friends-of-behat/mink-debug-extension": "^2.0",
         "friends-of-behat/mink-extension": "^2.4",
         "friends-of-behat/page-object-extension": "^0.4.0",
         "friends-of-behat/symfony-extension": "^2.1",
         "lakion/mink-debug-extension": "^2.0",
+        "php-webdriver/webdriver": "^1.15",
+        "pimcore/pimcore": "^2026.3",
+        "psr/container": "^1.1 || ^2.0",
+        "robertfausk/behat-panther-extension": "^1.0",
         "symfony/panther": "^2.0",
+        "symfony/property-access": "^6.4.14 || ^7.2",
+        "symfony/routing": "^6.4.14 || ^7.2",
+        "symfony/service-contracts": "^3.0",
+        "symfony/translation": "^6.4.14 || ^7.2",
+        "symfony/yaml": "^6.4.14 || ^7.2",
         "webmozart/assert": "^1.0"
     },
     "require-dev": {
@@ -48,11 +57,19 @@
         "pimcore/studio-backend-bundle": "^2026.3",
         "pimcore/studio-ui-bundle": "^2026.3"
     },
+    "suggest": {
+        "pimcore/studio-backend-bundle": "Pimcore Studio: the Studio steps, elements and pages drive its UI; core_shop_test.studio.drop_mercure_updates decorates its Mercure publisher.",
+        "pimcore/studio-ui-bundle": "Pimcore Studio UI: the Studio steps run against it; core_shop_test.studio.synchronous_indexing reads its URL path.",
+        "pimcore/generic-data-index-bundle": "Needed for the hook StudioStateContext and core_shop_test.studio.synchronous_indexing (Studio lists data objects from the index)."
+    },
     "autoload": {
         "psr-4": {
             "CoreShop\\Bundle\\TestBundle\\": ""
         }
     },
+    "bin": [
+        "bin/coreshop-testkit"
+    ],
     "repositories": [
         {
             "type": "path",

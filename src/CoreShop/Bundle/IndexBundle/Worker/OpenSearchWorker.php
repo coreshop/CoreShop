@@ -43,6 +43,17 @@ use Webmozart\Assert\Assert;
 
 class OpenSearchWorker extends AbstractWorker implements OpenSearchWorkerInterface, WorkerDeleteableByIdInterface, WorkerReservedColumnNamesInterface
 {
+    /**
+     * The properties of the nested "_relations" documents (see AbstractWorker::prepareData()).
+     */
+    public const array RELATION_PROPERTIES = [
+        'src' => ['type' => OpenSearchWorkerInterface::FIELD_TYPE_INTEGER],
+        'src_virtualObjectId' => ['type' => OpenSearchWorkerInterface::FIELD_TYPE_INTEGER],
+        'dest' => ['type' => OpenSearchWorkerInterface::FIELD_TYPE_INTEGER],
+        'fieldname' => ['type' => OpenSearchWorkerInterface::FIELD_TYPE_KEYWORD],
+        'type' => ['type' => OpenSearchWorkerInterface::FIELD_TYPE_KEYWORD],
+    ];
+
     public function __construct(
         ServiceRegistryInterface $extensions,
         ServiceRegistryInterface $getterServiceRegistry,
@@ -80,8 +91,11 @@ class OpenSearchWorker extends AbstractWorker implements OpenSearchWorkerInterfa
         $config = $index->getConfiguration();
         $columns = $this->getIndexColumns($index);
 
+        // Mapped explicitly: with a dynamic mapping "fieldname" became an analyzed text field, which
+        // can neither be aggregated nor matched exactly (relational conditions and their values).
         $columns['_relations'] = [
             'type' => OpenSearchWorkerInterface::FIELD_TYPE_NESTED,
+            'properties' => self::RELATION_PROPERTIES,
         ];
 
         $body = [
@@ -363,6 +377,57 @@ class OpenSearchWorker extends AbstractWorker implements OpenSearchWorkerInterfa
         return [
             'name' => OpenSearchWorkerInterface::FIELD_TYPE_KEYWORD,
         ];
+    }
+
+    /**
+     * The path of a field in the documents of the index: localized fields (system attributes,
+     * columns with a localized interpreter) are objects with one property per language, a
+     * condition, an aggregation or a sort on "name" has to address "name.en".
+     */
+    public function getFieldPath(IndexInterface $index, string $fieldName, ?string $locale = null): string
+    {
+        $mapping = $this->getFieldMapping($index)[$fieldName] ?? null;
+
+        if (null !== $mapping && $mapping['localized']) {
+            return $fieldName . '.' . ($locale ?? Tool::getDefaultLanguage());
+        }
+
+        return $fieldName;
+    }
+
+    /**
+     * The mapping type of a field ("keyword", "text", "integer", "boolean", ...) or null when the
+     * index does not know the field. "_relations.dest" and the other relation properties included.
+     */
+    public function getFieldType(IndexInterface $index, string $fieldName): ?string
+    {
+        if (str_starts_with($fieldName, '_relations.')) {
+            return self::RELATION_PROPERTIES[substr($fieldName, \strlen('_relations.'))]['type'] ?? null;
+        }
+
+        return $this->getFieldMapping($index)[$fieldName]['type'] ?? null;
+    }
+
+    /**
+     * @return array<string, array{type: string, localized: bool}>
+     */
+    private function getFieldMapping(IndexInterface $index): array
+    {
+        $mapping = [];
+
+        foreach ($this->getIndexColumns($index) as $name => $attribute) {
+            $localized = ($attribute['type'] ?? null) === OpenSearchWorkerInterface::FIELD_TYPE_OBJECT &&
+                isset($attribute['properties']) &&
+                [] !== $attribute['properties'];
+            $type = $localized ? (string) (reset($attribute['properties'])['type'] ?? '') : (string) ($attribute['type'] ?? '');
+
+            $mapping[$name] = [
+                'type' => strtolower($type),
+                'localized' => $localized,
+            ];
+        }
+
+        return $mapping;
     }
 
     /**

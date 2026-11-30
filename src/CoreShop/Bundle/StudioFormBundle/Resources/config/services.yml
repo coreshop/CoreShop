@@ -25,6 +25,11 @@ services:
         tags:
             - { name: form.type_extension }
 
+    # Option studio_default: the value a schema form shows for a field without a value
+    CoreShop\Bundle\StudioFormBundle\Form\Extension\StudioDefaultValueExtension:
+        tags:
+            - { name: form.type_extension }
+
     # Controller
     CoreShop\Bundle\StudioFormBundle\Controller\FormSchemaController:
         arguments:

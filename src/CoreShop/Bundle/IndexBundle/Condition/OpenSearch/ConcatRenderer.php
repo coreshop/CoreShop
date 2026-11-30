@@ -25,6 +25,11 @@ use CoreShop\Component\Index\Worker\OpenSearchWorkerInterface;
 use CoreShop\Component\Index\Worker\WorkerInterface;
 use Webmozart\Assert\Assert;
 
+/**
+ * The combined conditions as one bool query: AND as "filter" clauses, OR as "should" clauses of
+ * which one has to match. Each rendered condition ({"must": ...}, {"must_not": ...}, ...) becomes a
+ * bool query of its own, so a negated condition stays negated inside an OR.
+ */
 class ConcatRenderer implements DynamicRendererInterface
 {
     public function __construct(
@@ -39,7 +44,7 @@ class ConcatRenderer implements DynamicRendererInterface
          */
         Assert::isInstanceOf($condition, ConcatCondition::class);
 
-        $conditions = [];
+        $queries = [];
 
         foreach ($condition->getConditions() as $subCondition) {
             /**
@@ -47,10 +52,42 @@ class ConcatRenderer implements DynamicRendererInterface
              */
             Assert::isInstanceOf($subCondition, ConditionInterface::class);
 
-            $conditions[] = $this->renderer->render($worker, $subCondition, $params);
+            $rendered = $this->renderer->render($worker, $subCondition, $params);
+            $query = [];
+
+            foreach (\is_array($rendered) ? $rendered : [] as $occurrence => $clause) {
+                if (\in_array($occurrence, ['must', 'must_not', 'should', 'filter'], true)) {
+                    $query[$occurrence][] = $clause;
+                }
+            }
+
+            if ([] !== $query) {
+                $queries[] = ['bool' => $query];
+            }
         }
 
-        return array_merge_recursive([], ...$conditions);
+        if ([] === $queries) {
+            return [];
+        }
+
+        if ('OR' === strtoupper(trim($condition->getOperator()))) {
+            return [
+                'filter' => [
+                    'bool' => [
+                        'should' => $queries,
+                        'minimum_should_match' => 1,
+                    ],
+                ],
+            ];
+        }
+
+        return [
+            'filter' => [
+                'bool' => [
+                    'filter' => $queries,
+                ],
+            ],
+        ];
     }
 
     public function supports(WorkerInterface $worker, ConditionInterface $condition): bool

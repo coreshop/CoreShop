@@ -39,11 +39,14 @@ final class OrderDocumentWorkflowListener extends AbstractNotificationRuleListen
          */
         Assert::implementsInterface($subject, OrderDocumentInterface::class);
 
-        $this->rulesProcessor->applyRules($this->type, $subject, [
-            'order_id' => $subject->getOrder()->getId(),
+        $order = $subject->getOrder();
+
+        $this->rulesProcessor->applyRules($this->type, $subject, array_merge($this->orderParameters($order), [
+            'states' => $this->states($subject),
+            'order_id' => $order->getId(),
             'fromState' => $event->getMarking()->getPlaces(),
             'toState' => $event->getTransition()->getTos(),
             'transition' => $event->getTransition()->getName(),
-        ]);
+        ]));
     }
 }

@@ -1,5 +1,5 @@
 {% if objects|length > 0 %}
-<div class="list-group">
+<div class="list-group" {{ coreshop_test_html_attribute('filter-condition', (fieldName ?? label ?? '')) }} {{ coreshop_test_html_attribute('filter-type', 'relational_multiselect') }}>
     {% if label %}
         <div class="list-group-item">
             {{ label|trans }}
@@ -10,9 +10,9 @@
         <div class="filter-group filter-group-checkbox">
             {% for value in objects %}
                 {% if value %}
-                    <label class="checkbox">
+                    <label class="checkbox" {{ coreshop_test_html_attribute('filter-option', value.id) }}>
                         <input name="{{ fieldName }}[]" type="checkbox" value="{{ value.id }}" {% if currentValues is iterable and value.id in currentValues %} checked="checked" {% endif %}>
-                        {{ value.getId }} {% if quantityUnit %} {{ quantityUnit.abbreviation }} {% endif %}
+                        {{ value.name ?? value.key }} {% if quantityUnit %} {{ quantityUnit.abbreviation }} {% endif %}
                     </label>
                 {% endif %}
             {% endfor %}

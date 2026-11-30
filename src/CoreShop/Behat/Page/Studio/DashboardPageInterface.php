@@ -17,12 +17,19 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Page\Studio;
 
-interface DashboardPageInterface extends StudioPageInterface
-{
-    /**
-     * Waits until Studio has booted for a logged in user.
-     */
-    public function waitTillLoaded(): void;
+use CoreShop\Bundle\TestBundle\Page\Studio\DashboardPageInterface as TestKitDashboardPageInterface;
 
-    public function isLoggedIn(): bool;
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Page\Studio\DashboardPageInterface}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
+ */
+class_exists(TestKitDashboardPageInterface::class);
+
+if (false) {
+    /**
+     * @deprecated since CoreShop 2026.4, use {@see TestKitDashboardPageInterface} of coreshop/test-bundle instead
+     */
+    interface DashboardPageInterface extends TestKitDashboardPageInterface
+    {
+    }
 }

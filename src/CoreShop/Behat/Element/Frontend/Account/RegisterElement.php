@@ -43,9 +43,7 @@ final class RegisterElement extends Element implements RegisterElementInterface
 
     public function register(): void
     {
-        $this->getElement('create_account_button')->press();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('create_account_button')->press());
     }
 
     public function getEmail(): string

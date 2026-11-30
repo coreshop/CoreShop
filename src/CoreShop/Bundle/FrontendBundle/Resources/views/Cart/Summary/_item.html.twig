@@ -18,7 +18,7 @@
                                 {{ item.name }}
                             </h6>
                             {% if item.isGiftItem %}
-                                <br/><span>{{ 'coreshop.ui.gift_item'|trans }}</span>
+                                <br/><span {{ coreshop_test_html_attribute('cart-item-gift', item.name) }}>{{ 'coreshop.ui.gift_item'|trans }}</span>
                             {% endif %}
                         </div>
                     </div>
@@ -32,7 +32,7 @@
                 {% set discountPrice = item.itemDiscountPrice %}
                 {% set retailPrice = item.itemRetailPrice %}
 
-                <div><small>Each:</small></div>
+                <div><small>{{ 'coreshop.ui.each'|trans }}:</small></div>
                 <span class="price-new" {{ coreshop_test_html_attribute('cart-item-unit-price', item.name) }}>{{ currency.convertAndFormat(price) }}</span>
                 {% if price < retailPrice %}
                     {% if discountPrice > 0 %}
@@ -45,7 +45,7 @@
 
             </div>
             <div class="text-right cart-item-total-price">
-                <div><small>Total:</small></div>
+                <div><small>{{ 'coreshop.ui.total'|trans }}:</small></div>
                 <div class="price-new" {{ coreshop_test_html_attribute('cart-item-total-price', item.name) }}>
                     {% if item.discount < 0 %}
                         <span>({{ currency.convertAndFormat(item.discount) }})</span>
@@ -73,7 +73,7 @@
             {% else %}
                 <div class="input-group gap-2">
                     {% set relation_id = random() %}
-                    {{ form_widget(form.quantity, coreshop_test_form_attribute('cart-item-quantity-input', item.name)|coreshop_merge_recursive( {attr: {class: 'form-control cart-item-quantity cs-unit-input', 'data-cs-unit-identifier': relation_id } })) }}
+                    {{ form_widget(form.quantity, coreshop_test_form_attribute('cart-item-quantity-input', item.name)|coreshop_merge_recursive( {attr: {class: 'form-control cart-item-quantity cs-unit-input', 'data-cs-unit-identifier': relation_id, 'aria-label': 'coreshop.ui.quantity'|trans ~ ': ' ~ item.name } })) }}
 
                     {% if item.hasUnitDefinition %}
                         <div class="input-group-append">
@@ -89,15 +89,17 @@
         </div>
         <div class="text-center">
             {% if not item.isGiftItem and is_granted('CORESHOP_CART_REMOVE_ITEM') %}
-                <a
-                        href="{{ path('coreshop_cart_remove', {cartItem: item.id|coreshop_string}) }}"
+                {# submits the form "coreshop-cart-remove-<id>" of Cart/Summary/_items (forms cannot be nested in the cart form) #}
+                <button
+                        type="submit"
+                        form="coreshop-cart-remove-{{ item.id }}"
                         title="{{ 'coreshop.ui.remove'|trans }}"
                         class="btn btn-link"
                         data-id="{{ item.id }}"
                         {{ coreshop_test_html_attribute('cart-remove-button', item.name) }}
                 >
                     <i class="bi bi-trash me-2"></i> {{ 'coreshop.ui.remove'|trans }}
-                </a>
+                </button>
             {% endif %}
         </div>
     </div>

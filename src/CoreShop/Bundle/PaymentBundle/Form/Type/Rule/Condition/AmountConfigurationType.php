@@ -18,6 +18,8 @@ declare(strict_types=1);
 namespace CoreShop\Bundle\PaymentBundle\Form\Type\Rule\Condition;
 
 use CoreShop\Bundle\MoneyBundle\Form\Type\MoneyType;
+use CoreShop\Bundle\PaymentBundle\Form\Type\Rule\Common\PayableAmountBaseChoiceType;
+use CoreShop\Component\Payment\Resolver\PayableAmountResolverInterface;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -59,6 +61,7 @@ final class AmountConfigurationType extends AbstractType
             ->add('useTotal', CheckboxType::class, [
                 'label' => 'coreshop_condition_amount_use_total',
             ])
+            ->add(PayableAmountResolverInterface::CONFIGURATION_KEY, PayableAmountBaseChoiceType::class)
         ;
     }
 

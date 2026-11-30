@@ -57,6 +57,26 @@ Let's explore each notification type and their respective conditions and actions
 
 ### (And similar sections for Shipment, Invoice, Payment, User, and Quote)
 
+The notifications of payments, invoices and shipments carry the parameters of their order as well: `_locale` (the
+language of the order: the mail document of that language is sent), `recipient`, `firstname`, `lastname` (the
+customer), `orderNumber` and `store_id` (store mail actions). The notification of an order edited in the backend
+carries them too.
+
+## When the rules run
+
+The rules of a notification are processed by a messenger handler (transport `coreshop_notification`), usually a
+worker after the request that triggered it. The conditions on states (order state, payment state, shipping state,
+invoice state, sale state, quote state, the state of a payment, invoice or shipment) compare the state the subject
+had **when the event happened**: the listeners pass it as the parameter `states` (field => state). Without it, every
+notification of a checkout would see the final state of the order ("confirmed"), and a rule "order state is new"
+would never fire. Custom listeners that call `RulesProcessorInterface::applyRules()` should pass `states` the same way
+(`AbstractNotificationRuleListener::states()`); without it the conditions read the current state as before.
+
+A mail action sends the document of the notification's language; a language without document sends nothing. The
+document's own recipients (to, cc, bcc) get the mail too; "do not send to the designated recipient" leaves the
+customer out. The order mail actions attach the completed invoices and the shipped shipments as PDF when asked to; a
+document that cannot be rendered is left out (logged), the mail is sent.
+
 ## Custom Implementation
 
 For bespoke notification scenarios, custom implementation of notification rules is possible. Learn more about this

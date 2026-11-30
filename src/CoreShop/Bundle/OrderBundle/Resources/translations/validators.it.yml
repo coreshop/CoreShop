@@ -1,0 +1,8 @@
+coreshop:
+    cart_item:
+        quantity:
+            not_blank: 'Inserisci una quantità.'
+            numeric: 'La quantità deve essere un numero.'
+            min: 'La quantità di un articolo nel carrello non può essere inferiore a 1.'
+            integer: 'La quantità deve essere un numero intero.'
+            precision: 'La quantità può avere al massimo {{ precision }} cifre decimali.'

@@ -26,7 +26,7 @@ use Webmozart\Assert\Assert;
 final class DocumentContext implements Context
 {
     public function __construct(
-        protected SharedStorageInterface $sharedStorage,
+        private SharedStorageInterface $sharedStorage,
     ) {
     }
 

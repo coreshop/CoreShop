@@ -7,54 +7,42 @@ const shop = window.shop || {};
         shop.initQuantityValidator();
         shop.initCategorySelect();
 
-        handlePrototypes({
-            'prototypePrefix': 'paymentProvider',
-            'containerSelector': '.paymentSettings',
-            'selectorAttr': 'data-factory'
-        });
+        shop.initPaymentSettings();
 
         setupCopyToClipboard();
     };
 
-    function handlePrototypes(options) {
-        const settings = {
-            prototypePrefix: options.prototypePrefix || false,
-            containerSelector: options.containerSelector || false,
-            selectorAttr: options.selectorAttr || false
-        };
+    /*
+     * Payment step and revise page: the settings form of the chosen payment provider's gateway (if it has one). The
+     * template renders one prototype per gateway factory as <div id="<select id>_<factory>" data-prototype="...">;
+     * the options of the provider select carry their factory in data-factory.
+     */
+    shop.initPaymentSettings = function () {
+        document.querySelectorAll('select[name$="[paymentProvider]"]').forEach(function (select) {
+            const form = select.form;
+            const container = form ? form.querySelector('.paymentSettings') : null;
 
-        document.querySelectorAll(`[data-${settings.prototypePrefix}]`).forEach(function (element) {
-            showElement(element, false);
-            element.addEventListener('change', function () {
-                showElement(element, true);
+            if (!container) {
+                return;
+            }
+
+            const showSettings = function (replace) {
+                const option = select.options[select.selectedIndex];
+                const factory = option ? option.getAttribute('data-factory') : null;
+                const prototype = factory ? document.getElementById(select.id + '_' + factory) : null;
+
+                // the server renders the settings of the provider the cart already has
+                if (replace || !container.innerHTML.trim()) {
+                    container.innerHTML = prototype ? prototype.dataset.prototype : '';
+                }
+            };
+
+            showSettings(false);
+            select.addEventListener('change', function () {
+                showSettings(true);
             });
         });
-
-        function showElement(element, replace) {
-            const selectedValue = getSelectedValue(element);
-            const prototypePrefix = settings.prototypePrefix || element.id;
-            const prototypeElement = document.getElementById(`${prototypePrefix}_${selectedValue}`);
-            const container = getContainer(prototypeElement);
-
-            if (container && (replace || !container.innerHTML.trim())) {
-                container.innerHTML = prototypeElement ? prototypeElement.dataset.prototype : '';
-            }
-        }
-
-        function getSelectedValue(element) {
-            if (settings.selectorAttr) {
-                return element.querySelector(`[value="${element.value}"]`).getAttribute(settings.selectorAttr);
-            }
-            return element.value;
-        }
-
-        function getContainer(prototypeElement) {
-            if (settings.containerSelector) {
-                return document.querySelector(settings.containerSelector);
-            }
-            return prototypeElement ? document.querySelector(prototypeElement.dataset.container) : null;
-        }
-    }
+    };
 
     function setupCopyToClipboard() {
         document.querySelectorAll('.copy-to-clipboard').forEach(function (button) {
@@ -90,7 +78,10 @@ const shop = window.shop || {};
     shop.initCategorySelect = function () {
         document.querySelectorAll(".site-reload").forEach(function (select) {
             select.addEventListener('change', function() {
-                location.href = updateQueryStringParameter(window.location.href, this.name, this.value);
+                // Another sort order or page size starts on the first page.
+                const uri = removeQueryStringParameter(window.location.href, 'page');
+
+                location.href = updateQueryStringParameter(uri, this.name, this.value);
             });
         });
     };
@@ -99,6 +90,24 @@ const shop = window.shop || {};
         const re = new RegExp("([?&])" + key + "=.*?(&|$)", "i");
         const separator = uri.indexOf('?') !== -1 ? "&" : "?";
         return uri.match(re) ? uri.replace(re, '$1' + key + "=" + value + '$2') : uri + separator + key + "=" + value;
+    }
+
+    function removeQueryStringParameter(uri, key) {
+        const hashIndex = uri.indexOf('#');
+        const hash = hashIndex !== -1 ? uri.substring(hashIndex) : '';
+        const withoutHash = hashIndex !== -1 ? uri.substring(0, hashIndex) : uri;
+        const queryIndex = withoutHash.indexOf('?');
+
+        if (queryIndex === -1) {
+            return uri;
+        }
+
+        const query = withoutHash.substring(queryIndex + 1)
+            .split('&')
+            .filter((part) => part !== '' && part.split('=')[0].toLowerCase() !== key.toLowerCase())
+            .join('&');
+
+        return withoutHash.substring(0, queryIndex) + (query ? '?' + query : '') + hash;
     }
 
     shop.initQuantityValidator = function () {
@@ -112,16 +121,20 @@ const shop = window.shop || {};
         document.addEventListener('submit', function (ev) {
             const form = ev.target.closest('form[name="coreshop_shipping_calculator"]');
             if (form) {
+                ev.preventDefault();
                 handleShipmentCalculation(form);
             }
         });
     };
 
     function handleShipmentCalculation(form) {
-        event.preventDefault();
+        const submit = form.querySelector('button[type="submit"]');
+        const box = form.closest('.cart-shipment-calculation-box');
+        const carriers = box ? box.querySelector('.cart-shipment-available-carriers') : null;
+
         form.classList.add('loading');
-        form.querySelector('button[type="submit"]').setAttribute('disabled', 'disabled');
-        form.closest('.cart-shipment-calculation-box').querySelector('.cart-shipment-available-carriers').style.opacity = 0.2;
+        if (submit) submit.setAttribute('disabled', 'disabled');
+        if (carriers) carriers.style.opacity = 0.2;
 
         fetch(form.action, {
             method: 'POST',
@@ -134,13 +147,15 @@ const shop = window.shop || {};
 
     function updateShipmentCalculation(form, responseText) {
         form.classList.remove('loading');
-        form.closest('.cart-shipment-calculation-box').outerHTML = responseText;
+        const box = form.closest('.cart-shipment-calculation-box');
+        if (box) box.outerHTML = responseText;
     }
 
     function handleShipmentError(form, error) {
         console.error('Error:', error);
         form.classList.remove('loading');
-        form.querySelector('button[type="submit"]').removeAttribute('disabled');
+        const submit = form.querySelector('button[type="submit"]');
+        if (submit) submit.removeAttribute('disabled');
     }
 
     shop.initChangeAddress = function () {
@@ -152,6 +167,15 @@ const shop = window.shop || {};
         const useIasS = addressStep.querySelector('[name="coreshop[useInvoiceAsShipping]"]');
 
         setupAddressChangeEvents(invoiceAddress, shippingAddress, useIasS);
+
+        // Guests enter their addresses in a form: the checkbox shows or hides the shipping address fields.
+        if (!invoiceAddress && useIasS) {
+            const shippingFields = addressStep.querySelector('.shipping-address-selector');
+
+            useIasS.addEventListener('change', function () {
+                if (shippingFields) shippingFields.style.display = useIasS.checked ? 'none' : '';
+            });
+        }
 
         if (invoiceAddress) {
             autoSelectFirstAddress(invoiceAddress);
@@ -171,10 +195,11 @@ const shop = window.shop || {};
         }
     }
 
+    // Guests and customers without addresses have no address selects on the address step.
     function setupAddressChangeEvents(invoiceAddress, shippingAddress, useIasS) {
-        invoiceAddress.addEventListener('change', () => updateAddress(invoiceAddress, useIasS));
-        shippingAddress.addEventListener('change', () => updateShippingAddress(shippingAddress));
-        if (useIasS) useIasS.addEventListener('change', () => toggleShippingAddress(useIasS, invoiceAddress, shippingAddress));
+        if (invoiceAddress) invoiceAddress.addEventListener('change', () => updateAddress(invoiceAddress, useIasS));
+        if (shippingAddress) shippingAddress.addEventListener('change', () => updateShippingAddress(shippingAddress));
+        if (useIasS && invoiceAddress && shippingAddress) useIasS.addEventListener('change', () => toggleShippingAddress(useIasS, invoiceAddress, shippingAddress));
     }
 
     function updateAddress(invoiceAddress, useIasS) {
@@ -183,7 +208,7 @@ const shop = window.shop || {};
 
         const address = JSON.parse(selected.dataset.address).html;
         const invoicePanel = document.querySelector('.panel-invoice-address');
-        invoicePanel.innerHTML = address || '';
+        if (invoicePanel) invoicePanel.innerHTML = address || '';
 
         toggleUseAsShipping(useIasS, selected.dataset.addressType === 'invoice');
     }
@@ -203,20 +228,21 @@ const shop = window.shop || {};
         if (!selected?.dataset.address) return;
 
         const address = JSON.parse(selected.dataset.address).html;
-        document.querySelector('.panel-shipping-address').innerHTML = address || '';
+        const shippingPanel = document.querySelector('.panel-shipping-address');
+        if (shippingPanel) shippingPanel.innerHTML = address || '';
     }
 
     function toggleShippingAddress(useIasS, invoiceAddress, shippingAddress) {
         const shippingField = document.querySelector('.shipping-address-selector');
-        const shippingAddAddressButton = document.querySelector('.card-footer');
+        const shippingAddAddressButton = document.querySelector('.shipping-address-add');
 
         if (useIasS.checked) {
-            shippingField.style.display = 'none';
+            if (shippingField) shippingField.style.display = 'none';
             shippingAddress.value = invoiceAddress.value;
             shippingAddress.dispatchEvent(new Event('change'));
             if (shippingAddAddressButton) shippingAddAddressButton.classList.add('d-none');
         } else {
-            shippingField.style.display = '';
+            if (shippingField) shippingField.style.display = '';
             if (shippingAddAddressButton) shippingAddAddressButton.classList.remove('d-none');
         }
     }

@@ -23,6 +23,8 @@ use Symfony\Component\Form\DataMapperInterface;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
+use Symfony\Component\Validator\Constraints\GreaterThan;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 final class CartItemType extends AbstractResourceType
 {
@@ -47,6 +49,12 @@ final class CartItemType extends AbstractResourceType
                 'html5' => true,
                 'label' => 'coreshop.ui.quantity',
                 'disabled' => (bool) $data->getIsGiftItem(),
+                // The submitted quantity is validated here: the quantity modifier ignores quantities of 0
+                // and below and keeps the quantity the item had before.
+                'constraints' => [
+                    new NotBlank(message: 'coreshop.cart_item.quantity.not_blank', groups: $this->validationGroups),
+                    new GreaterThan(value: 0, message: 'coreshop.cart_item.quantity.min', groups: $this->validationGroups),
+                ],
             ]);
         });
 

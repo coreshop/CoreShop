@@ -1,7 +1,7 @@
 {% extends '@CoreShopFrontend/layout-full.html.twig' %}
 
 {% block center %}
-<div id="main-container" class="container p-0">
+<div id="main-container" class="container p-0" {{ coreshop_test_html_attribute('page-content', 'customer-addresses') }}>
 
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -32,12 +32,12 @@
                     </thead>
                     <tbody>
                     {% for address in customer|coreshop_allocate_valid_addresses %}
-                        <tr>
-                            <td class="align-middle">{{ address.street }}</td>
-                            <td class="align-middle">{{ address.number }}</td>
-                            <td class="align-middle">{{ address.postcode }}</td>
-                            <td class="align-middle">{{ address.city }}</td>
-                            <td class="align-middle">{{ address.country }}</td>
+                        <tr {{ coreshop_test_html_attribute('address-row', address.street) }}>
+                            <td class="align-middle" {{ coreshop_test_html_attribute('address-street') }}>{{ address.street }}</td>
+                            <td class="align-middle" {{ coreshop_test_html_attribute('address-number') }}>{{ address.number }}</td>
+                            <td class="align-middle" {{ coreshop_test_html_attribute('address-postcode') }}>{{ address.postcode }}</td>
+                            <td class="align-middle" {{ coreshop_test_html_attribute('address-city') }}>{{ address.city }}</td>
+                            <td class="align-middle" {{ coreshop_test_html_attribute('address-country') }}>{{ address.country ? address.country.name : '' }}</td>
                             <td colspan="2" class="text-end align-middle">
                                 <div class="d-inline-flex gap-2">
                                     {% if is_granted('CORESHOP_CUSTOMER_PROFILE_ADDRESS_EDIT') %}
@@ -48,11 +48,13 @@
                                     {% endif %}
 
                                     {% if is_granted('CORESHOP_CUSTOMER_PROFILE_ADDRESS_DELETE') %}
-                                        <a href="{{ path('coreshop_customer_address_delete', {address: address.id|coreshop_string}) }}"
-                                           class="btn btn-secondary" {{ coreshop_test_html_attribute('address-delete',  address.street) }}>
-                                            <i class="bi bi-trash me-2"></i>
-                                            {{ 'coreshop.ui.delete'|trans }}
-                                        </a>
+                                        <form method="post" action="{{ path('coreshop_customer_address_delete', {address: address.id|coreshop_string}) }}" class="d-inline">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('coreshop_customer_address_delete') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_customer_address_delete') }}>
+                                            <button type="submit" class="btn btn-secondary" {{ coreshop_test_html_attribute('address-delete',  address.street) }}>
+                                                <i class="bi bi-trash me-2"></i>
+                                                {{ 'coreshop.ui.delete'|trans }}
+                                            </button>
+                                        </form>
                                     {% endif %}
                                 </div>
                             </td>

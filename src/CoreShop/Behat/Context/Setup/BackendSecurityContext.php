@@ -17,34 +17,10 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Context\Setup;
 
-use Behat\Behat\Context\Context;
-use Behat\Step\Given;
-use CoreShop\Bundle\TestBundle\Service\PimcoreSecurityServiceInterface;
-use CoreShop\Bundle\TestBundle\Service\SharedStorageInterface;
-use Pimcore\Model\User;
+use CoreShop\Bundle\TestBundle\Context\Setup\BackendSecurityContext as TestKitBackendSecurityContext;
 
-final class BackendSecurityContext implements Context
-{
-    public function __construct(
-        private SharedStorageInterface $sharedStorage,
-        private PimcoreSecurityServiceInterface $securityService,
-    ) {
-    }
-
-    #[Given('I am a logged in admin')]
-    public function iAmLoggedInAdmin(): void
-    {
-        $user = new User();
-        $user
-            ->setName('behat-admin')
-            ->setPassword('behat-admin')
-            ->setAdmin(true)
-            ->setCloseWarning(false)
-            ->save()
-        ;
-
-        $this->securityService->logIn($user);
-
-        $this->sharedStorage->set('user', $user);
-    }
-}
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Context\Setup\BackendSecurityContext}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
+ */
+class_exists(TestKitBackendSecurityContext::class);

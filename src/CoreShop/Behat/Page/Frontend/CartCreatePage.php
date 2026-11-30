@@ -31,9 +31,7 @@ class CartCreatePage extends AbstractFrontendPage implements CartCreatePageInter
     public function createNamedCart(string $name): void
     {
         $this->getElement('cart_name')->setValue($name);
-        $this->getElement('cart_create_button')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('cart_create_button')->click());
     }
 
     public function checkValidationMessageFor(string $message): bool

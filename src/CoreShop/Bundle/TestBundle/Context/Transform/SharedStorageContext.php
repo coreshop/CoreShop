@@ -53,3 +53,6 @@ final class SharedStorageContext implements Context
         return $this->sharedStorage->get('copied-object');
     }
 }
+
+// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.4).
+class_alias(SharedStorageContext::class, 'CoreShop\Behat\Context\Transform\SharedStorageContext');

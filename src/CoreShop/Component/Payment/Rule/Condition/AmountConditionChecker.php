@@ -19,15 +19,27 @@ namespace CoreShop\Component\Payment\Rule\Condition;
 
 use CoreShop\Component\Payment\Model\PayableInterface;
 use CoreShop\Component\Payment\Model\PaymentProviderInterface;
+use CoreShop\Component\Payment\Resolver\PayableAmountResolverInterface;
 
+/**
+ * Compares the amount configured by `base` (see `PayableAmountResolverInterface`) with the minimum and maximum: by
+ * default what is paid through the payment provider (after credit vouchers), or the full order total.
+ */
 class AmountConditionChecker extends AbstractConditionChecker
 {
+    public function __construct(
+        protected ?PayableAmountResolverInterface $amountResolver = null,
+    ) {
+    }
+
     public function isPaymentProviderRuleValid(PaymentProviderInterface $paymentProvider, PayableInterface $payable, array $configuration): bool
     {
         $minAmount = $configuration['minAmount'];
         $maxAmount = $configuration['maxAmount'];
 
-        $totalAmount = $payable->getPaymentTotal();
+        $totalAmount = null !== $this->amountResolver
+            ? $this->amountResolver->getAmount($payable, $this->amountResolver->getBase($configuration))
+            : (int) $payable->getPaymentTotal();
 
         if ($totalAmount < 0) {
             $totalAmount = 0;

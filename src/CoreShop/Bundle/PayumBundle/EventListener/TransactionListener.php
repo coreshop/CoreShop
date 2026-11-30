@@ -66,6 +66,10 @@ class TransactionListener implements EventSubscriberInterface
             return;
         }
 
-        $this->connection->commit();
+        $event->getRequest()->attributes->remove('PAYUM_TRANSACTION_ACTIVE');
+
+        if ($this->connection->isTransactionActive()) {
+            $this->connection->commit();
+        }
     }
 }

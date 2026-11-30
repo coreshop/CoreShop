@@ -1,12 +1,11 @@
 services:
+    # Old ids of the Studio pages of the testing kit (coreshop/test-bundle), kept for existing suites and bundles.
     CoreShop\Behat\Page\Studio\AbstractStudioPage:
         abstract: true
         parent: FriendsOfBehat\PageObjectExtension\Page\Page
 
-    CoreShop\Behat\Page\Studio\LoginPageInterface: '@CoreShop\Behat\Page\Studio\LoginPage'
-    CoreShop\Behat\Page\Studio\LoginPage:
-        parent: CoreShop\Behat\Page\Studio\AbstractStudioPage
+    CoreShop\Behat\Page\Studio\LoginPageInterface: '@CoreShop\Bundle\TestBundle\Page\Studio\LoginPageInterface'
+    CoreShop\Behat\Page\Studio\LoginPage: '@CoreShop\Bundle\TestBundle\Page\Studio\LoginPage'
 
-    CoreShop\Behat\Page\Studio\DashboardPageInterface: '@CoreShop\Behat\Page\Studio\DashboardPage'
-    CoreShop\Behat\Page\Studio\DashboardPage:
-        parent: CoreShop\Behat\Page\Studio\AbstractStudioPage
+    CoreShop\Behat\Page\Studio\DashboardPageInterface: '@CoreShop\Bundle\TestBundle\Page\Studio\DashboardPageInterface'
+    CoreShop\Behat\Page\Studio\DashboardPage: '@CoreShop\Bundle\TestBundle\Page\Studio\DashboardPage'

@@ -18,11 +18,14 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Page\Frontend\Checkout;
 
 use CoreShop\Bundle\TestBundle\Page\Frontend\AbstractFrontendPage;
+use CoreShop\Bundle\TestBundle\Page\Frontend\FrontendInteractionTrait;
 use CoreShop\Bundle\TestBundle\Service\DriverHelper;
 use CoreShop\Component\Address\Model\AddressInterface;
 
 class AddressPage extends AbstractFrontendPage implements AddressPageInterface
 {
+    use FrontendInteractionTrait;
+
     public function getRouteName(): string
     {
         return 'coreshop_checkout';
@@ -52,9 +55,8 @@ class AddressPage extends AbstractFrontendPage implements AddressPageInterface
 
     public function submitStep(): void
     {
-        $this->getElement('submit_address_step')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        // scrolled to the middle first: a flash message in the corner can cover the button
+        $this->clickAndNavigate($this->getElement('submit_address_step'));
     }
 
     protected function getAdditionalParameters(): array

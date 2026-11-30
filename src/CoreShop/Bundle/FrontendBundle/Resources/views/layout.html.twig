@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     
     {% block layout_head %}
+        {# the title of the page (product, category, document) and the shop name, e.g. "T-Shirt | CoreShop" #}
+        {% do pimcore_head_title().setSeparator(' | ') %}
         {{ pimcore_head_title('CoreShop') }}
         {{ pimcore_head_meta() }}
     {% endblock %}
@@ -23,7 +25,7 @@
     {% include '@CoreShopFrontend/Header/_header.html.twig' %}
 {% endblock %}
 
-<main class="main-container container pt-4">
+<main class="main-container container pt-4" {{ coreshop_test_html_attribute('page', app.request.attributes.get('_route')) }}>
     {% include '@CoreShopFrontend/Common/global_flash_messages.html.twig' %}
 
     {% block content %}

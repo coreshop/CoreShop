@@ -17,25 +17,19 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Element;
 
-use Behat\Mink\Element\NodeElement;
-use Behat\Mink\Exception\ElementNotFoundException;
-use FriendsOfBehat\PageObjectExtension\Element\Element;
+use CoreShop\Bundle\TestBundle\Element\AbstractElement as TestKitAbstractElement;
 
-abstract class AbstractElement extends Element
-{
-    protected function findOrThrow($selector, $locator): NodeElement
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Element\AbstractElement}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
+ */
+class_exists(TestKitAbstractElement::class);
+
+if (false) {
+    /**
+     * @deprecated since CoreShop 2026.4, use {@see TestKitAbstractElement} of coreshop/test-bundle instead
+     */
+    abstract class AbstractElement extends TestKitAbstractElement
     {
-        $element = $this->getDocument()->find($selector, $locator);
-
-        if (null === $element) {
-            throw new ElementNotFoundException(
-                $this->getSession(),
-                null,
-                $selector,
-                $locator,
-            );
-        }
-
-        return $element;
     }
 }

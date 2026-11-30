@@ -20,6 +20,12 @@ namespace CoreShop\Behat\Context\Domain;
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
+use CoreShop\Bundle\TestBundle\Context\NumberValueTrait;
+use CoreShop\Bundle\TestBundle\Context\ObjectIdPlaceholderTrait;
+use CoreShop\Bundle\TestBundle\Service\SharedStorageInterface;
+use CoreShop\Component\Core\Model\CategoryInterface as CoreCategoryInterface;
+use CoreShop\Component\Core\Model\ProductInterface;
+use CoreShop\Component\Index\Condition\InArrayCondition;
 use CoreShop\Component\Index\Factory\FilteredListingFactoryInterface;
 use CoreShop\Component\Index\Filter\FilterProcessorInterface;
 use CoreShop\Component\Index\Listing\ListingInterface;
@@ -31,16 +37,88 @@ use CoreShop\Component\Index\Model\IndexableInterface;
 use CoreShop\Component\Index\Order\SimpleOrder;
 use CoreShop\Component\Resource\Model\ResourceInterface;
 use CoreShop\Component\Resource\Repository\RepositoryInterface;
+use CoreShop\Component\Store\Model\StoreInterface;
+use Pimcore\Model\DataObject\Concrete;
 use Symfony\Component\HttpFoundation\ParameterBag;
 use Webmozart\Assert\Assert;
 
 final class FilterContext implements Context
 {
+    use NumberValueTrait;
+    use ObjectIdPlaceholderTrait;
+
     public function __construct(
         private RepositoryInterface $filterRepository,
         private FilteredListingFactoryInterface $filterListFactory,
         private FilterProcessorInterface $filterProcessor,
+        private SharedStorageInterface $sharedStorage,
     ) {
+    }
+
+    /**
+     * What the index returns for the filter of a category page, queried like the storefront does
+     * (`CategoryController`: products of the current store below the category, the conditions of
+     * the filter with the query parameters of the page). Names in any order; `{category:Boots}`
+     * in the query is the id of that category.
+     */
+    #[Then('/^the index should return the products ("[^"]*") for the filter of (category "[^"]+")(?: with ("[^"]*"))?$/')]
+    public function theIndexShouldReturnTheProducts(string $products, CoreCategoryInterface $category, ?string $query = null): void
+    {
+        $list = $this->categoryListing($category, $query);
+        $list->setLimit(1000);
+
+        $actual = [];
+
+        foreach ($list->load() as $object) {
+            $actual[] = $object instanceof ProductInterface ? (string) $object->getName('en') : (string) $object->getId();
+        }
+
+        $expected = '' === trim($products, '" ') ? [] : array_map('trim', explode(',', trim($products, '"')));
+        sort($expected);
+        sort($actual);
+
+        Assert::same($actual, $expected, sprintf('The index returns the products "%s" for the filter of the category, expected "%s".', implode(', ', $actual), implode(', ', $expected)));
+    }
+
+    /**
+     * The values the index offers for a condition (field name, or the name of a search) with their
+     * number of products, `"SKU-1 (1), SKU-2 (1)"` in any order; category and relational values
+     * are shown by the name of the object.
+     */
+    #[Then('/^the index should offer ("[^"]*") for the condition ("[^"]+") of the filter of (category "[^"]+")(?: with ("[^"]*"))?$/')]
+    public function theIndexShouldOffer(string $values, string $field, CoreCategoryInterface $category, ?string $query = null): void
+    {
+        $filter = $category->getFilter();
+        Assert::isInstanceOf($filter, FilterInterface::class, 'The category has no filter.');
+
+        $parameters = $this->queryParameters($query);
+        $list = $this->categoryListing($category, $query, false);
+        $currentFilter = $this->filterProcessor->processConditions($filter, $list, new ParameterBag($parameters));
+        $prepared = $this->findPreparedCondition($this->filterProcessor->prepareConditionsForRendering($filter, $list, $currentFilter), trim($field, '"'));
+
+        Assert::notNull($prepared, sprintf('The filter of the category has no condition %s.', $field));
+
+        $actual = [];
+
+        foreach ($prepared['values'] ?? [] as $value) {
+            $label = (string) $value['value'];
+
+            if (isset($prepared['objects']) && is_numeric($label)) {
+                $object = Concrete::getById((int) $label);
+                $label = $object instanceof Concrete && method_exists($object, 'getName') ? (string) $object->getName() : $label;
+            }
+
+            $actual[] = trim(sprintf('%s (%d)', $label, (int) $value['count']));
+        }
+
+        // numbers by value (NumberValueTrait): MySQL returns "10.00", OpenSearch 10
+        $expected = '' === trim($values, '" ') ? [] : array_map('trim', explode(',', trim($values, '"')));
+        $expected = array_map(self::normalizeNumbers(...), $expected);
+        $actual = array_map(self::normalizeNumbers(...), $actual);
+        sort($expected);
+        sort($actual);
+
+        Assert::same($actual, $expected, sprintf('The index offers "%s" for the condition, expected "%s".', implode(', ', $actual), implode(', ', $expected)));
     }
 
     #[Then('/^there should be a filter with name "([^"]+)"$/')]
@@ -197,6 +275,9 @@ final class FilterContext implements Context
         $filteredList->setLocale('en');
 
         if ($filteredList instanceof OrderAwareListingInterface) {
+            // instead of the order of the filter (the step passed only while that was "o_id" and the
+            // products were created in the expected order)
+            $filteredList->resetOrder();
             $filteredList->addOrder(new SimpleOrder($orderKey, $orderDir));
         }
 
@@ -249,6 +330,58 @@ final class FilterContext implements Context
                 Assert::eq($rawResult[$rowIndex][$key], $value);
             }
         }
+    }
+
+    private function categoryListing(CoreCategoryInterface $category, ?string $query, bool $processConditions = true): ListingInterface
+    {
+        $filter = $category->getFilter();
+        Assert::isInstanceOf($filter, FilterInterface::class, 'The category has no filter.');
+
+        $store = $this->sharedStorage->get('store');
+        Assert::isInstanceOf($store, StoreInterface::class);
+
+        $list = $this->filterListFactory->createList($filter, new ParameterBag());
+        $list->setLocale('en');
+        $list->setVariantMode(ListingInterface::VARIANT_MODE_HIDE);
+        $list->addCondition(new InArrayCondition('stores', [$store->getId()]), 'PRECONDITION_stores');
+        $list->addCondition(new InArrayCondition('parentCategoryIds', [$category->getId()]), 'PRECONDITION_parentCategoryIds');
+
+        if ($processConditions) {
+            $this->filterProcessor->processConditions($filter, $list, new ParameterBag($this->queryParameters($query)));
+        }
+
+        return $list;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function queryParameters(?string $query): array
+    {
+        $parameters = [];
+        parse_str($this->replaceObjectIdPlaceholders(trim((string) $query, '"')), $parameters);
+
+        return $parameters;
+    }
+
+    /**
+     * @param array<array-key, array<string, mixed>> $prepared
+     *
+     * @return array<string, mixed>|null
+     */
+    private function findPreparedCondition(array $prepared, string $field): ?array
+    {
+        foreach ($prepared as $condition) {
+            if (($condition['fieldName'] ?? $condition['label'] ?? null) === $field) {
+                return $condition;
+            }
+
+            if (isset($condition['conditions']) && null !== ($inner = $this->findPreparedCondition($condition['conditions'], $field))) {
+                return $inner;
+            }
+        }
+
+        return null;
     }
 
     private function prepareFilter(FilterInterface $filter, array $filterParams = []): array

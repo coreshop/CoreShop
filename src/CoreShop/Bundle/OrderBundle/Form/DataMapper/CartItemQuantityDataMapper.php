@@ -39,12 +39,11 @@ class CartItemQuantityDataMapper implements DataMapperInterface
     public function mapFormsToData(\Traversable $forms, mixed &$viewData): void
     {
         $formsOtherThanQuantity = [];
+        $quantityForm = null;
 
-        //First map all the other fields, then map quantity.
         foreach ($forms as $form) {
             if ('quantity' === $form->getName()) {
-                $targetQuantity = $form->getData();
-                $this->cartItemQuantityModifier->modify($viewData, (float) $targetQuantity);
+                $quantityForm = $form;
 
                 continue;
             }
@@ -52,8 +51,15 @@ class CartItemQuantityDataMapper implements DataMapperInterface
             $formsOtherThanQuantity[] = $form;
         }
 
+        // First map all the other fields, then the quantity: the quantity modifier rounds to the precision
+        // of the item's unit and computes the quantity in the default unit, so it needs the unit chosen in
+        // the same form.
         if (!empty($formsOtherThanQuantity)) {
             $this->propertyPathDataMapper->mapFormsToData(new \ArrayObject($formsOtherThanQuantity), $viewData);
+        }
+
+        if (null !== $quantityForm) {
+            $this->cartItemQuantityModifier->modify($viewData, (float) $quantityForm->getData());
         }
     }
 }

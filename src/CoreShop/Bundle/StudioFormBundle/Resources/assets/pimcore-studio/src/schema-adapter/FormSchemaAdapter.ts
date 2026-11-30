@@ -91,6 +91,7 @@ const convertField = <T = any>(
       required: field.required,
       rules: rules.length > 0 ? rules : undefined,
       componentProps,
+      initialValue: getDefaultValue(field),
       valuePropName: resolved.valuePropName,
       section: normalizedSection,
       tab: normalizedTab,
@@ -118,6 +119,7 @@ const convertField = <T = any>(
     required: field.required,
     rules: fallbackRules.length > 0 ? fallbackRules : undefined,
     componentProps: fallbackProps,
+    initialValue: getDefaultValue(field),
     section: normalizedSection,
     tab: normalizedTab,
   }]
@@ -159,6 +161,7 @@ const convertTranslationFields = <T = any>(
         localized: true,
         rules: rules.length > 0 ? rules : undefined,
         componentProps,
+        initialValue: getDefaultValue(translatedField),
         valuePropName: resolved?.valuePropName,
         section: normalizeOptionalSlot(translationField.section),
         tab: normalizeOptionalSlot(translationField.tab),
@@ -186,6 +189,7 @@ const convertTranslationFields = <T = any>(
       localized: true,
       rules: rules.length > 0 ? rules : undefined,
       componentProps,
+      initialValue: getDefaultValue(childField),
       valuePropName: resolved?.valuePropName,
       section: normalizeOptionalSlot(translationField.section),
       tab: normalizeOptionalSlot(translationField.tab),
@@ -231,6 +235,7 @@ const convertCompoundFields = <T = any>(
       required: childField.required,
       rules: rules.length > 0 ? rules : undefined,
       componentProps,
+      initialValue: getDefaultValue(childField),
       valuePropName: resolved?.valuePropName,
       section: normalizeOptionalSlot(parentField.section) ?? normalizeOptionalSlot(childField.section),
       tab: normalizeOptionalSlot(parentField.tab) ?? normalizeOptionalSlot(childField.tab),
@@ -284,6 +289,13 @@ const buildValidationAndProps = (
     rules,
     componentProps: Object.keys(componentProps).length > 0 ? componentProps : undefined,
   }
+}
+
+/**
+ * The value shown for a field without a value (form option `studio_default`, schema `extra.studio_default`).
+ */
+const getDefaultValue = (field: FormSchemaField): unknown => {
+  return field.extra?.studio_default ?? undefined
 }
 
 const parseNumericAttribute = (value: unknown): number | null => {

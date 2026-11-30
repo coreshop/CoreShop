@@ -22,8 +22,15 @@ use CoreShop\Component\Customer\Repository\CustomerRepositoryInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
-use Webmozart\Assert\Assert;
+use Symfony\Component\Form\Util\InheritDataAwareIterator;
 
+/**
+ * A guest (customer without user, e.g. from a guest checkout) who registers with the same email keeps the customer:
+ * what the registration form submitted is mapped onto the guest, which becomes the data of the form.
+ *
+ * Before 2026.4 this replaced the form data in PRE_SUBMIT with setData(), which the form ignores when the
+ * controller created it with data (the data is locked): every registration created a new customer next to the guest.
+ */
 final class CustomerRegistrationFormSubscriber implements EventSubscriberInterface
 {
     public function __construct(
@@ -34,35 +41,37 @@ final class CustomerRegistrationFormSubscriber implements EventSubscriberInterfa
     public static function getSubscribedEvents(): array
     {
         return [
-            FormEvents::PRE_SUBMIT => 'preSubmit',
+            FormEvents::SUBMIT => 'submit',
         ];
     }
 
-    public function preSubmit(FormEvent $event): void
+    public function submit(FormEvent $event): void
     {
-        $rawData = $event->getData();
-        $form = $event->getForm();
-        $data = $form->getData();
+        $data = $event->getData();
 
-        /**
-         * @var CustomerInterface $data
-         */
-        Assert::isInstanceOf($data, CustomerInterface::class);
+        if (!$data instanceof CustomerInterface || null !== $data->getId()) {
+            return;
+        }
 
         // if email is not filled in, go on
-        if (!isset($rawData['email']) || empty($rawData['email'])) {
+        $email = $data->getEmail();
+
+        if (null === $email || '' === $email) {
             return;
         }
 
-        /**
-         * @var CustomerInterface|null $existingCustomer
-         */
-        $existingCustomer = $this->customerRepository->findGuestByEmail($rawData['email']['first']);
-        if (null === $existingCustomer || null !== $existingCustomer->getUser()) {
+        $existingCustomer = $this->customerRepository->findGuestByEmail($email);
+
+        if (!$existingCustomer instanceof CustomerInterface || null !== $existingCustomer->getUser()) {
             return;
         }
 
-        $existingCustomer->setUser($data->getUser());
-        $form->setData($existingCustomer);
+        $form = $event->getForm();
+        $form->getConfig()->getDataMapper()?->mapFormsToData(
+            new \RecursiveIteratorIterator(new InheritDataAwareIterator($form)),
+            $existingCustomer,
+        );
+
+        $event->setData($existingCustomer);
     }
 }

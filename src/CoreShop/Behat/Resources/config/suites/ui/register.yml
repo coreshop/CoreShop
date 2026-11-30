@@ -1,12 +1,13 @@
 default:
     suites:
-        ui_login:
+        ui_register:
             contexts:
                 - coreshop.behat.context.hook.pimcore_setup
                 - coreshop.behat.context.hook.coreshop_setup
 
                 - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
                 - coreshop.behat.context.hook.pimcore_dao
+                - coreshop.behat.context.hook.studio_state
 
                 - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
                 - coreshop.behat.context.transform.tax_rate
@@ -23,5 +24,15 @@ default:
                 - coreshop.behat.context.setup.customer
 
                 - coreshop.behat.context.ui.register
+
+                # shared storefront steps and DB assertions (docs: 03_Development/15_Frontend_Bundle/03_Testing.md)
+                - coreshop.behat.context.hook.storefront_state
+                - coreshop.behat.context.setup.storefront_account
+                - coreshop.behat.context.domain.resource_data
+                - coreshop.behat.context.domain.sale_data
+                - coreshop.behat.context.domain.storefront_data
+                - coreshop.behat.context.ui.storefront
+                - coreshop.behat.context.ui.storefront_header
+                - coreshop.behat.context.ui.storefront_form
             filters:
                 tags: "@ui&&@account_register"

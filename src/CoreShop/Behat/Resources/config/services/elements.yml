@@ -7,3 +7,39 @@ services:
     CoreShop\Behat\Element\Frontend\Account\RegisterElementInterface: '@CoreShop\Behat\Element\Frontend\Account\RegisterElement'
     CoreShop\Behat\Element\Frontend\Account\RegisterElement:
         parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Frontend\FrontendFormElementInterface: '@CoreShop\Bundle\TestBundle\Element\Frontend\FrontendFormElementInterface'
+    CoreShop\Behat\Element\Frontend\FrontendFormElement: '@CoreShop\Bundle\TestBundle\Element\Frontend\FrontendFormElement'
+
+    CoreShop\Behat\Element\Frontend\FlashMessagesElementInterface: '@CoreShop\Bundle\TestBundle\Element\Frontend\FlashMessagesElementInterface'
+    CoreShop\Behat\Element\Frontend\FlashMessagesElement: '@CoreShop\Bundle\TestBundle\Element\Frontend\FlashMessagesElement'
+
+    CoreShop\Behat\Element\Frontend\HeaderElementInterface: '@CoreShop\Bundle\TestBundle\Element\Frontend\HeaderElementInterface'
+    CoreShop\Behat\Element\Frontend\HeaderElement: '@CoreShop\Bundle\TestBundle\Element\Frontend\HeaderElement'
+
+    CoreShop\Behat\Element\Frontend\PaginationElementInterface: '@CoreShop\Bundle\TestBundle\Element\Frontend\PaginationElementInterface'
+    CoreShop\Behat\Element\Frontend\PaginationElement: '@CoreShop\Bundle\TestBundle\Element\Frontend\PaginationElement'
+
+    CoreShop\Behat\Element\Frontend\ProductListingElementInterface: '@CoreShop\Behat\Element\Frontend\ProductListingElement'
+    CoreShop\Behat\Element\Frontend\ProductListingElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Frontend\CategoryNavigationElementInterface: '@CoreShop\Behat\Element\Frontend\CategoryNavigationElement'
+    CoreShop\Behat\Element\Frontend\CategoryNavigationElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Frontend\CheckoutElementInterface: '@CoreShop\Behat\Element\Frontend\CheckoutElement'
+    CoreShop\Behat\Element\Frontend\CheckoutElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Frontend\ProductDetailElementInterface: '@CoreShop\Behat\Element\Frontend\ProductDetailElement'
+    CoreShop\Behat\Element\Frontend\ProductDetailElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Frontend\FilterElementInterface: '@CoreShop\Behat\Element\Frontend\FilterElement'
+    CoreShop\Behat\Element\Frontend\FilterElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Behat\Element\Frontend\AccountElementInterface: '@CoreShop\Behat\Element\Frontend\AccountElement'
+    CoreShop\Behat\Element\Frontend\AccountElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element

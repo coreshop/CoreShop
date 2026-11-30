@@ -1,7 +1,7 @@
 {% import "@CoreShopFrontend/Common/Macro/currency.html.twig" as currency %}
 
 {% if order.hasItems %}
-    <h2 class="text-center">
+    <h2 class="text-center" {{ coreshop_test_html_attribute('order-detail', order.orderNumber) }}>
         {{ 'coreshop.ui.order'|trans }} {{ order.orderNumber }}
     </h2>
 
@@ -16,7 +16,7 @@
                         {{ 'coreshop.ui.invoice_address'|trans }}
                     </h4>
                 </div>
-                <div class="card-body panel-invoice-address mb-2">{{ invoiceAddress|coreshop_format_address }}</div>
+                <div class="card-body panel-invoice-address mb-2" {{ coreshop_test_html_attribute('order-invoice-address') }}>{{ invoiceAddress|coreshop_format_address }}</div>
             </div>
         </div>
         {%  if shippingAddress %}
@@ -27,7 +27,7 @@
                             {{ 'coreshop.ui.shipping_address'|trans }}
                         </h4>
                     </div>
-                    <div class="card-body panel-invoice-address mb-2">{{ shippingAddress|coreshop_format_address }}</div>
+                    <div class="card-body panel-invoice-address mb-2" {{ coreshop_test_html_attribute('order-shipping-address') }}>{{ shippingAddress|coreshop_format_address }}</div>
                 </div>
             </div>
         {% endif %}

@@ -16,6 +16,21 @@ services:
         calls:
             - [setContainer, ['@service_container']]
 
+    # Keeps pages that show the visitor's state (cart, customer, flash messages, currency, ...) out of Pimcore's
+    # full page cache (core_shop_frontend.full_page_cache). Priorities: after the session listener (128) and before
+    # Pimcore's cache lookup (120); before Pimcore stores the page (-120).
+    CoreShop\Bundle\FrontendBundle\EventListener\FullPageCacheExclusionListener:
+        arguments:
+            $fullPageCacheListener: '@Pimcore\Bundle\CoreBundle\EventListener\Frontend\FullPageCacheListener'
+            $pimcoreContextResolver: '@Pimcore\Http\Request\Resolver\PimcoreContextResolver'
+            $config: '@Pimcore\Config'
+            $excludedRoutes: '%coreshop.frontend.full_page_cache.excluded_routes%'
+            $excludedCookies: '%coreshop.frontend.full_page_cache.excluded_cookies%'
+            $tokenStorage: '@?security.token_storage'
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 125 }
+            - { name: kernel.event_listener, event: kernel.response, method: onKernelResponse, priority: -110 }
+
     CoreShop\Bundle\FrontendBundle\Listing\CategorySortApplierInterface: '@CoreShop\Bundle\FrontendBundle\Listing\CategorySortApplier'
     CoreShop\Bundle\FrontendBundle\Listing\CategorySortApplier:
         public: true
@@ -31,6 +46,13 @@ services:
         arguments:
             - '@Pimcore\Model\Document\Service'
             - '@CoreShop\Component\Core\Context\ShopperContextInterface'
+            - '@Symfony\Component\HttpFoundation\RequestStack'
+            - '@router'
+        tags:
+            - { name: twig.extension }
+
+    CoreShop\Bundle\FrontendBundle\Twig\CurrentRouteExtension:
+        arguments:
             - '@Symfony\Component\HttpFoundation\RequestStack'
             - '@router'
         tags:

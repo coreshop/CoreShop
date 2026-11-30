@@ -17,21 +17,19 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Page\Studio;
 
-class DashboardPage extends AbstractStudioPage implements DashboardPageInterface
-{
-    protected function getPath(): string
-    {
-        return '/';
-    }
+use CoreShop\Bundle\TestBundle\Page\Studio\DashboardPage as TestKitDashboardPage;
 
-    public function waitTillLoaded(): void
-    {
-        $this->waitForVisible('css', $this->testId('main-nav-trigger'));
-        $this->waitForVisible('css', $this->testId('user-menu-avatar'));
-    }
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Page\Studio\DashboardPage}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
+ */
+class_exists(TestKitDashboardPage::class);
 
-    public function isLoggedIn(): bool
+if (false) {
+    /**
+     * @deprecated since CoreShop 2026.4, use {@see TestKitDashboardPage} of coreshop/test-bundle instead
+     */
+    class DashboardPage extends TestKitDashboardPage
     {
-        return $this->hasVisible('css', $this->testId('user-menu-avatar'));
     }
 }

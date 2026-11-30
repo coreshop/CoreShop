@@ -17,15 +17,20 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Page\Frontend;
 
-trait SluggablePageTrait
-{
-    public function getRouteName(): string
-    {
-        throw new \InvalidArgumentException('Not supported here');
-    }
+use CoreShop\Bundle\TestBundle\Page\Frontend\SluggablePageTrait as TestKitSluggablePageTrait;
 
-    protected function getUrl(array $urlParameters = []): string
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Page\Frontend\SluggablePageTrait}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
+ */
+class_exists(TestKitSluggablePageTrait::class);
+
+if (false) {
+    /**
+     * @deprecated since CoreShop 2026.4, use {@see TestKitSluggablePageTrait} of coreshop/test-bundle instead
+     */
+    trait SluggablePageTrait
     {
-        throw new \InvalidArgumentException('Not supported here');
+        use TestKitSluggablePageTrait;
     }
 }

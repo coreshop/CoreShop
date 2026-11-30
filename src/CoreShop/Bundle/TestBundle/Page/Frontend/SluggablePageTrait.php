@@ -29,3 +29,6 @@ trait SluggablePageTrait
         throw new \InvalidArgumentException('Not supported here');
     }
 }
+
+// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.4).
+class_alias(SluggablePageTrait::class, 'CoreShop\Behat\Page\Frontend\SluggablePageTrait');

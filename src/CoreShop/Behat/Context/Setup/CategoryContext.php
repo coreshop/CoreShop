@@ -91,6 +91,46 @@ final class CategoryContext implements Context
         $this->saveCategory($child);
     }
 
+    #[Given('/^the (category "[^"]+") is not published$/')]
+    public function theCategoryIsNotPublished(CategoryInterface $category): void
+    {
+        $category->setPublished(false);
+        $category->save();
+    }
+
+    #[Given('/^the (category "[^"]+") is only available for (store "[^"]+")$/')]
+    public function theCategoryIsOnlyAvailableForStore(CategoryInterface $category, StoreInterface $store): void
+    {
+        $category->setStores([$store->getId()]);
+        $category->save();
+    }
+
+    #[Given('/^the (category "[^"]+") is also available for (store "[^"]+")$/')]
+    public function theCategoryIsAlsoAvailableForStore(CategoryInterface $category, StoreInterface $store): void
+    {
+        $stores = array_map('intval', $category->getStores() ?? []);
+        $stores[] = (int) $store->getId();
+
+        $category->setStores(array_values(array_unique($stores)));
+        $category->save();
+    }
+
+    /**
+     * SEO data and the description of a category (English): the meta title and description win over the name and
+     * the description (without HTML) in the page title, the meta description and the og:* tags.
+     */
+    #[Given('/^the (category "[^"]+") has the (meta title|meta description|description) "([^"]*)"$/')]
+    public function theCategoryHasTheText(CategoryInterface $category, string $field, string $value): void
+    {
+        match ($field) {
+            'meta title' => $category->setPimcoreMetaTitle($value, 'en'),
+            'meta description' => $category->setPimcoreMetaDescription($value, 'en'),
+            default => $category->setDescription($value, 'en'),
+        };
+
+        $category->save();
+    }
+
     private function createCategory(string $categoryName, ?StoreInterface $store = null): CategoryInterface
     {
         if (null === $store && $this->sharedStorage->has('store')) {

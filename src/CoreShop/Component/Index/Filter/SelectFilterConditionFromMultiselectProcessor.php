@@ -38,7 +38,7 @@ class SelectFilterConditionFromMultiselectProcessor implements FilterConditionPr
                 continue;
             }
 
-            $explode = explode(',', $v['value']);
+            $explode = explode(',', (string) $v['value']);
 
             foreach ($explode as $e) {
                 if (empty($e)) {

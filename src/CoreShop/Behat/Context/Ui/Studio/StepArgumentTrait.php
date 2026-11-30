@@ -17,24 +17,20 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Context\Ui\Studio;
 
-/**
- * Behat runs every step argument through the argument transformations of the suite, whatever
- * step it belongs to. The setup contexts transform bare words ("countries", "currency",
- * everything starting with "product", ...) into the entities of the scenario, so a panel called
- * "countries" or a field called "currency" would never reach a Studio step as a string.
- *
- * The Studio steps therefore capture names and values together with their quotes
- * (`("[^"]+")`) and panels together with the words around them (`(CoreShop [a-z ]+ panel)`),
- * which no transformation matches, and take them apart again with these helpers.
- */
-trait StepArgumentTrait
-{
-    private function unquote(string $argument): string
-    {
-        if (strlen($argument) >= 2 && str_starts_with($argument, '"') && str_ends_with($argument, '"')) {
-            return substr($argument, 1, -1);
-        }
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\StepArgumentTrait as TestKitStepArgumentTrait;
 
-        return $argument;
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Context\Ui\Studio\StepArgumentTrait}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
+ */
+class_exists(TestKitStepArgumentTrait::class);
+
+if (false) {
+    /**
+     * @deprecated since CoreShop 2026.4, use {@see TestKitStepArgumentTrait} of coreshop/test-bundle instead
+     */
+    trait StepArgumentTrait
+    {
+        use TestKitStepArgumentTrait;
     }
 }

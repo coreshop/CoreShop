@@ -18,10 +18,12 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Page\Frontend\Checkout;
 
 use CoreShop\Bundle\TestBundle\Page\Frontend\AbstractFrontendPage;
-use CoreShop\Bundle\TestBundle\Service\DriverHelper;
+use CoreShop\Bundle\TestBundle\Page\Frontend\FrontendInteractionTrait;
 
 class SummaryPage extends AbstractFrontendPage implements SummaryPageInterface
 {
+    use FrontendInteractionTrait;
+
     public function getRouteName(): string
     {
         return 'coreshop_checkout';
@@ -29,26 +31,23 @@ class SummaryPage extends AbstractFrontendPage implements SummaryPageInterface
 
     public function submitOrder(): void
     {
-        $this->getElement('submit_order')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        // scrolled to the middle first: a flash message in the corner can cover the button
+        $this->clickAndNavigate($this->getElement('submit_order'));
     }
 
     public function acceptTermsOfService(): void
     {
-        $this->getElement('terms_of_service')->click();
+        $this->setChecked($this->getElement('terms_of_service'), true);
     }
 
     public function declineTermsOfService(): void
     {
-        $this->getElement('terms_of_service')->click();
+        $this->setChecked($this->getElement('terms_of_service'), false);
     }
 
     public function submitQuote(): void
     {
-        $this->getElement('submit_quote')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        $this->clickAndNavigate($this->getElement('submit_quote'));
     }
 
     protected function getAdditionalParameters(): array

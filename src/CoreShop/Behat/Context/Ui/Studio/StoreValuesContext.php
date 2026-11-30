@@ -20,8 +20,10 @@ namespace CoreShop\Behat\Context\Ui\Studio;
 use Behat\Behat\Context\Context;
 use Behat\Step\Then;
 use Behat\Step\When;
-use CoreShop\Behat\Element\Studio\FormElementInterface;
 use CoreShop\Behat\Element\Studio\StoreValuesElementInterface;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\PollingTrait;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\StepArgumentTrait;
+use CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface;
 use Webmozart\Assert\Assert;
 
 /**

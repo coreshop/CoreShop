@@ -58,6 +58,28 @@ The worker provides the following options:
 | Number of Shards   | Number of shards for the created index (default `1`).          |
 | Number of Replicas | Number of replicas for the created index (default `1`).        |
 
+#### How the worker stores and queries the products
+
+The filters of a category behave the same with both workers: the same filter configuration lists the same products,
+offers the same values with the same counts and sorts the same way (the storefront tests run the same examples on
+both, see [Testing the storefront](../../15_Frontend_Bundle/03_Testing.md)). What to know about the OpenSearch
+documents:
+
+- Choose the column types of the worker: `keyword` for values that are filtered and offered as a whole (SKUs, the
+  comma separated values of a multiselect), `text` for full text (searched word by word, not sortable and not offered
+  as filter values), `integer`/`double`/`boolean` for numbers and flags.
+- Localized columns and the system attribute `name` are objects with one property per language (`name.en`); conditions,
+  filter values and the sort order use the language of the listing.
+- The category ids (`categoryIds`, `parentCategoryIds`) and the stores are arrays of integers, the relations of a
+  product nested documents (`_relations` with `src`, `dest`, `fieldname`, `type`).
+- `LIKE` conditions (search, comma separated values) are case-insensitive wildcard queries, like MySQL's `LIKE`; on a
+  `text` column every word of the search term has to match a word of the column.
+- A listing counts all its products (the pagination uses it), not only those of the loaded page.
+
+Since 2026.x the nested `_relations` documents are mapped explicitly (`fieldname` and `type` as `keyword`). An index
+created before keeps answering relational filters only after it has been created again: save the index once in the
+Studio (this re-creates the OpenSearch index) and re-index the products (`coreshop:index`).
+
 ### Adding Fields to the Index
 
 To add new fields to the index:

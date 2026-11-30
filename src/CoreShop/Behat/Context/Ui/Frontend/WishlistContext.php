@@ -100,4 +100,50 @@ final class WishlistContext implements Context
         $this->wishlistPage->open();
         $this->wishlistPage->tryToOpenWithUri($this->wishlistPage->getShareWishlistLink());
     }
+
+    /**
+     * The products of the wishlist page the browser shows (the visitor's own list is opened when the
+     * browser shows no wishlist), in any order; `""` for none.
+     */
+    #[Then('/^the wishlist should show the products ("[^"]*")$/')]
+    public function theWishlistShouldShowTheProducts(string $products): void
+    {
+        $this->wishlistPage->openUnlessShown();
+
+        $expected = array_values(array_filter(array_map('trim', explode(',', trim($products, '"'))), static fn (string $name): bool => '' !== $name));
+        $actual = $this->wishlistPage->getProductNames();
+        sort($expected);
+        sort($actual);
+
+        Assert::same($actual, $expected, sprintf('The wishlist shows the products "%s".', implode(', ', $actual)));
+    }
+
+    /**
+     * A shared list: no remove buttons and no share link of its own.
+     */
+    #[Then('/^the wishlist should be shown read-only$/')]
+    public function theWishlistShouldBeShownReadOnly(): void
+    {
+        $this->wishlistPage->openUnlessShown();
+
+        Assert::isEmpty($this->wishlistPage->getRemovableProductNames(), sprintf('The wishlist offers to remove "%s".', implode(', ', $this->wishlistPage->getRemovableProductNames())));
+        Assert::false($this->wishlistPage->showsShareLink(), 'The wishlist shows a share link.');
+    }
+
+    /**
+     * Opens the visitor's wishlist and keeps the link it offers for sharing (shared storage
+     * `wishlist_share_link`).
+     */
+    #[Given('/^I (?:remember|remembered) the share link of my wishlist$/')]
+    public function iRememberTheShareLinkOfMyWishlist(): void
+    {
+        $this->wishlistPage->open();
+        $this->sharedStorage->set('wishlist_share_link', $this->wishlistPage->getShareWishlistLink());
+    }
+
+    #[When('/^I open the remembered share link of the wishlist$/')]
+    public function iOpenTheRememberedShareLink(): void
+    {
+        $this->wishlistPage->tryToOpenWithUri((string) $this->sharedStorage->get('wishlist_share_link'));
+    }
 }

@@ -63,23 +63,17 @@ class ChangeAddressPage extends AbstractFrontendPage implements ChangeAddressPag
 
     public function openLink(?string $street): void
     {
-        $this->getElement('addresses-link', ['%street%' => $street])->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('addresses-link', ['%street%' => $street])->click());
     }
 
     public function addAddress(): void
     {
-        $this->getElement('address-add')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('address-add')->click());
     }
 
     public function deleteAddress($street): void
     {
-        $this->getElement('address-delete', ['%street%' => $street])->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('address-delete', ['%street%' => $street])->click());
     }
 
     public function fillAddress(
@@ -105,9 +99,7 @@ class ChangeAddressPage extends AbstractFrontendPage implements ChangeAddressPag
 
     public function save(): void
     {
-        $this->getElement('save_changes')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('save_changes')->click());
     }
 
     protected function getDefinedElements(): array
