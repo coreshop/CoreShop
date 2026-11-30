@@ -77,6 +77,23 @@ An **existing OpenSearch index** with such a column (e.g. a column `name`) was a
 with the system attribute of the same name; it can no longer be saved until the column is renamed. Rename the column
 (and the filters and code that use it), then save and re-index the index.
 
+## 2026.3.1
+
+### Security: SQL injection in the variant generator
+
+The variant generator (`VariantGeneratorService`, used by the "Generate Variants" action in the admin) concatenated the
+submitted attribute IDs and the product path into the SQL condition of the existing-variant lookup. An authenticated
+backend user could inject SQL through the attribute IDs ([GHSA-37jc-gx47-5v9j](https://github.com/coreshop/CoreShop/security/advisories/GHSA-37jc-gx47-5v9j)).
+Attribute IDs and paths are now bound as query parameters, and only positive integer attribute IDs are accepted by the
+controller and the generator. `ValidAttributesTypeValidator` binds the attribute group path as well (#3321).
+
+The existing-variant lookup now matches the full `,object|ID,` token of the relation query column, so attribute `1` no
+longer matches a variant that only has attribute `12`.
+
+### Other changes
+
+- Behat contexts use PHP attributes instead of docblock annotations (#3303).
+
 ## 2026.3.0
 
 ### Pimcore 2026.3
