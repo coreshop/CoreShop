@@ -128,7 +128,7 @@ final class LoginContext implements Context
     public function iShouldNotBeLoggedIn(): void
     {
         // A rejected login only shows a message, the form stays where it is.
-        sleep(2);
+        $this->loginPage->waitForLoginRefusal();
 
         Assert::true($this->loginPage->hasLoginForm());
         Assert::false($this->dashboardPage->isLoggedIn());

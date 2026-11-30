@@ -43,3 +43,13 @@ Feature: Studio restores the CoreShop widgets after a reload
         Then the CoreShop countries panel should list "Austria"
         When I switch to the tab "Settings"
         Then the settings should list the stores "Austria"
+
+    # The stored layout holds only a tab that cannot be restored any more (its product is gone),
+    # and Studio is loaded with the deep link of another object: the tab of the deep link stays.
+    Scenario: The tab of a deep link stays when no stored tab can be restored
+        Given the site has a product "Shirt" with key "shirt"
+        And the site has a product "Pants" with key "pants"
+        When I open the product "Pants" in the object editor
+        And the product "Pants" has been deleted
+        And I reload Pimcore Studio with the deep link of the object "/shirt"
+        Then Studio should show the tabs "shirt"

@@ -176,4 +176,21 @@ class LoginPage extends AbstractStudioPage implements LoginPageInterface
     {
         return $this->hasVisible('css', 'form input[name="username"]');
     }
+
+    public function waitForLoginRefusal(): array
+    {
+        $errors = [];
+
+        // A refused login answers 401 and Studio shows the error; the form stays where it is.
+        $this->waitUntil(
+            function () use (&$errors): bool {
+                $errors = $this->visibleErrors();
+
+                return [] !== $errors;
+            },
+            'Studio shows no error after the login',
+        );
+
+        return $errors;
+    }
 }

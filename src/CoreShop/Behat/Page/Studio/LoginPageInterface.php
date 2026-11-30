@@ -32,4 +32,11 @@ interface LoginPageInterface extends StudioPageInterface
     public function logInThroughApi(string $username, string $password): void;
 
     public function hasLoginForm(): bool;
+
+    /**
+     * Waits until Studio shows that it refused the login (an error message), returns its errors.
+     *
+     * @return list<string>
+     */
+    public function waitForLoginRefusal(): array;
 }

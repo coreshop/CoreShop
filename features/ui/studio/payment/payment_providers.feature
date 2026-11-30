@@ -97,8 +97,11 @@ Feature: Managing payment providers in Pimcore Studio
         And I set the "position" field to "3"
         And I switch on the "active" field
         And I select "Austria" in the "stores" field
-        And I select "offline" in the "gatewayConfig.factoryName" field
-        Then there should be no "gatewayConfig.username" field
+        And I select "paypal_express_checkout" in the "gatewayConfig.factoryName" field
+        Then there should be a "gatewayConfig.username" field
+        When I select "offline" in the "gatewayConfig.factoryName" field
+        Then the "gatewayConfig.factoryName" field should be "offline"
+        And there should be no "gatewayConfig.username" field
         When I save the opened entry
         And I reload the opened entry
         Then the "title" field should be "Bank transfer"

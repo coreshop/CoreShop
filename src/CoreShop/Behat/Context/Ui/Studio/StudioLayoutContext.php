@@ -24,6 +24,7 @@ use CoreShop\Behat\Element\Studio\CoreShopPanelElementInterface;
 use CoreShop\Behat\Element\Studio\StudioLayoutElementInterface;
 use CoreShop\Component\Core\Model\OrderInterface;
 use CoreShop\Component\Order\Repository\OrderRepositoryInterface;
+use Pimcore\Model\DataObject;
 use Webmozart\Assert\Assert;
 
 /**
@@ -93,6 +94,20 @@ final class StudioLayoutContext implements Context
     public function iReloadStudio(): void
     {
         $this->layout->reload();
+    }
+
+    /**
+     * A full page load of the deep link of a data object (by its full path): Studio boots with
+     * the object and restores the stored layout around it.
+     */
+    #[When('/^I reload Pimcore Studio with the deep link of the object ("[^"]+")$/')]
+    public function iReloadStudioWithTheDeepLinkOfTheObject(string $path): void
+    {
+        $object = DataObject::getByPath($this->unquote($path));
+
+        Assert::notNull($object, sprintf('There is no object %s.', $path));
+
+        $this->layout->reloadAt(sprintf('/pimcore-studio/data-object/%d', (int) $object->getId()));
     }
 
     #[When('/^I switch to the tab ("[^"]+")$/')]

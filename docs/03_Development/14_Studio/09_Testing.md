@@ -353,7 +353,8 @@ the last `Background` step of every scenario that is not about logging in. It do
 loads a static file of the Studio bundle, sends the request the form sends (`POST /pimcore-studio/api/login`) from the
 browser and then opens the app, which saves booting the app a second time in every scenario
 (`LoginPage::logInThroughApi()`). The session is the real one of the `pimcore_admin` firewall. The form itself is
-covered by `login/login.feature` with the single steps.
+covered by `login/login.feature` with the single steps. `I should not be logged in to Pimcore Studio` waits for the
+error Studio shows for the refused login (`LoginPage::waitForLoginRefusal()`), then checks that the form is still there.
 
 ### Main navigation (`NavigationContext`)
 
@@ -407,8 +408,10 @@ The last two are for the panels that show a Pimcore object listing (customers, c
 from Pimcore's Generic Data Index and shows the full path of an object, so the object is addressed by its key
 (case-insensitive).
 
-`should load without errors` waits until the panel shows neither skeletons nor spinners any more and then fails when
-Studio shows an error dialog, message or notification.
+`should load without errors` waits until the panel shows neither skeletons nor spinners and every request of the page
+has been answered, for half a second in a row (a panel that has just been opened shows no skeleton before its effects
+send their requests, and the error of a failing request shows up only after the answer), and then fails when Studio
+shows an error dialog, message or notification.
 
 The panel name is looked up in `CoreShopPanelElement::PANELS`, which maps it to the navigation path and the widget
 id of the panel — both mirror `MainMenuBuilder`. Known panels: `settings`, `cart price rules`,
@@ -515,6 +518,12 @@ When I fill in the form with:
 Then the form should show:
     | worker | mysql |
 ```
+
+Negative checks pass while nothing has been loaded yet, so they wait for a loaded state first or a scenario asserts
+one: `should not list` waits until the list has been answered (entity lists show a skeleton from their first render
+until their list request has been answered, success or not), `there should be no "…" field` waits until the field is
+gone (e.g. after another factory has been chosen) — assert a field or value of the loaded form before it
+(`there should be a "…" field`).
 
 `should offer exactly` fails for an option that is missing and for one that is not expected, in any order: use it for
 selects whose options come from tagged services, a new service then fails the scenario until it is added. `I fill in
@@ -1612,6 +1621,7 @@ When I open the CoreShop countries panel without the navigation
 When I open the order "1" without the navigation
 When I move the CoreShop zones panel to the right
 When I reload Pimcore Studio
+When I reload Pimcore Studio with the deep link of the object "/shirt"
 When I switch to the tab "Order 1"
 When I try to close the tab "shoe"
 When I confirm closing the tab
@@ -1631,6 +1641,9 @@ Then Studio should show an error containing "addressFormat"
   `pimcore_studio_widget_manager_inner_model_{user id}`, written 200 ms after a change) and loads `/pimcore-studio/`
   again (not the address of the page, which may be the deep link of an object that Studio would open anyway).
   `StudioInteractionTrait::waitForStoredLayout()` / `getStoredLayoutComponents()` do the waiting for any element.
+- `I reload Pimcore Studio with the deep link of the object "/shirt"` does the same with the deep link of the object
+  (`StudioLayoutElement::reloadAt()`): Studio boots with the object and restores the stored layout around it. Fixture
+  for a tab that cannot be restored any more: `Given the product "Pants" has been deleted`.
 - Following a deep link inside the app renders Studio's default page anew, and Studio restores the stored layout
   again: a deep link followed within those 200 ms gets the layout from before the last change (Studio core,
   `WidgetRestorer`). `ObjectEditorElement::open()` therefore waits (`waitForStoredLayout(true)`: until the stored layout
@@ -1640,7 +1653,9 @@ Then Studio should show an error containing "addressFormat"
   navigation has been loaded, and only while the user still has the permission (the entry is still in the navigation).
   `PimcoreBundle/.../widget-manager/layout-restore-guard.ts` restores the stored layout when Studio has overwritten it
   while booting (Studio core: the persisted widget manager reducer writes the initial, empty layout on the
-  `updateOuterModel()` of the perspective load, before `WidgetRestorer` reads it).
+  `updateOuterModel()` of the perspective load, before `WidgetRestorer` reads it). It does nothing when a tab of the
+  stored layout appeared in the layout while Studio restored (Studio read it itself, even if it closed tabs it could not
+  restore), and it opens tabs that were opened during the boot (a deep link) again after loading the stored layout.
 - `I move … to the right` drags the tab with the mouse to the right edge of the main area: flexlayout gives it a tab set
   of its own, two panels are visible side by side. Steps that look for "the opened entry" use the first one of the page
   then; use the panel variants (`I save the opened entry of the CoreShop countries panel`,

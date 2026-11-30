@@ -44,7 +44,8 @@ interface CoreShopPanelElementInterface
     public function isOpen(string $panel): bool;
 
     /**
-     * Waits until the panel shows neither skeletons nor spinners any more.
+     * Waits until the panel shows neither skeletons nor spinners and every request of the page has
+     * been answered, for a moment in a row.
      */
     public function waitTillLoaded(string $panel): void;
 

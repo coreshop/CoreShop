@@ -40,6 +40,12 @@ interface StudioLayoutElementInterface
     public function reload(): void;
 
     /**
+     * Like reload(), but loads the given address of Studio (e.g. the deep link of a data object,
+     * `/pimcore-studio/data-object/42`): Studio boots with it and restores the stored layout.
+     */
+    public function reloadAt(string $path): void;
+
+    /**
      * Titles of the tabs of the main area, in the order of the UI (tab sets from the left).
      *
      * @return list<string>

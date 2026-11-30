@@ -119,13 +119,18 @@ class StudioLayoutElement extends Element implements StudioLayoutElementInterfac
 
     public function reload(): void
     {
+        // A reload keeps the address, and the address of an opened data object is its deep link,
+        // which Studio opens again on load. Load the app itself, the layout is what is restored.
+        $this->reloadAt('/pimcore-studio/');
+    }
+
+    public function reloadAt(string $path): void
+    {
         // The layout is stored 200 ms after the last change (and only the tabs a restorer supports):
         // reload once what is stored has not changed for a while.
         $this->waitForStoredLayout();
 
-        // A reload keeps the address, and the address of an opened data object is its deep link,
-        // which Studio opens again on load. Load the app itself, the layout is what is restored.
-        $this->getSession()->visit(rtrim((string) $this->getParameter('base_url'), '/') . '/pimcore-studio/');
+        $this->getSession()->visit(rtrim((string) $this->getParameter('base_url'), '/') . $path);
 
         $this->waitForVisible('css', $this->testId('main-nav-trigger'));
         $this->waitForVisible('css', $this->testId('user-menu-avatar'));
@@ -133,13 +138,14 @@ class StudioLayoutElement extends Element implements StudioLayoutElementInterfac
 
     public function getTabs(): array
     {
-        $titles = [];
+        // Read in one go: the tabs are rendered anew while Studio restores the layout, an element
+        // found a moment before can be gone when its text is read.
+        $texts = $this->getWebDriver()->executeScript(
+            'return Array.from(document.querySelectorAll(arguments[0])).map((title) => title.innerText);',
+            [self::TAB_BUTTON . ' ' . self::TAB_TITLE],
+        );
 
-        foreach ($this->getDocument()->findAll('css', self::TAB_BUTTON . ' ' . self::TAB_TITLE) as $title) {
-            $titles[] = $this->normalizeTitle($title->getText());
-        }
-
-        return $titles;
+        return array_map(fn (mixed $text): string => $this->normalizeTitle((string) $text), is_array($texts) ? $texts : []);
     }
 
     public function getStoredComponents(): array

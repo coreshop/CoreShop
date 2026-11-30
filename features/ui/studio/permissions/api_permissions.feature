@@ -32,7 +32,8 @@ Feature: The CoreShop Studio API refuses what a user may not do
         And I create an order from my cart
 
     Scenario: Master data of another area can neither be read nor changed
-        Given there is a Pimcore Studio user "clerk" with the permission "coreshop_permission_zone"
+        Given the site has a currency "US Dollar" with iso "USD"
+        And there is a Pimcore Studio user "clerk" with the permission "coreshop_permission_zone"
         And I am logged in to Pimcore Studio as "clerk"
         Then the Studio API should accept these requests:
             | method | path                                     |
@@ -44,11 +45,22 @@ Feature: The CoreShop Studio API refuses what a user may not do
             | POST   | coreshop/countries/add                            | name=Atlantis |
             | DELETE | coreshop/countries/delete?id={id:country:Austria} |               |
             | GET    | coreshop/currencies/get?id={id:currency:EURO}     |               |
-            | POST   | coreshop/exchange_rates/save                      | exchangeRate=2 |
+            | POST   | coreshop/exchange_rates/save                      | fromCurrency={id:currency:EURO}&toCurrency={id:currency:US Dollar}&exchangeRate=2 |
             | GET    | coreshop/stores/get?id={id:store:Austria}         |               |
         And there should be a stored country "Austria"
         And there should be no stored country "Atlantis"
-        And there should be no stored exchange rate from "EURO" to "EURO"
+        And there should be no stored exchange rate from "EURO" to "US Dollar"
+
+    # The counterpart of the refused exchange rate above: the same request stores the rate for a
+    # user with the permission, the refusal is about the permission and not about the request.
+    Scenario: An exchange rate can be stored through the API with the permission
+        Given the site has a currency "US Dollar" with iso "USD"
+        And there is a Pimcore Studio user "clerk" with the permission "coreshop_permission_exchange_rate"
+        And I am logged in to Pimcore Studio as "clerk"
+        Then the Studio API should accept these requests:
+            | method | path                         | body                                                                            |
+            | POST   | coreshop/exchange_rates/save | fromCurrency={id:currency:EURO}&toCurrency={id:currency:US Dollar}&exchangeRate=2 |
+        And there should be a stored exchange rate of "2" from "EURO" to "US Dollar"
 
     # `…/list` returns the entries the way the panel of the area shows them: like every other action
     # of a resource it needs the permission of the area.

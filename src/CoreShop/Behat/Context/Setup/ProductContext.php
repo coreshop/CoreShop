@@ -237,6 +237,14 @@ final class ProductContext implements Context
         $this->saveProduct($product);
     }
 
+    #[Given('/^the (product "[^"]+") has been deleted$/')]
+    public function theProductHasBeenDeleted(ProductInterface $product): void
+    {
+        Assert::isInstanceOf($product, Concrete::class);
+
+        $product->delete();
+    }
+
     #[Given('/^the (product "[^"]+") has (tax rule group "[^"]+")$/')]
     #[Given('/^the (product) has the (tax rule group "[^"]+")$/')]
     public function theProductHasTaxRuleGroup(ProductInterface $product, TaxRuleGroupInterface $taxRuleGroup): void

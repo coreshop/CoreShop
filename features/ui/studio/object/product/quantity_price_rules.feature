@@ -218,7 +218,8 @@ Feature: Managing the quantity price rules of a product in the object editor of 
         When I open the product "Shoe" in the object editor
         And I add the price rule "Bulk" to the object field "quantityPriceRules"
         And I open the "ranges" tab of the form
-        Then there should be no "ranges[1].unitDefinition" field
+        Then there should be a "ranges[1].percentage" field
+        And there should be no "ranges[1].unitDefinition" field
 
     Scenario: A quantity price rule cannot be saved without a range
         When I open the product "Shoe" in the object editor

@@ -251,12 +251,20 @@ final class FormContext implements Context
         $this->form->getValue($field);
     }
 
+    /**
+     * The field is gone (a field that disappears after a change of another one, e.g. a factory
+     * switch, is waited for). Before the form has loaded it has no field either: assert something
+     * the loaded form shows first (`there should be a "…" field`, a value).
+     */
     #[Then('/^there should be no ("[^"]+") field$/')]
     public function thereShouldBeNoField(string $field): void
     {
         $field = $this->unquote($field);
 
-        Assert::false($this->form->hasField($field), sprintf('There is a field "%s".', $field));
+        Assert::false(
+            $this->waitFor(fn (): bool => $this->form->hasField($field), static fn (bool $has): bool => !$has),
+            sprintf('There is a field "%s".', $field),
+        );
     }
 
     #[When('/^I open the ("[^"]+") section of the form$/')]

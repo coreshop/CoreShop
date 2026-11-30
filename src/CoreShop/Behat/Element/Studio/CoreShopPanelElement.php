@@ -58,6 +58,11 @@ class CoreShopPanelElement extends Element implements CoreShopPanelElementInterf
         'messenger' => [['Messenger'], 'coreshop-messenger-widget'],
     ];
 
+    /**
+     * How long a panel has to stay without loading indicators and open requests to count as loaded.
+     */
+    private const SETTLE_SECONDS = 0.5;
+
     public function getNavigationPath(string $panel): array
     {
         return ['CoreShop', ...$this->getPanel($panel)[0]];
@@ -78,12 +83,33 @@ class CoreShopPanelElement extends Element implements CoreShopPanelElementInterf
         return $this->hasVisible('css', $this->getWidgetSelector($panel));
     }
 
+    /**
+     * Loaded: no skeleton or spinner in the panel and no request of the page without an answer,
+     * for half a second in a row. A panel that has just been opened shows neither before its
+     * effects send their requests, and the error of a failing request shows up only after its
+     * answer: "no skeleton" alone passes before anything has been loaded.
+     */
     public function waitTillLoaded(string $panel): void
     {
         $widget = $this->getWidget($panel);
+        $this->watchRequests();
+        $quietSince = null;
 
         $this->waitUntil(
-            fn (): bool => !$this->hasVisible('css', '.ant-skeleton, .ant-spin-spinning', $widget),
+            function () use ($widget, &$quietSince): bool {
+                $busy = $this->hasVisible('css', '.ant-skeleton, .ant-spin-spinning', $widget) ||
+                    $this->countRequests('') !== $this->countRequests('', true);
+
+                if ($busy) {
+                    $quietSince = null;
+
+                    return false;
+                }
+
+                $quietSince ??= microtime(true);
+
+                return microtime(true) - $quietSince >= self::SETTLE_SECONDS;
+            },
             sprintf('The CoreShop %s panel did not finish loading', $panel),
         );
     }

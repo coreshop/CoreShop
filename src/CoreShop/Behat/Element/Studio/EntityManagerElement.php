@@ -121,6 +121,12 @@ class EntityManagerElement extends Element implements EntityManagerElementInterf
             return null !== $this->findListItem($widget, $name);
         }
 
+        if (false === $expected) {
+            // Before the list has been answered it lists nothing either: wait for the answer
+            // (the list shows a skeleton from its first render until then).
+            $this->waitForList($widget);
+        }
+
         try {
             $this->waitUntil(
                 fn (): bool => $expected === (null !== $this->findListItem($widget, $name)),
