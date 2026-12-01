@@ -86,14 +86,14 @@ export const CustomerGroupList: React.FC = () => {
 
   if (folderId === null) {
     return (
-      <div className={styles.loading}>
+      <div className={styles.loading} data-testid='coreshop-customer-group-listing-no-folder'>
         <span>{t('coreshop_no_folder_configured', { defaultValue: 'No folder configured for customer groups' })}</span>
       </div>
     )
   }
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-testid='coreshop-customer-group-listing'>
       <div className={styles.listing}>
         <DataObjectProvider id={folderId}>
           <BaseListing

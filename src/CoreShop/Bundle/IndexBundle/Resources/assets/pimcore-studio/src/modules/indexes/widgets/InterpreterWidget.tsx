@@ -15,6 +15,7 @@ import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter'
 import type { FormSchemaField } from '@coreshop/studio-form/src/schema-adapter/types'
 import { useInterpreterSchema } from '../InterpreterSchemaContext'
 import { mergeFormDraft } from '../mergeFormDraft'
+import { useTranslation } from 'react-i18next'
 
 interface InterpreterWidgetProps {
   value?: Record<string, any>
@@ -29,6 +30,7 @@ export const InterpreterWidget: React.FC<InterpreterWidgetProps> = ({
   disabled,
   field,
 }) => {
+  const { t } = useTranslation()
   const interpreterSchemaByType = useInterpreterSchema()
   const selectedType = value?.type
   const filterSelectOption = (input: string, option?: { label?: React.ReactNode; value?: string | number }) => {
@@ -74,15 +76,15 @@ export const InterpreterWidget: React.FC<InterpreterWidgetProps> = ({
 
   return (
     <Space direction="vertical" style={{ width: '100%' }}>
-      <div>
+      <div data-testid="coreshop-field-type">
         <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-          Interpreter Type
+          {t('coreshop_indexes_interpreter_type', { defaultValue: 'Interpreter Type' })}
         </Typography.Text>
         <Select
           value={selectedType}
           onChange={handleTypeChange}
           options={typeOptions}
-          placeholder="Select interpreter type"
+          placeholder={t('coreshop_indexes_interpreter_type_placeholder', { defaultValue: 'Select interpreter type' })}
           disabled={disabled}
           allowClear
           showSearch
@@ -92,7 +94,7 @@ export const InterpreterWidget: React.FC<InterpreterWidgetProps> = ({
         />
       </div>
       {selectedType && blockPrefix && (
-        <div style={{ marginTop: 4 }}>
+        <div style={{ marginTop: 4 }} data-testid="coreshop-field-interpreterConfig">
           <SchemaForm
             key={selectedType}
             blockPrefix={blockPrefix}

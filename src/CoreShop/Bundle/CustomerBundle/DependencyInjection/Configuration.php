@@ -46,6 +46,7 @@ final class Configuration implements ConfigurationInterface
 
         $this->addStack($rootNode);
         $this->addModelsSection($rootNode);
+
         $this->addPimcoreResourcesSection($rootNode);
 
         return $treeBuilder;
@@ -96,6 +97,7 @@ final class Configuration implements ConfigurationInterface
                             ->addDefaultsIfNotSet()
                             ->children()
                                 ->variableNode('options')->end()
+                                ->scalarNode('permission')->defaultValue('customer_list')->cannotBeOverwritten()->end()
                                 ->arrayNode('path')
                                     ->children()
                                         ->scalarNode('customer')->defaultValue('customers')->end()
@@ -120,6 +122,7 @@ final class Configuration implements ConfigurationInterface
                             ->addDefaultsIfNotSet()
                             ->children()
                                 ->variableNode('options')->end()
+                                ->scalarNode('permission')->defaultValue('customer_group_list')->cannotBeOverwritten()->end()
                                 ->scalarNode('path')->defaultValue('customer_groups')->end()
                                 ->arrayNode('classes')
                                     ->addDefaultsIfNotSet()
@@ -147,38 +150,9 @@ final class Configuration implements ConfigurationInterface
             ->arrayNode('pimcore_admin')
                 ->addDefaultsIfNotSet()
                 ->children()
-                    ->arrayNode('js')
-                        ->useAttributeAsKey('name')
-                        ->prototype('scalar')->end()
-                    ->end()
-                    ->arrayNode('css')
-                        ->useAttributeAsKey('name')
-                        ->prototype('scalar')->end()
-                    ->end()
-                    ->arrayNode('editmode_js')
-                        ->useAttributeAsKey('name')
-                        ->prototype('scalar')->end()
-                    ->end()
-                    ->arrayNode('editmode_css')
-                        ->useAttributeAsKey('name')
-                        ->prototype('scalar')->end()
-                    ->end()
                     ->scalarNode('permissions')
                         ->cannotBeOverwritten()
-                        ->defaultValue([
-                            'customer_list',
-                            'customer_group_list',
-                        ])
-                    ->end()
-                    ->arrayNode('install')
-                        ->addDefaultsIfNotSet()
-                        ->children()
-                            ->arrayNode('grid_config')
-                                ->treatNullLike([])
-                                ->scalarPrototype()->end()
-                                ->defaultValue(['@CoreShopCustomerBundle/Resources/install/pimcore/grid-config.yml'])
-                            ->end()
-                        ->end()
+                        ->defaultValue(['customer_list', 'customer_group_list'])
                     ->end()
                 ->end()
             ->end()

@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace CoreShop\Bundle\StudioFormBundle\Form\Schema;
 
+use Pimcore\Security\User\TokenStorageUserResolver;
 use Symfony\Component\Form\ChoiceList\View\ChoiceGroupView;
 use Symfony\Component\Form\ChoiceList\View\ChoiceView;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -31,6 +32,7 @@ final class FormSchemaGenerator
     public function __construct(
         private readonly FormFactoryInterface $formFactory,
         private readonly TranslatorInterface $translator,
+        private readonly ?TokenStorageUserResolver $userResolver = null,
     ) {
     }
 
@@ -103,10 +105,10 @@ final class FormSchemaGenerator
         // Translate label server-side so the frontend always receives human-readable text
         if ($label !== null) {
             $translationDomain = $childView->vars['translation_domain'] ?? null;
-            $translated = $this->translator->trans($label, [], $translationDomain);
+            $translated = $this->translator->trans($label, [], $translationDomain, $this->getLocale());
             // If the form's own domain didn't resolve, try the 'studio' domain
             if ($translated === $label && $translationDomain !== 'studio') {
-                $studioTranslated = $this->translator->trans($label, [], 'studio');
+                $studioTranslated = $this->translator->trans($label, [], 'studio', $this->getLocale());
                 if ($studioTranslated !== $label) {
                     $translated = $studioTranslated;
                 }
@@ -203,7 +205,6 @@ final class FormSchemaGenerator
 
     /**
      * @param ChoiceView[]|ChoiceGroupView[] $choices
-     * @param string|false|null              $translationDomain
      *
      * @return array<array{value: string|int, label: string}>
      */
@@ -240,7 +241,18 @@ final class FormSchemaGenerator
             return $label;
         }
 
-        return $this->translator->trans($label, [], $translationDomain);
+        return $this->translator->trans($label, [], $translationDomain, $this->getLocale());
+    }
+
+    /**
+     * Studio does not set the locale of its API requests: labels are translated into the language
+     * of the user, the language of the rest of the UI.
+     */
+    private function getLocale(): ?string
+    {
+        $language = $this->userResolver?->getUser()?->getLanguage();
+
+        return null === $language || '' === $language ? null : $language;
     }
 
     /**

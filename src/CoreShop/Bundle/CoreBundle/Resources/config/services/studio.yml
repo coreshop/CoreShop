@@ -17,7 +17,6 @@ services:
     arguments:
       - '@jms_serializer'
       - '@coreshop.repository.store'
-      - '%coreshop.currency.decimal_factor%'
     tags:
       - { name: pimcore.studio_backend.data_adapter }
 

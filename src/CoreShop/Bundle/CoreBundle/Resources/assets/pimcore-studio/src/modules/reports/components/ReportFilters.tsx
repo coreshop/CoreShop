@@ -15,6 +15,9 @@ import { Space, Button, DatePicker, Select, Divider, Tooltip } from 'antd'
 import { SearchOutlined, DownloadOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import dayjs, { Dayjs } from 'dayjs'
+import customParseFormat from 'dayjs/plugin/customParseFormat'
+import weekday from 'dayjs/plugin/weekday'
+import localeData from 'dayjs/plugin/localeData'
 import { StoreSelect } from '@coreshop/store/src/components/StoreSelect'
 import type { GroupBy, ReportConfig } from '../types'
 
@@ -32,6 +35,13 @@ interface ReportFiltersProps {
   onExport: () => void
   loading?: boolean
 }
+
+// The date pickers of antd need these plugins on the dayjs instance the values come from (this
+// bundle's): without them opening or typing into a picker fails with "t.weekday is not a function"
+// and takes the whole reports panel down.
+dayjs.extend(customParseFormat)
+dayjs.extend(weekday)
+dayjs.extend(localeData)
 
 /**
  * Quick date range presets
@@ -123,6 +133,7 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
           <Button
             key={preset.key}
             size="small"
+            data-testid={`coreshop-report-period-${preset.key}`}
             onClick={() => handleQuickDate(preset)}
           >
             {preset.label}
@@ -134,38 +145,46 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
 
       {/* Main filters */}
       <Space wrap>
-        <DatePicker
-          value={from}
-          onChange={(date) => date && onFromChange(date)}
-          placeholder={t('coreshop_report_year_from', { defaultValue: 'From' })}
-          format="YYYY-MM-DD"
-        />
+        <div data-testid="coreshop-field-from">
+          <DatePicker
+            value={from}
+            onChange={(date) => date && onFromChange(date)}
+            placeholder={t('coreshop_report_year_from', { defaultValue: 'From' })}
+            format="YYYY-MM-DD"
+          />
+        </div>
 
-        <DatePicker
-          value={to}
-          onChange={(date) => date && onToChange(date)}
-          placeholder={t('coreshop_report_year_to', { defaultValue: 'To' })}
-          format="YYYY-MM-DD"
-        />
+        <div data-testid="coreshop-field-to">
+          <DatePicker
+            value={to}
+            onChange={(date) => date && onToChange(date)}
+            placeholder={t('coreshop_report_year_to', { defaultValue: 'To' })}
+            format="YYYY-MM-DD"
+          />
+        </div>
 
         {config.hasStoreFilter && onStoreChange && (
-          <StoreSelect
-            value={store}
-            onChange={(value) => onStoreChange(value as number | undefined)}
-            placeholder={t('coreshop_all_stores', { defaultValue: 'All Stores' })}
-            allowClear
-            style={{ width: 180 }}
-          />
+          <div data-testid="coreshop-field-store">
+            {/* The store reports need a store, there is no "all stores" */}
+            <StoreSelect
+              value={store}
+              onChange={(value) => onStoreChange(value as number | undefined)}
+              placeholder={t('coreshop_report_store', { defaultValue: 'Store' })}
+              style={{ width: 180 }}
+            />
+          </div>
         )}
 
         {config.hasGroupBy && onGroupByChange && (
-          <Select
-            value={groupBy}
-            onChange={onGroupByChange}
-            options={groupByOptions}
-            placeholder={t('coreshop_report_groups', { defaultValue: 'Group By' })}
-            style={{ width: 120 }}
-          />
+          <div data-testid="coreshop-field-groupBy">
+            <Select
+              value={groupBy}
+              onChange={onGroupByChange}
+              options={groupByOptions}
+              placeholder={t('coreshop_report_groups', { defaultValue: 'Group By' })}
+              style={{ width: 120 }}
+            />
+          </div>
         )}
 
         <Button
@@ -173,6 +192,7 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
           icon={<SearchOutlined />}
           onClick={onFilter}
           loading={loading}
+          data-testid="coreshop-report-filter"
         >
           {t('coreshop_report_filter', { defaultValue: 'Filter' })}
         </Button>
@@ -181,6 +201,7 @@ export const ReportFilters: React.FC<ReportFiltersProps> = ({
           <Button
             icon={<DownloadOutlined />}
             onClick={onExport}
+            data-testid="coreshop-report-export"
           >
             {t('coreshop_report_export', { defaultValue: 'Export' })}
           </Button>

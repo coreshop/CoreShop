@@ -53,10 +53,12 @@ class FilterConditionSearchType extends AbstractType
             ])
             ->add('pattern', ChoiceType::class, [
                 'label' => 'coreshop_filters_search_patterns_label',
+                // The value names the side of the term the wildcard goes to: "left" is "%term",
+                // the column ends with the term (see the LikeRenderer of the workers).
                 'choices' => [
                     'Contains' => 'both',
-                    'Begins with' => 'left',
-                    'Ends with' => 'right',
+                    'Begins with' => 'right',
+                    'Ends with' => 'left',
                 ],
             ])
         ;

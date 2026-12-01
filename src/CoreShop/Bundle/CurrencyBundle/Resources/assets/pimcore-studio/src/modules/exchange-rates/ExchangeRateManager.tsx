@@ -35,7 +35,7 @@ export const ExchangeRateManager: React.FC = () => {
 
   // Load currencies
   React.useEffect(() => {
-    currencyApi.list()
+    currencyApi.listOptions()
       .then((rows: any) => {
         const list = Array.isArray(rows) ? rows : []
         setCurrencies(list.map((r: any) => ({ id: r.id, name: r.name })))
@@ -147,18 +147,20 @@ export const ExchangeRateManager: React.FC = () => {
       render: (value: number, record: ExchangeRateRow, index: number) => {
         if (isEditing(record, index)) {
           return (
-            <Select
-              value={editingData.fromCurrency}
-              onChange={(newValue) => handleFieldChange('fromCurrency', newValue)}
-              options={currencies.map(c => ({ value: c.id, label: c.name }))}
-              style={{ width: '100%' }}
-              showSearch
-              optionFilterProp="label"
-            />
+            <div data-testid="coreshop-field-fromCurrency">
+              <Select
+                value={editingData.fromCurrency}
+                onChange={(newValue) => handleFieldChange('fromCurrency', newValue)}
+                options={currencies.map(c => ({ value: c.id, label: c.name }))}
+                style={{ width: '100%' }}
+                showSearch
+                optionFilterProp="label"
+              />
+            </div>
           )
         }
         const currency = currencies.find(c => c.id === value)
-        return currency?.name || value
+        return <span data-testid="coreshop-field-fromCurrency">{currency?.name || value}</span>
       }
     },
     {
@@ -169,18 +171,20 @@ export const ExchangeRateManager: React.FC = () => {
       render: (value: number, record: ExchangeRateRow, index: number) => {
         if (isEditing(record, index)) {
           return (
-            <Select
-              value={editingData.toCurrency}
-              onChange={(newValue) => handleFieldChange('toCurrency', newValue)}
-              options={currencies.map(c => ({ value: c.id, label: c.name }))}
-              style={{ width: '100%' }}
-              showSearch
-              optionFilterProp="label"
-            />
+            <div data-testid="coreshop-field-toCurrency">
+              <Select
+                value={editingData.toCurrency}
+                onChange={(newValue) => handleFieldChange('toCurrency', newValue)}
+                options={currencies.map(c => ({ value: c.id, label: c.name }))}
+                style={{ width: '100%' }}
+                showSearch
+                optionFilterProp="label"
+              />
+            </div>
           )
         }
         const currency = currencies.find(c => c.id === value)
-        return currency?.name || value
+        return <span data-testid="coreshop-field-toCurrency">{currency?.name || value}</span>
       }
     },
     {
@@ -191,17 +195,19 @@ export const ExchangeRateManager: React.FC = () => {
       render: (value: number, record: ExchangeRateRow, index: number) => {
         if (isEditing(record, index)) {
           return (
-            <InputNumber
-              value={editingData.exchangeRate}
-              onChange={(newValue) => handleFieldChange('exchangeRate', newValue ?? 0)}
-              precision={10}
-              min={0}
-              step={0.0001}
-              style={{ width: '100%' }}
-            />
+            <div data-testid="coreshop-field-exchangeRate">
+              <InputNumber
+                value={editingData.exchangeRate}
+                onChange={(newValue) => handleFieldChange('exchangeRate', newValue ?? 0)}
+                precision={10}
+                min={0}
+                step={0.0001}
+                style={{ width: '100%' }}
+              />
+            </div>
           )
         }
-        return value
+        return <span data-testid="coreshop-field-exchangeRate">{value}</span>
       }
     },
     {
@@ -213,12 +219,14 @@ export const ExchangeRateManager: React.FC = () => {
           return (
             <Space>
               <Button
+                data-testid="coreshop-exchange-rate-save"
                 type="text"
                 icon={<CheckOutlined />}
                 onClick={handleSave}
                 style={{ color: '#52c41a' }}
               />
               <Button
+                data-testid="coreshop-exchange-rate-cancel"
                 type="text"
                 icon={<CloseOutlined />}
                 onClick={handleCancel}
@@ -231,6 +239,7 @@ export const ExchangeRateManager: React.FC = () => {
         return (
           <Space>
             <Button
+              data-testid="coreshop-exchange-rate-edit"
               type="text"
               onClick={() => handleEdit(record, index)}
             >
@@ -242,8 +251,9 @@ export const ExchangeRateManager: React.FC = () => {
                 onConfirm={() => handleDelete(record.id!)}
                 okText={t('yes', { defaultValue: 'Yes' })}
                 cancelText={t('no', { defaultValue: 'No' })}
+                okButtonProps={{ 'data-testid': 'coreshop-exchange-rate-delete-confirm' } as any}
               >
-                <Button type="text" icon={<DeleteOutlined />} danger />
+                <Button data-testid="coreshop-exchange-rate-delete" type="text" icon={<DeleteOutlined />} danger />
               </Popconfirm>
             )}
           </Space>
@@ -257,6 +267,7 @@ export const ExchangeRateManager: React.FC = () => {
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Button
+            data-testid="coreshop-exchange-rate-add"
             type="primary"
             icon={<PlusOutlined />}
             onClick={handleAdd}
@@ -271,6 +282,7 @@ export const ExchangeRateManager: React.FC = () => {
           dataSource={exchangeRates}
           loading={loading}
           rowKey={(record, index) => record.id?.toString() || `temp_${index}`}
+          onRow={(record) => ({ 'data-testid': 'coreshop-exchange-rate-row', 'data-coreshop-id': record.id ?? 'new' } as React.HTMLAttributes<HTMLElement>)}
           pagination={false}
           bordered
           size="middle"

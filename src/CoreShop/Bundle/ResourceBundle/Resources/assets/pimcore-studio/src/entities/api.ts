@@ -1,4 +1,5 @@
 import { type EntityApiConfig, type EntityGetResponse, type EntityListItem, type EntityListResponse, type Id } from './types'
+import { notifyEntityChanged, recordEntityResource } from '../utils/entityChanges'
 
 const buildUrl = (base: string, resource: string, route: string): string => {
   return `${base}${resource}${route}`
@@ -13,6 +14,7 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
       // ensure routes are filled with defaults
       routes: {
         list: config.routes?.list ?? '/list',
+        listOptions: config.routes?.listOptions ?? '/list-options',
         get: config.routes?.get ?? '/get',
         add: config.routes?.add ?? '/add',
         save: config.routes?.save ?? '/save',
@@ -21,7 +23,23 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
     }
   }
 
+  /**
+   * Identifies the resource in change notifications (see utils/entityChanges): the URL of its API.
+   */
+  get resourceKey(): string {
+    return `${this.cfg.basePath}${this.cfg.resourcePath}`
+  }
+
+  /**
+   * Tell option caches, open selects and lists of this resource to load it again, e.g. after the
+   * entries have been changed by other means than this API.
+   */
+  notifyChanged(kind: 'add' | 'save' | 'delete' | 'refresh' = 'refresh', id?: Id): void {
+    notifyEntityChanged({ resource: this.resourceKey, kind, id })
+  }
+
   async list(): Promise<EntityListResponse> {
+    recordEntityResource(this.resourceKey)
     const url = buildUrl(this.cfg.basePath, this.cfg.resourcePath, this.cfg.routes.list)
     const res = await fetch(url, { credentials: 'same-origin' })
     if (!res.ok) throw new Error(`List request failed: ${res.status}`)
@@ -29,7 +47,23 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
     return data as EntityListResponse
   }
 
+  /**
+   * The entries as options for selects and groups in other areas: every Studio user may read them,
+   * so they contain only the fields that identify an entry (id, name, identifier, isoCode, code,
+   * symbol, fullLabel, countryName, active). `list()` returns the full entries and requires the
+   * permission of the resource; use it only in the resource's own panel.
+   */
+  async listOptions(): Promise<EntityListResponse> {
+    recordEntityResource(this.resourceKey)
+    const url = buildUrl(this.cfg.basePath, this.cfg.resourcePath, this.cfg.routes.listOptions ?? '/list-options')
+    const res = await fetch(url, { credentials: 'same-origin' })
+    if (!res.ok) throw new Error(`List options request failed: ${res.status}`)
+    const data = await res.json()
+    return data as EntityListResponse
+  }
+
   async get(id: Id): Promise<EntityGetResponse<TDetail>> {
+    recordEntityResource(this.resourceKey)
     const url = buildUrl(this.cfg.basePath, this.cfg.resourcePath, this.cfg.routes.get) + `?id=${encodeURIComponent(String(id))}`
     const res = await fetch(url, { credentials: 'same-origin' })
     if (!res.ok) throw new Error(`Get request failed: ${res.status}`)
@@ -53,6 +87,7 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
       throw new Error(message)
     }
 
+    this.notifyChanged('add', (data as any)?.data?.id)
     return data
   }
 
@@ -73,6 +108,7 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
       throw new Error(message)
     }
 
+    this.notifyChanged('save', payload?.id ?? (data as any)?.data?.id)
     return data
   }
 
@@ -90,6 +126,10 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
       body
     })
     if (!res.ok) throw new Error(`Delete request failed: ${res.status}`)
-    return await res.json()
+    const data = await res.json()
+    if (data?.success !== false) {
+      this.notifyChanged('delete', id)
+    }
+    return data
   }
 }

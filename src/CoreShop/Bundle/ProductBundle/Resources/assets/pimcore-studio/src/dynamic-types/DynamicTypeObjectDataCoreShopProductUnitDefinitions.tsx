@@ -6,6 +6,7 @@
  */
 
 import React from 'react'
+import { useTranslation } from 'react-i18next'
 import { Card, Form, Select, InputNumber, Button, Space, Table, Typography, Spin, Empty, Collapse, Tooltip } from 'antd'
 import { PlusOutlined, DeleteOutlined, LockOutlined } from '@ant-design/icons'
 import {
@@ -13,6 +14,7 @@ import {
 } from '@pimcore/studio-ui-bundle/modules/element'
 import { useGlobalDataObjectContext } from '@pimcore/studio-ui-bundle/modules/data-object'
 import { productUnitApi, type ProductUnitDetail } from '../modules/product-units/api'
+import { createCachedLoader, useCachedLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
 import { coreshopBroker, CORESHOP_EVENTS } from '@coreshop/pimcore/src/modules/broker'
 
 const { Text } = Typography
@@ -61,29 +63,9 @@ export interface UnitDefinitionInfo {
   isDefault: boolean
 }
 
-// Module-level cache for product units
-let cachedUnits: ProductUnitDetail[] | null = null
-let loadPromise: Promise<ProductUnitDetail[]> | null = null
-
-const loadUnits = async (): Promise<ProductUnitDetail[]> => {
-  if (cachedUnits) return cachedUnits
-  if (loadPromise) return loadPromise
-
-  loadPromise = (async () => {
-    try {
-      const units = await productUnitApi.list()
-      cachedUnits = units
-      return units
-    } catch (err) {
-      console.error('Failed to load product units:', err)
-      return []
-    } finally {
-      loadPromise = null
-    }
-  })()
-
-  return loadPromise
-}
+// Module-level cache for product units, invalidated when a unit is created, saved or deleted
+const unitsLoader = createCachedLoader<ProductUnitDetail[]>(async () => await productUnitApi.listOptions() as unknown as ProductUnitDetail[])
+const noUnits: ProductUnitDetail[] = []
 
 const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
   value,
@@ -91,25 +73,14 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
   disabled,
   style
 }) => {
+  const { t } = useTranslation()
   // Get objectId from Pimcore Studio context
   const { context } = useGlobalDataObjectContext()
   const objectId = context?.config?.id
 
   // Ensure value is always an object, even if null/undefined is passed
   const safeValue: UnitDefinitionsValue = value ?? {}
-  const [units, setUnits] = React.useState<ProductUnitDetail[]>([])
-  const [loading, setLoading] = React.useState(true)
-
-  React.useEffect(() => {
-    (async () => {
-      try {
-        const loadedUnits = await loadUnits()
-        setUnits(loadedUnits)
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [])
+  const [units, loading] = useCachedLoader(unitsLoader, noUnits)
 
   const unitOptions = React.useMemo(() =>
     units.map(u => ({
@@ -270,7 +241,7 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
   if (loading) {
     return (
       <div style={{ padding: 20, textAlign: 'center' }}>
-        <Spin tip="Loading units..." />
+        <Spin tip={ t('coreshop_unit_definitions_loading', { defaultValue: 'Loading units...' }) } />
       </div>
     )
   }
@@ -281,7 +252,7 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
         <Empty
           description={
             <Text type="secondary">
-              No product units available. Please configure product units first.
+              { t('coreshop_unit_definitions_no_units', { defaultValue: 'No product units available. Please configure product units first.' }) }
             </Text>
           }
         />
@@ -291,7 +262,7 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
 
   const additionalColumns = [
     {
-      title: 'Unit',
+      title: t('coreshop_unit_definitions_unit', { defaultValue: 'Unit' }),
       dataIndex: 'unit',
       key: 'unit',
       render: (_: any, record: UnitDefinition) => {
@@ -307,49 +278,55 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
             options={options}
             style={{ width: 150 }}
             disabled={disabled || isReadOnly}
-            placeholder="Select unit"
+            placeholder={ t('coreshop_unit_definitions_select_unit', { defaultValue: 'Select unit' }) }
             suffixIcon={isReadOnly ? <LockOutlined /> : undefined}
           />
         )
         if (isReadOnly) {
           return (
-            <Tooltip title="Unit cannot be changed after saving">
-              {select}
-            </Tooltip>
+            <div data-testid="coreshop-field-unit">
+              <Tooltip title={ t('coreshop_unit_definitions_unit_locked', { defaultValue: 'Unit cannot be changed after saving' }) }>
+                {select}
+              </Tooltip>
+            </div>
           )
         }
-        return select
+        return <div data-testid="coreshop-field-unit">{select}</div>
       }
     },
     {
-      title: 'Conversion Rate',
+      title: t('coreshop_unit_definitions_conversion_rate', { defaultValue: 'Conversion Rate' }),
       dataIndex: 'conversionRate',
       key: 'conversionRate',
       render: (_: any, record: UnitDefinition) => (
-        <InputNumber
-          value={record.conversionRate}
-          onChange={(v) => handleAdditionalUnitChange(record, 'conversionRate', v)}
-          min={0.0001}
-          step={0.01}
-          precision={4}
-          disabled={disabled}
-          style={{ width: 120 }}
-        />
+        <div data-testid="coreshop-field-conversionRate">
+          <InputNumber
+            value={record.conversionRate}
+            onChange={(v) => handleAdditionalUnitChange(record, 'conversionRate', v)}
+            min={0.0001}
+            step={0.01}
+            precision={4}
+            disabled={disabled}
+            style={{ width: 120 }}
+          />
+        </div>
       )
     },
     {
-      title: 'Precision',
+      title: t('coreshop_unit_definitions_precision', { defaultValue: 'Precision' }),
       dataIndex: 'precision',
       key: 'precision',
       render: (_: any, record: UnitDefinition) => (
-        <InputNumber
-          value={record.precision}
-          onChange={(v) => handleAdditionalUnitChange(record, 'precision', v)}
-          min={0}
-          max={10}
-          disabled={disabled}
-          style={{ width: 80 }}
-        />
+        <div data-testid="coreshop-field-precision">
+          <InputNumber
+            value={record.precision}
+            onChange={(v) => handleAdditionalUnitChange(record, 'precision', v)}
+            min={0}
+            max={10}
+            disabled={disabled}
+            style={{ width: 80 }}
+          />
+        </div>
       )
     },
     {
@@ -361,6 +338,7 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
           type="text"
           danger
           icon={<DeleteOutlined />}
+          data-testid="coreshop-collection-remove"
           onClick={() => removeAdditionalUnit(record)}
           disabled={disabled}
         />
@@ -375,7 +353,7 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
       children: (
         <div style={{ padding: 16 }}>
           <Form layout="vertical">
-            <Form.Item label="Default Unit">
+            <Form.Item label={ t('coreshop_unit_definitions_default_unit', { defaultValue: 'Default Unit' }) }>
               <Space>
                 {(() => {
                   // Once saved (has id), unit cannot be changed
@@ -387,35 +365,39 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
                       options={unitOptions}
                       style={{ width: 200 }}
                       disabled={disabled || isReadOnly}
-                      placeholder="Select default unit"
+                      placeholder={ t('coreshop_unit_definitions_select_default_unit', { defaultValue: 'Select default unit' }) }
                       suffixIcon={isReadOnly ? <LockOutlined /> : undefined}
                     />
                   )
                   if (isReadOnly) {
                     return (
-                      <Tooltip title="Unit cannot be changed after saving">
-                        {select}
-                      </Tooltip>
+                      <div data-testid="coreshop-field-defaultUnit">
+                        <Tooltip title={ t('coreshop_unit_definitions_unit_locked', { defaultValue: 'Unit cannot be changed after saving' }) }>
+                          {select}
+                        </Tooltip>
+                      </div>
                     )
                   }
-                  return select
+                  return <div data-testid="coreshop-field-defaultUnit">{select}</div>
                 })()}
-                <Text type="secondary">Precision:</Text>
-                <InputNumber
-                  value={safeValue.defaultUnitDefinition?.precision ?? 0}
-                  onChange={(v) => handleDefaultUnitChange('precision', v)}
-                  min={0}
-                  max={10}
-                  disabled={disabled}
-                  style={{ width: 80 }}
-                />
+                <Text type="secondary">{ t('coreshop_unit_definitions_precision', { defaultValue: 'Precision' }) }:</Text>
+                <div data-testid="coreshop-field-defaultUnitPrecision">
+                  <InputNumber
+                    value={safeValue.defaultUnitDefinition?.precision ?? 0}
+                    onChange={(v) => handleDefaultUnitChange('precision', v)}
+                    min={0}
+                    max={10}
+                    disabled={disabled}
+                    style={{ width: 80 }}
+                  />
+                </div>
               </Space>
             </Form.Item>
           </Form>
 
-          <div style={{ marginTop: 16 }}>
+          <div style={{ marginTop: 16 }} data-testid="coreshop-field-additionalUnits">
             <Space style={{ marginBottom: 8 }}>
-              <Text strong>Additional Units</Text>
+              <Text strong>{ t('coreshop_unit_definitions_additional_units', { defaultValue: 'Additional Units' }) }</Text>
               {!disabled && (() => {
                 const defaultUnitId = getUnitId(safeValue.defaultUnitDefinition?.unit)
                 const hasDefaultUnit = defaultUnitId !== undefined
@@ -423,11 +405,12 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
 
                 if (!hasDefaultUnit) {
                   return (
-                    <Tooltip title="Please select a default unit first">
+                    <Tooltip title={ t('coreshop_unit_definitions_default_unit_first', { defaultValue: 'Please select a default unit first' }) }>
                       <Button
                         type="primary"
                         size="small"
                         icon={<PlusOutlined />}
+                        data-testid="coreshop-collection-add"
                         disabled
                       >
                         Add Unit
@@ -443,6 +426,7 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
                     type="primary"
                     size="small"
                     icon={<PlusOutlined />}
+                    data-testid="coreshop-collection-add"
                     onClick={addAdditionalUnit}
                   >
                     Add Unit
@@ -456,11 +440,12 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
                 dataSource={additionalUnits}
                 columns={additionalColumns}
                 rowKey={(record) => record.id?.toString() ?? record._tempKey ?? 'unknown'}
+                onRow={() => ({ 'data-testid': 'coreshop-collection-row' } as React.HTMLAttributes<HTMLTableRowElement>)}
                 pagination={false}
                 size="small"
               />
             ) : (
-              <Text type="secondary" italic>No additional units defined</Text>
+              <Text type="secondary" italic>{ t('coreshop_unit_definitions_no_additional_units', { defaultValue: 'No additional units defined' }) }</Text>
             )}
           </div>
         </div>
@@ -469,7 +454,7 @@ const UnitDefinitionsInner: React.FC<UnitDefinitionsInnerProps> = ({
   ]
 
   return (
-    <Card style={style} styles={{ body: { padding: 0 } }}>
+    <Card style={style} styles={{ body: { padding: 0 } }} data-testid="coreshop-unit-definitions">
       <Collapse
         items={collapseItems}
         defaultActiveKey={['unit-definitions']}

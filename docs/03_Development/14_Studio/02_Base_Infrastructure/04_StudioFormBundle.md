@@ -140,6 +140,30 @@ Fast path for schema-driven forms:
 />
 ```
 
+### How `DynamicForm` follows `data`
+
+`DynamicForm` (and so `SchemaForm`) is an antd form with its own store. It takes `data` over:
+
+- completely when the entity (`data.id`) or the locale changes;
+- otherwise field by field: a top-level field whose value in `data` has changed since the last sync
+  and differs from what the form shows is set (a reload, a value set by the parent, an entry of a
+  list that now shows other data). Values that only echo the user's own edits — also edits the
+  parent hands back late — are left alone, so typing is never interrupted.
+
+### Lists of forms (`useStableKeys`)
+
+A list whose entries can be moved or removed (conditions, actions, collection rows, rules) must not
+use the position as React key: React would hand the form of one entry to another one. Use
+`useStableKeys(items)`: an entry keeps its key while it moves, and a changed copy at the same
+position (`{ ...entry, configuration }`) takes over the key of the entry it replaces.
+
+```tsx
+import { useStableKeys } from '@coreshop/studio-form'
+
+const keys = useStableKeys(conditions)
+return conditions.map((condition, index) => <ConditionItem key={keys[index]} ... />)
+```
+
 ### `useFormSchema`
 
 If you need custom decorator control:
@@ -156,6 +180,10 @@ const { builder, loading, error } = useFormSchema<MyEntity>('coreshop_country', 
 ### Widget Registry
 
 The bundle registers default resolvers on startup (for `text`, `textarea`, `integer`, `number`, `checkbox`, `choice`, `collection`, `hidden`, `email`, `url`, `password`, `date`, `datetime`, `time`, `color`, `range`).
+
+`collection` renders `CollectionWidget`: one card per entry with the form of the prototype. A
+collection of plain values (a `CollectionType` of `TextType`, `IntegerType`, …, whose prototype has
+no fields) gets one input per entry instead.
 
 To add custom rendering for a block prefix:
 
@@ -177,19 +205,58 @@ registry.register('coreshop_pimcore_relation', (field) => ({
 
 Resolution follows Symfony semantics: widget resolvers are checked from the most specific block prefix to the least specific one.
 
-### Money Fields (`coreshop_money`)
+Widgets that other bundles register for their form types (a selection):
 
-Rule configurations are loaded and saved in Studio with their stored values, so money arrives as an integer in
-minor units (`772` for 7.72), while `MoneyType` itself expects the display value. CoreBundle therefore:
+| Block prefix | Bundle | Widget |
+|---|---|---|
+| `coreshop_money` | CurrencyBundle | `MoneyInput` (see below) |
+| `coreshop_currency_choice` | CurrencyBundle | `EntityChoiceWidget` with the currencies |
+| `coreshop_store_choice` | StoreBundle | `EntityChoiceWidget` with the stores; a multiple select for `multiple` choices and for collections that use this block prefix (a list of store ids) |
+| `coreshop_timestamp_date` | RuleBundle | `TimestampDatePicker` (millisecond timestamps) |
 
-- registers a `coreshop_money` widget (`money-widget` module) that shows and edits the decimal value but keeps
-  the integer as the form value, and
-- adds `StudioRuleMoneyTypeExtension`, which treats integers submitted to `MoneyType` fields inside a rule
-  condition or action (`AbstractConfigurableRuleElementType`) as minor units when the request goes to the Studio
-  API (`/pimcore-studio/api/`).
+#### Money (`coreshop_money`)
 
-The classic admin keeps submitting display values, and Studio data types that send display values themselves
-(store values, quantity price ranges) are not inside a rule element, so both are unaffected.
+CoreShop stores money as an integer in the smallest unit of the currency (`383.12 EUR` is `38312` with
+the default decimal factor of 100), and the API delivers it like that, also in the configurations of
+rule conditions and actions, the ranges of quantity price rules and the store values of products.
+Studio keeps that value everywhere; only the input converts it for display:
+
+- `MoneyInput` (`@coreshop/currency/src/components/MoneyInput`) takes and reports the amount in the
+  smallest unit and shows the decimal amount with as many decimals as the decimal factor has
+  (`useCurrencyConfig()`). The conversion works on the digits of the string
+  (`modules/currency-config/minor-units.ts`: `minorUnitsToDecimalString()`,
+  `decimalStringToMinorUnits()`), so `0.1 + 0.2`, `19.99` or large amounts come back exactly; more
+  decimals than the factor has are rounded half away from zero (`19.995` → `2000`).
+- `MoneyType` (MoneyBundle) has the option `minor_units`. When it is `true` the form takes the
+  submitted value as the amount in the smallest unit, otherwise as the decimal amount (and multiplies it
+  by the decimal factor). It defaults to `true` for requests to the Studio API
+  (`pimcore_studio_backend.url_prefix`) and to `false` everywhere else, so fixtures, the CLI and forms of
+  the shop keep sending decimal amounts. The form view tells the widget (`extra.minor_units`); a form
+  that sets `minor_units: false` explicitly gets a plain number input.
+
+Use `MoneyInput` for hand-written money fields as well (the quantity price ranges and the store values do).
+
+The labels of the choices of a `ChoiceType` are treated like field labels: the default `choice` widgets
+(`ChoiceSelect`, `ChoiceRadioGroup`, `ChoiceCheckboxGroup` in `schema-adapter/ChoiceWidgets.tsx`) translate them, so a
+form type can use translation keys such as `coreshop_tax_rule_behavior_combine` as choice labels.
+
+### Test IDs
+
+Every field `DynamicForm` renders carries a `data-testid` on its form item, derived from the form field name:
+
+| Test id | Element |
+|---------|---------|
+| `coreshop-field-{name}` | Form item of a field, e.g. `coreshop-field-isoCode`. Compound fields that are flattened use the dotted path (`coreshop-field-parent.child`). Localized fields use their plain name and carry `data-coreshop-locale` with the language they currently show |
+| `coreshop-collection-row` | One entry of a collection: the table row of `GridCollectionWidget`, the card of `CollectionWidget` |
+| `coreshop-collection-add` | "Add" button of a collection |
+| `coreshop-collection-remove` | Remove button of a collection entry |
+| `coreshop-collection-remove-confirm` | Confirm button of the removal (grid collections ask before removing) |
+| `coreshop-collection-type` | Type select of a `CollectionWidget` with several prototypes |
+
+The cells of a grid collection are wrapped with `coreshop-field-{name}` too, so a field inside a row is the
+`coreshop-field-{name}` below the row's `coreshop-collection-row`. Hand-written form parts follow the same convention
+(the gateway select of the payment provider form is `coreshop-field-factoryName`). The Behat form steps rely on these
+ids, see [Testing the Studio UI](../09_Testing.md).
 
 ### Rule Config Performance Pattern
 

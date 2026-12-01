@@ -14,3 +14,7 @@ services:
   CoreShop\Bundle\ResourceBundle\StudioBackend\DataAdapter\CoreShopMultiSelectAdapter:
     tags:
       - { name: pimcore.studio_backend.data_adapter }
+
+  CoreShop\Bundle\ResourceBundle\StudioBackend\DraftSaveDetector:
+    arguments:
+      - '@request_stack'

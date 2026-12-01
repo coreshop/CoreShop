@@ -90,7 +90,8 @@ class SalesReport implements ReportInterface, ExportReportInterface, PortletInte
                 break;
             case 'month':
                 $dateFormatter = 'F Y';
-                $groupSelector = 'MONTH(FROM_UNIXTIME(orders.orderDate))';
+                // The same month of different years is not the same group.
+                $groupSelector = 'YEAR(FROM_UNIXTIME(orders.orderDate)), MONTH(FROM_UNIXTIME(orders.orderDate))';
 
                 break;
             case 'year':
@@ -104,7 +105,8 @@ class SalesReport implements ReportInterface, ExportReportInterface, PortletInte
               SELECT DATE(FROM_UNIXTIME(orderDate)) AS dayDate, orderDate, SUM(totalGross) AS total
               FROM object_query_$classId as orders
               WHERE orders.store = :storeId AND orders.orderState = '$orderCompleteState' AND orders.orderDate > :fromTimestamp AND orders.orderDate < :toTimestamp AND saleState='" . OrderSaleStates::STATE_ORDER . "'
-              GROUP BY " . $groupSelector;
+              GROUP BY " . $groupSelector . '
+              ORDER BY MIN(orders.orderDate)';
 
         $results = $this->db->fetchAllAssociative($sqlQuery, [
             'storeId' => $storeId,

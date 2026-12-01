@@ -27,7 +27,9 @@ final class ProductUnitType extends AbstractResourceType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('name', TextType::class)
+            ->add('name', TextType::class, [
+                'label' => 'coreshop_product_unit_name',
+            ])
             ->add('translations', ResourceTranslationsType::class, [
                 'entry_type' => ProductUnitTranslationType::class,
             ])

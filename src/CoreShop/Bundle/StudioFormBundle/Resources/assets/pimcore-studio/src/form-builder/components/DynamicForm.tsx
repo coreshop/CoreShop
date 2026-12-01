@@ -32,6 +32,49 @@ export interface DynamicFormProps<T = any> {
   form?: FormInstance
 }
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) &&
+  (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)
+
+/**
+ * Structural equality of form values. `undefined`, `null` and missing keys count as equal, the
+ * form store and the data of the parent do not agree on them.
+ */
+const isEqualValue = (a: unknown, b: unknown): boolean => {
+  if (a === b) return true
+  if ((a === undefined || a === null) && (b === undefined || b === null)) return true
+
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, index) => isEqualValue(item, b[index]))
+  }
+
+  if (isPlainObject(a) && isPlainObject(b)) {
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)])
+    for (const key of keys) {
+      if (!isEqualValue(a[key], b[key])) return false
+    }
+    return true
+  }
+
+  // dayjs/moment and other value objects
+  if (typeof a === 'object' && typeof b === 'object' && a !== null && b !== null &&
+    typeof (a as any).valueOf === 'function' && typeof (b as any).valueOf === 'function') {
+    const va = (a as any).valueOf()
+    const vb = (b as any).valueOf()
+    if (va !== a && vb !== b) return va === vb
+  }
+
+  return false
+}
+
+const cloneValue = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(cloneValue)
+  if (isPlainObject(value)) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, cloneValue(item)]))
+  }
+  return value
+}
+
 /**
  * DynamicForm
  *
@@ -59,10 +102,15 @@ export const DynamicForm = <T extends Record<string, any> = any>({
   const form = externalForm ?? internalForm
   const { t } = useTranslation()
 
-  // Track entity ID and locale to only reset form when they change
+  // The entity and locale the form was last reset for, and the data it was last synced with.
+  const initializedRef = React.useRef(false)
   const lastLoadedIdRef = React.useRef<number | undefined>(undefined)
   const lastLoadedLocaleRef = React.useRef<string | undefined>(undefined)
-  const lastLoadedDataRef = React.useRef<T | undefined>(undefined)
+  const lastSyncedDataRef = React.useRef<T | undefined>(undefined)
+  // Values of each top-level field this form has emitted through onChange since the field was
+  // last in sync with `data`: a parent that lags behind hands them back, they are no external
+  // change (see the sync below).
+  const emittedValuesRef = React.useRef<Record<string, unknown[]>>({})
 
   // Check if config has localized fields
   const hasLocalizedFields = React.useMemo(() =>
@@ -70,53 +118,73 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     [config.fields]
   )
 
-  // Update form values when data or locale changes
-  // This is critical for localized fields to work correctly
+  // Keep the form in sync with `data`:
+  // - another entity or locale: reset the form to the new data;
+  // - otherwise apply what has changed in `data` from outside (a reload, a value set by the
+  //   parent, an entry of a list that now shows other data) field by field, but leave alone what
+  //   only echoes the user's own edits, so typing is never interrupted.
   React.useEffect(() => {
     const entityId = (data as any)?.id
-    const hasEntityIdentity = typeof entityId !== 'undefined'
-    const hasLocaleIdentity = typeof currentLocale !== 'undefined'
-
-    // Forms without an entity identity (e.g. rule condition/action configuration)
-    // still need an initial hydration when async data arrives from backend.
-    if (!hasEntityIdentity && !hasLocaleIdentity) {
-      if (data === lastLoadedDataRef.current) {
-        return
-      }
-
-      // Don't stomp over active user edits.
-      if (form.isFieldsTouched(true)) {
-        return
-      }
-
-      lastLoadedDataRef.current = data
-      if (data) {
-        form.setFieldsValue(data as any)
-      }
-      return
-    }
-
     const entityChanged = lastLoadedIdRef.current !== entityId
     const localeChanged = lastLoadedLocaleRef.current !== currentLocale
 
-    // Only reset form when switching entities or locales
-    if (!entityChanged && !localeChanged) {
+    if (!initializedRef.current || entityChanged || localeChanged) {
+      initializedRef.current = true
+      lastLoadedIdRef.current = entityId
+      lastLoadedLocaleRef.current = currentLocale
+      lastSyncedDataRef.current = data
+      emittedValuesRef.current = {}
+
+      if (data) {
+        // Ensure translations structure exists for current locale
+        const formData: any = { ...data }
+        if (hasLocalizedFields && currentLocale) {
+          formData.translations = formData.translations ?? {}
+          if (!formData.translations[currentLocale]) {
+            formData.translations[currentLocale] = {}
+          }
+        }
+        form.setFieldsValue(formData)
+      }
       return
     }
 
-    lastLoadedIdRef.current = entityId
-    lastLoadedLocaleRef.current = currentLocale
+    if (data === lastSyncedDataRef.current) {
+      return
+    }
 
-    if (data) {
-      // Ensure translations structure exists for current locale
-      const formData: any = { ...data }
-      if (hasLocalizedFields && currentLocale) {
-        formData.translations = formData.translations ?? {}
-        if (!formData.translations[currentLocale]) {
-          formData.translations[currentLocale] = {}
-        }
+    const previous = (lastSyncedDataRef.current ?? {}) as Record<string, unknown>
+    lastSyncedDataRef.current = data
+
+    if (!data) {
+      return
+    }
+
+    const current = form.getFieldsValue(true) as Record<string, unknown>
+    const updates: Record<string, unknown> = {}
+
+    for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
+      if (isEqualValue(value, current[key])) {
+        // the form shows it already (usually the echo of an edit)
+        delete emittedValuesRef.current[key]
+        continue
       }
-      form.setFieldsValue(formData)
+
+      if (isEqualValue(value, previous[key])) {
+        // not changed from outside since the last sync: the form holds a newer edit
+        continue
+      }
+
+      if ((emittedValuesRef.current[key] ?? []).some((emitted) => isEqualValue(emitted, value))) {
+        // an older edit of this form handed back late
+        continue
+      }
+
+      updates[key] = value
+    }
+
+    if (Object.keys(updates).length > 0) {
+      form.setFieldsValue(updates as any)
     }
   }, [data, (data as any)?.id, currentLocale, form, hasLocalizedFields])
 
@@ -171,9 +239,15 @@ export const DynamicForm = <T extends Record<string, any> = any>({
       ? ['translations', currentLocale, ...(Array.isArray(field.name) ? field.name : [field.name])]
       : field.name
 
+    // Stable hook for UI tests: the form field path without the translations/locale prefix,
+    // e.g. `coreshop-field-isoCode` or `coreshop-field-name` (localized, see data-coreshop-locale).
+    const fieldTestId = `coreshop-field-${(Array.isArray(field.name) ? field.name : [field.name]).join('.')}`
+
     const formItem = (
       <Form.Item
         key={String(fieldName)}
+        data-testid={fieldTestId}
+        {...(field.localized && currentLocale ? { 'data-coreshop-locale': currentLocale } : {})}
         label={localizedLabel}
         name={fieldName}
         rules={field.rules}
@@ -249,6 +323,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
       return (
         <Collapse
           key={section.key}
+          data-testid={`coreshop-form-section-${section.key}`}
           defaultActiveKey={section.defaultCollapsed ? [] : [section.key]}
           style={{ marginBottom: 16 }}
         >
@@ -273,7 +348,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     }
 
     return (
-      <div key={section.key} style={{ marginBottom: 24 }}>
+      <div key={section.key} data-testid={`coreshop-form-section-${section.key}`} style={{ marginBottom: 24 }}>
         {title && (
           <h3 style={{ marginBottom: 16 }}>
             {section.icon} {title}
@@ -295,6 +370,11 @@ export const DynamicForm = <T extends Record<string, any> = any>({
       layout={config.layout ?? 'vertical'}
       initialValues={data}
       onValuesChange={(changedValues) => {
+        const values = form.getFieldsValue(true) as Record<string, unknown>
+        for (const key of Object.keys(changedValues ?? {})) {
+          const emitted = emittedValuesRef.current[key] ?? []
+          emittedValuesRef.current[key] = [...emitted.slice(-19), cloneValue(values[key])]
+        }
         onChange(changedValues as Partial<T>)
       }}
       {...(config.formProps ?? {})}
@@ -304,7 +384,8 @@ export const DynamicForm = <T extends Record<string, any> = any>({
           defaultActiveKey={defaultTabKey}
           items={sortedTabs.map((tab) => ({
             key: tab.key,
-            label: t(tab.title, { defaultValue: tab.title }),
+            // Stable hook for UI tests, tabs are addressed by their key: `coreshop-form-tab-rules`.
+            label: <span data-testid={`coreshop-form-tab-${tab.key}`}>{t(tab.title, { defaultValue: tab.title })}</span>,
             children: (
               <>
                 {sortedSections.map(section => renderSection(section, tab.key))}

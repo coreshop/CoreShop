@@ -54,6 +54,7 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({
       {/* Type selector - handled separately due to dynamic options and reset logic */}
       <Form layout='vertical'>
         <Form.Item
+          data-testid="coreshop-field-type"
           label={t('coreshop_notification_rule_type', { defaultValue: 'Type' })}
           required
         >

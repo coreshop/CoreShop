@@ -2,7 +2,7 @@ import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsL
 import { stateApi } from '../modules/states/api'
 
 const stateLoader = createOptionsLoader(async () => {
-  const rows = await stateApi.list()
+  const rows = await stateApi.listOptions()
   return (Array.isArray(rows) ? rows : [])
     .map((r: any) => ({
       value: r.id,

@@ -96,8 +96,8 @@ Use `studio.en.yml` as the source of truth for English keys.
 ## Development Workflow
 
 - PHP 8.3+, PSR-12 via ECS, PHPStan level 3
-- Pimcore ^12.0, Symfony 6.3+ or 7.0+
-- Branch strategy: `4.0`, `4.1`, `5.0`, `next` — PRs target `master`
+- Pimcore ^2026.3, Symfony 6.3+ or 7.0+
+- Branch strategy: `4.0`, `4.1`, `5.0`, `2026.x` — no `master`; PRs target the lowest affected version branch, changes flow upward via automated upmerge (see `.github/workflows/upmerge.yaml`).
 
 ### Before Committing
 ```bash
@@ -154,7 +154,7 @@ const loadData = async () => {
   if (cachedOptions) return cachedOptions
   if (loadPromise) return loadPromise  // share in-flight request
   loadPromise = (async () => {
-    const items = await api.list()
+    const items = await api.listOptions()
     cachedOptions = items.map(i => ({ value: i.id!, label: i.name ?? `#${i.id}` }))
     return cachedOptions
   })()
@@ -164,7 +164,11 @@ const loadData = async () => {
 export const clearCache = () => { cachedOptions = null; loadPromise = null }
 ```
 
-Use EntityApi `.list()` method, NOT raw `fetch()`. Initialize state from cache: `useState(cachedOptions || [])`.
+Use EntityApi `.listOptions()` (`…/list-options`, readable by every Studio user, identifying fields only), NOT `.list()` (needs the permission of the resource, for its own panel only) and NOT raw `fetch()`. Initialize state from cache: `useState(cachedOptions || [])`. See `docs/03_Development/14_Studio/02_Base_Infrastructure/07_Permissions.md`.
+
+Prefer `createOptionsLoader()` / `createCachedLoader()` from `@coreshop/resource/src/utils/createOptionsLoader` over a hand-written cache: it implements the pattern above and drops the cache when an entry of the resource is created, saved or deleted through the EntityApi (open `EntitySelect`s reload by themselves; hand-written components use `useCachedLoader()`). A hand-written cache must subscribe to `subscribeEntityChanges()` itself.
+
+Lists whose entries can be moved or removed (conditions, actions, collection rows) never use `key={index}`: use `useStableKeys(items)` from `@coreshop/studio-form`. Widgets with unsaved changes are registered with `createCoreShopWidget()` (`@coreshop/resource/src/entities/widget-state`). See `docs/03_Development/14_Studio/02_Base_Infrastructure/01_ResourceBundle.md`.
 
 ## Extension System
 

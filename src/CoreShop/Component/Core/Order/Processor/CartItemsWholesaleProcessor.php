@@ -34,10 +34,8 @@ final class CartItemsWholesaleProcessor implements CartProcessorInterface
 
     public function process(OrderInterface $cart): void
     {
-        if ($cart->isImmutable()) {
-            return;
-        }
-
+        // An immutable (placed) order keeps the wholesale prices of its items; an item added to it
+        // afterwards (editing the order, allow_order_edit) is not immutable and gets its price.
         $context = $this->cartContextResolver->resolveCartContext($cart);
 
         /**

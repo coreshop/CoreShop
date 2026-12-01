@@ -191,10 +191,10 @@ export const REPORT_CONFIGS: ReportConfig[] = [
   { type: 'sales', name: 'coreshop_report_sales', icon: 'LineChartOutlined', hasStoreFilter: true, hasGroupBy: true },
   { type: 'products', name: 'coreshop_report_products', icon: 'ShoppingOutlined', hasStoreFilter: true, hasPagination: true },
   { type: 'categories', name: 'coreshop_report_categories', icon: 'AppstoreOutlined', hasStoreFilter: true, hasPagination: true },
-  { type: 'customers', name: 'coreshop_report_customers', icon: 'TeamOutlined', hasStoreFilter: true, hasPagination: true },
+  { type: 'customers', name: 'coreshop_report_customers', icon: 'TeamOutlined', hasStoreFilter: false, hasPagination: true },
   { type: 'carriers', name: 'coreshop_report_carriers', icon: 'CarOutlined', hasStoreFilter: true, hasPagination: true },
   { type: 'payment_providers', name: 'coreshop_report_payment_providers', icon: 'CreditCardOutlined', hasStoreFilter: true, hasPagination: true },
-  { type: 'carts', name: 'coreshop_report_carts', icon: 'ShoppingCartOutlined', hasStoreFilter: true, hasGroupBy: true },
+  { type: 'carts', name: 'coreshop_report_carts', icon: 'ShoppingCartOutlined', hasStoreFilter: true, hasGroupBy: false },
   { type: 'carts_abandoned', name: 'coreshop_report_carts_abandoned', icon: 'StopOutlined', hasStoreFilter: true, hasPagination: true },
   { type: 'vouchers', name: 'coreshop_report_vouchers', icon: 'TagOutlined', hasStoreFilter: true, hasPagination: true },
   { type: 'manufacturer', name: 'coreshop_report_manufacturer', icon: 'BankOutlined', hasStoreFilter: true, hasPagination: true }

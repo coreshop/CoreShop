@@ -29,8 +29,8 @@ use CoreShop\Component\Order\Model\CartPriceRuleVoucherCodeInterface;
 use CoreShop\Component\Order\Repository\CartPriceRuleRepositoryInterface;
 use CoreShop\Component\Order\Repository\CartPriceRuleVoucherRepositoryInterface;
 use CoreShop\Component\Resource\Factory\FactoryInterface;
-use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -39,6 +39,8 @@ class CartPriceRuleController extends ResourceController
 {
     public function listVoucherRulesAction(): JsonResponse
     {
+        $this->isGrantedOr403();
+
         /**
          * @var CartPriceRuleRepositoryInterface $repository
          */
@@ -63,6 +65,8 @@ class CartPriceRuleController extends ResourceController
         // Pimcore Studio is installed — null on classic-admin-only setups.
         ?RuleFormSchemaCollector $schemaCollector = null,
     ): JsonResponse {
+        $this->isGrantedOr403();
+
         $actions = $this->getConfigActions();
         $conditions = $this->getConfigConditions();
 
@@ -99,6 +103,8 @@ class CartPriceRuleController extends ResourceController
 
     public function getCartItemConfigAction(Request $request): JsonResponse
     {
+        $this->isGrantedOr403();
+
         $itemActions = $this->getCartItemConfigActions();
         $itemConditions = $this->getCartItemConfigConditions();
 
@@ -110,6 +116,8 @@ class CartPriceRuleController extends ResourceController
 
     public function getVoucherCodesAction(Request $request, CartPriceRuleVoucherRepositoryInterface $cartPriceRuleVoucherCodeRepository): JsonResponse
     {
+        $this->isGrantedOr403();
+
         $id = $this->getParameterFromRequest($request, 'cartPriceRule');
         $cartPriceRule = $this->repository->find($id);
 
@@ -137,6 +145,8 @@ class CartPriceRuleController extends ResourceController
 
     public function createVoucherCodeAction(Request $request, FormFactoryInterface $formFactory, CartPriceRuleVoucherRepositoryInterface $cartPriceRuleVoucherCodeRepository, FactoryInterface $cartPriceRuleVoucherCodeFactory): JsonResponse
     {
+        $this->isGrantedOr403();
+
         $form = $formFactory->createNamed('', VoucherType::class);
         $handledForm = $form->handleRequest($request);
         if (in_array($request->getMethod(), ['POST', 'PUT', 'PATCH'], true) && $handledForm->isValid()) {
@@ -167,6 +177,8 @@ class CartPriceRuleController extends ResourceController
 
     public function generateVoucherCodesAction(Request $request, FormFactoryInterface $formFactory, CartPriceRuleVoucherCodeGenerator $cartPriceRuleVoucherCodeGenerator): JsonResponse
     {
+        $this->isGrantedOr403();
+
         $form = $formFactory->createNamed('', VoucherGeneratorType::class);
 
         $handledForm = $form->handleRequest($request);
@@ -191,6 +203,8 @@ class CartPriceRuleController extends ResourceController
 
     public function exportVoucherCodesAction(Request $request, CartPriceRuleVoucherRepositoryInterface $cartPriceRuleVoucherCodeRepository): void
     {
+        $this->isGrantedOr403();
+
         $id = $this->getParameterFromRequest($request, 'cartPriceRule');
         $priceRule = $this->repository->find($id);
 
@@ -238,6 +252,8 @@ class CartPriceRuleController extends ResourceController
 
     public function deleteVoucherCodeAction(Request $request, CartPriceRuleVoucherRepositoryInterface $cartPriceRuleVoucherCodeRepository): JsonResponse
     {
+        $this->isGrantedOr403();
+
         $cartPriceRuleId = $this->getParameterFromRequest($request, 'cartPriceRule');
         $id = $this->getParameterFromRequest($request, 'id');
         $cartPriceRule = $this->repository->find($cartPriceRuleId);

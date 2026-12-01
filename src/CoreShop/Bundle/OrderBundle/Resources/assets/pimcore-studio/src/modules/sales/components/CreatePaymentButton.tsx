@@ -20,6 +20,7 @@ export const CreatePaymentButton: React.FC = () => {
 
   return (
     <Button
+      data-testid="coreshop-sale-create-payment"
       type="default"
       icon={<PlusOutlined />}
       onClick={() => openAction('createPayment')}

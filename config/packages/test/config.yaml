@@ -26,6 +26,9 @@ framework:
     messenger:
         transports:
             coreshop_index: 'sync://'
+            # The variant generator of Studio creates the variants through a message; the UI
+            # scenarios have no worker, so the request that asks for the variants creates them.
+            coreshop_variant: 'sync://'
         routing:
             'CoreShop\Bundle\IndexBundle\Messenger\IndexMessage': coreshop_index
 
@@ -36,8 +39,13 @@ monolog:
         console:
             channels: ['!event', '!doctrine', '!console', '!cache']
 
-pimcore_static_routes:
-    config_location:
-        staticroutes:
-            write_target:
-                type: settings-store
+core_shop_resource:
+    translation:
+        locale_column_length: 8
+
+# The CoreBundle switches the automatic save of data objects off (pimcore.objects.auto_save_interval: 0), and
+# Studio follows that setting since 2026.3. The Studio scenarios cover what the automatic save of a draft does to
+# CoreShop's fields (a project may switch it on), so the test environment saves automatically, as Studio did before.
+pimcore:
+    objects:
+        auto_save_interval: 60

@@ -34,6 +34,7 @@ final class Configuration implements ConfigurationInterface
         $rootNode = $treeBuilder->getRootNode();
 
         $this->addModelsSection($rootNode);
+        $this->addPimcoreResourcesSection($rootNode);
 
         return $treeBuilder;
     }
@@ -49,6 +50,8 @@ final class Configuration implements ConfigurationInterface
                             ->addDefaultsIfNotSet()
                             ->children()
                                 ->variableNode('options')->end()
+                                // The settings of CoreShop (`coreshop_permission_settings`, declared below).
+                                ->scalarNode('permission')->defaultValue('settings')->cannotBeOverwritten()->end()
                                 ->arrayNode('classes')
                                     ->addDefaultsIfNotSet()
                                     ->children()
@@ -65,6 +68,26 @@ final class Configuration implements ConfigurationInterface
                     ->end()
                 ->end()
             ->end()
+        ;
+    }
+
+    /**
+     * The permission of the configuration resource is declared here, so the bundle works without the CoreBundle
+     * (which declares it too; permissions are registered once).
+     */
+    private function addPimcoreResourcesSection(ArrayNodeDefinition $node): void
+    {
+        $node->children()
+            ->arrayNode('pimcore_admin')
+                ->addDefaultsIfNotSet()
+                ->children()
+                    ->scalarNode('permissions')
+                        ->cannotBeOverwritten()
+                        ->defaultValue(['settings'])
+                    ->end()
+                ->end()
+            ->end()
+        ->end()
         ;
     }
 }

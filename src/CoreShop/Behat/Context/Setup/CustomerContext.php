@@ -18,6 +18,8 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Context\Setup;
 
 use Behat\Behat\Context\Context;
+use Behat\Step\Given;
+use Behat\Step\Then;
 use CoreShop\Bundle\TestBundle\Service\SharedStorageInterface;
 use CoreShop\Component\Address\Model\AddressInterface;
 use CoreShop\Component\Core\Model\CountryInterface;
@@ -28,6 +30,7 @@ use CoreShop\Component\Customer\Model\CustomerGroupInterface;
 use CoreShop\Component\Resource\Factory\FactoryInterface;
 use Pimcore\File;
 use Pimcore\Model\DataObject\Folder;
+use Pimcore\Model\DataObject\Service;
 
 final class CustomerContext implements Context
 {
@@ -40,9 +43,7 @@ final class CustomerContext implements Context
     ) {
     }
 
-    /**
-     * @Given /^the site has a customer "([^"]+)"$/
-     */
+    #[Given('/^the site has a customer "([^"]+)"$/')]
     public function theSiteHasACustomer(string $email, bool $isGuest = false): void
     {
         $customer = $this->createCustomer($email, $isGuest);
@@ -50,9 +51,7 @@ final class CustomerContext implements Context
         $this->saveCustomer($customer);
     }
 
-    /**
-     * @Given /^the site has a guest "([^"]+)"$/
-     */
+    #[Given('/^the site has a guest "([^"]+)"$/')]
     public function theSiteHasAGuest(string $email): void
     {
         $customer = $this->createCustomer($email, true);
@@ -60,10 +59,8 @@ final class CustomerContext implements Context
         $this->saveCustomer($customer);
     }
 
-    /**
-     * @Given /^the site has a customer "([^"]+)" with password "([^"]+)"$/
-     * @Given /^the site has a customer "([^"]+)" with password "([^"]+)" and name "([^"]+)" "([^"]+)"$/
-     */
+    #[Given('/^the site has a customer "([^"]+)" with password "([^"]+)"$/')]
+    #[Given('/^the site has a customer "([^"]+)" with password "([^"]+)" and name "([^"]+)" "([^"]+)"$/')]
     public function theSiteHasACustomerWithPassword(string $email, string $password, ?string $firstname = null, ?string $lastname = null): void
     {
         $customer = $this->createCustomer($email);
@@ -81,18 +78,14 @@ final class CustomerContext implements Context
         $this->saveCustomer($customer);
     }
 
-    /**
-     * @Then /^the (customer "[^"]+") was deleted$/
-     */
+    #[Then('/^the (customer "[^"]+") was deleted$/')]
     public function accountWasDeleted(CustomerInterface $customer): void
     {
         $customer->delete();
     }
 
-    /**
-     * @Then /^the (customer "[^"]+") is in (customer-group "[^"]+")$/
-     * @Then /^([^"]+) is in (customer-group "[^"]+")$/
-     */
+    #[Then('/^the (customer "[^"]+") is in (customer-group "[^"]+")$/')]
+    #[Then('/^([^"]+) is in (customer-group "[^"]+")$/')]
     public function theCustomerIsInGroup(CustomerInterface $customer, CustomerGroupInterface $group): void
     {
         $customer->setCustomerGroups([$group]);
@@ -100,26 +93,31 @@ final class CustomerContext implements Context
         $this->saveCustomer($customer);
     }
 
-    /**
-     * @Given /^I am (customer "[^"]+")$/
-     */
+    #[Given('/^I am (customer "[^"]+")$/')]
     public function iAmCustomer(CustomerInterface $customer): void
     {
         $this->fixedCustomerContext->setCustomer($customer);
     }
 
     /**
-     * @Given /^I am (guest "[^"]+")$/
+     * The Studio panel lists the customers of the configured folder (`coreshop.folder.customer`,
+     * "coreshop/customers" by default); the other steps create customers in the root folder.
      */
+    #[Given('/^the (customer "[^"]+") is in the folder "([^"]+)"$/')]
+    public function theCustomerIsInTheFolder(CustomerInterface $customer, string $folder): void
+    {
+        $customer->setParent(Service::createFolderByPath('/' . trim($folder, '/')));
+        $customer->save();
+    }
+
+    #[Given('/^I am (guest "[^"]+")$/')]
     public function iAmGuest(CustomerInterface $customer): void
     {
         $this->fixedCustomerContext->setCustomer($customer);
     }
 
-    /**
-     * @Given /^the (customer "[^"]+") has an address with (country "[^"]+"), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"$/
-     * @Given /^the (customer) has an address with (country "[^"]+"), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"$/
-     */
+    #[Given('/^the (customer "[^"]+") has an address with (country "[^"]+"), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"$/')]
+    #[Given('/^the (customer) has an address with (country "[^"]+"), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"$/')]
     public function theCustomerHasAnAddress(
         CustomerInterface $customer,
         CountryInterface $country,
@@ -148,10 +146,8 @@ final class CustomerContext implements Context
         $this->sharedStorage->set('address', $address);
     }
 
-    /**
-     * @Then /^the (customer "[^"]+") address is (country "[^"]+"), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"$/
-     * @Then /^the (customer) address is (country "[^"]+"), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"$/
-     */
+    #[Then('/^the (customer "[^"]+") address is (country "[^"]+"), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"$/')]
+    #[Then('/^the (customer) address is (country "[^"]+"), "([^"]+)", "([^"]+)", "([^"]+)", "([^"]+)"$/')]
     public function theCustomersAddress(
         CustomerInterface $customer,
         CountryInterface $country,

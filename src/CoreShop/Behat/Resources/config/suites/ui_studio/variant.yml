@@ -1,0 +1,36 @@
+default:
+    suites:
+        ui_studio_variant:
+            contexts:
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+                - coreshop.behat.context.hook.studio_state
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
+                - coreshop.behat.context.transform.country
+                - coreshop.behat.context.transform.currency
+                - coreshop.behat.context.transform.store
+                - coreshop.behat.context.transform.category
+                - coreshop.behat.context.transform.product
+                - coreshop.behat.context.transform.variant
+
+                - coreshop.behat.context.setup.country
+                - coreshop.behat.context.setup.currency
+                - coreshop.behat.context.setup.store
+                - coreshop.behat.context.setup.category
+                - coreshop.behat.context.setup.product
+                - coreshop.behat.context.setup.variant
+
+                - coreshop.behat.context.domain.variant
+                - coreshop.behat.context.domain.product_data
+                - coreshop.behat.context.domain.resource_data
+
+                - coreshop.behat.context.ui_studio.login
+                - coreshop.behat.context.ui_studio.form
+                - coreshop.behat.context.ui_studio.object_editor
+                - coreshop.behat.context.ui_studio.variant_generator
+            filters:
+                tags: "@ui_studio&&@variant"

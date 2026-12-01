@@ -40,7 +40,7 @@ export const MessengerList: React.FC = () => {
     {
       key: 'pending',
       label: (
-        <Space size={4}>
+        <Space size={4} data-testid="coreshop-form-tab-pending">
           <ClockCircleOutlined />
           {t('coreshop_messenger_pending_messages', { defaultValue: 'Pending Messages' })}
         </Space>
@@ -54,7 +54,7 @@ export const MessengerList: React.FC = () => {
     {
       key: 'failed',
       label: (
-        <Space size={4}>
+        <Space size={4} data-testid="coreshop-form-tab-failed">
           <WarningOutlined />
           {t('coreshop_messenger_failed_messages', { defaultValue: 'Failed Messages' })}
         </Space>
@@ -68,7 +68,7 @@ export const MessengerList: React.FC = () => {
   ]
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-testid="coreshop-messenger">
       <div className={styles.header}>
         <div className={styles.title}>
           {t('coreshop_messenger', { defaultValue: 'Messenger' })}
@@ -77,6 +77,7 @@ export const MessengerList: React.FC = () => {
           type="primary"
           icon={<ReloadOutlined />}
           onClick={handleGlobalReload}
+          data-testid="coreshop-messenger-reload"
         >
           {t('coreshop_messenger_reload_all', { defaultValue: 'Reload' })}
         </Button>

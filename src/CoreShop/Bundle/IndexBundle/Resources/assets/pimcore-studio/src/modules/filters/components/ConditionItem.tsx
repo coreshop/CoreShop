@@ -16,6 +16,7 @@ import { ArrowUpOutlined, ArrowDownOutlined, DeleteOutlined } from '@ant-design/
 import { container } from '@pimcore/studio-ui-bundle'
 import type { FilterCondition } from '../types'
 import type { ConditionRegistry } from '../conditions/ConditionRegistry'
+import { filterTestIds, type FilterConditionKind } from '../test-ids'
 
 interface ConditionItemProps {
   condition: FilterCondition
@@ -25,6 +26,7 @@ interface ConditionItemProps {
   onMove: (from: number, to: number) => void
   onDelete: () => void
   registryId: symbol | string
+  kind?: FilterConditionKind
   indexId?: number
 }
 
@@ -36,6 +38,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
   onMove,
   onDelete,
   registryId,
+  kind = 'condition',
   indexId
 }) => {
   const handleDataChange = (data: Partial<FilterCondition>) => {
@@ -63,6 +66,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
         type="text"
         size="small"
         icon={<ArrowUpOutlined />}
+        data-testid={filterTestIds.moveUp(kind)}
         disabled={index === 0}
         onClick={() => onMove(index, index - 1)}
       />
@@ -70,6 +74,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
         type="text"
         size="small"
         icon={<ArrowDownOutlined />}
+        data-testid={filterTestIds.moveDown(kind)}
         disabled={index === total - 1}
         onClick={() => onMove(index, index + 1)}
       />
@@ -77,6 +82,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
         type="text"
         size="small"
         icon={<DeleteOutlined />}
+        data-testid={filterTestIds.remove(kind)}
         danger
         onClick={onDelete}
       />
@@ -89,6 +95,9 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
       title={title}
       extra={extra}
       style={{ marginBottom: 8 }}
+      data-testid={filterTestIds.item(kind)}
+      data-coreshop-type={condition.type}
+      data-coreshop-index={String(index)}
     >
       {ConditionComponent ? (
         <ConditionComponent
@@ -96,9 +105,10 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
           onChange={handleDataChange}
           indexId={indexId}
           registryId={registryId}
+          kind={kind}
         />
       ) : (
-        <div style={{ color: '#999', fontStyle: 'italic' }}>
+        <div style={{ color: '#999', fontStyle: 'italic' }} data-testid={filterTestIds.unknown(kind)}>
           Unknown condition type: {condition.type}
         </div>
       )}

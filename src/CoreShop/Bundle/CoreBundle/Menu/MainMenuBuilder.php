@@ -236,6 +236,7 @@ class MainMenuBuilder implements MenuBuilderInterface
             ->setAttribute('iconCls', 'coreshop_nav_icon_quote_create')
             ->setAttribute('resource', 'coreshop.order')
             ->setAttribute('function', 'create_quote')
+            ->setAttribute('widgetButton', 'coreshopCreateQuote')
             ->setExtra('order', 40)
         ;
 
@@ -257,6 +258,7 @@ class MainMenuBuilder implements MenuBuilderInterface
             ->setAttribute('iconCls', 'coreshop_nav_icon_cart_create')
             ->setAttribute('resource', 'coreshop.order')
             ->setAttribute('function', 'create_cart')
+            ->setAttribute('widgetButton', 'coreshopCreateCart')
             ->setExtra('order', 60)
         ;
 
@@ -432,7 +434,19 @@ class MainMenuBuilder implements MenuBuilderInterface
             ->setAttribute('widgetId', 'coreshop-store-store')
             ->setExtra('order', 100)
         ;
-        
+
+        // The reports were a group of Pimcore's custom reports in the classic admin: Pimcore's
+        // permission for reports guards them (see ReportsController::PERMISSION).
+        $menuItem->addChild('coreshop_reports')
+            ->setLabel('coreshop_reports')
+            ->setAttribute('permission', 'reports')
+            ->setAttribute('iconCls', 'coreshop_nav_icon_reports')
+            ->setAttribute('resource', 'coreshop.core')
+            ->setAttribute('function', 'reports')
+            ->setAttribute('widgetId', 'coreshop-reports-widget')
+            ->setExtra('order', 105)
+        ;
+
         $menuItem
             ->addChild('coreshop_messenger')
             ->setLabel('coreshop_messenger')
@@ -447,8 +461,6 @@ class MainMenuBuilder implements MenuBuilderInterface
         $menuItem->addChild('coreshop_about')
             ->setLabel('coreshop_about')
             ->setAttribute('iconCls', 'coreshop_nav_icon_logo')
-            ->setAttribute('resource', 'coreshop.core')
-            ->setAttribute('function', 'about')
             ->setAttribute('widgetEvent', 'coreshop.about.open')
             ->setExtra('order', 1000)
         ;

@@ -27,16 +27,15 @@ use Pimcore\Model\DataObject\AbstractObject;
 final class CartTextProcessor implements CartProcessorInterface
 {
     public function __construct(
-        protected TranslationLocaleProviderInterface $localeProvider,
+        private TranslationLocaleProviderInterface $localeProvider,
     ) {
     }
 
     public function process(OrderInterface $cart): void
     {
-        if ($cart->isImmutable()) {
-            return;
-        }
-
+        // An immutable (placed) order keeps the texts of its items as they were when it was placed;
+        // an item added to it afterwards (editing the order, allow_order_edit) is not immutable and
+        // gets its texts like the item of a cart.
         /**
          * @var OrderItemInterface $item
          */

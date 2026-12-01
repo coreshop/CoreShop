@@ -1,7 +1,12 @@
 services:
-    CoreShop\Bundle\PimcoreBundle\Controller\Admin\DynamicDropdownController:
+    CoreShop\Bundle\PimcoreBundle\Controller\DynamicDropdownController:
+        public: true
+        # The controller extends Symfony's AbstractController: without the service subscriber tag
+        # and the container call it fails with "has no container set".
         calls:
-            - [ setContainer, [ '@Psr\Container\ContainerInterface' ]]
+            - [setContainer, ['@Psr\Container\ContainerInterface']]
+            # checkPermission() and getPimcoreUser() of Pimcore's UserAwareController need it
+            - [setTokenResolver, ['@Pimcore\Security\User\TokenStorageUserResolver']]
         tags:
             - { name: controller.service_arguments }
             - { name: container.service_subscriber }

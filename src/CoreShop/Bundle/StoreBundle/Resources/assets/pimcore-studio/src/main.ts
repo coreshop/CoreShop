@@ -24,6 +24,7 @@ import { StoreBundleIconModule } from './modules/icon-library'
 import { StoreManager } from './modules/stores/StoreManager'
 import { loadStores, getStoreCache } from './components/StoreSelect'
 import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeObjectDataCoreShopStore,
     DynamicTypeObjectDataCoreShopStoreMultiselect,
@@ -56,9 +57,16 @@ const plugin: IAbstractPlugin = {
             // Register StudioForm widget for StoreChoiceType
             const formWidgetRegistry = container.get<StudioFormWidgetRegistry>(widgetRegistryServiceId)
 
+            // A StoreChoiceType with "multiple", or a collection of store ids that uses this block
+            // prefix (e.g. the "stores" condition of the notification rules): both are a list.
             formWidgetRegistry.register('coreshop_store_choice', (field) => ({
                 component: EntityChoiceWidget,
-                props: { loadOptions: loadStores, getCachedOptions: getStoreCache, droppableAccept: 'coreshop:store', mode: field.multiple ? 'multiple' as const : undefined }
+                props: {
+                    loadOptions: loadStores,
+                    getCachedOptions: getStoreCache,
+                    droppableAccept: 'coreshop:store',
+                    mode: field.multiple || field.blockPrefixes.includes('collection') ? 'multiple' as const : undefined
+                }
             }))
         } catch {
             // Main Studio app only — object editor / StudioForm services are absent in the
@@ -72,10 +80,10 @@ const plugin: IAbstractPlugin = {
         try {
             // Register Store Manager widget
             const widgets = container.get<WidgetRegistry>(serviceIds.widgetManager)
-            widgets.registerWidget({
+            widgets.registerWidget(createCoreShopWidget({
                 name: 'coreshop-store-store',
                 component: StoreManager
-            })
+            }))
         } catch {
             // Main Studio app only — widget manager absent in the document editor iframe.
         }

@@ -55,6 +55,8 @@ class StudioOrderDocumentController extends AdminController
 {
     public function getInvoiceAbleItemsAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $orderId = $this->getParameterFromRequest($request, 'id');
         $order = $this->getOrderRepository()->find($orderId);
 
@@ -101,6 +103,8 @@ class StudioOrderDocumentController extends AdminController
 
     public function createInvoiceAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $orderId = $this->getParameterFromRequest($request, 'id');
         $order = $this->getOrderRepository()->find($orderId);
 
@@ -160,6 +164,8 @@ class StudioOrderDocumentController extends AdminController
 
     public function getShipAbleItemsAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $orderId = $this->getParameterFromRequest($request, 'id');
         $order = $this->getOrderRepository()->find($orderId);
 
@@ -206,6 +212,8 @@ class StudioOrderDocumentController extends AdminController
 
     public function createShipmentAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $orderId = $this->getParameterFromRequest($request, 'id');
         $order = $this->getOrderRepository()->find($orderId);
 
@@ -265,6 +273,8 @@ class StudioOrderDocumentController extends AdminController
 
     public function addPaymentAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $orderId = $this->getParameterFromRequest($request, 'id');
         $order = $this->getOrderRepository()->find($orderId);
         $amount = (int) round($this->getParameterFromRequest($request, 'amount', 0) * $this->getParameter('coreshop.currency.decimal_factor'));

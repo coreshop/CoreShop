@@ -172,7 +172,9 @@ services:
         arguments:
             - '@coreshop.behat.shared_storage'
             - '@coreshop.factory.address'
-            - '@coreshop.repository.address'
+            - '@coreshop.factory.state'
+            - '@coreshop.factory.address_identifier'
+            - '@doctrine.orm.entity_manager'
         tags:
             - { name: fob.context_service }
 
@@ -201,6 +203,28 @@ services:
             - { name: fob.context_service }
 
     coreshop.behat.context.setup.pimcore_class: '@CoreShop\Bundle\TestBundle\Context\Setup\ClassContext'
+
+    coreshop.behat.context.setup.sale:
+        class: CoreShop\Behat\Context\Setup\SaleContext
+        arguments:
+            - '@coreshop.behat.shared_storage'
+            - '@CoreShop\Component\Store\Context\StoreContextInterface'
+            - '@coreshop.factory.order'
+            - '@coreshop.factory.order_item'
+            - '@CoreShop\Component\Order\Cart\CartModifierInterface'
+            - '@CoreShop\Component\Core\Order\Modifier\CartItemQuantityModifier'
+            - '@CoreShop\Component\Order\Manager\CartManagerInterface'
+            - '@CoreShop\Bundle\WorkflowBundle\Applier\StateMachineApplierInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.setup.company:
+        class: CoreShop\Behat\Context\Setup\CompanyContext
+        arguments:
+            - '@coreshop.behat.shared_storage'
+            - '@coreshop.factory.company'
+        tags:
+            - { name: fob.context_service }
 
     coreshop.behat.context.setup.order:
         class: CoreShop\Behat\Context\Setup\OrderContext
@@ -235,6 +259,32 @@ services:
         class: CoreShop\Behat\Context\Setup\LocaleContext
         arguments:
             - '@CoreShop\Component\Locale\Context\FixedLocaleContext'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.setup.email_document:
+        class: CoreShop\Behat\Context\Setup\EmailDocumentContext
+        arguments:
+            - '@coreshop.behat.shared_storage'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.setup.notification_rule:
+        class: CoreShop\Behat\Context\Setup\NotificationRuleContext
+        arguments:
+            - '@coreshop.behat.shared_storage'
+            - '@doctrine.orm.entity_manager'
+            - '@coreshop.factory.notification_rule'
+            - '@coreshop.repository.notification_rule'
+            - '@coreshop.factory.rule_condition'
+            - '@coreshop.factory.rule_action'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.setup.asset:
+        class: CoreShop\Behat\Context\Setup\AssetContext
+        arguments:
+            - '@coreshop.behat.shared_storage'
         tags:
             - { name: fob.context_service }
 
@@ -355,6 +405,11 @@ services:
         tags:
             - { name: fob.context_service }
 
+    coreshop.behat.context.setup.order_edit:
+        class: CoreShop\Behat\Context\Setup\OrderEditContext
+        tags:
+            - { name: fob.context_service }
+
     coreshop.behat.context.setup.configuration:
         class: CoreShop\Behat\Context\Setup\ConfigurationContext
         arguments:
@@ -384,5 +439,43 @@ services:
         class: CoreShop\Behat\Context\Setup\CacheContext
         arguments:
             - '@coreshop.behat.shared_storage'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.setup.object_field:
+        class: CoreShop\Behat\Context\Setup\ObjectFieldContext
+        arguments:
+            - coreShopCountry: '@coreshop.repository.country'
+              coreShopCountryMultiselect: '@coreshop.repository.country'
+              coreShopState: '@coreshop.repository.state'
+              coreShopAddressIdentifier: '@coreshop.repository.address_identifier'
+              coreShopCurrency: '@coreshop.repository.currency'
+              coreShopCurrencyMultiselect: '@coreshop.repository.currency'
+              coreShopStore: '@coreshop.repository.store'
+              coreShopStoreMultiselect: '@coreshop.repository.store'
+              coreShopCarrier: '@coreshop.repository.carrier'
+              coreShopCarrierMultiselect: '@coreshop.repository.carrier'
+              coreShopPaymentProvider: '@coreshop.repository.payment_provider'
+              coreShopPaymentProviderMultiselect: '@coreshop.repository.payment_provider'
+              coreShopTaxRate: '@coreshop.repository.tax_rate'
+              coreShopTaxRuleGroup: '@coreshop.repository.tax_rule_group'
+              coreShopCartPriceRule: '@coreshop.repository.cart_price_rule'
+              coreShopFilter: '@coreshop.repository.filter'
+              coreShopProductUnit: '@coreshop.repository.product_unit'
+            - '@Pimcore\Bundle\GenericDataIndexBundle\Service\SearchIndex\ClassDefinition\ClassDefinitionReindexServiceInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.setup.messenger:
+        class: CoreShop\Behat\Context\Setup\MessengerContext
+        arguments:
+            - '@doctrine.dbal.default_connection'
+            - '@messenger.transport.coreshop_notification'
+            - '@messenger.transport.coreshop_notification_failed'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.setup.studio_user:
+        class: CoreShop\Behat\Context\Setup\StudioUserContext
         tags:
             - { name: fob.context_service }

@@ -22,6 +22,8 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
 class FilterType extends AbstractResourceType
@@ -46,6 +48,16 @@ class FilterType extends AbstractResourceType
             ->add('resultsPerPage', IntegerType::class)
             ->add('index', IndexChoiceType::class)
         ;
+
+        // Filters used to default to "ASC": accept the direction in any case, the choices are lowercase.
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event): void {
+            $data = $event->getData();
+
+            if (is_array($data) && is_string($data['orderDirection'] ?? null)) {
+                $data['orderDirection'] = strtolower($data['orderDirection']);
+                $event->setData($data);
+            }
+        });
     }
 
     public function getBlockPrefix(): string

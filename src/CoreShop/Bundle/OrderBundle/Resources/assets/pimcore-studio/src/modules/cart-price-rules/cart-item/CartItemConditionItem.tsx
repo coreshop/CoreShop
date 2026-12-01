@@ -17,6 +17,7 @@ import { container } from '@pimcore/studio-ui-bundle'
 import type { RuleCondition } from '@coreshop/rule/src/rules/types'
 import type { ConditionRegistry } from '@coreshop/rule/src/rules/registry'
 import { coreshopOrderServiceIds } from '../service-ids'
+import { ruleItemAttributes, ruleTestIds } from '@coreshop/rule/src/rules/components/test-ids'
 
 interface CartItemConditionItemProps {
   condition: RuleCondition
@@ -60,6 +61,7 @@ export const CartItemConditionItem: React.FC<CartItemConditionItemProps> = ({
         type="text"
         size="small"
         icon={<ArrowUpOutlined />}
+        data-testid={ruleTestIds.moveUp('condition')}
         disabled={index === 0}
         onClick={() => onMove(index, index - 1)}
       />
@@ -67,6 +69,7 @@ export const CartItemConditionItem: React.FC<CartItemConditionItemProps> = ({
         type="text"
         size="small"
         icon={<ArrowDownOutlined />}
+        data-testid={ruleTestIds.moveDown('condition')}
         disabled={index === total - 1}
         onClick={() => onMove(index, index + 1)}
       />
@@ -74,6 +77,7 @@ export const CartItemConditionItem: React.FC<CartItemConditionItemProps> = ({
         type="text"
         size="small"
         icon={<DeleteOutlined />}
+        data-testid={ruleTestIds.remove('condition')}
         danger
         onClick={onDelete}
       />
@@ -86,6 +90,7 @@ export const CartItemConditionItem: React.FC<CartItemConditionItemProps> = ({
       title={title}
       extra={extra}
       style={{ marginBottom: 8 }}
+      {...ruleItemAttributes('condition', condition.type, index)}
     >
       {ConditionComponent ? (
         <ConditionComponent
@@ -93,7 +98,7 @@ export const CartItemConditionItem: React.FC<CartItemConditionItemProps> = ({
           onChange={handleDataChange}
         />
       ) : (
-        <div style={{ color: '#999', fontStyle: 'italic' }}>
+        <div style={{ color: '#999', fontStyle: 'italic' }} data-testid={ruleTestIds.unknown('condition')}>
           Unknown condition type: {condition.type}
         </div>
       )}

@@ -21,7 +21,7 @@ interface WidgetRestorer {
 
 /**
  * Handles persistence and restoration of Order Creation detail widgets.
- * Only the customerId is persisted — form data is fresh on restore.
+ * Only the customerId and the kind of sale are persisted — form data is fresh on restore.
  */
 export class OrderCreationWidgetRestorer implements WidgetRestorer {
   supports(config: WidgetManagerTabConfig): boolean {
@@ -35,7 +35,8 @@ export class OrderCreationWidgetRestorer implements WidgetRestorer {
     return {
       ...config,
       config: {
-        customerId: config.config?.customerId
+        customerId: config.config?.customerId,
+        saleType: config.config?.saleType
       }
     }
   }

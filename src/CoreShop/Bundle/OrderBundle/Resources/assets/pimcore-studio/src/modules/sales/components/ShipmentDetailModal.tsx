@@ -63,34 +63,34 @@ export const ShipmentDetailModal: React.FC<ShipmentDetailModalProps> = ({
       title={null}
       onCancel={onClose}
       footer={[
-        <Button key="ok" type="primary" onClick={onClose}>
+        <Button key="ok" type="primary" onClick={onClose} data-testid="coreshop-sale-shipment-detail-ok">
           OK
         </Button>
       ]}
       width={600}
     >
-      <div className={styles.content}>
-        <div className={styles.field}>
+      <div className={styles.content} data-testid="coreshop-sale-shipment-detail">
+        <div className={styles.field} data-coreshop-field="date">
           <div className={styles.label}>Date:</div>
           <div className={styles.value}>{formatDateTime(shipment.shipmentDate)}</div>
         </div>
 
-        <div className={styles.field}>
+        <div className={styles.field} data-coreshop-field="shipmentNumber">
           <div className={styles.label}>Shipment Number:</div>
           <div className={styles.value}>{shipment.shipmentNumber}</div>
         </div>
 
-        <div className={styles.field}>
+        <div className={styles.field} data-coreshop-field="trackingCode">
           <div className={styles.label}>Tracking-Number:</div>
           <div className={styles.value}>{shipment.trackingCode || '-'}</div>
         </div>
 
-        <div className={styles.field}>
+        <div className={styles.field} data-coreshop-field="weight">
           <div className={styles.label}>Weight:</div>
           <div className={styles.value}>{shipment.weight || '-'}</div>
         </div>
 
-        <div className={styles.field}>
+        <div className={styles.field} data-coreshop-field="carrier">
           <div className={styles.label}>Carrier:</div>
           <div className={styles.value}>{shipment.carrierName}</div>
         </div>
@@ -114,18 +114,21 @@ export const ShipmentDetailModal: React.FC<ShipmentDetailModalProps> = ({
                 title: 'Item',
                 dataIndex: '_itemName',
                 key: '_itemName',
+                onCell: () => ({ 'data-coreshop-column': 'item' }) as any,
                 width: '70%'
               },
               {
                 title: 'Quantity',
                 dataIndex: 'quantity',
                 key: 'quantity',
+                onCell: () => ({ 'data-coreshop-column': 'quantity' }) as any,
                 width: '30%'
               }
             ]}
             pagination={false}
             size="small"
             rowKey={(record, index) => index?.toString() || '0'}
+            onRow={() => ({ 'data-testid': 'coreshop-sale-document-item' }) as any}
           />
         </div>
       </div>

@@ -25,15 +25,17 @@ use CoreShop\Bundle\OrderBundle\Form\Type\AddMultipleToCartType;
 use CoreShop\Bundle\OrderBundle\Form\Type\EditCartType;
 use CoreShop\Bundle\ResourceBundle\Controller\PimcoreController;
 use CoreShop\Bundle\ResourceBundle\Form\Helper\ErrorSerializer;
+use CoreShop\Bundle\ResourceBundle\Pimcore\Repository\StackRepositoryInterface;
 use CoreShop\Component\Order\Cart\CartModifier;
 use CoreShop\Component\Order\Factory\OrderItemFactoryInterface;
 use CoreShop\Component\Order\Manager\CartManagerInterface;
 use CoreShop\Component\Order\Model\OrderInterface;
 use CoreShop\Component\Order\Model\OrderItemInterface;
 use CoreShop\Component\Order\Model\PurchasableInterface;
+use CoreShop\Component\Order\OrderEditPossibleInterface;
 use CoreShop\Component\Order\Repository\OrderItemRepositoryInterface;
 use CoreShop\Component\Order\Repository\OrderRepositoryInterface;
-use CoreShop\Component\Resource\Repository\RepositoryInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,6 +49,7 @@ class OrderEditController extends PimcoreController
         FormFactoryInterface $formFactory,
         ErrorSerializer $errorSerializer,
         CartManagerInterface $cartManager,
+        OrderEditPossibleInterface $orderEditPossible,
     ): JsonResponse {
         $this->isGrantedOr403();
 
@@ -58,6 +61,8 @@ class OrderEditController extends PimcoreController
                 ['success' => false, 'message' => "Order with ID '$cartId' not found"],
             );
         }
+
+        $this->denyUnlessEditable($orderEditPossible, $cart);
 
         $form = $formFactory->createNamed('', EditCartType::class, $cart);
 
@@ -84,7 +89,11 @@ class OrderEditController extends PimcoreController
     public function addItemsAction(
         Request $request,
         OrderRepositoryInterface $orderRepository,
-        RepositoryInterface $purchasableStackRepository,
+        // The stack repository of everything that can be purchased (products, ...) and the factory
+        // of order items have no autowiring alias: the arguments name their services.
+        #[Autowire(service: 'coreshop.repository.stack.purchasable')]
+        StackRepositoryInterface $purchasableStackRepository,
+        #[Autowire(service: 'coreshop.factory.order_item')]
         OrderItemFactoryInterface $orderItemFactory,
         AddToCartFactoryInterface $addToCartFactory,
         AddMultipleToCartFactoryInterface $addMultipleToCartFactory,
@@ -92,6 +101,7 @@ class OrderEditController extends PimcoreController
         ErrorSerializer $errorSerializer,
         CartManagerInterface $cartManager,
         CartModifier $cartModifier,
+        OrderEditPossibleInterface $orderEditPossible,
     ): JsonResponse {
         $this->isGrantedOr403();
 
@@ -103,6 +113,8 @@ class OrderEditController extends PimcoreController
                 ['success' => false, 'message' => "Order with ID '$cartId' not found"],
             );
         }
+
+        $this->denyUnlessEditable($orderEditPossible, $cart);
 
         $commands = [];
 
@@ -160,6 +172,7 @@ class OrderEditController extends PimcoreController
         OrderItemRepositoryInterface $orderItemRepository,
         CartManagerInterface $cartManager,
         CartModifier $cartModifier,
+        OrderEditPossibleInterface $orderEditPossible,
     ): JsonResponse {
         $this->isGrantedOr403();
 
@@ -171,6 +184,8 @@ class OrderEditController extends PimcoreController
                 ['success' => false, 'message' => "Order with ID '$cartId' not found"],
             );
         }
+
+        $this->denyUnlessEditable($orderEditPossible, $cart);
 
         $cartItemId = $this->getParameterFromRequest($request, 'cartItem');
         $cartItem = $orderItemRepository->find($cartItemId);
@@ -206,5 +221,22 @@ class OrderEditController extends PimcoreController
         OrderItemInterface $item,
     ): AddToCartInterface {
         return $addToCartFactory->createWithCartAndCartItem($cart, $item);
+    }
+
+    /**
+     * Editing the items of a sale is an opt-in (`core_shop_order.allow_order_edit`), and even then
+     * a paid, cancelled or completed order cannot be edited: the same decision the sale detail
+     * shows as `editable` ({@see OrderEditPossibleInterface}).
+     */
+    protected function denyUnlessEditable(OrderEditPossibleInterface $orderEditPossible, OrderInterface $order): void
+    {
+        if (!$orderEditPossible->isOrderEditable($order)) {
+            throw $this->createAccessDeniedHttpException(sprintf('The items of the sale with ID "%s" cannot be edited.', (string) $order->getId()));
+        }
+    }
+
+    protected function getPermission(): string
+    {
+        return 'coreshop_permission_order_detail';
     }
 }

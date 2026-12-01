@@ -30,7 +30,7 @@ export const StateManager: React.FC = () => {
       api={stateApi}
       dragType="coreshop:state"
       localizable
-      loadGroups={async () => await countryApi.list() as any}
+      loadGroups={async () => await countryApi.listOptions() as any}
       resolveGroupId={(li, groups) => {
         const it: any = li
         if (typeof it.country === 'number') return it.country

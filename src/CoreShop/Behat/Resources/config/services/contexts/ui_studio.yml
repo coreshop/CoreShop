@@ -1,0 +1,207 @@
+services:
+    _defaults:
+        public: true
+
+    coreshop.behat.context.ui_studio.login:
+        class: CoreShop\Behat\Context\Ui\Studio\LoginContext
+        arguments:
+            - '@CoreShop\Behat\Page\Studio\LoginPageInterface'
+            - '@CoreShop\Behat\Page\Studio\DashboardPageInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.navigation:
+        class: CoreShop\Behat\Context\Ui\Studio\NavigationContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\MainNavigationElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.coreshop_panel:
+        class: CoreShop\Behat\Context\Ui\Studio\CoreShopPanelContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\MainNavigationElementInterface'
+            - '@CoreShop\Behat\Element\Studio\CoreShopPanelElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.entity_manager:
+        class: CoreShop\Behat\Context\Ui\Studio\EntityManagerContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\EntityManagerElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.form:
+        class: CoreShop\Behat\Context\Ui\Studio\FormContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\FormElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.exchange_rate:
+        class: CoreShop\Behat\Context\Ui\Studio\ExchangeRateContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\ExchangeRatesElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.rule_editor:
+        class: CoreShop\Behat\Context\Ui\Studio\RuleEditorContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\RuleEditorElementInterface'
+            - '@CoreShop\Behat\Element\Studio\FormElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.index_columns:
+        class: CoreShop\Behat\Context\Ui\Studio\IndexColumnsContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\IndexColumnsElementInterface'
+            - '@CoreShop\Behat\Element\Studio\FormElementInterface'
+            - '@coreshop.behat.class_storage'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.voucher_code:
+        class: CoreShop\Behat\Context\Ui\Studio\VoucherCodeContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\VoucherCodesElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.object_editor:
+        class: CoreShop\Behat\Context\Ui\Studio\ObjectEditorContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\ObjectEditorElementInterface'
+            - '@CoreShop\Behat\Element\Studio\FormElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.store_values:
+        class: CoreShop\Behat\Context\Ui\Studio\StoreValuesContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\StoreValuesElementInterface'
+            - '@CoreShop\Behat\Element\Studio\FormElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.object_rule:
+        class: CoreShop\Behat\Context\Ui\Studio\ObjectRuleContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\ObjectRulesElementInterface'
+            - '@CoreShop\Behat\Element\Studio\RuleEditorElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.variant_generator:
+        class: CoreShop\Behat\Context\Ui\Studio\VariantGeneratorContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\VariantGeneratorElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.class_editor:
+        class: CoreShop\Behat\Context\Ui\Studio\ClassEditorContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\ClassEditorElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.sale:
+        class: CoreShop\Behat\Context\Ui\Studio\SaleContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\SaleElementInterface'
+            - '@CoreShop\Behat\Element\Studio\FormElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.order_creation:
+        class: CoreShop\Behat\Context\Ui\Studio\OrderCreationContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\OrderCreationElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.company_assignment:
+        class: CoreShop\Behat\Context\Ui\Studio\CompanyAssignmentContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\CompanyAssignmentElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.report:
+        class: CoreShop\Behat\Context\Ui\Studio\ReportContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\ReportElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.settings:
+        class: CoreShop\Behat\Context\Ui\Studio\SettingsContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\SettingsElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.messenger:
+        class: CoreShop\Behat\Context\Ui\Studio\MessengerContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\MessengerElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.about:
+        class: CoreShop\Behat\Context\Ui\Studio\AboutContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\AboutDialogElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.studio_api:
+        class: CoreShop\Behat\Context\Ui\Studio\StudioApiContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\StudioApiElementInterface'
+            - country: '@coreshop.repository.country'
+              zone: '@coreshop.repository.zone'
+              currency: '@coreshop.repository.currency'
+              store: '@coreshop.repository.store'
+              cart price rule: '@coreshop.repository.cart_price_rule'
+              product price rule: '@coreshop.repository.product_price_rule'
+              payment provider: '@coreshop.repository.payment_provider'
+              order: '@coreshop.repository.order'
+              state: '@coreshop.repository.state'
+              tax rate: '@coreshop.repository.tax_rate'
+              tax rule group: '@coreshop.repository.tax_rule_group'
+              carrier: '@coreshop.repository.carrier'
+              shipping rule: '@coreshop.repository.shipping_rule'
+              payment provider rule: '@coreshop.repository.payment_provider_rule'
+              notification rule: '@coreshop.repository.notification_rule'
+              product unit: '@coreshop.repository.product_unit'
+              index: '@coreshop.repository.index'
+              filter: '@coreshop.repository.filter'
+              product: '@coreshop.repository.product'
+              customer: '@coreshop.repository.customer'
+              company: '@coreshop.repository.company'
+              store values: '@coreshop.repository.product_store_values'
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.studio_layout:
+        class: CoreShop\Behat\Context\Ui\Studio\StudioLayoutContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\StudioLayoutElementInterface'
+            - '@CoreShop\Behat\Element\Studio\CoreShopPanelElementInterface'
+            - '@coreshop.repository.order'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui_studio.translation:
+        class: CoreShop\Behat\Context\Ui\Studio\TranslationContext
+        arguments:
+            - '@CoreShop\Behat\Element\Studio\StudioLayoutElementInterface'
+            - '@CoreShop\Behat\Element\Studio\MainNavigationElementInterface'
+            - '@translator'
+        tags:
+            - { name: fob.context_service }

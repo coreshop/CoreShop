@@ -151,13 +151,16 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({
       cancelText={t('coreshop_cancel', { defaultValue: 'Cancel' })}
       width={1200}
       confirmLoading={loading || loadingItems}
+      okButtonProps={{ 'data-testid': 'coreshop-sale-invoice-create-confirm' } as any}
       destroyOnClose
     >
-      <SchemaForm
-        blockPrefix={BLOCK_PREFIX}
-        data={formData}
-        onChange={(draft) => setFormData((prev) => ({ ...prev, ...draft }))}
-      />
+      <div data-testid="coreshop-sale-invoice-create" data-coreshop-loading={loadingItems ? 'true' : 'false'}>
+        <SchemaForm
+          blockPrefix={BLOCK_PREFIX}
+          data={formData}
+          onChange={(draft) => setFormData((prev) => ({ ...prev, ...draft }))}
+        />
+      </div>
     </Modal>
   )
 }

@@ -34,6 +34,8 @@ class IndexController extends ResourceController
 {
     public function getTypesAction(): Response
     {
+        $this->isGrantedOr403();
+
         $types = $this->getWorkerTypes();
 
         $typesObject = [];
@@ -59,6 +61,8 @@ class IndexController extends ResourceController
         // Pimcore Studio is installed — null on classic-admin-only setups.
         ?RuleFormSchemaCollector $schemaCollector = null,
     ): Response {
+        $this->isGrantedOr403();
+
         $indexInterpreterRegistry = $this->container->get('coreshop.registry.index.interpreter');
 
         $getterTypes = $this->getGetterTypes();
@@ -169,6 +173,8 @@ class IndexController extends ResourceController
 
     public function getClassDefinitionForFieldSelectionAction(Request $request): Response
     {
+        $this->isGrantedOr403();
+
         $class = DataObject\ClassDefinition::getByName($this->getParameterFromRequest($request, 'class'));
 
         if (!$class instanceof DataObject\ClassDefinition) {
@@ -220,6 +226,8 @@ class IndexController extends ResourceController
 
     public function getOpenSearchClientsAction(): Response
     {
+        $this->isGrantedOr403();
+
         $clientRegistry = $this->container->get('coreshop.registry.index.opensearch_client');
 
         $result = [

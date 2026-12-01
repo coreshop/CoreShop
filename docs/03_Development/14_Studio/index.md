@@ -335,6 +335,8 @@ npm run build
 - [FormBuilder](02_Base_Infrastructure/03_FormBuilder.md) - Decorator-based form builder
 - [StudioFormBundle](02_Base_Infrastructure/04_StudioFormBundle.md) - Schema-driven forms from PHP FormTypes
 - [Dynamic Types](02_Base_Infrastructure/06_Dynamic_Types.md) - CoreShop field types in the object editor and the class definition editor
+- [Permissions](02_Base_Infrastructure/07_Permissions.md) - Which permission guards which endpoint of the Studio API, what `list` and `list-options` expose
+- [Testing](09_Testing.md) - Browser tests for the Studio UI with Behat
 - [Extending Rule Actions](../01_Extending_Guide/04_Extending_Rule_Actions.md) - Creating custom rule actions
 - [Extending Rule Conditions](../01_Extending_Guide/05_Extending_Rule_Conditions.md) - Creating custom rule conditions
 

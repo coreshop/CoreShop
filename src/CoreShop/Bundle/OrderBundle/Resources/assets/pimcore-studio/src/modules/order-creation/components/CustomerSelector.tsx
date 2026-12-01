@@ -198,7 +198,7 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
     <Card
       title={t('coreshop_customer', { defaultValue: 'Customer' })}
       extra={
-        <Button size="small" onClick={onChangeCustomer}>
+        <Button size="small" onClick={onChangeCustomer} data-testid="coreshop-order-creation-change-customer">
           {t('coreshop_order_creation_change_customer', { defaultValue: 'Change' })}
         </Button>
       }
@@ -208,11 +208,11 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
           {initials || <UserOutlined />}
         </Avatar>
         <div className={styles.info}>
-          <div className={styles.name}>
+          <div className={styles.name} data-testid="coreshop-order-creation-customer-name">
             {customer.firstname} {customer.lastname}
           </div>
           {customer.email && (
-            <div className={styles.email}>{customer.email}</div>
+            <div className={styles.email} data-testid="coreshop-order-creation-customer-email">{customer.email}</div>
           )}
         </div>
       </div>

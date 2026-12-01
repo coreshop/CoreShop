@@ -53,6 +53,8 @@ class VariantController extends AdminController
             $product = $product->getVariantParent();
         }
 
+        $this->checkElementPermission($product, 'view');
+
         $attributeGroups = $product->getAllowedAttributeGroups();
 
         $data = array_map(static function (AttributeGroupInterface $group) {
@@ -133,6 +135,9 @@ class VariantController extends AdminController
         if (AbstractObject::OBJECT_TYPE_VARIANT === $product->getType()) {
             $product = $product->getVariantParent();
         }
+
+        // The variants are created as children of the product
+        $this->checkElementPermission($product, 'create');
 
         $combinations = [];
         $variantGeneratorService->generateCombinations($groupedAttributeIds, [], 0, $combinations);

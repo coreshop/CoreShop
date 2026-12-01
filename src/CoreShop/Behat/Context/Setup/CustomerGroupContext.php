@@ -18,11 +18,13 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Context\Setup;
 
 use Behat\Behat\Context\Context;
+use Behat\Step\Given;
 use CoreShop\Bundle\TestBundle\Service\SharedStorageInterface;
 use CoreShop\Component\Customer\Model\CustomerGroupInterface;
 use CoreShop\Component\Resource\Factory\FactoryInterface;
 use Pimcore\File;
 use Pimcore\Model\DataObject\Folder;
+use Pimcore\Model\DataObject\Service;
 
 final class CustomerGroupContext implements Context
 {
@@ -32,9 +34,7 @@ final class CustomerGroupContext implements Context
     ) {
     }
 
-    /**
-     * @Given /^the site has a customer-group "([^"]+)"$/
-     */
+    #[Given('/^the site has a customer-group "([^"]+)"$/')]
     public function theSiteHasACustomerGroup(string $name): void
     {
         $group = $this->createCustomerGroup($name);
@@ -42,12 +42,24 @@ final class CustomerGroupContext implements Context
         $this->saveCustomerGroup($group);
     }
 
-    private function createCustomerGroup(string $name): CustomerGroupInterface
+    /**
+     * The Studio panel lists the customer groups of the configured folder
+     * (`coreshop.folder.customer_group`, "coreshop/customer_groups" by default).
+     */
+    #[Given('/^the site has a customer-group "([^"]+)" in the folder "([^"]+)"$/')]
+    public function theSiteHasACustomerGroupInFolder(string $name, string $folder): void
+    {
+        $group = $this->createCustomerGroup($name, Service::createFolderByPath('/' . trim($folder, '/')));
+
+        $this->saveCustomerGroup($group);
+    }
+
+    private function createCustomerGroup(string $name, ?Folder $parent = null): CustomerGroupInterface
     {
         /** @var CustomerGroupInterface $group */
         $group = $this->customerGroupFactory->createNew();
         $group->setKey(File::getValidFilename($name));
-        $group->setParent(Folder::getByPath('/'));
+        $group->setParent($parent ?? Folder::getByPath('/'));
         $group->setName($name);
 
         return $group;

@@ -106,7 +106,7 @@ export const GridCollectionWidget: React.FC<GridCollectionWidgetProps> = ({
         render: (cellValue: unknown, _record: unknown, index: number) => {
           // Render disabled fields as plain text info
           if (protoField.disabled) {
-            return <span>{cellValue != null ? String(cellValue) : ''}</span>
+            return <span data-testid={`coreshop-field-${protoField.name}`}>{cellValue != null ? String(cellValue) : ''}</span>
           }
 
           const props: Record<string, any> = {
@@ -123,7 +123,7 @@ export const GridCollectionWidget: React.FC<GridCollectionWidgetProps> = ({
             style: { width: '100%', ...baseProps.style },
           }
 
-          return <Component {...props} />
+          return <div data-testid={`coreshop-field-${protoField.name}`}><Component {...props} /></div>
         },
       }
     }).filter((col): col is NonNullable<typeof col> => col != null)
@@ -141,8 +141,9 @@ export const GridCollectionWidget: React.FC<GridCollectionWidgetProps> = ({
             onConfirm={() => removeItem(index)}
             okText={t('coreshop_yes', { defaultValue: 'Yes' })}
             cancelText={t('coreshop_no', { defaultValue: 'No' })}
+            okButtonProps={{ 'data-testid': 'coreshop-collection-remove-confirm' } as any}
           >
-            <Button type="text" icon={<DeleteOutlined />} danger disabled={disabled} />
+            <Button data-testid="coreshop-collection-remove" type="text" icon={<DeleteOutlined />} danger disabled={disabled} />
           </Popconfirm>
         ),
       } as any)
@@ -158,11 +159,13 @@ export const GridCollectionWidget: React.FC<GridCollectionWidgetProps> = ({
         dataSource={values}
         pagination={false}
         rowKey={(_, index) => keys[index!] ?? String(index)}
+        onRow={() => ({ 'data-testid': 'coreshop-collection-row' } as React.HTMLAttributes<HTMLElement>)}
         size="small"
       />
       {allowAdd && (
         <div>
           <Button
+            data-testid="coreshop-collection-add"
             icon={<PlusOutlined />}
             onClick={addItem}
             disabled={disabled}

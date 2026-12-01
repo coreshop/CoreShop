@@ -67,7 +67,7 @@ export const SaleDetail: React.FC<SaleDetailProps> = ({
     return blockList.map((block) => {
       const BlockComponent = block.component
       return (
-        <div key={block.key} className={styles.block}>
+        <div key={block.key} className={styles.block} data-testid={`coreshop-sale-block-${block.key}`}>
           <BlockComponent />
         </div>
       )
@@ -77,10 +77,16 @@ export const SaleDetail: React.FC<SaleDetailProps> = ({
   return (
     <SaleContextProvider
       sale={sale ?? null}
+      saleType={type}
       onChange={onChange}
       onReload={onReload}
     >
-      <div className={styles.container}>
+      <div
+        className={styles.container}
+        data-testid="coreshop-sale-detail"
+        data-coreshop-sale-id={sale.id}
+        data-coreshop-sale-type={type}
+      >
         {/* Toolbar with dynamically registered buttons */}
         <SaleToolbar />
 

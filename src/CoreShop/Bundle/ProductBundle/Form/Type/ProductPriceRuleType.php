@@ -33,9 +33,15 @@ final class ProductPriceRuleType extends RuleType
                 'entry_type' => ProductPriceRuleTranslationType::class,
             ])
             ->add('name', TextareaType::class)
-            ->add('priority', IntegerType::class)
-            ->add('active', CheckboxType::class)
-            ->add('stopPropagation', CheckboxType::class)
+            ->add('priority', IntegerType::class, [
+                'label' => 'coreshop_priority',
+            ])
+            ->add('active', CheckboxType::class, [
+                'label' => 'coreshop_active',
+            ])
+            ->add('stopPropagation', CheckboxType::class, [
+                'label' => 'coreshop_stop_propagation',
+            ])
             ->add('conditions', ProductPriceRuleConditionCollectionType::class)
             ->add('actions', ProductPriceRuleActionCollectionType::class)
         ;

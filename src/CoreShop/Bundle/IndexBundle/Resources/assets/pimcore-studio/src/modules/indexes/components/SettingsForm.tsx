@@ -26,10 +26,20 @@ interface SettingsFormProps {
 export const SettingsForm: React.FC<SettingsFormProps> = ({ index, config, onChange }) => {
   const { t } = useTranslation()
 
-  const handleConfigurationChange = (configuration: Record<string, any>) => {
+  // An index without configuration comes back from the server as an empty JSON array. A form
+  // whose data is an array keeps no named fields (the rows added to "indexes" got lost), so the
+  // worker form always gets an object.
+  const configuration = React.useMemo<Record<string, any>>(
+    () => (index.configuration !== null && typeof index.configuration === 'object' && !Array.isArray(index.configuration))
+      ? index.configuration
+      : {},
+    [index.configuration]
+  )
+
+  const handleConfigurationChange = (draft: Record<string, any>) => {
     onChange({
       ...index,
-      configuration: mergeFormDraft(index.configuration || {}, configuration)
+      configuration: mergeFormDraft(configuration, draft)
     })
   }
 
@@ -40,7 +50,12 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({ index, config, onCha
       <SchemaForm<Index>
         blockPrefix="coreshop_index"
         data={index}
-        onChange={(draft) => onChange({ ...index, ...draft })}
+        onChange={(draft) => {
+          // The configuration belongs to the worker: another worker starts without one (the
+          // fields of the previous worker would be rejected).
+          const workerChanged = draft.worker !== undefined && draft.worker !== index.worker
+          onChange({ ...index, ...draft, ...(workerChanged ? { configuration: {} } : {}) })
+        }}
       />
 
       {/* Worker-specific configuration */}
@@ -49,10 +64,12 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({ index, config, onCha
           title={t('coreshop_indexes_worker_configuration', { defaultValue: `${index.worker.toUpperCase()} Configuration` })}
           style={{ marginTop: 16 }}
           size="small"
+          data-testid="coreshop-index-worker-configuration"
+          data-coreshop-worker={index.worker}
         >
           <SchemaForm
             blockPrefix={workerBlockPrefix}
-            data={index.configuration || {}}
+            data={configuration}
             onChange={handleConfigurationChange}
           />
         </Card>

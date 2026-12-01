@@ -26,6 +26,7 @@ import { TaxRuleGroupManager } from './modules/tax-rule-groups/TaxRuleGroupManag
 import { loadTaxRates, getTaxRateCache } from './components/TaxRateSelect'
 import { loadTaxRuleGroups, getTaxRuleGroupCache } from './components/TaxRuleGroupSelect'
 import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeObjectDataCoreShopTaxRate,
     DynamicTypeObjectDataCoreShopTaxRuleGroup,
@@ -79,14 +80,14 @@ const plugin: IAbstractPlugin = {
         try {
             const widgets = container.get<WidgetRegistry>(serviceIds.widgetManager)
 
-            widgets.registerWidget({
+            widgets.registerWidget(createCoreShopWidget({
                 name: 'coreshop-taxation-tax-rates',
                 component: TaxRateManager
-            })
-            widgets.registerWidget({
+            }))
+            widgets.registerWidget(createCoreShopWidget({
                 name: 'coreshop-taxation-tax-rule-groups',
                 component: TaxRuleGroupManager
-            })
+            }))
         } catch {
             // Main Studio app only — widget manager absent in the document editor iframe.
         }

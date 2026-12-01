@@ -34,9 +34,15 @@ final class CartPriceRuleType extends RuleType
                 'entry_type' => CartPriceRuleTranslationType::class,
             ])
             ->add('name', TextType::class)
-            ->add('isVoucherRule', CheckboxType::class)
-            ->add('active', CheckboxType::class)
-            ->add('priority', NumberType::class)
+            ->add('isVoucherRule', CheckboxType::class, [
+                'label' => 'coreshop_is_voucher_rule',
+            ])
+            ->add('active', CheckboxType::class, [
+                'label' => 'coreshop_active',
+            ])
+            ->add('priority', NumberType::class, [
+                'label' => 'coreshop_priority',
+            ])
             ->add('description', TextareaType::class)
             ->add('conditions', CartPriceRuleConditionCollectionType::class)
             ->add('actions', CartPriceRuleActionCollectionType::class)

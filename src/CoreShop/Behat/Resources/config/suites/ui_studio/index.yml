@@ -1,0 +1,38 @@
+default:
+    suites:
+        ui_studio_index:
+            contexts:
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+                - coreshop.behat.context.hook.studio_state
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
+                - CoreShop\Bundle\TestBundle\Context\Transform\ClassContext
+                - coreshop.behat.context.transform.product
+                - coreshop.behat.context.transform.category
+                - coreshop.behat.context.transform.store
+                - coreshop.behat.context.transform.index
+                - coreshop.behat.context.transform.filter
+
+                - CoreShop\Bundle\TestBundle\Context\Setup\ClassContext
+                - coreshop.behat.context.setup.product
+                - coreshop.behat.context.setup.category
+                - coreshop.behat.context.setup.store
+                - coreshop.behat.context.setup.index
+                - coreshop.behat.context.setup.filter
+
+                - coreshop.behat.context.domain.resource_data
+                - coreshop.behat.context.domain.index_data
+
+                - coreshop.behat.context.ui_studio.login
+                - coreshop.behat.context.ui_studio.navigation
+                - coreshop.behat.context.ui_studio.coreshop_panel
+                - coreshop.behat.context.ui_studio.entity_manager
+                - coreshop.behat.context.ui_studio.form
+                - coreshop.behat.context.ui_studio.rule_editor
+                - coreshop.behat.context.ui_studio.index_columns
+            filters:
+                tags: "@ui_studio&&@index"

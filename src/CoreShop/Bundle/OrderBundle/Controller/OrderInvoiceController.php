@@ -48,6 +48,8 @@ class OrderInvoiceController extends PimcoreController
 {
     public function getInvoiceAbleItemsAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $orderId = $this->getParameterFromRequest($request, 'id');
         $order = $this->getOrderRepository()->find($orderId);
 
@@ -95,6 +97,8 @@ class OrderInvoiceController extends PimcoreController
 
     public function createInvoiceAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $orderId = $this->getParameterFromRequest($request, 'id');
 
         $form = $this->container->get('form.factory')->createNamed('', OrderInvoiceCreationType::class);
@@ -154,6 +158,8 @@ class OrderInvoiceController extends PimcoreController
 
     public function updateStateAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $invoiceId = $this->getParameterFromRequest($request, 'id');
         $invoice = $this->getOrderInvoiceRepository()->find($invoiceId);
         $transition = $this->getParameterFromRequest($request, 'transition');
@@ -175,6 +181,8 @@ class OrderInvoiceController extends PimcoreController
 
     public function renderAction(Request $request): Response
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $invoiceId = $this->getParameterFromRequest($request, 'id');
         $invoice = $this->getOrderInvoiceRepository()->find($invoiceId);
 

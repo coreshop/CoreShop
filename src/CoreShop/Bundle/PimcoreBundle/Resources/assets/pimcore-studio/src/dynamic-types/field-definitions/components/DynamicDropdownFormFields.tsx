@@ -66,6 +66,7 @@ export const DynamicDropdownFormFields = ({ multiple }: DynamicDropdownFormField
       <Form.Item
         label={t('coreshop_field_definition_class_name')}
         name="className"
+        required
       >
         <Select
           allowClear
