@@ -20,3 +20,6 @@ export * from './schema-adapter'
 
 // Service IDs
 export { widgetRegistryServiceId } from './services'
+
+// Utilities for list editors
+export { useStableKeys } from './utils/useStableKeys'

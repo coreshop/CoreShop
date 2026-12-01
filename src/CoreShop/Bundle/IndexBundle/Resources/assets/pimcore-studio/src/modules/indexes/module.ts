@@ -23,15 +23,16 @@ import { IndexManager } from './IndexManager'
 import { InterpreterWidget } from './widgets/InterpreterWidget'
 import { InterpreterCollectionWidget } from './widgets/InterpreterCollectionWidget'
 
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 export const IndexesModule: AbstractModule = {
     onInit(): void {
         try {
             const widgetManager = container.get<PimcoreWidgetRegistry>(pimcoreServiceIds.widgetManager)
 
-            widgetManager.registerWidget({
+            widgetManager.registerWidget(createCoreShopWidget({
                 name: 'coreshop-index-index',
                 component: IndexManager
-            })
+            }))
 
             const schemaWidgetRegistry = container.get<WidgetRegistry>(widgetRegistryServiceId)
 

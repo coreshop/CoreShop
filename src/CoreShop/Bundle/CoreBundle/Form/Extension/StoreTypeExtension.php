@@ -27,9 +27,14 @@ final class StoreTypeExtension extends AbstractTypeExtension
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder->add('baseCountry', CountryChoiceType::class);
-        $builder->add('useGrossPrice', CheckboxType::class);
+        $builder->add('baseCountry', CountryChoiceType::class, [
+            'label' => 'coreshop_base_country',
+        ]);
+        $builder->add('useGrossPrice', CheckboxType::class, [
+            'label' => 'coreshop_use_gross_prices',
+        ]);
         $builder->add('countries', CountryChoiceType::class, [
+            'label' => 'coreshop_countries',
             'multiple' => true,
             'active' => null,
         ]);

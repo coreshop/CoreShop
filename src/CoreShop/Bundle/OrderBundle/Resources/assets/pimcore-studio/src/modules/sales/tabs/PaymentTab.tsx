@@ -20,6 +20,7 @@ import { formatDate, formatCurrency, getCurrencyCode } from '@coreshop/pimcore/s
 import type { ColumnType } from 'antd/es/table'
 import { StateChangeModal, CreatePaymentModal, CreatePaymentButton } from '../components'
 import { useSaleContext } from '../context/SaleActionsContext'
+import { saleRowTestId, withColumnTestIds } from '../utils/testIds'
 
 interface StateInfo {
   label: string
@@ -115,6 +116,8 @@ export const PaymentTab: React.FC = () => {
         return (
           <span
             className={`${styles.statusBadge} ${hasTransitions ? styles.statusBadgeClickable : ''}`}
+            data-testid="coreshop-sale-payment-state"
+            data-coreshop-state={record.stateInfo.state}
             style={{ backgroundColor: record.stateInfo.color }}
             onClick={() => {
               if (hasTransitions) {
@@ -145,6 +148,7 @@ export const PaymentTab: React.FC = () => {
           icon={<FolderOpenOutlined />}
           size="small"
           title={t('coreshop_open_payment_details', { defaultValue: 'Open Payment Details' })}
+          data-testid="coreshop-sale-payment-open"
           onClick={() => handleOpenPaymentDetail(record)}
         />
       )
@@ -163,6 +167,7 @@ export const PaymentTab: React.FC = () => {
               icon={<PlusOutlined />}
               size="small"
               title={t('coreshop_order_add_payment', { defaultValue: 'Add Payment' })}
+              data-testid="coreshop-sale-payment-add"
               onClick={() => openAction('createPayment')}
             />
           )
@@ -173,7 +178,8 @@ export const PaymentTab: React.FC = () => {
         ) : (
           <Table
             dataSource={payments}
-            columns={columns}
+            columns={withColumnTestIds(columns)}
+            onRow={saleRowTestId('payment')}
             rowKey="id"
             pagination={false}
             className={styles.table}
@@ -192,15 +198,15 @@ export const PaymentTab: React.FC = () => {
           setSelectedPayment(null)
         }}
         footer={[
-          <Button key="ok" type="primary" onClick={() => setIsDetailModalOpen(false)}>
+          <Button key="ok" type="primary" onClick={() => setIsDetailModalOpen(false)} data-testid="coreshop-sale-payment-detail-ok">
             {t('coreshop_ok', { defaultValue: 'OK' })}
           </Button>
         ]}
         width={600}
       >
         {selectedPayment && (
-          <div className={styles.detailContent}>
-            <div className={styles.detailRow}>
+          <div className={styles.detailContent} data-testid="coreshop-sale-payment-detail">
+            <div className={styles.detailRow} data-coreshop-field="date">
               <div className={styles.detailLabel}>{t('coreshop_date', { defaultValue: 'Date' })}</div>
               <div className={styles.detailValue}>
                 {new Date(selectedPayment.datePayment * 1000).toLocaleString('de-DE', {
@@ -213,19 +219,19 @@ export const PaymentTab: React.FC = () => {
               </div>
             </div>
 
-            <div className={styles.detailRow}>
+            <div className={styles.detailRow} data-coreshop-field="paymentNumber">
               <div className={styles.detailLabel}>{t('coreshop_payment_number', { defaultValue: 'Transaction Number' })}</div>
               <div className={styles.detailValue}>{selectedPayment.paymentNumber}</div>
             </div>
 
-            <div className={styles.detailRow}>
+            <div className={styles.detailRow} data-coreshop-field="provider">
               <div className={styles.detailLabel}>{t('coreshop_paymentProvider', { defaultValue: 'Payment Provider' })}</div>
               <div className={styles.detailValue}>{selectedPayment.provider}</div>
             </div>
 
-            <div className={styles.detailRow}>
+            <div className={styles.detailRow} data-coreshop-field="amount">
               <div className={styles.detailLabel}>{t('coreshop_amount', { defaultValue: 'Amount' })}</div>
-              <div className={styles.detailValue}>{selectedPayment.amount / 100}</div>
+              <div className={styles.detailValue}>{formatCurrency(selectedPayment.amount, currencyCode)}</div>
             </div>
 
             {/* Details Table */}

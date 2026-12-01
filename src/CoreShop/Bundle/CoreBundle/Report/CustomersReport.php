@@ -59,6 +59,7 @@ class CustomersReport implements ReportInterface
             SELECT SQL_CALC_FOUND_ROWS
               customer.oo_id,
               customer.email as `emailAddress`,
+              CONCAT_WS(' ', customer.firstname, customer.lastname) as `name`,
               SUM(orders.totalNet) as sales,
               COUNT(customer.oo_id) as `orderCount`
             FROM object_query_$orderClassId AS orders

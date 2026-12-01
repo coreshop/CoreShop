@@ -7,9 +7,10 @@ import { EntityFooterToolbar } from './EntityFooterToolbar'
 import { LocalizationProvider, useLocalization } from './localization/LocalizationContext'
 import { Select, Skeleton } from 'antd'
 import { useEntityTabbedLayoutStyles } from './entity-tabbed-layout.styles'
+import { useTranslation } from 'react-i18next'
 
 /** Deep-merge a draft into existing data, handling nested objects like translations. */
-function deepMergeDraft<T extends Record<string, any>>(existing: T, draft: Partial<T>): T {
+export function deepMergeDraft<T extends Record<string, any>>(existing: T, draft: Partial<T>): T {
   const result = { ...existing }
   for (const key of Object.keys(draft) as Array<keyof T>) {
     const existingVal = existing[key]
@@ -50,6 +51,7 @@ export interface EntityTabbedLayoutProps<TDetail extends Record<string, any>> {
 
 export function EntityTabbedLayout<TDetail extends Record<string, any>>({ api, getTitle, buildSavePayload, renderLeft, renderDetail, leftExtras, localizable }: Readonly<EntityTabbedLayoutProps<TDetail>>): React.JSX.Element {
   const { styles } = useEntityTabbedLayoutStyles()
+  const { t: translate } = useTranslation()
   const {
     list,
     loadingList,
@@ -127,16 +129,30 @@ export function EntityTabbedLayout<TDetail extends Record<string, any>>({ api, g
               <Popconfirm
                 onCancel={ () => { setPopConfirmOpen(null) } }
                 onConfirm={ () => { forceCloseTab(t.id); setPopConfirmOpen(null) } }
+                cancelButtonProps={ { 'data-testid': 'coreshop-entity-tab-keep' } as any }
+                okButtonProps={ { 'data-testid': 'coreshop-entity-tab-discard' } as any }
                 open={ popConfirmOpen === t.id }
-                title={ 'Discard changes and close?' }
+                title={ translate('entity.tab.close.confirmation', { defaultValue: 'Discard changes and close?' }) }
               >
-                {`${t.title}${t.dirty ? ' *' : ''}`}
+                <span
+                  data-coreshop-dirty={ t.dirty ? 'true' : 'false' }
+                  data-coreshop-name={ t.title }
+                  data-testid={ `coreshop-entity-tab-${t.id}` }
+                >
+                  {`${t.title}${t.dirty ? ' *' : ''}`}
+                </span>
               </Popconfirm>
             ) })) }
             onChange={ (key) => setActiveKey(key) }
             onClose={ (key) => onHandleClose(key as string) }
           />
-          <Content className={`detail-tabs__content ${styles.detailContent}`}>
+          <Content
+            className={`detail-tabs__content ${styles.detailContent}`}
+            data-coreshop-dirty={ activeTab?.dirty === true ? 'true' : 'false' }
+            data-coreshop-entity-id={ activeTab?.id }
+            data-coreshop-loading={ activeTab?.loading === true ? 'true' : 'false' }
+            data-testid='coreshop-entity-detail'
+          >
             {activeTab !== undefined && (
               activeTab.loading ? (
                 <div className={ styles.contentPadding }>
@@ -186,6 +202,7 @@ function LocalizedToolbar({ dirty, loading, onReload, onSave, leftExtras }: { di
       leftExtras={ (
         <>
           <Select
+            data-testid='coreshop-entity-locale'
             size='small'
             value={ currentLocale }
             options={ locales.map(l => ({ value: l, label: l.toUpperCase() })) }

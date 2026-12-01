@@ -177,6 +177,7 @@ export const MessengerFailedGrid: React.FC = () => {
               size="small"
               icon={<InfoCircleOutlined />}
               onClick={() => handleInfoClick(record)}
+              data-testid="coreshop-messenger-message-info"
             />
           </Tooltip>
           <Tooltip title={t('coreshop_messenger_show_error', { defaultValue: 'Show error' })}>
@@ -185,6 +186,7 @@ export const MessengerFailedGrid: React.FC = () => {
               danger
               icon={<ExclamationCircleOutlined />}
               onClick={() => handleErrorClick(record)}
+              data-testid="coreshop-messenger-message-error"
             />
           </Tooltip>
           <Popconfirm
@@ -192,6 +194,7 @@ export const MessengerFailedGrid: React.FC = () => {
             description={t('coreshop_messenger_delete_confirm', { defaultValue: 'Are you sure you want to delete this message?' })}
             onConfirm={() => handleDeleteClick(record)}
             okText={t('coreshop_messenger_delete', { defaultValue: 'Delete' })}
+            okButtonProps={{ 'data-testid': 'coreshop-messenger-message-delete-confirm' } as Record<string, string>}
             cancelText={t('coreshop_messenger_cancel', { defaultValue: 'Cancel' })}
           >
             <Tooltip title={t('coreshop_messenger_delete', { defaultValue: 'Delete' })}>
@@ -199,6 +202,7 @@ export const MessengerFailedGrid: React.FC = () => {
                 size="small"
                 danger
                 icon={<DeleteOutlined />}
+                data-testid="coreshop-messenger-message-delete"
                 loading={processingActions.has(`delete-${record.id}`)}
               />
             </Tooltip>
@@ -208,6 +212,7 @@ export const MessengerFailedGrid: React.FC = () => {
             description={t('coreshop_messenger_retry_confirm', { defaultValue: 'Are you sure you want to retry this message?' })}
             onConfirm={() => handleRetryClick(record)}
             okText={t('coreshop_messenger_retry', { defaultValue: 'Retry' })}
+            okButtonProps={{ 'data-testid': 'coreshop-messenger-message-retry-confirm' } as Record<string, string>}
             cancelText={t('coreshop_messenger_cancel', { defaultValue: 'Cancel' })}
           >
             <Tooltip title={t('coreshop_messenger_retry', { defaultValue: 'Retry' })}>
@@ -215,6 +220,7 @@ export const MessengerFailedGrid: React.FC = () => {
                 size="small"
                 type="primary"
                 icon={<RedoOutlined />}
+                data-testid="coreshop-messenger-message-retry"
                 loading={processingActions.has(`retry-${record.id}`)}
               />
             </Tooltip>
@@ -227,6 +233,7 @@ export const MessengerFailedGrid: React.FC = () => {
   return (
     <div className={styles.container}>
       <div className={styles.toolbar}>
+        <div data-testid="coreshop-field-receiver">
         <Select
           className={styles.receiverSelect}
           placeholder={t('coreshop_messenger_failure_receivers', { defaultValue: 'Select failure receiver' })}
@@ -245,11 +252,13 @@ export const MessengerFailedGrid: React.FC = () => {
             </Select.Option>
           ))}
         </Select>
+        </div>
 
         <Button
           icon={<ReloadOutlined />}
           onClick={reload}
           disabled={!selectedReceiver}
+          data-testid="coreshop-messenger-messages-reload"
         >
           {t('coreshop_messenger_reload', { defaultValue: 'Reload' })}
         </Button>
@@ -272,8 +281,12 @@ export const MessengerFailedGrid: React.FC = () => {
         />
       ) : (
         <Table
-          columns={columns}
+          columns={columns.map(column => ({
+            ...column,
+            onCell: () => ({ 'data-coreshop-column': String(column.key) }) as React.HTMLAttributes<HTMLElement>
+          }))}
           dataSource={messages}
+          onRow={(record) => ({ 'data-testid': 'coreshop-messenger-message', 'data-coreshop-id': String(record.id) }) as React.HTMLAttributes<HTMLElement>}
           rowKey="id"
           loading={messagesLoading}
           scroll={{ y: 'calc(100vh - 520px)' }}
@@ -289,14 +302,14 @@ export const MessengerFailedGrid: React.FC = () => {
         open={infoModalOpen}
         onCancel={() => setInfoModalOpen(false)}
         footer={[
-          <Button key="close" onClick={() => setInfoModalOpen(false)}>
+          <Button key="close" onClick={() => setInfoModalOpen(false)} data-testid="coreshop-messenger-message-close">
             {t('coreshop_messenger_close', { defaultValue: 'Close' })}
           </Button>,
         ]}
         width={700}
       >
         {selectedMessage && (
-          <div className={styles.modalContent}>
+          <div className={styles.modalContent} data-testid="coreshop-messenger-message-details">
             <div className={styles.modalMeta}>
               <Tag>ID: {selectedMessage.id}</Tag>
               <Tag color="blue">{getShortClassName(selectedMessage.class)}</Tag>
@@ -316,7 +329,7 @@ export const MessengerFailedGrid: React.FC = () => {
         open={errorModalOpen}
         onCancel={() => setErrorModalOpen(false)}
         footer={[
-          <Button key="close" onClick={() => setErrorModalOpen(false)}>
+          <Button key="close" onClick={() => setErrorModalOpen(false)} data-testid="coreshop-messenger-message-close">
             {t('coreshop_messenger_close', { defaultValue: 'Close' })}
           </Button>,
         ]}
@@ -325,6 +338,7 @@ export const MessengerFailedGrid: React.FC = () => {
         {selectedMessage && (
           <div className={styles.modalContent}>
             <Alert
+              data-testid="coreshop-messenger-error-details"
               message={t('coreshop_messenger_error', { defaultValue: 'Error' })}
               description={
                 <pre className={styles.errorPre}>

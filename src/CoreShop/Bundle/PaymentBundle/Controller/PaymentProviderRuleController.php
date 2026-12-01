@@ -36,6 +36,8 @@ class PaymentProviderRuleController extends ResourceController
         // Pimcore Studio is installed — null on classic-admin-only setups.
         ?RuleFormSchemaCollector $schemaCollector = null,
     ): Response {
+        $this->isGrantedOr403();
+
         $actions = $this->getConfigActions();
         $conditions = $this->getConfigConditions();
 

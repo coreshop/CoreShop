@@ -491,14 +491,14 @@ export const AboutModal: React.FC<AboutModalProps> = (props) => {
           <Spin size="large" />
         </div>
       ) : (
-        <div className={styles.content}>
+        <div className={styles.content} data-testid="coreshop-about">
           <div className={styles.logoShell}>
             <div className={styles.logo}>
               <CoreShopInlineLogo className={styles.logoSvg} />
             </div>
           </div>
 
-          <span className={`${styles.versionPill} ${styles.revealTwo}`}>
+          <span className={`${styles.versionPill} ${styles.revealTwo}`} data-testid="coreshop-about-version" data-coreshop-version={version ?? ''}>
             Version {version}
           </span>
 

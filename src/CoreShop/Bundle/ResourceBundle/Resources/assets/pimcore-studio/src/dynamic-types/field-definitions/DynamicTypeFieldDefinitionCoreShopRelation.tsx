@@ -14,7 +14,8 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   DynamicTypeFieldDefinitionManyToOne,
-  type FieldDefinitionContext
+  type FieldDefinitionContext,
+  type FieldDefinitionData
 } from '@pimcore/studio-ui-bundle/modules/field-definitions'
 import { Form, Switch } from '@pimcore/studio-ui-bundle/components'
 import type { ElementIcon } from '@pimcore/studio-ui-bundle/modules/widget-manager'
@@ -48,6 +49,16 @@ export class DynamicTypeFieldDefinitionCoreShopRelation extends DynamicTypeField
 
   getGroup(): string[] {
     return ['data', CORESHOP_FIELD_DEFINITION_GROUP]
+  }
+
+  /**
+   * The PHP field definition derives the allowed classes and its PHP types from the stack and
+   * cannot be saved without one: mark the field as invalid instead of failing the save.
+   */
+  isValid(data: FieldDefinitionData): boolean {
+    const stack = (data as { stack?: unknown }).stack
+
+    return super.isValid(data) && typeof stack === 'string' && stack !== ''
   }
 
   getSpecificFormFields(context: FieldDefinitionContext): React.JSX.Element {

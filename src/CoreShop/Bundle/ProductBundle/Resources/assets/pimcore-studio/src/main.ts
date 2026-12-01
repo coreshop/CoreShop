@@ -30,6 +30,7 @@ import { NestedCondition } from './modules/product-price-rules/conditions'
 import { ProductPriceRuleManager } from './modules/product-price-rules/ProductPriceRuleManager'
 import { ProductUnitManager } from './modules/product-units/ProductUnitManager'
 import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeFieldDefinitionCoreShopProductSpecificPriceRules,
     DynamicTypeFieldDefinitionCoreShopProductUnit,
@@ -100,16 +101,16 @@ const plugin: IAbstractPlugin = {
 
         // Register Product Price Rules widget
         const widgets = container.get<WidgetRegistry>(serviceIds.widgetManager)
-        widgets.registerWidget({
+        widgets.registerWidget(createCoreShopWidget({
             name: 'coreshop-product-product-price-rules',
             component: ProductPriceRuleManager
-        })
+        }))
 
         // Register Product Units widget
-        widgets.registerWidget({
+        widgets.registerWidget(createCoreShopWidget({
             name: 'coreshop-product-product-units',
             component: ProductUnitManager
-        })
+        }))
     }
 }
 

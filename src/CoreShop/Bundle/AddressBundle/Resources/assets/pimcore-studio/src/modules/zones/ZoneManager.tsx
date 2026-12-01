@@ -19,6 +19,7 @@ export const ZoneManager: React.FC = () => {
         modal.input({
           title: t('coreshop_zone_add', { defaultValue: 'Add Zone' }),
           label: t('coreshop_name', { defaultValue: 'Name' }),
+          rule: { required: true, message: t('coreshop_name_required', { defaultValue: 'Name is required' }) },
           onOk: async (value: string) => {
             const res = await zoneApi.add({ name: value })
             resolve(res.data.id!)

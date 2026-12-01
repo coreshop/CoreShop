@@ -16,8 +16,7 @@ import { PlusOutlined } from '@ant-design/icons'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
 import { container } from '@pimcore/studio-ui-bundle'
-import { serviceIds } from '@pimcore/studio-ui-bundle/app'
-import type { WidgetRegistry } from '@pimcore/studio-ui-bundle/modules/widget-manager'
+import { useWidgetManager } from '@pimcore/studio-ui-bundle/modules/widget-manager'
 import { useElementSelector, SelectionType } from '@pimcore/studio-ui-bundle/modules/element'
 import { BaseListing, DataObjectProvider, listingDefaultProps, type ObjectListingBuilder } from '@pimcore/studio-ui-bundle/modules/data-object'
 import { createStyles } from 'antd-style'
@@ -27,6 +26,7 @@ import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities
 import { GridToolbar } from '@coreshop/pimcore/src/modules/grid/components/GridToolbar'
 import { PresetFilterProvider, usePresetFilter } from '@coreshop/pimcore/src/modules/grid/context/PresetFilterContext'
 import { orderCreationApi } from '../order-creation/api'
+import { buildSaleCreationWidget } from '../order-creation/components/OrderCreationButton'
 
 const useStyles = createStyles(({ css }) => ({
   container: css`
@@ -71,28 +71,28 @@ const OrderListInner: React.FC = () => {
   const [listingKey, setListingKey] = React.useState(0)
   const [allowedClasses, setAllowedClasses] = React.useState<string[]>([])
   const [classesLoaded, setClassesLoaded] = React.useState(false)
+  const widgetManager = useWidgetManager()
   const listingBuilder = container.get<ObjectListingBuilder>('CoreShop/Order/Listing/Builder')
 
   // Use the preset filter context
   const { selectedFilter, setSelectedFilter } = usePresetFilter()
 
-  React.useEffect(() => {
-    const fetchFolderConfig = async (): Promise<void> => {
-      try {
-        const response = await fetch('/pimcore-studio/api/coreshop/order/get-folder-configuration?saleType=order')
-        const data: FolderConfig = await response.json()
+  const fetchFolderConfig = React.useCallback(async (): Promise<void> => {
+    try {
+      const response = await fetch('/pimcore-studio/api/coreshop/order/get-folder-configuration?saleType=order')
+      const data: FolderConfig = await response.json()
 
-        if (data.success && data.folderId) {
-          setFolderId(data.folderId)
-        }
-      } catch (error) {
-        messageApi.error(renderApiError(getErrorMessage(error, 'Failed to fetch order folder configuration')))
-      } finally {
-        setLoading(false)
-      }
+      // no folder while the shop has no order yet: the first one creates it
+      setFolderId(data.success && data.folderId ? data.folderId : null)
+    } catch (error) {
+      messageApi.error(renderApiError(getErrorMessage(error, t('coreshop_sale_list_folder_configuration_error'))))
+    } finally {
+      setLoading(false)
     }
+  }, [messageApi, t])
 
-    fetchFolderConfig()
+  React.useEffect(() => {
+    void fetchFolderConfig()
   }, [])
 
   React.useEffect(() => {
@@ -102,7 +102,7 @@ const OrderListInner: React.FC = () => {
         const classes = await configProvider.getAllowedClasses('coreshop.customer')
         setAllowedClasses(classes)
       } catch (error) {
-        messageApi.error(renderApiError(getErrorMessage(error, 'Failed to load allowed customer classes')))
+        messageApi.error(renderApiError(getErrorMessage(error, t('coreshop_sale_list_customer_classes_error'))))
         setAllowedClasses(['CoreShopCustomer'])
       } finally {
         setClassesLoaded(true)
@@ -131,17 +131,11 @@ const OrderListInner: React.FC = () => {
         const customerId = selected.data.id
 
         orderCreationApi.getCustomerDetails(customerId).then((details) => {
-          const customerName = [details.firstname, details.lastname].filter(Boolean).join(' ') || `Customer #${customerId}`
-          const widgetManager = container.get<WidgetRegistry>(serviceIds.widgetManager)
-
-          ;(widgetManager as any).openMainWidget({
-            name: `New Order - ${customerName}`,
-            id: `coreshop-order-creation-${customerId}`,
-            component: 'coreshop-order-creation-detail',
-            config: { customerId }
-          })
+          const customerName = [details.firstname, details.lastname].filter(Boolean).join(' ') || `#${customerId}`
+          // The widget registry of the container cannot open widgets, the widget manager can.
+          widgetManager.openMainWidget(buildSaleCreationWidget('order', customerId, customerName))
         }).catch((error) => {
-          messageApi.error(renderApiError(getErrorMessage(error, 'Failed to load customer')))
+          messageApi.error(renderApiError(getErrorMessage(error, t('coreshop_order_creation_customer_load_error'))))
         })
       }
     }
@@ -160,6 +154,9 @@ const OrderListInner: React.FC = () => {
   }
 
   const handleRefresh = (): void => {
+    if (folderId === null) {
+      void fetchFolderConfig()
+    }
     setListingKey(prev => prev + 1)
   }
 
@@ -167,14 +164,6 @@ const OrderListInner: React.FC = () => {
     return (
       <div className={styles.loading}>
         <Spin size="large" />
-      </div>
-    )
-  }
-
-  if (folderId === null) {
-    return (
-      <div className={styles.loading}>
-        <span>{t('coreshop_no_folder_configured', { defaultValue: 'No folder configured for orders' })}</span>
       </div>
     )
   }
@@ -193,24 +182,31 @@ const OrderListInner: React.FC = () => {
             icon={<PlusOutlined />}
             onClick={handleCreateOrder}
             disabled={!classesLoaded}
+            data-testid="coreshop-sale-list-create"
           >
             {t('coreshop_create_order', { defaultValue: 'Create Order' })}
           </Button>
         </GridToolbar>
       </div>
-      <div className={styles.listing}>
-        <DataObjectProvider id={folderId}>
-          <BaseListing
-            key={listingKey}
-            {...listingBuilder.build({
-              props: {
-                ...listingDefaultProps
-              },
-              config: {}
-            })}
-          />
-        </DataObjectProvider>
-      </div>
+      {folderId === null ? (
+        <div className={styles.loading} data-testid="coreshop-order-listing-no-folder">
+          <span>{t('coreshop_sale_list_empty_order', { defaultValue: 'There are no orders yet.' })}</span>
+        </div>
+      ) : (
+        <div className={styles.listing} data-testid="coreshop-order-listing">
+          <DataObjectProvider id={folderId}>
+            <BaseListing
+              key={listingKey}
+              {...listingBuilder.build({
+                props: {
+                  ...listingDefaultProps
+                },
+                config: {}
+              })}
+            />
+          </DataObjectProvider>
+        </div>
+      )}
     </div>
   )
 }

@@ -6,3 +6,7 @@ services:
     # file are not autowired, so the call is explicit.
     calls:
       - [setBuildArchiveExtractor, ['@Pimcore\Bundle\StudioUiBundle\Build\BuildArchiveExtractor']]
+
+  CoreShop\Bundle\MoneyBundle\StudioBackend\DataAdapter\MoneyAdapter:
+    tags:
+      - { name: pimcore.studio_backend.data_adapter }

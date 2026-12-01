@@ -80,6 +80,19 @@ final class ResourceLoader extends Loader
             ];
         }
 
+        // The entries as options for selects in other areas, see ResourceController::listOptionsAction().
+        // `list` requires the permission of the resource, `list-options` only an authenticated user.
+        if (isset($defaultRoutes['list'])) {
+            $routesToGenerate[] = [
+                'path' => 'list-options',
+                'action' => 'listOptions',
+                'methods' => ['GET'],
+                'options' => [
+                    'expose' => $configuration['expose'],
+                ],
+            ];
+        }
+
         if (!empty($configuration['additional_routes'])) {
             $routesToGenerate = array_merge($routesToGenerate, $configuration['additional_routes']);
         }

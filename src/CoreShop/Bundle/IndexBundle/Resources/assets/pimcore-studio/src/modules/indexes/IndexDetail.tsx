@@ -34,7 +34,7 @@ export const IndexDetail: React.FC<IndexDetailProps> = ({
   const tabs = [
     {
       key: 'settings',
-      label: t('coreshop_settings', { defaultValue: 'Settings' }),
+      label: <span data-testid="coreshop-form-tab-settings">{t('coreshop_settings', { defaultValue: 'Settings' })}</span>,
       children: (
         <div style={{ padding: 24 }}>
           <SettingsForm
@@ -47,7 +47,7 @@ export const IndexDetail: React.FC<IndexDetailProps> = ({
     },
     {
       key: 'fields',
-      label: t('coreshop_indexes_fields', { defaultValue: 'Fields' }),
+      label: <span data-testid="coreshop-form-tab-fields">{t('coreshop_indexes_fields', { defaultValue: 'Fields' })}</span>,
       children: (
         <ColumnsPanel
           index={index}

@@ -11,79 +11,34 @@
  */
 
 import React from 'react'
-import { Select, type SelectProps } from 'antd'
+import type { SelectProps } from 'antd'
+import { useTranslation } from 'react-i18next'
+import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { shippingRuleApi } from '../modules/shipping-rules/api'
 
-// Module-level cache to avoid multiple API calls
-let cachedOptions: Array<{ value: number, label: string }> | null = null
-let loadPromise: Promise<Array<{ value: number, label: string }>> | null = null
+// Module-level cache (one request for all selects), invalidated when a rule is created, saved or
+// deleted
+const loader = createOptionsLoader(async () => {
+  const rules = await shippingRuleApi.listOptions()
+  return rules.map(rule => ({
+    value: rule.id!,
+    label: rule.name ?? `#${rule.id}`
+  }))
+})
 
-const loadShippingRules = async (): Promise<Array<{ value: number, label: string }>> => {
-  // Return cached data if available
-  if (cachedOptions) {
-    return cachedOptions
-  }
-
-  // If already loading, return the existing promise
-  if (loadPromise) {
-    return loadPromise
-  }
-
-  // Start new load
-  loadPromise = (async () => {
-    try {
-      const rules = await shippingRuleApi.list()
-      const result = rules.map(rule => ({
-        value: rule.id!,
-        label: rule.name ?? `#${rule.id}`
-      }))
-      cachedOptions = result
-      return result
-    } catch (err) {
-      console.error('Failed to load shipping rules:', err)
-      throw err
-    } finally {
-      loadPromise = null
-    }
-  })()
-
-  return loadPromise
-}
-
-// Export function to clear cache if needed
-export const clearShippingRuleCache = () => {
-  cachedOptions = null
-  loadPromise = null
-}
+export const loadShippingRules = loader.load
+export const clearShippingRuleCache = loader.clearCache
 
 export const ShippingRuleSelect: React.FC<SelectProps> = (props) => {
-  const [options, setOptions] = React.useState<Array<{ value: number, label: string }>>(cachedOptions || [])
-  const [loading, setLoading] = React.useState(!cachedOptions)
-
-  React.useEffect(() => {
-    (async () => {
-      if (!cachedOptions) {
-        setLoading(true)
-      }
-      try {
-        const opts = await loadShippingRules()
-        setOptions(opts)
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [])
+  const { t } = useTranslation()
 
   return (
-    <Select
+    <EntitySelect
       {...props}
-      loading={loading}
-      options={options}
-      placeholder={props.placeholder ?? 'Select a shipping rule'}
-      showSearch
-      filterOption={(input, option) =>
-        String(option?.label ?? '').toLowerCase().includes(input.toLowerCase())
-      }
+      placeholder={props.placeholder ?? t('coreshop_shipping_rule_select_placeholder')}
+      loadOptions={loader.load}
+      getCachedOptions={loader.getCache}
     />
   )
 }

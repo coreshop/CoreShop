@@ -52,19 +52,15 @@ export const ProductsReport: React.FC = () => {
     },
     {
       title: t('coreshop_sales', { defaultValue: 'Sales' }),
-      dataIndex: 'sales',
-      key: 'sales',
-      align: 'right' as const,
-      sorter: true,
-      render: (value: number) => (value / 100).toFixed(2)
+      dataIndex: 'salesFormatted',
+      key: 'salesFormatted',
+      align: 'right' as const
     },
     {
       title: t('coreshop_report_products_profit', { defaultValue: 'Profit' }),
-      dataIndex: 'profit',
-      key: 'profit',
-      align: 'right' as const,
-      sorter: true,
-      render: (value: number) => (value / 100).toFixed(2)
+      dataIndex: 'profitFormatted',
+      key: 'profitFormatted',
+      align: 'right' as const
     }
   ]
 

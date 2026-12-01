@@ -24,6 +24,9 @@ export interface OrderCreationItem {
   unitDefinition?: number
 }
 
+/** The kinds of sale the order creation creates. */
+export type SaleType = 'cart' | 'order' | 'quote'
+
 export interface OrderCreationRequest {
   customer: number
   store: number

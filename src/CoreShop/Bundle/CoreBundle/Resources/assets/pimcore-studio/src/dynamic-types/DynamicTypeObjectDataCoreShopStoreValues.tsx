@@ -6,15 +6,17 @@
  */
 
 import React from 'react'
-import { Tabs, InputNumber, Form, Space, Button, Typography, Card, Tooltip, Spin, Table, Divider } from 'antd'
+import { useTranslation } from 'react-i18next'
+import { Tabs, Form, Space, Button, Typography, Card, Tooltip, Spin, Table, Divider } from 'antd'
 import { UndoOutlined } from '@ant-design/icons'
 import {
   DynamicTypeObjectDataAbstract
 } from '@pimcore/studio-ui-bundle/modules/element'
 import { useGlobalDataObjectContext } from '@pimcore/studio-ui-bundle/modules/data-object'
-import { storeApi, type StoreDetail } from '@coreshop/store/src/modules/stores/api'
+import { type StoreDetail } from '@coreshop/store/src/modules/stores/api'
+import { useStores } from '@coreshop/store/src/components/StoreSelect'
 import { coreshopBroker, CORESHOP_EVENTS } from '@coreshop/pimcore/src/modules/broker'
-import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
+import { MoneyInput } from '@coreshop/currency/src/components/MoneyInput'
 
 const { Text } = Typography
 
@@ -60,59 +62,22 @@ interface StoreValuesInnerProps {
   style?: React.CSSProperties
 }
 
-// Module-level cache for stores
-let cachedStores: StoreDetail[] | null = null
-let loadPromise: Promise<StoreDetail[]> | null = null
-
-const loadStores = async (): Promise<StoreDetail[]> => {
-  if (cachedStores) return cachedStores
-  if (loadPromise) return loadPromise
-
-  loadPromise = (async () => {
-    try {
-      const stores = await storeApi.list()
-      cachedStores = stores
-      return stores
-    } catch (err) {
-      console.error('Failed to load stores:', err)
-      return []
-    } finally {
-      loadPromise = null
-    }
-  })()
-
-  return loadPromise
-}
-
 const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
   value,
   onChange,
   disabled,
   style
 }) => {
+  const { t } = useTranslation()
   // Get objectId from Pimcore Studio context
   const { context } = useGlobalDataObjectContext()
   const objectId = context?.config?.id
 
-  // Get currency config for InputNumber precision
-  const { decimalPrecision } = useCurrencyConfig()
-
   // Ensure value is always an object, even if null/undefined is passed
   const safeValue = value ?? {}
-  const [stores, setStores] = React.useState<StoreDetail[]>([])
-  const [loading, setLoading] = React.useState(true)
+  // module-level cache of the StoreBundle, follows created/deleted stores
+  const [stores, loading] = useStores()
   const [availableUnitDefinitions, setAvailableUnitDefinitions] = React.useState<UnitDefinitionInfo[]>([])
-
-  React.useEffect(() => {
-    (async () => {
-      try {
-        const loadedStores = await loadStores()
-        setStores(loadedStores)
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [])
 
   // Subscribe to unit definition changes from ProductUnitDefinitions
   React.useEffect(() => {
@@ -124,6 +89,16 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
     }
 
     coreshopBroker.addListener(CORESHOP_EVENTS.UNIT_DEFINITIONS_CHANGE, onUnitDefinitionsChange)
+
+    // The unit definitions may have announced their state before this listener was added (their
+    // product units come from a module-level cache and are there at once): catch up with the last
+    // announcement of THIS object (another object may have been opened since).
+    if (objectId !== undefined) {
+      const last = coreshopBroker.getLastEvent(CORESHOP_EVENTS.UNIT_DEFINITIONS_CHANGE, objectId)
+      if (last?.[0] !== undefined) {
+        onUnitDefinitionsChange(last[0])
+      }
+    }
 
     return () => {
       coreshopBroker.removeListener(CORESHOP_EVENTS.UNIT_DEFINITIONS_CHANGE, onUnitDefinitionsChange)
@@ -137,7 +112,7 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
     return unitDef.id
   }
 
-  // Get unit price for a specific unit definition (backend returns display values)
+  // Get unit price for a specific unit definition (in the smallest unit of the currency)
   const getUnitPrice = (storeId: number, unitDefinitionId: number): number | undefined => {
     const storeValue = safeValue[storeId]
     const prices = storeValue?.values?.productUnitDefinitionPrices || []
@@ -146,7 +121,7 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
     return priceEntry.price
   }
 
-  // Handle unit price change (send display value - backend handles conversion)
+  // Handle unit price change (in the smallest unit of the currency, like the backend delivers it)
   const handleUnitPriceChange = (storeId: number, unitDefinitionId: number, price: number | null) => {
     const currentStoreValue = safeValue[storeId] || {}
     const currentPrices = currentStoreValue.values?.productUnitDefinitionPrices || []
@@ -186,7 +161,8 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
     })
   }
 
-  // Handle main price change (send display value - backend handles conversion)
+  // Handle main price change (in the smallest unit of the currency). An emptied input sends no
+  // price, which the backend stores as 0 (the price shown for a store without values).
   const handlePriceChange = (storeId: number, price: number | null) => {
     const currentValue = safeValue[storeId] || {}
     onChange?.({
@@ -221,7 +197,7 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
   if (loading) {
     return (
       <div style={{ padding: 20, textAlign: 'center' }}>
-        <Spin tip="Loading stores..." />
+        <Spin tip={ t('coreshop_store_values_loading', { defaultValue: 'Loading stores...' }) } />
       </div>
     )
   }
@@ -229,7 +205,7 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
   if (stores.length === 0) {
     return (
       <Card style={style}>
-        <Text type="secondary">No stores configured</Text>
+        <Text type="secondary">{ t('coreshop_store_values_no_stores', { defaultValue: 'No stores configured' }) }</Text>
       </Card>
     )
   }
@@ -242,19 +218,31 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
     return {
       key: String(store.id),
       label: (
-        <Space>
+        <Space
+          data-testid="coreshop-store-values-tab"
+          data-coreshop-id={store.id}
+          data-coreshop-name={store.name}
+          data-coreshop-inherited={isInherited ? 'true' : 'false'}
+        >
           <span className="coreshop-icon coreshop-icon-store" style={{ marginRight: 4 }} />
           {store.name}
-          {isInherited && <Text type="secondary">(inherited)</Text>}
+          {isInherited && <Text type="secondary">{t('coreshop_store_values_inherited_tab')}</Text>}
         </Space>
       ),
       children: (
-        <div style={{ padding: 16 }}>
+        <div
+          style={{ padding: 16 }}
+          data-testid="coreshop-store-values-store"
+          data-coreshop-id={store.id}
+          data-coreshop-name={store.name}
+          data-coreshop-inherited={isInherited ? 'true' : 'false'}
+        >
           {canRestoreInheritance && (
             <div style={{ marginBottom: 16 }}>
-              <Tooltip title="Restore inheritance from parent object">
+              <Tooltip title={ t('coreshop_store_values_restore_inheritance', { defaultValue: 'Restore inheritance from parent object' }) }>
                 <Button
                   icon={<UndoOutlined />}
+                  data-testid="coreshop-store-values-restore-inheritance"
                   onClick={() => handleRestoreInheritance(store.id!)}
                   disabled={disabled}
                   size="small"
@@ -266,14 +254,13 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
           )}
 
           <Form layout="vertical">
-            <Form.Item label="Price (net)">
-              <InputNumber
+            <Form.Item label={ t('coreshop_store_values_price_net', { defaultValue: 'Price (net)' }) } data-testid="coreshop-field-price">
+              <MoneyInput
                 value={storeValue.price ?? storeValue.values?.price}
                 onChange={(val) => handlePriceChange(store.id!, val)}
                 disabled={disabled || isInherited}
-                precision={decimalPrecision}
                 style={{ width: '100%' }}
-                addonAfter={storeValue.currencySymbol || '€'}
+                addonAfter={<span data-testid="coreshop-store-values-currency">{storeValue.currencySymbol || '€'}</span>}
               />
             </Form.Item>
           </Form>
@@ -283,44 +270,50 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
             <>
               <Divider />
               <div>
-                <Text strong style={{ display: 'block', marginBottom: 8 }}>Unit Prices</Text>
+                <Text strong style={{ display: 'block', marginBottom: 8 }}>{ t('coreshop_store_values_unit_prices', { defaultValue: 'Unit Prices' }) }</Text>
                 <Table
                   dataSource={availableUnitDefinitions.filter(u => !u.isDefault)}
                   columns={[
                     {
-                      title: 'Unit',
+                      title: t('coreshop_store_values_unit', { defaultValue: 'Unit' }),
                       dataIndex: 'unitName',
                       key: 'unit',
                       width: 150
                     },
                     {
-                      title: 'Conversion Rate',
+                      title: t('coreshop_store_values_conversion_rate', { defaultValue: 'Conversion Rate' }),
                       dataIndex: 'conversionRate',
                       key: 'conversionRate',
-                      width: 120
+                      width: 120,
+                      render: (rate: number) => <span data-testid="coreshop-field-conversionRate">{rate}</span>
                     },
                     {
-                      title: 'Price',
+                      title: t('coreshop_store_values_price', { defaultValue: 'Price' }),
                       key: 'price',
                       render: (_: any, unitDef: UnitDefinitionInfo) => {
                         // Only show price field for units with id (saved)
                         if (!unitDef.id) {
-                          return <Text type="secondary">Save unit first</Text>
+                          return <Text type="secondary">{ t('coreshop_store_values_save_unit_first', { defaultValue: 'Save unit first' }) }</Text>
                         }
                         return (
-                          <InputNumber
-                            value={getUnitPrice(store.id!, unitDef.id!)}
-                            onChange={(v) => handleUnitPriceChange(store.id!, unitDef.id!, v)}
-                            disabled={disabled || isInherited}
-                            precision={decimalPrecision}
-                            style={{ width: 150 }}
-                            addonAfter={storeValue.currencySymbol || '€'}
-                          />
+                          <div data-testid="coreshop-field-price">
+                            <MoneyInput
+                              value={getUnitPrice(store.id!, unitDef.id!)}
+                              onChange={(v) => handleUnitPriceChange(store.id!, unitDef.id!, v)}
+                              disabled={disabled || isInherited}
+                              style={{ width: 150 }}
+                              addonAfter={storeValue.currencySymbol || '€'}
+                            />
+                          </div>
                         )
                       }
                     }
                   ]}
                   rowKey="unitId"
+                  onRow={(unitDef) => ({
+                    'data-testid': 'coreshop-store-values-unit-price',
+                    'data-coreshop-name': unitDef.unitName
+                  } as React.HTMLAttributes<HTMLTableRowElement>)}
                   pagination={false}
                   size="small"
                 />
@@ -330,7 +323,7 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
 
           {isInherited && (
             <Text type="secondary" italic>
-              Value is inherited from parent object
+              { t('coreshop_store_values_inherited', { defaultValue: 'Value is inherited from parent object' }) }
             </Text>
           )}
         </div>
@@ -339,7 +332,7 @@ const StoreValuesInner: React.FC<StoreValuesInnerProps> = ({
   })
 
   return (
-    <Card style={style} styles={{ body: { padding: 0 } }}>
+    <Card style={style} styles={{ body: { padding: 0 } }} data-testid="coreshop-store-values">
       <Tabs
         items={items}
         defaultActiveKey={stores[0]?.id?.toString()}

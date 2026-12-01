@@ -57,6 +57,8 @@ class ProductValidationController extends AdminController
             ]);
         }
 
+        $this->checkElementPermission($object, 'view');
+
         $hasQuantityPriceRules = count($object->getQuantityPriceRules()) > 0;
 
         if ($hasQuantityPriceRules === false) {

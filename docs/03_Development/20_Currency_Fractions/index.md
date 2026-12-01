@@ -11,6 +11,11 @@ money_decimal_factor: 100
 - `money_decimal_precision: 2`: This setting specifies a global precision of 2.
 - `money_decimal_factor: 100`: This setting is for displaying currency with a factor of 100 in the Pimcore Backend.
 
+Pimcore Studio keeps money in the smallest unit everywhere (as stored) and converts only in its money inputs, with
+the configured `money_decimal_factor` (`useCurrencyConfig()`, `MoneyInput`): with a factor of 10000, `12500` is shown as
+`1.2500`. The `coreshop_money` form type (`MoneyType`) takes the smallest unit for requests to the Studio API and the
+decimal amount everywhere else (option `minor_units`), see the StudioFormBundle documentation.
+
 > *WARNING*: If you change these settings in an existing installation with orders, products, etc., you also need to
 > create a migration to change all the values from a precision of 2 to your new setting.
 

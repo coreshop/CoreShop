@@ -21,6 +21,7 @@ import { useTableCardStyles } from '../styles/useTableCardStyles'
 import { formatCurrency, getCurrencyCode } from '@coreshop/pimcore/src/utils'
 import type { ColumnType } from 'antd/es/table'
 import { useSaleContext } from '../context/SaleActionsContext'
+import { saleRowTestId, withColumnTestIds } from '../utils/testIds'
 
 interface DetailItem {
   id: number
@@ -224,10 +225,12 @@ export const DetailTab: React.FC = () => {
   // Format summary key to readable label
   const formatSummaryKey = (key: string, text?: string): string => {
     if (text) return text
-    return key
-      .split('_')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ')
+    return t(`coreshop_${key}`, {
+      defaultValue: key
+        .split('_')
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ')
+    })
   }
 
 
@@ -236,7 +239,8 @@ export const DetailTab: React.FC = () => {
       <Card title={t('coreshop_products', { defaultValue: 'Products' })} className={styles.card}>
         <Table
           dataSource={details}
-          columns={itemColumns}
+          columns={withColumnTestIds(itemColumns)}
+          onRow={saleRowTestId('item')}
           rowKey="id"
           pagination={false}
           className={styles.table}
@@ -250,7 +254,8 @@ export const DetailTab: React.FC = () => {
             <div className={styles.sectionLabel}>{t('coreshop_price_rules', { defaultValue: 'Price Rules' })}</div>
             <Table
               dataSource={priceRules}
-              columns={priceRuleColumns}
+              columns={withColumnTestIds(priceRuleColumns)}
+              onRow={saleRowTestId('price-rule')}
               pagination={false}
               className={styles.priceRulesTable}
               size="small"
@@ -266,11 +271,20 @@ export const DetailTab: React.FC = () => {
               const isTotal = isTotalRow(item.key)
               const label = formatSummaryKey(item.key, item.text)
               return (
-                <div key={item.key} className={`${styles.summaryRow} ${isTotal ? styles.summaryRowTotal : ''}`}>
+                <div
+                  key={item.key}
+                  className={`${styles.summaryRow} ${isTotal ? styles.summaryRowTotal : ''}`}
+                  data-testid="coreshop-sale-summary"
+                  data-coreshop-key={item.key}
+                >
                   <span className={styles.summaryLabel} style={isTotal ? { fontWeight: 600, color: token.colorText } : undefined}>
                     {label}
                   </span>
-                  <span className={`${styles.summaryValue} ${styles.monoNum}`} style={isTotal ? { fontWeight: 700, fontSize: 15 } : undefined}>
+                  <span
+                    className={`${styles.summaryValue} ${styles.monoNum}`}
+                    style={isTotal ? { fontWeight: 700, fontSize: 15 } : undefined}
+                    data-testid="coreshop-sale-summary-value"
+                  >
                     {formatCurrency(item.value, baseCurrencyCode)}
                   </span>
                   {showConverted && (

@@ -307,12 +307,15 @@ Both use the same condition types and registry but serve different purposes in t
 6. **Quantity Units**: Set appropriate quantity units for measurements
 7. **Prefer schema-driven**: Use PHP FormTypes for new condition types
 
-## Future Enhancements
+## Test Ids
 
-Not yet implemented condition types (show EmptyCondition placeholder):
-- `category_select` / `category_multiselect`
-- `relational_select` / `relational_multiselect`
-- `select_from_multiselect`
-- `multiselect_from_multiselect`
+The condition lists use the test ids of the rule editor (`filters/test-ids.ts`): the panel
+`coreshop-rule-conditions` / `coreshop-rule-pre-conditions`, its "add" button and menu entries
+(`coreshop-rule-condition-add`, `coreshop-rule-condition-add-{type}` with `data-coreshop-type`), the
+list (`coreshop-rule-condition-list`) and its entries (`coreshop-rule-condition` with
+`data-coreshop-type` and `data-coreshop-index`, buttons `-remove`, `-move-up`, `-move-down`). Nested
+conditions use the kind of the list they are in. The tabs are `coreshop-form-tab-settings`,
+`-pre-conditions` and `-conditions`. See [Testing](../09_Testing.md#product-filters).
 
-These will be implemented as needed based on backend support and requirements.
+All condition types of `coreshop.filter.condition_type` (and the `nested` types) render their
+schema form; the Behat suite `ui_studio_filter` adds every type and checks what is stored.

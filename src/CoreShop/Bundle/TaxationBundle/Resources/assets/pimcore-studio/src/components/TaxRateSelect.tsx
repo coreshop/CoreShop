@@ -6,7 +6,7 @@ import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { taxRateApi } from '../modules/tax-rates/api'
 
 const { load: loadTaxRates, getCache: getTaxRateCache, clearCache: clearTaxRateCache } = createOptionsLoader(async () => {
-  const rows = await taxRateApi.list()
+  const rows = await taxRateApi.listOptions()
   return (Array.isArray(rows) ? rows : [])
     .map((r: any) => ({ value: r.id, label: r.name ?? String(r.id) }))
     .filter((o: any) => o.value != null && o.label)

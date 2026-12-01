@@ -13,6 +13,8 @@ import { Button, Card, Space, Tag, Typography } from 'antd'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import type { FormSchemaField } from '@coreshop/studio-form/src/schema-adapter/types'
 import { InterpreterWidget } from './InterpreterWidget'
+import { useTranslation } from 'react-i18next'
+import { useStableKeys } from '@coreshop/studio-form'
 
 interface InterpreterCollectionWidgetProps {
   value?: Array<Record<string, any>>
@@ -27,7 +29,10 @@ export const InterpreterCollectionWidget: React.FC<InterpreterCollectionWidgetPr
   disabled,
   field,
 }) => {
+  const { t } = useTranslation()
   const items = Array.isArray(value) ? value : []
+  // stable keys: a removed interpreter must not hand its form to the next one
+  const entryKeys = useStableKeys(items)
 
   // Get the prototype field (the InterpreterType schema) for passing to each InterpreterWidget
   const prototypeField: FormSchemaField | undefined = field.prototype
@@ -68,14 +73,15 @@ export const InterpreterCollectionWidget: React.FC<InterpreterCollectionWidgetPr
           }}
         >
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            No interpreters configured yet.
+            {t('coreshop_indexes_no_interpreters', { defaultValue: 'No interpreters configured yet.' })}
           </Typography.Text>
         </div>
       )}
 
       {items.map((item, index) => (
         <Card
-          key={index}
+          key={entryKeys[index]}
+          data-testid="coreshop-collection-row"
           size="small"
           style={{
             borderColor: 'var(--ant-color-border-secondary)',
@@ -89,7 +95,7 @@ export const InterpreterCollectionWidget: React.FC<InterpreterCollectionWidgetPr
           title={(
             <Space size={8}>
               <Typography.Text strong style={{ fontSize: 13 }}>
-                Interpreter #{index + 1}
+                {t('coreshop_indexes_interpreter_number', { defaultValue: 'Interpreter #{{number}}', number: index + 1 })}
               </Typography.Text>
               {item?.type && (
                 <Tag color="default" style={{ marginInlineEnd: 0 }}>
@@ -104,6 +110,7 @@ export const InterpreterCollectionWidget: React.FC<InterpreterCollectionWidgetPr
               type="text"
               danger
               icon={<DeleteOutlined />}
+              data-testid="coreshop-collection-remove"
               onClick={() => removeItem(index)}
               disabled={disabled}
             />
@@ -124,6 +131,7 @@ export const InterpreterCollectionWidget: React.FC<InterpreterCollectionWidgetPr
         className="coreshop-interpreter-collection__add"
         type="dashed"
         icon={<PlusOutlined />}
+        data-testid="coreshop-collection-add"
         onClick={addItem}
         disabled={disabled}
         style={{
@@ -134,7 +142,7 @@ export const InterpreterCollectionWidget: React.FC<InterpreterCollectionWidgetPr
           marginTop: 4,
         }}
       >
-        Add
+        {t('coreshop_add', { defaultValue: 'Add' })}
       </Button>
     </div>
   )

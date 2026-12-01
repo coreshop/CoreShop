@@ -20,3 +20,7 @@ services:
   CoreShop\Bundle\ProductBundle\StudioBackend\DataAdapter\ProductSpecificPriceRulesAdapter:
     tags:
       - { name: pimcore.studio_backend.data_adapter }
+
+  CoreShop\Bundle\ProductBundle\StudioBackend\DataAdapter\ProductUnitDefinitionAdapter:
+    tags:
+      - { name: pimcore.studio_backend.data_adapter }

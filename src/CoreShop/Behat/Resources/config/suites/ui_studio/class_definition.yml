@@ -1,0 +1,22 @@
+default:
+    suites:
+        ui_studio_class_definition:
+            contexts:
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+                - coreshop.behat.context.hook.studio_state
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
+                - CoreShop\Bundle\TestBundle\Context\Transform\ClassContext
+
+                - CoreShop\Bundle\TestBundle\Context\Setup\ClassContext
+
+                - coreshop.behat.context.domain.class_definition
+
+                - coreshop.behat.context.ui_studio.login
+                - coreshop.behat.context.ui_studio.class_editor
+            filters:
+                tags: "@ui_studio&&@class_definition"

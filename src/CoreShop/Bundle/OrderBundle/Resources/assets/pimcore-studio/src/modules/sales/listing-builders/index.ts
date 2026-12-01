@@ -117,8 +117,9 @@ export const SalesListingBuildersModule: AbstractModule = {
       container.bind('CoreShop/Cart/Listing/Builder').toConstantValue(dataObjectListingBuilder.copy())
       const cartListingBuilder = container.get<ListingBuilder>('CoreShop/Cart/Listing/Builder')
 
-      // Get allowed classes for coreshop.cart from stack
-      const cartClasses = await configProvider.getAllowedClasses('coreshop.cart')
+      // Carts and quotes are orders in another sale state: the stack has no coreshop.cart,
+      // without a class restriction the listing offers no class at all.
+      const cartClasses = await configProvider.getAllowedClasses('coreshop.order')
 
       if (cartClasses.length > 0) {
         const classDefinitionSelectionDecorator = cartListingBuilder.getDecorator('classDefinitionSelection')
@@ -154,8 +155,9 @@ export const SalesListingBuildersModule: AbstractModule = {
       container.bind('CoreShop/Quote/Listing/Builder').toConstantValue(dataObjectListingBuilder.copy())
       const quoteListingBuilder = container.get<ListingBuilder>('CoreShop/Quote/Listing/Builder')
 
-      // Get allowed classes for coreshop.quote from stack
-      const quoteClasses = await configProvider.getAllowedClasses('coreshop.quote')
+      // Carts and quotes are orders in another sale state: the stack has no coreshop.quote,
+      // without a class restriction the listing offers no class at all.
+      const quoteClasses = await configProvider.getAllowedClasses('coreshop.order')
 
       if (quoteClasses.length > 0) {
         const classDefinitionSelectionDecorator = quoteListingBuilder.getDecorator('classDefinitionSelection')

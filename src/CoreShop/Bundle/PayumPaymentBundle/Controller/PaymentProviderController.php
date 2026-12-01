@@ -43,6 +43,8 @@ class PaymentProviderController extends ResourceController
 
     public function getConfigAction(): Response
     {
+        $this->isGrantedOr403();
+
         $factoryResults = [];
 
         foreach (array_keys($this->getParameter('coreshop.gateway_factories')) as $factory) {

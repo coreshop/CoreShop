@@ -59,20 +59,12 @@ export const IndexManager: React.FC = () => {
           return cleanCol
         })
 
-        // Prepare configuration - convert arrays to objects
-        const configObj: any = {}
-        if (data.configuration) {
-          if (data.configuration.indexes) {
-            configObj.indexes = Array.isArray(data.configuration.indexes) && data.configuration.indexes.length === 0
-              ? {}
-              : data.configuration.indexes
-          }
-          if (data.configuration.localizedIndexes) {
-            configObj.localizedIndexes = Array.isArray(data.configuration.localizedIndexes) && data.configuration.localizedIndexes.length === 0
-              ? {}
-              : data.configuration.localizedIndexes
-          }
-        }
+        // The configuration of the worker as the worker form has it (MySQL: indexes and
+        // localizedIndexes, OpenSearch: client, numberOfShards, numberOfReplicas). An index
+        // without configuration comes back from the server as an empty array.
+        const configuration = data.configuration !== null && typeof data.configuration === 'object' && !Array.isArray(data.configuration)
+          ? data.configuration
+          : {}
 
         const payload: any = {
           id: data.id,
@@ -81,7 +73,7 @@ export const IndexManager: React.FC = () => {
           worker: data.worker,
           indexLastVersion: data.indexLastVersion,
           columns: columnsList,
-          configuration: Object.keys(configObj).length > 0 ? configObj : { indexes: {}, localizedIndexes: {} }
+          configuration
         }
 
         return payload

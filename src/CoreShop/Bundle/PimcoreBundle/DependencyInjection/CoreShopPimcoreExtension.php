@@ -27,10 +27,34 @@ use CoreShop\Component\Pimcore\DataObject\Grid\StudioGridFilterInterface;
 use CoreShop\Component\Registry\Autoconfiguration;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
-final class CoreShopPimcoreExtension extends AbstractPimcoreExtension
+final class CoreShopPimcoreExtension extends AbstractPimcoreExtension implements PrependExtensionInterface
 {
+    public function prepend(ContainerBuilder $container): void
+    {
+        $bundles = $container->getParameter('kernel.bundles');
+
+        if (!is_array($bundles) || !array_key_exists('PimcoreStudioBackendBundle', $bundles)) {
+            return;
+        }
+
+        // Without an adapter Studio neither shows nor saves a field of these types.
+        $container->prependExtensionConfig('pimcore_studio_backend', [
+            'data_object_data_adapter_mapping' => [
+                'CoreShop\\Bundle\\PimcoreBundle\\StudioBackend\\DataAdapter\\DynamicDropdownAdapter' => [
+                    'coreShopDynamicDropdown',
+                ],
+                'CoreShop\\Bundle\\PimcoreBundle\\StudioBackend\\DataAdapter\\DynamicDropdownMultipleAdapter' => [
+                    'coreShopDynamicDropdownMultiple',
+                    'coreShopItemSelector',
+                    'coreShopSuperBoxSelect',
+                ],
+            ],
+        ]);
+    }
+
     public function load(array $configs, ContainerBuilder $container): void
     {
         $configs = $this->processConfiguration($this->getConfiguration([], $container), $configs);

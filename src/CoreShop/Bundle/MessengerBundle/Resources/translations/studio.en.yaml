@@ -24,6 +24,8 @@ coreshop_messenger_reload_all: 'Reload'
 # Grid
 coreshop_messenger_actions: 'Actions'
 coreshop_messenger_reload: 'Reload'
+coreshop_messenger_total: 'Total'
+coreshop_messenger_queues: 'Queues'
 coreshop_messenger_show_error: 'Show error'
 coreshop_messenger_delete: 'Delete'
 coreshop_messenger_retry: 'Retry'

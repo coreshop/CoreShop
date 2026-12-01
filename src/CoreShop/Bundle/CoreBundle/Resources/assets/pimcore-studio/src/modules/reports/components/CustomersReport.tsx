@@ -19,7 +19,8 @@ const customersConfig: ReportConfig = {
   type: 'customers',
   name: 'coreshop_report_customers',
   icon: 'TeamOutlined',
-  hasStoreFilter: true,
+  // The customers report covers all stores (its amounts are net, in EUR)
+  hasStoreFilter: false,
   hasPagination: true
 }
 
@@ -38,8 +39,8 @@ export const CustomersReport: React.FC = () => {
     },
     {
       title: t('coreshop_report_customers_email', { defaultValue: 'Email' }),
-      dataIndex: 'email',
-      key: 'email'
+      dataIndex: 'emailAddress',
+      key: 'emailAddress'
     },
     {
       title: t('coreshop_report_customers_order_count', { defaultValue: 'Orders' }),

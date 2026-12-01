@@ -29,6 +29,41 @@ export class DynamicTypeObjectDataCoreShopStore extends DynamicTypeObjectDataCor
 }
 ```
 
+## Backend data adapters
+
+The object editor only shows and saves a field for which Studio's backend has a data adapter
+(`pimcore_studio_backend.data_object_data_adapter_mapping`, field type => adapter class). Without one
+`DataService::updateEditableData()` skips the field on save and `getNormalizedValue()` returns `null`:
+the editor offers the field, but what is chosen is neither stored nor shown again. Every bundle maps
+its field types in the `prepend()` of its DI extension (only when `PimcoreStudioBackendBundle` is
+installed) and registers the adapter as a service with the tag `pimcore.studio_backend.data_adapter`:
+
+| Field type | Adapter | Value in the editor |
+|---|---|---|
+| resource selects (`coreShopCountry`, `coreShopStore`, ...) | ResourceBundle `CoreShopSelectAdapter` / `CoreShopMultiSelectAdapter` | id / ids |
+| `coreShopRelation`, `coreShopRelations` | Pimcore's `ManyToOneRelationAdapter` / `ManyToManyRelationAdapter` | as Pimcore's relations |
+| `coreShopMoney` | MoneyBundle `MoneyAdapter` | decimal amount (the field definition converts) |
+| `coreShopDynamicDropdown` | PimcoreBundle `DynamicDropdownAdapter` | id of the object |
+| `coreShopDynamicDropdownMultiple`, `coreShopItemSelector`, `coreShopSuperBoxSelect` | PimcoreBundle `DynamicDropdownMultipleAdapter` | ids of the objects |
+| `coreShopProductUnitDefinition` | ProductBundle `ProductUnitDefinitionAdapter` | read-only: unit name, conversion rate, ... (`getDataForEditmode()`) |
+| `coreShopProductUnitDefinitions` | ProductBundle `ProductUnitDefinitionsAdapter` | unit definitions |
+| `coreShopProductSpecificPriceRules` | ProductBundle `ProductSpecificPriceRulesAdapter` | rules, amounts in the smallest unit |
+| `coreShopProductQuantityPriceRules` | ProductQuantityPriceRulesBundle `ProductQuantityPriceRulesAdapter` | rules, range amounts in the smallest unit |
+| `coreShopStoreValues` | CoreBundle `StoreValuesAdapter` | values per store, prices in the smallest unit |
+
+`coreShopSerializedData` has no adapter: its editor shows a fixed "read-only" note and never sends a value.
+
+`coreShopStoreValues` shows a unit price per additional unit of `coreShopProductUnitDefinitions`: the unit
+definitions announce their units through the CoreShop broker (`CORESHOP_EVENTS.UNIT_DEFINITIONS_CHANGE`, payload
+`{ objectId, availableUnitDefinitions }`), and a store values field that mounts later catches up with
+`coreshopBroker.getLastEvent(name, objectId)` — the last announcement for its own object (events whose first argument
+has an `objectId` are remembered per object, several objects can be open at once).
+
+The price rule adapters take over a rule that is still being configured (a condition whose mandatory
+field is empty) when Studio only saves a draft (automatic save, "Save draft"; ResourceBundle
+`DraftSaveDetector`), like Pimcore omits the mandatory check for drafts. Saving or publishing the object
+validates the rules and fails with the message of the form.
+
 ## Class editor types (`DynamicTypeFieldDefinition*`)
 
 The class editor counterpart lives next to the object data type and is named
@@ -152,3 +187,10 @@ Labels of type-specific settings use the usual `coreshop_field_definition_*` key
 | `coreShopDynamicDropdownMultiple`, `coreShopItemSelector`, `coreShopSuperBoxSelect` | PimcoreBundle | Abstract | as DynamicDropdown plus height, maxItems |
 | `coreShopRelation` | ResourceBundle | Pimcore ManyToOne | Pimcore relation settings plus stack, returnConcrete |
 | `coreShopRelations` | ResourceBundle | Pimcore ManyToMany | Pimcore relation settings plus stack |
+
+Required settings: `coreShopRelation(s)` cannot be saved without `stack`, the dynamic dropdown types
+(`coreShopDynamicDropdown`, `coreShopDynamicDropdownMultiple`, `coreShopItemSelector`, `coreShopSuperBoxSelect`)
+not without `className` — the PHP field definitions derive their allowed classes and PHP types from them and fail
+the class save otherwise. Their `DynamicTypeFieldDefinition*` override `isValid()`, so Studio marks such a field as
+invalid in the layout tree and refuses the save ("Field definitions have errors") instead of sending it; the form
+items show the required marker.

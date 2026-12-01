@@ -33,7 +33,7 @@ interface Comment {
 export const CommentsTab: React.FC = () => {
   const { t } = useTranslation()
   const messageApi = useMessage()
-  const { sale, readonly } = useSaleContext()
+  const { sale } = useSaleContext()
   const { styles } = useCommentsTabStyles()
   const [isModalOpen, setIsModalOpen] = React.useState(false)
   const [newComment, setNewComment] = React.useState('')
@@ -111,6 +111,7 @@ export const CommentsTab: React.FC = () => {
       title: t('coreshop_delete_order_comment_confirm', { defaultValue: 'Do you really want to delete this Comment?' }),
       okText: t('coreshop_yes', { defaultValue: 'Yes' }),
       cancelText: t('coreshop_no', { defaultValue: 'No' }),
+      okButtonProps: { 'data-testid': 'coreshop-sale-comment-delete-confirm' } as any,
       onOk: async () => {
         try {
           const formData = new URLSearchParams()
@@ -161,6 +162,7 @@ export const CommentsTab: React.FC = () => {
               icon={<PlusOutlined />}
               onClick={() => setIsModalOpen(true)}
               size="small"
+              data-testid="coreshop-sale-comment-add"
               title={t('coreshop_order_comment_create', { defaultValue: 'Create Comment' })}
             />
           )
@@ -176,7 +178,7 @@ export const CommentsTab: React.FC = () => {
         ) : (
           <div className={styles.commentsList}>
             {comments.map((comment) => (
-              <div key={comment.id} className={styles.commentItem}>
+              <div key={comment.id} className={styles.commentItem} data-testid="coreshop-sale-comment" data-coreshop-id={comment.id}>
                 <div className={styles.commentAvatar}>
                   {comment.userName ? getInitials(comment.userName) : <UserOutlined />}
                 </div>
@@ -184,20 +186,21 @@ export const CommentsTab: React.FC = () => {
                   <div className={styles.commentHeader}>
                     <span className={styles.commentAuthor}>{comment.userName}</span>
                     <span className={styles.commentDate}>{formatDateTime(comment.date)}</span>
-                    {!readonly && (
-                      <Button
-                        type="text"
-                        danger
-                        size="small"
-                        icon={<DeleteOutlined style={{ fontSize: 12 }} />}
-                        className={styles.deleteButton}
-                        onClick={() => handleDeleteComment(comment.id)}
-                      />
-                    )}
+                    {/* Comments can always be deleted (as in the classic admin); "readonly" only
+                        tells whether the items of the order can be edited (allow_order_edit). */}
+                    <Button
+                      type="text"
+                      danger
+                      size="small"
+                      icon={<DeleteOutlined style={{ fontSize: 12 }} />}
+                      className={styles.deleteButton}
+                      data-testid="coreshop-sale-comment-delete"
+                      onClick={() => handleDeleteComment(comment.id)}
+                    />
                   </div>
-                  <div className={styles.commentText}>{comment.text}</div>
+                  <div className={styles.commentText} data-testid="coreshop-sale-comment-text">{comment.text}</div>
                   {comment.submitAsEmail && (
-                    <div className={styles.commentBadge}>
+                    <div className={styles.commentBadge} data-testid="coreshop-sale-comment-notified">
                       <MailOutlined style={{ fontSize: 11, marginRight: 4 }} />
                       {t('coreshop_order_comments_notification_applied', { defaultValue: 'Comment has been submitted to Customer' })}
                     </div>
@@ -220,6 +223,7 @@ export const CommentsTab: React.FC = () => {
           setSubmitToCustomer(false)
         }}
         okText={t('coreshop_add', { defaultValue: 'Add' })}
+        okButtonProps={{ 'data-testid': 'coreshop-sale-comment-add-confirm' } as any}
         cancelText={t('coreshop_cancel', { defaultValue: 'Cancel' })}
       >
         <Space direction="vertical" style={{ width: '100%' }} size="middle">
@@ -228,11 +232,13 @@ export const CommentsTab: React.FC = () => {
             onChange={(e) => setNewComment(e.target.value)}
             placeholder={t('coreshop_order_comment', { defaultValue: 'Comment' })}
             rows={6}
+            data-testid="coreshop-sale-comment-input"
             autoFocus
           />
           <Checkbox
             checked={submitToCustomer}
             onChange={(e) => setSubmitToCustomer(e.target.checked)}
+            data-testid="coreshop-sale-comment-notify"
           >
             {t('coreshop_order_comment_trigger_notifications', { defaultValue: 'Submit Comment to Customer' })}
           </Checkbox>

@@ -26,7 +26,11 @@ final class PaymentProviderRuleTranslationType extends RuleType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('label', TextType::class)
+            // The label is optional per language, but PaymentProviderRuleTranslation::setLabel()
+            // only takes a string: without this an empty label fails with a TypeError (HTTP 500).
+            ->add('label', TextType::class, [
+                'empty_data' => '',
+            ])
         ;
     }
 

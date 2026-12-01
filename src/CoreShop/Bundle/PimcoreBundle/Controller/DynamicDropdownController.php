@@ -33,6 +33,23 @@ final class DynamicDropdownController extends UserAwareController
 
     public function optionsAction(Request $request): JsonResponse
     {
+        // Only the getters of the fields of the class (and of the key): the method is called on
+        // every object of the folder
+        $methodName = (string) $request->query->get('methodName');
+        $className = preg_replace("@[^a-zA-Z0-9_\-]@", '', (string) $request->query->get('className'));
+        $fqcn = '\\Pimcore\\Model\\DataObject\\' . ucfirst((string) $className);
+        $invalid = $this->json(['success' => false, 'message' => 'Invalid class or method.', 'options' => []], 400);
+
+        if ('' === $className || !class_exists($fqcn)) {
+            return $invalid;
+        }
+
+        $classDefinition = DataObject\ClassDefinition::getByName((string) $className);
+
+        if (!$classDefinition instanceof DataObject\ClassDefinition || !in_array($methodName, $this->getLabelMethods($classDefinition, $fqcn), true)) {
+            return $invalid;
+        }
+
         $folderName = $request->query->getString('folderName', '/');
         $parts = array_map(static function (string $part) {
             return Service::getValidKey($part, 'object');
@@ -51,6 +68,11 @@ final class DynamicDropdownController extends UserAwareController
             $parentFolderPath = str_replace('//', '/', $parentFolderPath);
 
             $folder = DataObject\Folder::getByPath($parentFolderPath);
+
+            // The options are the objects of the folder the user may list
+            if ($folder instanceof DataObject\AbstractObject && !$folder->isAllowed('list', $this->getPimcoreUser())) {
+                throw $this->createAccessDeniedHttpException();
+            }
             $options = $folder instanceof DataObject\AbstractObject ? $this->walkPath($request, $folder) : [];
         } else {
             $message = sprintf('The folder submitted for parentId is not valid: "%s"', $folderName);
@@ -91,6 +113,9 @@ final class DynamicDropdownController extends UserAwareController
 
     public function methodsAction(Request $request, Factory $modelFactory): JsonResponse
     {
+        // Only the class editor asks for the methods of a class
+        $this->checkPermission('classes');
+
         $availableMethods = [];
 
         $className = preg_replace("@[^a-zA-Z0-9_\-]@", '', (string) $request->query->get('className'));
@@ -104,16 +129,10 @@ final class DynamicDropdownController extends UserAwareController
              * @psalm-suppress InternalMethod
              */
             $instance = $modelFactory->build($fqcn);
+            $classDefinition = DataObject\ClassDefinition::getByName($className);
 
-            $class = new \ReflectionClass($instance::class);
-            $methods = $class->getMethods();
-
-            $classMethods = array_map(function (\ReflectionMethod $method) {
-                return $method->getName();
-            }, $methods);
-
-            foreach ($classMethods as $methodName) {
-                if (str_starts_with($methodName, 'get')) {
+            if ($classDefinition instanceof DataObject\ClassDefinition) {
+                foreach ($this->getLabelMethods($classDefinition, $instance::class) as $methodName) {
                     $availableMethods[] = ['value' => $methodName, 'key' => $methodName];
                 }
             }
@@ -141,7 +160,13 @@ final class DynamicDropdownController extends UserAwareController
         $classDefinition = DataObject\ClassDefinition::getByName($className);
         $usesI18n = $this->isUsingI18n($classDefinition, $source);
 
+        $user = $this->getPimcoreUser();
+
         foreach ($children as $child) {
+            if (!$child instanceof DataObject\AbstractObject || !$child->isAllowed('view', $user)) {
+                continue;
+            }
+
             if ($child instanceof DataObject\Folder) {
                 /**
                  * @var DataObject\Folder $child
@@ -166,6 +191,45 @@ final class DynamicDropdownController extends UserAwareController
         }
 
         return $options;
+    }
+
+    /**
+     * The methods that may label an option: the getter of the key and the getters of the fields of
+     * the class definition (localized fields included) — public, not static, callable without an
+     * argument. Nothing else of the class is called on the objects of the folder.
+     *
+     * @param class-string $fqcn
+     *
+     * @return list<string>
+     */
+    private function getLabelMethods(DataObject\ClassDefinition $classDefinition, string $fqcn): array
+    {
+        $fieldDefinitions = $classDefinition->getFieldDefinitions();
+        $localizedFields = $classDefinition->getFieldDefinition('localizedfields');
+
+        if ($localizedFields instanceof DataObject\ClassDefinition\Data\Localizedfields) {
+            $fieldDefinitions = [...$fieldDefinitions, ...$localizedFields->getFieldDefinitions()];
+        }
+
+        $methods = ['getKey'];
+
+        foreach ($fieldDefinitions as $fieldDefinition) {
+            $name = $fieldDefinition->getName();
+
+            if (null !== $name && '' !== $name && !$fieldDefinition instanceof DataObject\ClassDefinition\Data\Localizedfields) {
+                $methods[] = 'get' . ucfirst($name);
+            }
+        }
+
+        return array_values(array_unique(array_filter($methods, static function (string $method) use ($fqcn): bool {
+            if (!method_exists($fqcn, $method)) {
+                return false;
+            }
+
+            $reflection = new \ReflectionMethod($fqcn, $method);
+
+            return $reflection->isPublic() && !$reflection->isStatic() && 0 === $reflection->getNumberOfRequiredParameters();
+        })));
     }
 
     private function isUsingI18n(DataObject\ClassDefinition $classDefinition, string $method): bool

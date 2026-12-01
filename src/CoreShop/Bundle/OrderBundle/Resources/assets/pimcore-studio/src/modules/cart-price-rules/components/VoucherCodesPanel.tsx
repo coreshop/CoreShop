@@ -99,8 +99,10 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
   }
 
   const handleDelete = async (id: number) => {
+    if (!rule.id) return
+
     try {
-      await cartPriceRuleApi.deleteVoucherCode(id)
+      await cartPriceRuleApi.deleteVoucherCode(rule.id, id)
       messageApi.success(t('coreshop_voucher_code_delete_success', { defaultValue: 'Voucher code deleted' }))
       loadVouchers()
     } catch {
@@ -157,6 +159,7 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
           onConfirm={() => handleDelete(record.id)}
           okText={t('yes', { defaultValue: 'Yes' })}
           cancelText={t('no', { defaultValue: 'No' })}
+          okButtonProps={{ 'data-testid': 'coreshop-voucher-code-delete-confirm' } as any}
           disabled={record.used}
         >
           <Button
@@ -165,6 +168,7 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
             icon={<DeleteOutlined />}
             danger
             disabled={record.used}
+            data-testid="coreshop-voucher-code-delete"
           />
         </Popconfirm>
       )
@@ -172,10 +176,11 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
   ]
 
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 24 }} data-testid="coreshop-voucher-codes">
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <Space>
           <Button
+            data-testid="coreshop-voucher-code-create"
             icon={<PlusOutlined />}
             onClick={() => setCreateModalOpen(true)}
             disabled={disabled}
@@ -183,6 +188,7 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
             {t('coreshop_cart_pricerule_create_voucher', { defaultValue: 'Create Voucher Code' })}
           </Button>
           <Button
+            data-testid="coreshop-voucher-code-generate"
             icon={<ThunderboltOutlined />}
             onClick={() => setGenerateModalOpen(true)}
             disabled={disabled}
@@ -190,6 +196,7 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
             {t('coreshop_cart_pricerule_generate_vouchers', { defaultValue: 'Generate Voucher Codes' })}
           </Button>
           <Button
+            data-testid="coreshop-voucher-code-export"
             icon={<DownloadOutlined />}
             onClick={handleExport}
             disabled={disabled || vouchers.length === 0}
@@ -203,6 +210,7 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
           dataSource={vouchers}
           loading={loading}
           rowKey="id"
+          onRow={(record) => ({ 'data-testid': 'coreshop-voucher-code-row', 'data-coreshop-code': record.code } as React.HTMLAttributes<HTMLElement>)}
           pagination={{
             current: page,
             pageSize,
@@ -227,10 +235,12 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
           createForm.resetFields()
         }}
         okText={t('coreshop_create', { defaultValue: 'Create' })}
+        okButtonProps={{ 'data-testid': 'coreshop-voucher-code-create-confirm' } as any}
         cancelText={t('coreshop_cancel', { defaultValue: 'Cancel' })}
       >
-        <Form form={createForm} layout="vertical">
+        <Form form={createForm} layout="vertical" data-testid="coreshop-voucher-code-create-form">
           <Form.Item
+            data-testid="coreshop-field-code"
             name="code"
             label={t('coreshop_cart_pricerule_voucher_code', { defaultValue: 'Code' })}
             rules={[{ required: true, message: t('coreshop_required', { defaultValue: 'Required' }) }]}
@@ -250,9 +260,11 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
           generateForm.resetFields()
         }}
         okText={t('coreshop_generate', { defaultValue: 'Generate' })}
+        okButtonProps={{ 'data-testid': 'coreshop-voucher-code-generate-confirm' } as any}
         cancelText={t('coreshop_cancel', { defaultValue: 'Cancel' })}
       >
         <Form
+          data-testid="coreshop-voucher-code-generate-form"
           form={generateForm}
           layout="vertical"
           initialValues={{
@@ -260,6 +272,7 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
           }}
         >
           <Form.Item
+            data-testid="coreshop-field-amount"
             name="amount"
             label={t('coreshop_cart_pricerule_amount', { defaultValue: 'Amount' })}
             rules={[{ required: true, message: t('coreshop_required', { defaultValue: 'Required' }) }]}
@@ -268,6 +281,7 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
           </Form.Item>
 
           <Form.Item
+            data-testid="coreshop-field-length"
             name="length"
             label={t('coreshop_cart_pricerule_length', { defaultValue: 'Length' })}
             rules={[{ required: true, message: t('coreshop_required', { defaultValue: 'Required' }) }]}
@@ -276,6 +290,7 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
           </Form.Item>
 
           <Form.Item
+            data-testid="coreshop-field-format"
             name="format"
             label={t('coreshop_cart_pricerule_format', { defaultValue: 'Format' })}
             rules={[{ required: true }]}
@@ -287,15 +302,15 @@ export const VoucherCodesPanel: React.FC<VoucherCodesPanelProps> = ({
             </Select>
           </Form.Item>
 
-          <Form.Item name="prefix" label={t('coreshop_cart_pricerule_prefix', { defaultValue: 'Prefix' })}>
+          <Form.Item data-testid="coreshop-field-prefix" name="prefix" label={t('coreshop_cart_pricerule_prefix', { defaultValue: 'Prefix' })}>
             <Input placeholder={t('coreshop_cart_pricerule_prefix', { defaultValue: 'Prefix' })} />
           </Form.Item>
 
-          <Form.Item name="suffix" label={t('coreshop_cart_pricerule_suffix', { defaultValue: 'Suffix' })}>
+          <Form.Item data-testid="coreshop-field-suffix" name="suffix" label={t('coreshop_cart_pricerule_suffix', { defaultValue: 'Suffix' })}>
             <Input placeholder={t('coreshop_cart_pricerule_suffix', { defaultValue: 'Suffix' })} />
           </Form.Item>
 
-          <Form.Item name="hyphensOn" label={t('coreshop_cart_pricerule_hyphensOn', { defaultValue: 'Hyphens all X characters' })}>
+          <Form.Item data-testid="coreshop-field-hyphensOn" name="hyphensOn" label={t('coreshop_cart_pricerule_hyphensOn', { defaultValue: 'Hyphens all X characters' })}>
             <InputNumber min={0} style={{ width: '100%' }} placeholder={t('coreshop_cart_pricerule_hyphensOn', { defaultValue: 'Hyphens all X characters' })} />
           </Form.Item>
         </Form>

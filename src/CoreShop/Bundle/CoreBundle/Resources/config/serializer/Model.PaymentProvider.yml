@@ -9,7 +9,7 @@ CoreShop\Component\Core\Model\PaymentProvider:
             groups: [List, Detailed]
         active:
             expose: true
-            type: string
+            type: boolean
             groups: [List, Detailed]
         identifier:
             expose: true

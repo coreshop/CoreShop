@@ -47,7 +47,7 @@ class Filter extends AbstractResource implements FilterInterface
     /**
      * @var string
      */
-    protected $orderDirection = 'ASC';
+    protected $orderDirection = 'asc';
 
     /**
      * @var string

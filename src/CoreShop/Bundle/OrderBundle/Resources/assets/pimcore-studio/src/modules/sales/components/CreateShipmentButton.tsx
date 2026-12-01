@@ -20,6 +20,7 @@ export const CreateShipmentButton: React.FC = () => {
 
   return (
     <Button
+      data-testid="coreshop-sale-create-shipment"
       type="default"
       icon={<PlusOutlined />}
       onClick={() => openAction('createShipment')}

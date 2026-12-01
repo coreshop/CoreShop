@@ -19,6 +19,8 @@ import { container } from '@pimcore/studio-ui-bundle'
 import type { ConditionProps, FilterCondition } from '../types'
 import type { ConditionRegistry } from './ConditionRegistry'
 import { ConditionItem } from '../components/ConditionItem'
+import { filterTestIds } from '../test-ids'
+import { useStableKeys } from '@coreshop/studio-form'
 
 /**
  * Nested Condition - Contains other filter conditions (recursive)
@@ -27,7 +29,8 @@ export const NestedCondition: React.FC<ConditionProps> = ({
   data,
   onChange,
   indexId,
-  registryId
+  registryId,
+  kind = 'condition'
 }) => {
   const { t } = useTranslation()
   const conditions = (data.configuration?.conditions as FilterCondition[]) || []
@@ -97,13 +100,20 @@ export const NestedCondition: React.FC<ConditionProps> = ({
 
   const menuItems: MenuProps['items'] = availableTypes.map(type => ({
     key: type,
-    label: `Filter: ${type}`,
+    label: (
+      <span data-testid={filterTestIds.addType(kind, type)} data-coreshop-type={type}>
+        {`Filter: ${type}`}
+      </span>
+    ),
     onClick: () => handleAdd(type)
   }))
 
+  // stable keys: a moved or removed entry must not hand its form to another one
+  const entryKeys = useStableKeys(conditions)
+
   return (
     <Form layout="vertical">
-      <Form.Item label={t('coreshop_label', { defaultValue: 'Label' })}>
+      <Form.Item label={t('coreshop_label', { defaultValue: 'Label' })} data-testid="coreshop-field-label">
         <Input
           value={data.label}
           onChange={(e) => onChange({ label: e.target.value })}
@@ -111,11 +121,11 @@ export const NestedCondition: React.FC<ConditionProps> = ({
       </Form.Item>
 
       <Form.Item label={t('coreshop_filters_conditions', { defaultValue: 'Nested Conditions' })}>
-        <Card size="small" style={{ backgroundColor: '#fafafa' }}>
+        <Card size="small" style={{ backgroundColor: '#fafafa' }} data-testid={filterTestIds.panel(kind)}>
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
             <div>
               <Dropdown menu={{ items: menuItems }} placement="bottomLeft">
-                <Button type="dashed" icon={<PlusOutlined />} size="small">
+                <Button type="dashed" icon={<PlusOutlined />} size="small" data-testid={filterTestIds.add(kind)}>
                   {t('coreshop_filters_add_condition', { defaultValue: 'Add Condition' })}
                 </Button>
               </Dropdown>
@@ -127,10 +137,10 @@ export const NestedCondition: React.FC<ConditionProps> = ({
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
               />
             ) : (
-              <div>
+              <div data-testid={filterTestIds.list(kind)}>
                 {conditions.map((condition, index) => (
                   <ConditionItem
-                    key={index}
+                    key={entryKeys[index]}
                     condition={condition}
                     index={index}
                     total={conditions.length}
@@ -138,6 +148,7 @@ export const NestedCondition: React.FC<ConditionProps> = ({
                     onMove={handleMove}
                     onDelete={() => handleDelete(index)}
                     registryId={registryId!}
+                    kind={kind}
                     indexId={indexId}
                   />
                 ))}

@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace CoreShop\Bundle\ResourceBundle\Controller;
 
 use Pimcore\Controller\UserAwareController;
+use Pimcore\Model\Element\ElementInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Service\Attribute\SubscribedService;
@@ -52,6 +53,25 @@ class AdminController extends UserAwareController
         }
 
         return $default;
+    }
+
+    /**
+     * Pimcore's element permissions (`view`, `save`, `create`, …) of the user for an object, asset or
+     * document, for actions that act on a Pimcore element rather than on a CoreShop area.
+     *
+     * @throws \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException
+     */
+    protected function checkElementPermission(object $element, string $permission): void
+    {
+        $user = $this->getPimcoreUser();
+
+        if (null === $user || !$element instanceof ElementInterface || !$element->isAllowed($permission, $user)) {
+            throw $this->createAccessDeniedHttpException(sprintf(
+                'No "%s" permission for element %s.',
+                $permission,
+                $element instanceof ElementInterface ? (string) $element->getId() : $element::class,
+            ));
+        }
     }
 
     /**

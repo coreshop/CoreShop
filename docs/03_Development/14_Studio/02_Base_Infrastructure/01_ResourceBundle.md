@@ -46,6 +46,18 @@ const countries = await countryApi.list()
 // Returns: EntityListItem[] (array of { id, name, ... })
 ```
 
+Needs the permission of the resource (`coreshop_permission_country`): use it in the panel of the resource only.
+
+#### `listOptions()` - Entries for Selects in Other Areas
+
+```typescript
+const countries = await countryApi.listOptions()
+// Returns: EntityListItem[] with only id, name, identifier, isoCode, code, symbol, fullLabel, countryName, active
+```
+
+Every Studio user may read it (`…/list-options`). Use it for selects, multi-selects and the groups of a grouped
+manager, everywhere the entries of another resource are picked. See [Permissions](07_Permissions.md).
+
 #### `get(id)` - Get Single Entity
 
 ```typescript
@@ -74,9 +86,67 @@ const result = await countryApi.delete(1)
 // Returns: { success: boolean }
 ```
 
+`add()` and `save()` throw an `Error` with the server's message when the answer is
+`{"success": false, "message": "..."}` (e.g. a validation error). Every caller must catch it and
+show the message (see [Error Handling](#error-handling)).
+
+#### Change notifications
+
+A successful `add()`, `save()` or `delete()` announces the change of the resource
+(`utils/entityChanges.ts`): option caches of selects, open selects and lists of that resource load
+it again. The notification travels as a DOM event on `window` (every CoreShop bundle has its own
+copy of the ResourceBundle sources) and through a `BroadcastChannel` to other browser tabs of the
+same Studio. A resource is identified by `api.resourceKey` (the URL of its API).
+
+```typescript
+import { subscribeEntityChanges } from '@coreshop/resource/src/utils/entityChanges'
+
+// something that shows zones and is not built on createOptionsLoader
+const unsubscribe = subscribeEntityChanges(zoneApi.resourceKey, (change) => {
+  // change.kind: 'add' | 'save' | 'delete' | 'refresh', change.id
+  void reload()
+})
+
+// entries changed by other means than the EntityApi (e.g. a custom endpoint)
+zoneApi.notifyChanged('save', id)
+```
+
+## Option Caches for Selects (`createOptionsLoader`)
+
+Selects of entities cache their options at module level: many selects on a page share one request
+(see the module-level caching rule in `CLAUDE.md`). `createOptionsLoader` (and the generic
+`createCachedLoader` for other data) keeps the cache until an entry of a resource it depends on is
+created, saved or deleted; then the cache is dropped and every mounted select loads again (one
+shared request) and offers the new entry without being opened again.
+
+```typescript
+import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+
+export const zoneLoader = createOptionsLoader(async () => {
+  const rows = await zoneApi.listOptions()
+  return rows.map((r) => ({ value: r.id, label: r.name }))
+})
+
+<EntitySelect loadOptions={zoneLoader.load} getCachedOptions={zoneLoader.getCache} />
+```
+
+- The resources an option loader depends on are found automatically: every EntityApi read
+  (`list()`, `listOptions()`, `get()`) made before the first `await` of the fetch function is
+  recorded. Pass `{ invalidatedBy: [api, '/pimcore-studio/api/coreshop/...'] }` for other sources.
+- `EntitySelect`/`EntityMultiSelect`/`EntityChoiceWidget` follow the loader they get as
+  `loadOptions` (`subscribeToLoader()`); pass the loader's own `load` function, not a new arrow
+  function on every render.
+- Hand-written components use `useCachedLoader(loader, fallback)` → `[value, loading]` with a
+  loader created at module level (e.g. `useStores()` of the StoreBundle, `useCurrencyOptions()` of
+  the CurrencyBundle).
+- After an invalidation only the answer of the latest load is shown: `useCachedLoader` and the
+  entity selects ignore a request from before the invalidation that answers late.
+- `loader.clearCache()` drops the cache and tells the subscribers, `loader.subscribe(listener)`
+  listens to it.
+
 ## useEntitySelect Hook
 
-The `useEntitySelect` hook simplifies entity selection in dropdowns. It automatically loads entities, handles missing selections, and provides proper formatting for Ant Design Select components.
+The `useEntitySelect` hook simplifies entity selection in dropdowns. It automatically loads entities, handles missing selections, and provides proper formatting for Ant Design Select components. It loads the entries with `listOptions()`, so it works for users without the permission of the resource.
 
 ### Basic Usage
 
@@ -240,11 +310,42 @@ export const TaxRateManager: React.FC = () => {
 
 - Tree-view list on the left with search, add, delete, reload
 - Tabbed detail view on the right (multiple entities open simultaneously)
-- Dirty tracking with unsaved-changes indicator on tabs
+- Dirty tracking with unsaved-changes indicator on tabs, reported to Studio when the widget is
+  registered with `createCoreShopWidget()` (see below)
 - Locale support when `localizable={true}` (locale tabs passed via `ctx`)
 - Drag-and-drop when `dragType` is set
 - Auto-reloads list after add/delete
 - Save via footer toolbar (managed internally by EntityTabbedLayout)
+
+## Widgets of Entity Managers (`createCoreShopWidget`)
+
+Register the widget of an entity manager (and of any other CoreShop widget that keeps unsaved
+changes) with `createCoreShopWidget()`:
+
+```typescript
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
+
+widgets.registerWidget(createCoreShopWidget({
+  name: 'coreshop-address-countries',
+  component: CountryManager
+}))
+```
+
+It adds what Studio expects from a widget with unsaved changes, the way the data object editor does:
+
+- a `titleComponent` that passes `modified` to Studio's `TabTitleContainer`: the tab of the widget
+  shows "*" and Studio asks before it closes the widget;
+- `isModified(tabNode)` for Studio's context menu ("close others" etc.).
+
+Inside the widget, `useEntityTabs` reports `tabs.some(tab => tab.dirty)` through
+`useWidgetModified(modified)`; other editors can call it as well.
+
+Studio renders a widget anew when the layout changes (another panel is moved next to it). The open
+tabs, the active tab and the list of `useEntityTabs` therefore live in `useWidgetState(slot,
+initial)`, a `useState` kept per widget instance outside React (on `window`, shared by every
+bundle's copy of the module). A widget instance is identified by its component and config
+(`widgetKeyOf()`); its state is dropped once its tab is no longer in Studio's layout. Outside a
+`createCoreShopWidget` widget both hooks fall back to plain React state.
 
 ## Tree Rendering (EntityList)
 
@@ -292,6 +393,30 @@ const treeData: TreeDataItem[] = [{
 }]
 ```
 
+## Test IDs
+
+The shared entity components carry `data-testid` attributes, so browser tests can reach them without depending on
+CSS classes or translated labels:
+
+| Test id | Component | Element |
+|---------|-----------|---------|
+| `coreshop-entity-list-reload` | `EntityList` | Reload button of the list |
+| `coreshop-entity-list-new` | `EntityList` | "New" dropdown of the list |
+| `coreshop-entity-list-add` | `EntityList` | "New" entry inside that dropdown |
+| `coreshop-entity-list-item-{id}` | `EntityList` | Tree node of an entry; `data-coreshop-name` holds its name |
+| `coreshop-entity-list-group-{key}` | `EntityList` | Tree node of a group (`root`, `group-{id}`, `group-unknown`); `data-coreshop-name` holds its name |
+| `…-coreshop-entity-list-delete` (suffix of `data-menu-id`) | `EntityList` | "Delete" entry of the context menu of a tree node |
+| `coreshop-entity-tab-{id}` | `EntityTabbedLayout` | Label of the tab of an opened entry; `data-coreshop-name` holds its title, `data-coreshop-dirty` whether it has unsaved changes |
+| `coreshop-entity-tab-discard` | `EntityTabbedLayout` | Confirm button of "Discard changes and close?" |
+| `coreshop-entity-detail` | `EntityTabbedLayout` | Detail view of the active tab, with `data-coreshop-entity-id`, `data-coreshop-loading` and `data-coreshop-dirty` |
+| `coreshop-entity-locale` | `EntityTabbedLayout` | Language select of localizable managers |
+| `coreshop-entity-reload` | `EntityFooterToolbar` | Reload button of the detail view |
+| `coreshop-entity-reload-confirm` | `EntityFooterToolbar` | Confirm button of "Discard changes and reload?" |
+| `coreshop-entity-save` | `EntityFooterToolbar` | "Save & Publish" button of the detail view |
+
+Keep them stable — the Behat scenarios in `features/ui/studio/` rely on them, see
+[Testing the Studio UI](../09_Testing.md).
+
 ## GroupedEntityTabbedManager
 
 For entities that belong to groups (e.g., Countries grouped by Zone), use `GroupedEntityTabbedManager`. It adds a hierarchical tree view.
@@ -330,7 +455,7 @@ export const CountryManager: React.FC = () => {
       api={countryApi}
       dragType='coreshop:country'
       localizable
-      loadGroups={async () => await zoneApi.list() as any}
+      loadGroups={async () => await zoneApi.listOptions() as any}
       resolveGroupId={(li, groups) => {
         const it: any = li
         if (typeof it.zone === 'number') return it.zone
@@ -374,7 +499,10 @@ export const CountryManager: React.FC = () => {
 
 ### Additional Features
 
-- Drag-and-drop between groups (items can be moved to a different group)
+- Drag-and-drop between groups (items can be moved to a different group). A move the server
+  refuses (`{"success": false, "message": ...}`, e.g. a country without an address format) is shown
+  as an error message (`entity.move.error` when there is no message), and the list is reloaded
+  either way, so the tree shows what is stored.
 - Groups loaded asynchronously on mount
 - `onAdd` receives the group ID when adding from within a group
 - `applyGroup` callback to update entity data when moved between groups
@@ -433,6 +561,7 @@ interface EntityApiConfig {
   resourcePath: string   // e.g. '/coreshop/countries'
   routes?: {
     list: string         // Default: '/list'
+    listOptions?: string // Default: '/list-options'
     get: string          // Default: '/get'
     add: string          // Default: '/add'
     save: string         // Default: '/save'
@@ -464,14 +593,21 @@ export class CarrierApi extends EntityApi<CarrierDetail> {
 
 ### Error Handling
 
-Always wrap API calls in try-catch:
+Always wrap API calls in try-catch and show the server's message with Studio's message API
+(`useMessage()`); `add()`/`save()` throw on `{"success": false}` as well, an unhandled rejection
+fails silently:
 
 ```typescript
+import { useMessage } from '@pimcore/studio-ui-bundle/components'
+import { getErrorMessage, renderApiError } from '@coreshop/resource/src/utils/error-handling'
+
+const messageApi = useMessage()
+
 try {
-  const result = await api.save(data)
-  message.success('Saved successfully')
+  await api.save(data)
+  void messageApi.success(t('entity.save.success'))
 } catch (error) {
-  message.error(`Failed to save: ${error.message}`)
+  void messageApi.error(renderApiError(getErrorMessage(error, t('entity.save.error'))))
 }
 ```
 

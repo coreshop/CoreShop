@@ -2,7 +2,7 @@ import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsL
 import { zoneApi } from '../modules/zones/api'
 
 const zoneLoader = createOptionsLoader(async () => {
-  const rows = await zoneApi.list()
+  const rows = await zoneApi.listOptions()
   return (Array.isArray(rows) ? rows : [])
     .map((r: any) => ({ value: r.id, label: r.name ?? String(r.id) }))
     .filter((o: any) => o.value != null && o.label)

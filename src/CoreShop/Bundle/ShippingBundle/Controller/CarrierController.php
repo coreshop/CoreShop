@@ -24,6 +24,8 @@ class CarrierController extends ResourceController
 {
     public function getConfigAction(): JsonResponse
     {
+        $this->isGrantedOr403();
+
         /**
          * @var array $strategies
          */
