@@ -329,6 +329,13 @@ npm run build
 # src/CoreShop/Bundle/YourBundle/Resources/public/studio/[build-id]/
 ```
 
+The build id is derived from the sources of the bundle, of every bundle it depends on and of the root build
+configuration (`studio-build.ts`), and the build is committed as `Resources/build-dist/build-[build-id].zip`. A
+dependency is a `file:` entry of the bundle's `package.json` or an entry naming the package of another bundle of the
+repository (`"@coreshop/studio-form": "*"`). Each bundle inlines these packages and ships them as its fallback of the
+shared Module Federation module, so a change of `@coreshop/studio-form` rebuilds every bundle that uses it: an old copy
+in one of them could otherwise be the one Studio loads.
+
 ## Next Steps
 
 - [Base Infrastructure](02_Base_Infrastructure/01_ResourceBundle.md) - ResourceBundle and RuleBundle details
