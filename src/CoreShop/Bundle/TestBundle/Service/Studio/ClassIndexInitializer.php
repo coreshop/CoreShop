@@ -50,13 +50,18 @@ final class ClassIndexInitializer
 
         self::$initialized = true;
 
+        // The Generic Data Index has no public API for this; these are the services its
+        // `generic-data-index:update:index` command uses.
         foreach ((new ClassDefinition\Listing())->load() as $classDefinition) {
+            /** @psalm-suppress InternalMethod */
             $alias = $this->searchIndexConfigService->getIndexName((string) $classDefinition->getName(), true);
 
+            /** @psalm-suppress InternalMethod */
             if ($this->searchIndexService->existsAlias($alias)) {
                 continue;
             }
 
+            /** @psalm-suppress InternalMethod */
             $this->indexUpdateService->updateClassDefinition($classDefinition);
         }
     }
