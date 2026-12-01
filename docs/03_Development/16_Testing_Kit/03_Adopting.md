@@ -198,7 +198,9 @@ default:
 
 The CoreShop hooks (`coreshop.behat.context.hook.*`) purge CoreShop's entities and all Pimcore elements before every
 scenario; `StudioStateContext` keeps the Generic Data Index in sync (every Studio and storefront suite lists it, right
-after `hook.pimcore_dao`). The step phrases: [Testing the Studio UI](../14_Studio/09_Testing.md),
+after `hook.pimcore_dao`). It indexes synchronously, which needs the index of every class: the first scenario of a
+Behat process creates the ones still missing (`Service\Studio\ClassIndexInitializer`), e.g. of classes an installer
+created after `generic-data-index:update:index` ran. The step phrases: [Testing the Studio UI](../14_Studio/09_Testing.md),
 [Testing the storefront](../15_Frontend_Bundle/03_Testing.md).
 
 ## 6. Registries

@@ -20,6 +20,7 @@ namespace CoreShop\Bundle\TestBundle\Context\Hook;
 use Behat\Behat\Context\Context;
 use Behat\Behat\Hook\Scope\AfterStepScope;
 use Behat\Hook\AfterStep;
+use CoreShop\Bundle\TestBundle\Service\Studio\ClassIndexInitializer;
 use Doctrine\ORM\EntityManagerInterface;
 use Pimcore\Bundle\GenericDataIndexBundle\Service\SearchIndex\IndexQueue\SynchronousProcessingServiceInterface;
 use Pimcore\Cache\RuntimeCache;
@@ -38,6 +39,8 @@ use Symfony\Component\HttpKernel\KernelInterface;
  * scenarios, so this process indexes synchronously: fixtures are listed as soon as they are
  * created, and the objects purged before a scenario are gone from the index as well. The web
  * server does the same, see {@see \CoreShop\Bundle\TestBundle\Service\Studio\SynchronousIndexingSubscriber}.
+ * Synchronous indexing needs the index of every class: the ones still missing (classes installed after the
+ * index was built) are created first, see {@see ClassIndexInitializer}.
  */
 final class StudioStateContext implements Context
 {
@@ -45,6 +48,7 @@ final class StudioStateContext implements Context
         private EntityManagerInterface $entityManager,
         SynchronousProcessingServiceInterface $synchronousProcessing,
         KernelInterface $kernel,
+        ?ClassIndexInitializer $classIndexInitializer = null,
     ) {
         // Not a hook: both have to be in place before the purge hooks of the other contexts run.
         // Pimcore dispatches its element events through the kernel it knows, and Behat boots more
@@ -53,6 +57,7 @@ final class StudioStateContext implements Context
         // emptied by the database purge. The purged objects would stay in the index for good.
         \Pimcore::setKernel($kernel);
         $synchronousProcessing->enable();
+        $classIndexInitializer?->initialize();
     }
 
     #[AfterStep]
