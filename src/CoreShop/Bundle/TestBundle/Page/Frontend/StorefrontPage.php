@@ -382,6 +382,11 @@ class StorefrontPage extends AbstractFrontendPage implements StorefrontPageInter
             sprintf('The request %s got no response', $description),
         );
 
+        // waitUntil() only returns once the closure has seen an array; this tells the type to static analysis.
+        if (!is_array($result)) {
+            throw new \RuntimeException(sprintf('The request %s got no response', $description));
+        }
+
         if (isset($result['error'])) {
             throw new \RuntimeException(sprintf('The request %s failed: %s', $description, $result['error']));
         }
