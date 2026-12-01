@@ -105,7 +105,7 @@ core_shop_test:
 | `mails.transports` | `MailContext` | every mail step (`no mail should have been sent`, `the mails should be:`, `the mail to "…" should contain "…"`, …) handles the queued messages of these transports first; `When the queued messages are handled` |
 | Studio permissions (from the database) | `CoverageContext` | `every Studio permission of the category "<category>" should be covered by the examples of this feature` |
 
-Panels are addressed as "CoreShop <name> panel" in the steps, whatever bundle registers them (the established phrase
+Panels are addressed as `"CoreShop <name> panel"` in the steps, whatever bundle registers them (the established phrase
 of the Studio steps; the element strips "CoreShop " and " panel" and looks the name up). An unknown name fails with the
 list of registered panels.
 
