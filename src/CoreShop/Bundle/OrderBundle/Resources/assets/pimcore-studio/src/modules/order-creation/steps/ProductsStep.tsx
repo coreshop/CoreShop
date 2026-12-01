@@ -23,6 +23,7 @@ import type { ResourceConfigProvider } from '@coreshop/resource/src/config'
 import { coreshopResourceServiceIds } from '@coreshop/resource/src/config'
 import { useTableCardStyles } from '../../sales/styles/useTableCardStyles'
 import { withColumnTestIds } from '../../sales/utils/testIds'
+import { formatCurrency as formatMoney } from '@coreshop/pimcore/src/utils'
 import type {
   OrderCreationStepConfig,
   OrderCreationState,
@@ -50,10 +51,9 @@ const formatCurrency = (value: number, isoCode?: string): string => {
   const amount = value / 100
   if (isoCode) {
     try {
-      return new Intl.NumberFormat(undefined, {
-        style: 'currency',
-        currency: isoCode
-      }).format(amount)
+      // The locale of every other amount of the sales UI: the browser's own locale would format the same
+      // amount differently on every machine.
+      return formatMoney(value, isoCode)
     } catch {
       // Fallback if currency code is invalid
     }
