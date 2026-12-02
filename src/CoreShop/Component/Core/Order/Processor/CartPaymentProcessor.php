@@ -31,11 +31,11 @@ final class CartPaymentProcessor implements CartProcessorInterface
     public function __construct(
         private int $decimalFactor,
         private int $decimalPrecision,
-        protected PaymentProviderRulePriceCalculatorInterface $priceCalculator,
+        private PaymentProviderRulePriceCalculatorInterface $priceCalculator,
         private CartContextResolverInterface $cartContextResolver,
         private AdjustmentFactoryInterface $adjustmentFactory,
-        protected PaymentProviderRuleCheckerInterface $paymentProviderRuleChecker,
-        protected Translator $translator,
+        private PaymentProviderRuleCheckerInterface $paymentProviderRuleChecker,
+        private Translator $translator,
     ) {
     }
 

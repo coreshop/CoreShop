@@ -1,0 +1,18 @@
+# Loaded by CoreShopTestExtension when the Generic Data Index bundle is installed (Pimcore Studio lists data
+# objects from it): keeps the index of the Behat process in sync with the database.
+services:
+    CoreShop\Bundle\TestBundle\Context\Hook\StudioStateContext:
+        public: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@Pimcore\Bundle\GenericDataIndexBundle\Service\SearchIndex\IndexQueue\SynchronousProcessingServiceInterface'
+            - '@kernel'
+            - '@CoreShop\Bundle\TestBundle\Service\Studio\ClassIndexInitializer'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Service\Studio\ClassIndexInitializer:
+        arguments:
+            - '@Pimcore\Bundle\GenericDataIndexBundle\Service\SearchIndex\IndexUpdateServiceInterface'
+            - '@Pimcore\Bundle\GenericDataIndexBundle\SearchIndexAdapter\SearchIndexServiceInterface'
+            - '@Pimcore\Bundle\GenericDataIndexBundle\Service\SearchIndex\SearchIndexConfigServiceInterface'

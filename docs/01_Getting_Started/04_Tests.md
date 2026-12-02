@@ -52,11 +52,29 @@ APP_ENV=test PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop5_0___
 
 # Run Behat
 CORESHOP_SKIP_DB_SETUP=1 PANTHER_EXTERNAL_BASE_URI=http://127.0.0.1:9080/index_test.php PANTHER_NO_HEADLESS=0 PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop5_0___behat php -d memory_limit=-1 vendor/bin/behat -c behat.yml.dist -p ui -vvv features/ui/frontend/wishlist/adding_product_to_wishlist.feature 
+
+# Precision scenarios (environment test_precision, money factor 1 000 000)
+CORESHOP_SKIP_DB_SETUP=1 PANTHER_EXTERNAL_BASE_URI=http://127.0.0.1:9080/index_test_precision.php PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop5_0___behat php -d memory_limit=-1 vendor/bin/behat -c behat.yml.dist -p ui_precision
+
+# Scenarios with Pimcore's full page cache on (environment test_cache, tag @ui_cache)
+CORESHOP_SKIP_DB_SETUP=1 PANTHER_EXTERNAL_BASE_URI=http://127.0.0.1:9080/index_test_cache.php PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop5_0___behat php -d memory_limit=-1 vendor/bin/behat -c behat.yml.dist -p ui_cache
 ```
+
+The frontend scenarios go through `public/index_test.php` (environment `test`), so the web server can also run
+without the debug kernel (`APP_DEBUG=0`, much faster; clear the cache after code changes, see
+[Testing the Studio UI](../03_Development/14_Studio/09_Testing.md#speed)). The test configuration
+(`config/packages/test/config.yaml`) keeps the frontend independent of the debug flag: Pimcore's full page cache is
+disabled (it is only skipped by the debug kernel otherwise; the environment `test_cache` of the profile `ui_cache` turns
+it on to prove that cached pages never show another visitor's state) and the debug store context is enabled
+(`core_shop_store.debug: true`; the scenarios switch the store with the `_store_id` cookie). All test environments
+share one session store, so a request that reaches `index.php` (`/favicon.ico`) keeps the session of the others.
 
 Page objects wait for the page they navigate to with `DriverHelper::waitForNavigation($session, $action)`: it marks the
 current document, runs the click or submit and waits until a new document has loaded. `waitForPageToLoad()` alone
 returns at once for the page that is just being left.
+
+See [Testing the storefront](../03_Development/15_Frontend_Bundle/03_Testing.md) for the suites, the shared steps and
+elements, the test attributes of the templates and how to write new scenarios.
 
 #### BEHAT UI Studio
 
@@ -78,3 +96,14 @@ CORESHOP_SKIP_DB_SETUP=1 PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/co
 
 See [Testing the Studio UI](../03_Development/14_Studio/09_Testing.md) for the available steps and for how to write
 new scenarios.
+
+#### Testing kit: parallel lanes, recording, bundles
+
+The generic part of the browser tests (Studio and storefront steps, elements, hooks, recording) and the run tooling
+for parallel local runs (`vendor/bin/coreshop-testkit`: web servers, lanes, `all` over N lanes, videos) are the
+testing kit in the TestBundle, which the separate CoreShop bundles and projects use as well. The tooling runs the
+domain profile too: `vendor/bin/coreshop-testkit all 6 domain` spreads the domain features over six lanes (no web
+server or browser needed), `all 6 everything` runs every profile. See
+[Testing Kit](../03_Development/16_Testing_Kit/index.md),
+[Running the tests](../03_Development/16_Testing_Kit/02_Running.md) and, for a bundle repository,
+[Adopting the kit in a bundle](../03_Development/16_Testing_Kit/03_Adopting.md).

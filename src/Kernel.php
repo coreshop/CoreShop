@@ -33,7 +33,7 @@ class Kernel extends PimcoreKernel
     protected function getEnvironmentsForDevBundles(): array
     {
         return array_merge(
-            ['test_precision'],
+            ['test_precision', 'test_cache'],
             parent::getEnvironmentsForDevBundles(),
         );
     }

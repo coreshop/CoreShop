@@ -75,6 +75,9 @@ coreshop_condition_amount_minAmount: 'Minimum Amount'
 coreshop_condition_amount_maxAmount: 'Maximum Amount'
 coreshop_condition_amount_gross: 'Use Gross Amount'
 coreshop_condition_amount_use_total: 'Use Total Amount'
+coreshop_payment_rule_base: 'Based on'
+coreshop_payment_rule_base_amount_to_pay: 'Amount paid with the payment provider (after vouchers)'
+coreshop_payment_rule_base_order_total: 'Full order total (including what vouchers pay)'
 
 # Studio class editor (field definitions)
 field-definition.core-shop-payment-provider: 'CoreShop Payment Provider'

@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace CoreShop\Component\Index\Filter;
 
 use CoreShop\Component\Index\Listing\ListingInterface;
+use CoreShop\Component\Index\Model\FilterCondition;
 use CoreShop\Component\Index\Model\FilterConditionInterface;
 use CoreShop\Component\Index\Model\FilterInterface;
 use CoreShop\Component\Registry\ServiceRegistryInterface;
@@ -32,21 +33,19 @@ final class NestedFilterConditionProcessor implements FilterConditionProcessorIn
 
     public function prepareValuesForRendering(FilterConditionInterface $condition, FilterInterface $filter, ListingInterface $list, array $currentFilter): array
     {
-        $conditions = $condition->getConfiguration()['conditions'];
+        $conditions = $this->getConditions($condition);
         $conditionParams = [];
 
-        if (is_array($conditions)) {
-            foreach ($conditions as $cond) {
-                $filterProcessor = $this->conditionProcessors->get($cond->getType());
+        foreach ($conditions as $cond) {
+            $filterProcessor = $this->conditionProcessors->get($cond->getType());
 
-                if ($filterProcessor instanceof FilterConditionProcessorInterface) {
-                    $conditionParams[] = $filterProcessor->prepareValuesForRendering(
-                        $cond,
-                        $filter,
-                        $list,
-                        $currentFilter,
-                    );
-                }
+            if ($filterProcessor instanceof FilterConditionProcessorInterface) {
+                $conditionParams[] = $filterProcessor->prepareValuesForRendering(
+                    $cond,
+                    $filter,
+                    $list,
+                    $currentFilter,
+                );
             }
         }
 
@@ -59,7 +58,7 @@ final class NestedFilterConditionProcessor implements FilterConditionProcessorIn
 
     public function addCondition(FilterConditionInterface $condition, FilterInterface $filter, ListingInterface $list, array $currentFilter, ParameterBag $parameterBag, bool $isPrecondition = false): array
     {
-        $conditions = $condition->getConfiguration()['conditions'];
+        $conditions = $this->getConditions($condition);
 
         foreach ($conditions as $cond) {
             $filterProcessor = $this->conditionProcessors->get($cond->getType());
@@ -77,5 +76,33 @@ final class NestedFilterConditionProcessor implements FilterConditionProcessorIn
         }
 
         return $currentFilter;
+    }
+
+    /**
+     * The inner conditions are stored in the JSON configuration of the condition: the filter
+     * editor saves them as condition objects, they come back from the database as arrays.
+     *
+     * @return FilterConditionInterface[]
+     */
+    private function getConditions(FilterConditionInterface $condition): array
+    {
+        $conditions = [];
+
+        foreach ($condition->getConfiguration()['conditions'] ?? [] as $inner) {
+            if (is_array($inner) && isset($inner['type'])) {
+                $data = $inner;
+                $inner = new FilterCondition();
+                $inner->setType($data['type']);
+                $inner->setLabel($data['label'] ?? null);
+                $inner->setQuantityUnit($data['quantityUnit'] ?? null);
+                $inner->setConfiguration($data['configuration'] ?? []);
+            }
+
+            if ($inner instanceof FilterConditionInterface) {
+                $conditions[] = $inner;
+            }
+        }
+
+        return $conditions;
     }
 }

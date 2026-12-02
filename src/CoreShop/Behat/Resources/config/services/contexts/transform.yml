@@ -2,12 +2,7 @@ services:
     _defaults:
         public: true
 
-    coreshop.behat.context.transform.shared_storage:
-        class: CoreShop\Behat\Context\Transform\SharedStorageContext
-        arguments:
-            - '@coreshop.behat.shared_storage'
-        tags:
-            - { name: fob.context_service }
+    coreshop.behat.context.transform.shared_storage: '@CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext'
 
     coreshop.behat.context.transform.pimcore_class: '@CoreShop\Bundle\TestBundle\Context\Transform\ClassContext'
 

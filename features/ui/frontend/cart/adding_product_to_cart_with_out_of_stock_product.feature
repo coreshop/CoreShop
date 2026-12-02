@@ -23,9 +23,15 @@ Feature: Adding a product to the cart with a Product that is tracked and out-of-
         Then I should be on the cart summary page
         And  I should be notified that TShirt does not have sufficient stock
 
+    # Without available stock the add-to-cart button is disabled; the server still refuses the form.
     Scenario: Adding product, with on-hold stock, to cart with more than stocked quantity
         Given the product has 2 on hold
         Then I should see that this product is out of stock
+        And the product page should show the add-to-cart button disabled with the hint "Currently not available"
+        When I submit the add-to-cart form of the product page directly
+        Then I should be on the cart summary page
+        And I should be notified that TShirt does not have sufficient stock
+        And there should be 0 stored carts in total
 
     Scenario: Adding product, with on-hold stock, to cart with enough quantity
         Given the product has 1 on hold

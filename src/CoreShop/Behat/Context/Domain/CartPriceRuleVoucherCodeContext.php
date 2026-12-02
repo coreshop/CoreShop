@@ -20,13 +20,36 @@ namespace CoreShop\Behat\Context\Domain;
 use Behat\Behat\Context\Context;
 use Behat\Step\Then;
 use CoreShop\Bundle\TestBundle\Service\SharedStorageInterface;
+use CoreShop\Component\Order\Model\CartPriceRuleVoucherCodeInterface;
+use CoreShop\Component\Order\Repository\CartPriceRuleVoucherRepositoryInterface;
+use Doctrine\ORM\EntityManagerInterface;
 use Webmozart\Assert\Assert;
 
 final class CartPriceRuleVoucherCodeContext implements Context
 {
     public function __construct(
         private SharedStorageInterface $sharedStorage,
+        private ?CartPriceRuleVoucherRepositoryInterface $voucherCodeRepository = null,
+        private ?EntityManagerInterface $entityManager = null,
     ) {
+    }
+
+    /**
+     * The credit a credit voucher code has spent (`creditUsed`, minor units of the credit currency), read from the
+     * database.
+     */
+    #[Then('/^the voucher code "([^"]+)" should have used the credit "([^"]+)"$/')]
+    public function theVoucherCodeShouldHaveUsedTheCredit(string $code, string $creditUsed): void
+    {
+        Assert::notNull($this->voucherCodeRepository);
+
+        $voucherCode = $this->voucherCodeRepository->findByCode($code);
+
+        Assert::isInstanceOf($voucherCode, CartPriceRuleVoucherCodeInterface::class, sprintf('There is no voucher code "%s".', $code));
+
+        $this->entityManager?->refresh($voucherCode);
+
+        Assert::same((string) $voucherCode->getCreditUsed(), $creditUsed, sprintf('The voucher code "%s" has used the credit %s, expected %s.', $code, (string) $voucherCode->getCreditUsed(), $creditUsed));
     }
 
     #[Then('/^the generation of the codes failed$/')]

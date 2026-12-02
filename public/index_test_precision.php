@@ -12,12 +12,10 @@
  *
  */
 
-
 use Pimcore\Bootstrap;
 use Pimcore\Tool;
 use Symfony\Component\HttpFoundation\Request;
 
-define('PIMCORE_PROJECT_ROOT', __DIR__.'/..');
 $_SERVER['PIMCORE_ENVIRONMENT'] = $_SERVER['APP_ENV'] = $_SERVER['SYMFONY_ENV'] = 'test_precision';
 
 //use runtime
@@ -39,3 +37,4 @@ return function (Request $request, array $context) {
 
     return $kernel;
 };
+

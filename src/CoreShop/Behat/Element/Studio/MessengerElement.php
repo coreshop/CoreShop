@@ -19,7 +19,9 @@ namespace CoreShop\Behat\Element\Studio;
 
 use Behat\Mink\Element\NodeElement;
 use Behat\Mink\Session;
-use CoreShop\Behat\Page\Studio\StudioInteractionTrait;
+use CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface;
+use CoreShop\Bundle\TestBundle\Element\Studio\PanelElementInterface;
+use CoreShop\Bundle\TestBundle\Page\Studio\StudioInteractionTrait;
 use FriendsOfBehat\PageObjectExtension\Element\Element;
 
 class MessengerElement extends Element implements MessengerElementInterface
@@ -46,7 +48,7 @@ class MessengerElement extends Element implements MessengerElementInterface
     public function __construct(
         Session $session,
         array|\ArrayAccess $minkParameters,
-        private CoreShopPanelElementInterface $panel,
+        private PanelElementInterface $panel,
         private FormElementInterface $form,
     ) {
         parent::__construct($session, $minkParameters);

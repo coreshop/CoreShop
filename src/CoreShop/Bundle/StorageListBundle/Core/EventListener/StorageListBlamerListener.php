@@ -24,12 +24,14 @@ use CoreShop\Component\Customer\Model\CustomerAwareInterface;
 use CoreShop\Component\StorageList\Context\StorageListContextInterface;
 use CoreShop\Component\StorageList\Context\StorageListNotFoundException;
 use CoreShop\Component\StorageList\Model\StorageListInterface;
+use CoreShop\Component\StorageList\StorageListManagerInterface;
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
 
 final class StorageListBlamerListener
 {
     public function __construct(
         private StorageListContextInterface $context,
+        private ?StorageListManagerInterface $manager = null,
     ) {
     }
 
@@ -69,6 +71,12 @@ final class StorageListBlamerListener
         }
 
         $storageList->setCustomer($user);
+
+        // A list that exists already (the visitor added something) belongs to the customer from now on,
+        // also in other browsers; a new, empty list is not stored by logging in.
+        if (null !== $this->manager && null !== $storageList->getId()) {
+            $this->manager->persist($storageList);
+        }
     }
 
     private function getStorageList(): ?StorageListInterface

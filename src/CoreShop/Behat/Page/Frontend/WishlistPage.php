@@ -17,12 +17,44 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Page\Frontend;
 
+use Behat\Mink\Element\NodeElement;
 use Behat\Mink\Exception\ElementNotFoundException;
 use CoreShop\Bundle\TestBundle\Page\Frontend\AbstractFrontendPage;
+use CoreShop\Bundle\TestBundle\Page\Frontend\FrontendInteractionTrait;
 use CoreShop\Bundle\TestBundle\Service\DriverHelper;
 
 class WishlistPage extends AbstractFrontendPage implements WishlistPageInterface
 {
+    use FrontendInteractionTrait;
+
+    public function openUnlessShown(): void
+    {
+        if (!in_array($this->currentRoute(), ['coreshop_wishlist_summary', 'coreshop_wishlist_summary_identifier'], true)) {
+            $this->open();
+        }
+    }
+
+    public function getProductNames(): array
+    {
+        return array_values(array_map(
+            static fn (NodeElement $row): string => (string) $row->getAttribute('data-test-wishlist-item-row'),
+            $this->getDocument()->findAll('css', $this->testAttribute('wishlist-item-row')),
+        ));
+    }
+
+    public function getRemovableProductNames(): array
+    {
+        return array_values(array_map(
+            static fn (NodeElement $button): string => (string) $button->getAttribute('data-test-wishlist-remove-button'),
+            $this->getDocument()->findAll('css', $this->testAttribute('wishlist-items') . ' ' . $this->testAttribute('wishlist-remove-button')),
+        ));
+    }
+
+    public function showsShareLink(): bool
+    {
+        return null !== $this->getDocument()->find('css', $this->testAttribute('share-wishlist-link'));
+    }
+
     public function getRouteName(): string
     {
         return 'coreshop_wishlist_summary';
@@ -40,8 +72,7 @@ class WishlistPage extends AbstractFrontendPage implements WishlistPageInterface
 
     public function removeProduct(string $productName): void
     {
-        $this->getElement('delete_button', ['%name%' => $productName])->press();
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('delete_button', ['%name%' => $productName])->press());
     }
 
     /**

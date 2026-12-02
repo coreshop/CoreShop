@@ -206,12 +206,16 @@ class StorageListController extends AbstractController
         $repository = $this->repository;
         $isSharedList = false;
 
-        if ($request->attributes->get('identifier')) {
+        // The token of a shared list: a route attribute (`/wishlist/{identifier}`) or the query of the share link,
+        // which is generated with the summary route (`/wishlist?identifier=...`).
+        $identifier = $request->attributes->get('identifier') ?: $request->query->get('identifier');
+
+        if (is_string($identifier) && '' !== $identifier) {
             if (!$repository instanceof ShareableStorageListRepositoryInterface) {
                 throw new NotFoundHttpException();
             }
 
-            $list = $repository->findByToken($request->attributes->get('identifier'));
+            $list = $repository->findByToken($identifier);
             $isSharedList = true;
 
             if (null === $list) {

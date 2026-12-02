@@ -67,7 +67,8 @@ final class ProductClassExtension implements IndexColumnsExtensionInterface
                     $parents = $c->getHierarchy();
 
                     foreach ($parents as $p) {
-                        $parentCategoryIds[] = $p->getId();
+                        // keyed: sibling categories share their parents (counted once per product)
+                        $parentCategoryIds[$p->getId()] = $p->getId();
                     }
                 }
             }

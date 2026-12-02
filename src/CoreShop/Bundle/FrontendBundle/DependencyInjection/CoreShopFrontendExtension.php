@@ -47,6 +47,8 @@ final class CoreShopFrontendExtension extends AbstractModelExtension
         $container->setParameter('coreshop.frontend.category.valid_sort_options', $configs['category']['valid_sort_options']);
         $container->setParameter('coreshop.frontend.category.default_sort_name', $configs['category']['default_sort_name']);
         $container->setParameter('coreshop.frontend.category.default_sort_direction', $configs['category']['default_sort_direction']);
+        $container->setParameter('coreshop.frontend.full_page_cache.excluded_routes', $configs['full_page_cache']['excluded_routes']);
+        $container->setParameter('coreshop.frontend.full_page_cache.excluded_cookies', $configs['full_page_cache']['excluded_cookies']);
 
         if (array_key_exists('pimcore_admin', $configs)) {
             $this->registerPimcoreResources('coreshop', $configs['pimcore_admin'], $container);

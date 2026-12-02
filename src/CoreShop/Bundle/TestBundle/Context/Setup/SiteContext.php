@@ -26,7 +26,7 @@ use Pimcore\Model\Site;
 final class SiteContext implements Context
 {
     public function __construct(
-        protected SharedStorageInterface $sharedStorage,
+        private SharedStorageInterface $sharedStorage,
     ) {
     }
 

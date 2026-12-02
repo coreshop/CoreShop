@@ -120,10 +120,19 @@ class CategoryController extends FrontendController
         $page = max(1, (int) $this->getParameterFromRequest($request, 'page', 1));
         $type = $this->getParameterFromRequest($request, 'type', $listModeDefault);
 
+        if (!in_array($type, ['list', 'grid'], true)) {
+            $type = in_array($listModeDefault, ['list', 'grid'], true) ? $listModeDefault : 'list';
+        }
+
         $defaultPerPage = $type === 'list' ? $listPerPageDefault : $gridPerPageDefault;
         $allowedPerPage = $type === 'list' ? $listPerPageAllowed : $gridPerPageAllowed;
 
         $perPage = max(1, (int) $this->getParameterFromRequest($request, 'perPage', $defaultPerPage) ?: 10);
+
+        // Only the offered page sizes: an arbitrary perPage would load the whole category at once.
+        if (is_array($allowedPerPage) && [] !== $allowedPerPage && !in_array($perPage, array_map('intval', $allowedPerPage), true)) {
+            $perPage = max(1, (int) $defaultPerPage ?: 10);
+        }
 
         $this->validateCategory($request, $category);
 
@@ -136,19 +145,22 @@ class CategoryController extends FrontendController
             );
             $filteredList->setLocale($request->getLocale());
             $filteredList->setVariantMode($variantMode ? $variantMode : ListingInterface::VARIANT_MODE_HIDE);
+            // Keyed like pre-conditions: the values and counts a filter condition offers leave out the
+            // conditions of its own field, but never these (a category condition on parentCategoryIds
+            // offered the categories of the whole store).
             $filteredList->addCondition(
                 new InArrayCondition(
                     'stores',
                     [$this->getContext()->getStore()->getId()],
                 ),
-                'stores',
+                'PRECONDITION_stores',
             );
             $filteredList->addCondition(
                 new InArrayCondition(
                     'parentCategoryIds',
                     [$category->getId()],
                 ),
-                'parentCategoryIds',
+                'PRECONDITION_parentCategoryIds',
             );
             $orderDirection = $category->getFilter()->getOrderDirection();
             $orderKey = $category->getFilter()->getOrderKey();
@@ -212,9 +224,10 @@ class CategoryController extends FrontendController
                 'return_type' => 'list',
             ], $sortParsed['name'], $sortParsed['direction']);
 
-            if ($variantMode !== ListingInterface::VARIANT_MODE_HIDE) {
-                $options['object_types'] = [AbstractObject::OBJECT_TYPE_OBJECT, AbstractObject::OBJECT_TYPE_VARIANT];
-            }
+            // Explicitly in both cases: Pimcore's listings include variants by default.
+            $options['object_types'] = $variantMode !== ListingInterface::VARIANT_MODE_HIDE
+                ? [AbstractObject::OBJECT_TYPE_OBJECT, AbstractObject::OBJECT_TYPE_VARIANT]
+                : [AbstractObject::OBJECT_TYPE_OBJECT];
 
             $list = $this->getProductRepository()->getProductsListing($options);
 
@@ -232,7 +245,8 @@ class CategoryController extends FrontendController
         $viewParameters['perPage'] = $perPage;
         $viewParameters['type'] = $type;
         $viewParameters['perPageAllowed'] = $allowedPerPage;
-        $viewParameters['sort'] = $sort;
+        // the sorting actually applied (an invalid "sort" falls back to the name), so the select shows it
+        $viewParameters['sort'] = $sortParsed['name'] . '_' . $sortParsed['direction'];
         $viewParameters['validSortElements'] = array_values(array_unique([
             ...$this->getParameter('coreshop.frontend.category.valid_sort_options'),
             ...$this->getSortApplier()->getSortOptions(),

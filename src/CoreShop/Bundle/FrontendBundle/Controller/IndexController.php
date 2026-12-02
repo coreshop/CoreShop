@@ -17,6 +17,9 @@ declare(strict_types=1);
 
 namespace CoreShop\Bundle\FrontendBundle\Controller;
 
+use CoreShop\Component\SEO\SEOPresentationInterface;
+use Pimcore\Model\Document\Page;
+use Symfony\Cmf\Bundle\RoutingBundle\Routing\DynamicRouter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -24,6 +27,13 @@ class IndexController extends FrontendController
 {
     public function indexAction(Request $request): Response
     {
+        // the title and description of the document (Pimcore >= 11 no longer puts them into the head itself)
+        $document = $request->attributes->get(DynamicRouter::CONTENT_KEY);
+
+        if ($document instanceof Page) {
+            $this->container->get(SEOPresentationInterface::class)->updateSeoMetadata($document);
+        }
+
         return $this->render($this->getTemplateConfigurator()->findTemplate('Index/index.html'));
     }
 }

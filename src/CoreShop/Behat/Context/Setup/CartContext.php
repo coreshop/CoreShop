@@ -33,6 +33,7 @@ use CoreShop\Component\Currency\Model\CurrencyInterface;
 use CoreShop\Component\Order\Context\CartContextInterface;
 use CoreShop\Component\Order\Factory\OrderItemFactoryInterface;
 use CoreShop\Component\Order\Manager\CartManagerInterface;
+use CoreShop\Component\Payment\Model\PaymentProviderInterface;
 use CoreShop\Component\StorageList\StorageListItemQuantityModifierInterface;
 use CoreShop\Component\StorageList\StorageListModifierInterface;
 use CoreShop\Component\Store\Model\StoreInterface;
@@ -216,6 +217,14 @@ final class CartContext implements Context
     public function myCartIsUsingCarrier(OrderInterface $cart, CarrierInterface $carrier): void
     {
         $cart->setCarrier($carrier);
+
+        $this->cartManager->persistCart($cart);
+    }
+
+    #[Given('/^(my cart) uses (payment provider "[^"]+")$/')]
+    public function myCartIsUsingPaymentProvider(OrderInterface $cart, PaymentProviderInterface $paymentProvider): void
+    {
+        $cart->setPaymentProvider($paymentProvider);
 
         $this->cartManager->persistCart($cart);
     }

@@ -18,10 +18,12 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Page\Frontend\Checkout;
 
 use CoreShop\Bundle\TestBundle\Page\Frontend\AbstractFrontendPage;
-use CoreShop\Bundle\TestBundle\Service\DriverHelper;
+use CoreShop\Bundle\TestBundle\Page\Frontend\FrontendInteractionTrait;
 
 class ShippingPage extends AbstractFrontendPage implements ShippingPageInterface
 {
+    use FrontendInteractionTrait;
+
     public function getRouteName(): string
     {
         return 'coreshop_checkout';
@@ -29,9 +31,8 @@ class ShippingPage extends AbstractFrontendPage implements ShippingPageInterface
 
     public function submitStep(): void
     {
-        $this->getElement('submit_shipping_step')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        // scrolled to the middle first: a flash message in the corner can cover the button
+        $this->clickAndNavigate($this->getElement('submit_shipping_step'));
     }
 
     public function getCarriers(): array

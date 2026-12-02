@@ -2,7 +2,7 @@
 {% extends '@CoreShopFrontend/layout-full.html.twig' %}
 
 {% block center %}
-    <div id="main-container" class="container p-0">
+    <div id="main-container" class="container p-0" {{ coreshop_test_html_attribute('page-content', 'customer-orders') }}>
 
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
@@ -29,14 +29,14 @@
                     </thead>
                     <tbody>
                     {% for order in orders %}
-                        <tr>
+                        <tr {{ coreshop_test_html_attribute('order-row', order.orderNumber) }}>
                             <td class="align-middle">{{ order.orderNumber }}</td>
-                            <td class="align-middle">{{ order.orderDate|date("d.m.Y") }}</td>
-                            <td class="align-middle">{{ currency.format(order.convertedTotal, order.currency.isoCode) }}</td>
-                            <td class="align-middle"><span class="size-h6 badge bg-success">{{ order|coreshop_order_state.calculatedState }}</span></td>
+                            <td class="align-middle" {{ coreshop_test_html_attribute('order-date') }}>{{ order.orderDate|date("d.m.Y") }}</td>
+                            <td class="align-middle" {{ coreshop_test_html_attribute('order-total') }}>{{ currency.format(order.convertedTotal, order.currency.isoCode) }}</td>
+                            <td class="align-middle"><span class="size-h6 badge bg-success" {{ coreshop_test_html_attribute('order-state') }}>{{ order|coreshop_order_state.calculatedState }}</span></td>
                             <td class="align-middle text-end text-md-start">
                                 {% if is_granted('CORESHOP_CUSTOMER_PROFILE_ORDER_DETAIL') %}
-                                    <a class="btn btn-link text-primary" href="{{ path('coreshop_customer_order_detail', {order: order.id}) }}">
+                                    <a class="btn btn-link text-primary" href="{{ path('coreshop_customer_order_detail', {order: order.id}) }}" {{ coreshop_test_html_attribute('order-detail-link', order.orderNumber) }}>
                                         <i class="bi bi-arrow-up-right me-2"></i>
                                         <span class="link-description text-body">{{ 'coreshop.ui.show_detail'|trans }}</span>
                                     </a>

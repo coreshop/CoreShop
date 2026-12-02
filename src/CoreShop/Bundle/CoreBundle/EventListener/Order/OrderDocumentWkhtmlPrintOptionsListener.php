@@ -35,6 +35,11 @@ final class OrderDocumentWkhtmlPrintOptionsListener
             return;
         }
 
-        $event->setOptions($this->configurationHelper->getForStore(sprintf('system.%s.wkhtml', $orderDocument::getDocumentType()), $orderDocument->getOrder()->getStore()));
+        $options = $this->configurationHelper->getForStore(sprintf('system.%s.wkhtml', $orderDocument::getDocumentType()), $orderDocument->getOrder()->getStore());
+
+        // a store without these settings keeps the default options (null failed with a TypeError)
+        if (is_string($options)) {
+            $event->setOptions($options);
+        }
     }
 }

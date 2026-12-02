@@ -34,31 +34,52 @@ const rootConfigFiles = [
 ]
 
 /**
- * Build a map of bundle -> the bundles it depends on, resolved from the
- * `file:` entries in its package.json.
+ * Build a map of bundle -> the bundles it depends on, resolved from its package.json: `file:` entries
+ * ("file:../../ResourceBundle/Resources/assets/pimcore-studio") and entries naming the package of another
+ * bundle of this repository ("@coreshop/studio-form": "*", a workspace package). Both are inlined into the
+ * bundle's build (aliases in rsbuild.template.config.ts) and shipped as its fallback of the shared module, so
+ * the build of the bundle has to change whenever their sources change.
  */
 function buildBundleDepsMap(plugins: Plugin[]): Map<string, string[]> {
   const bundleDeps = new Map<string, string[]>()
+  const packages = new Map<string, Record<string, any>>()
 
   for (const plugin of plugins) {
     const pkgPath = path.resolve(__dirname, plugin.path, 'package.json')
     try {
-      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'))
-      const deps = Object.values({ ...pkg.dependencies, ...pkg.devDependencies }) as string[]
-      const fileDeps: string[] = []
-      for (const dep of deps) {
-        if (dep.startsWith('file:')) {
-          // Extract bundle name from file: path like "file:../../ResourceBundle/Resources/assets/pimcore-studio"
-          const depMatch = dep.match(/(\w+Bundle)\/Resources\/assets\/pimcore-studio/)
-          if (depMatch) {
-            fileDeps.push(depMatch[1])
-          }
-        }
-      }
-      bundleDeps.set(plugin.name, fileDeps)
+      packages.set(plugin.name, JSON.parse(fs.readFileSync(pkgPath, 'utf8')))
     } catch {
       // If package.json can't be read, no deps
     }
+  }
+
+  const bundleByPackageName = new Map<string, string>()
+  for (const [bundleName, pkg] of packages) {
+    if (typeof pkg.name === 'string') {
+      bundleByPackageName.set(pkg.name, bundleName)
+    }
+  }
+
+  for (const [bundleName, pkg] of packages) {
+    const deps = { ...pkg.dependencies, ...pkg.devDependencies } as Record<string, string>
+    const fileDeps = new Set<string>()
+    for (const [packageName, dep] of Object.entries(deps)) {
+      if (dep.startsWith('file:')) {
+        // Extract bundle name from file: path like "file:../../ResourceBundle/Resources/assets/pimcore-studio"
+        const depMatch = dep.match(/(\w+Bundle)\/Resources\/assets\/pimcore-studio/)
+        if (depMatch) {
+          fileDeps.add(depMatch[1])
+        }
+
+        continue
+      }
+
+      const workspaceBundle = bundleByPackageName.get(packageName)
+      if (workspaceBundle && workspaceBundle !== bundleName) {
+        fileDeps.add(workspaceBundle)
+      }
+    }
+    bundleDeps.set(bundleName, [...fileDeps])
   }
 
   return bundleDeps

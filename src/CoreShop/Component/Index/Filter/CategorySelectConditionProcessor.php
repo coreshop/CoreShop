@@ -17,7 +17,7 @@ declare(strict_types=1);
 
 namespace CoreShop\Component\Index\Filter;
 
-use CoreShop\Component\Index\Condition\LikeCondition;
+use CoreShop\Component\Index\Condition\InArrayCondition;
 use CoreShop\Component\Index\Listing\ListingInterface;
 use CoreShop\Component\Index\Model\FilterConditionInterface;
 use CoreShop\Component\Index\Model\FilterInterface;
@@ -42,7 +42,7 @@ class CategorySelectConditionProcessor implements FilterConditionProcessorInterf
                 continue;
             }
 
-            $explode = explode(',', $v['value']);
+            $explode = explode(',', (string) $v['value']);
             foreach ($explode as $e) {
                 if (empty($e)) {
                     continue;
@@ -101,9 +101,10 @@ class CategorySelectConditionProcessor implements FilterConditionProcessorInterf
         }
 
         if (!empty($value)) {
-            $value = '%,' . trim((string) $value) . ',%';
             $fieldName = $isPrecondition ? 'PRECONDITION_' . $field : $field;
-            $list->addCondition(new LikeCondition($field, 'both', $value), $fieldName);
+            // The category ids of a product: ",4,7," in a MySQL column (rendered as LIKE '%,7,%'),
+            // an array in an OpenSearch document (rendered as terms).
+            $list->addCondition(new InArrayCondition($field, [trim((string) $value)]), $fieldName);
         }
 
         return $currentFilter;

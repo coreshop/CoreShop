@@ -77,7 +77,9 @@ final class LocaleSwitcherExtension extends AbstractExtension
                 if ($urlSlug instanceof UrlSlug) {
                     $links[] = [
                         'language' => $language,
-                        'target' => $urlSlug->getSlug(),
+                        // the slug is a path of the site: behind a front controller or in a sub directory the base URL
+                        // comes first (like the routes generated below)
+                        'target' => $this->withQuery($this->getMainRequest()->getBaseUrl() . $urlSlug->getSlug()),
                         'displayLanguage' => \Locale::getDisplayLanguage($language, $language),
                     ];
                 }
@@ -108,7 +110,7 @@ final class LocaleSwitcherExtension extends AbstractExtension
             $params = $request->attributes->get('_route_params', []);
             $params['_locale'] = $language;
 
-            return $this->router->generate($route, $params);
+            return $this->withQuery($this->router->generate($route, $params));
         }
 
         $localizedDocument = isset($translations[$language])
@@ -120,6 +122,20 @@ final class LocaleSwitcherExtension extends AbstractExtension
         }
 
         return '';
+    }
+
+    /**
+     * The same page in another language keeps its query: the search term, the sort order and the page of a listing.
+     */
+    private function withQuery(string $target): string
+    {
+        $query = $this->getMainRequest()->getQueryString();
+
+        if (null === $query || '' === $query) {
+            return $target;
+        }
+
+        return $target . (str_contains($target, '?') ? '&' : '?') . $query;
     }
 
     private function routeAcceptsLocale(string $routeName): bool

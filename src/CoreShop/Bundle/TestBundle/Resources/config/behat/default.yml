@@ -1,0 +1,32 @@
+# Behat profile template of the CoreShop testing kit (coreshop/test-bundle):
+# the domain profile `default` (no browser): formatter settings, error reporting and the tag filter `@domain&&~@wip`.
+# Behat merges `default` into every other profile, so what the app adds here (its kernel) applies to all profiles;
+# the browser templates replace the tag filter. profiles.yml imports this file first:
+#
+#     imports:
+#         - vendor/coreshop/core-shop/src/CoreShop/Bundle/TestBundle/Resources/config/behat/profiles.yml
+#     default:
+#         extensions:
+#             FriendsOfBehat\SymfonyExtension:
+#                 bootstrap: vendor/coreshop/test-setup/behat-bootstrap.php
+#                 kernel: { class: BehatKernel, environment: test }
+#
+# A different domain tag filter goes into a file imported AFTER profiles.yml (Behat reads the `default` section of the
+# importing file before its imports). Docs: docs/03_Development/16_Testing_Kit/03_Adopting.md
+default:
+    formatters:
+        pretty:
+            verbose: true
+            paths: false
+            snippets: false
+
+    calls:
+        # Deprecations must never fail a scenario: Behat's runtime call handler turns every
+        # reported error into a failing step, while Pimcore's own test setup (Codeception's
+        # default error_level) reports deprecations without escalating them. 8191 is
+        # E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED.
+        error_reporting: 8191
+
+    gherkin:
+        filters:
+            tags: '@domain&&~@wip'

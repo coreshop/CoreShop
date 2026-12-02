@@ -257,6 +257,19 @@ final class PaymentContext implements Context
         ]));
     }
 
+    #[Given('/^the (payment-provider-rule) has a condition amount from "([^"]+)" to "([^"]+)" based on "(amount_to_pay|order_total)"$/')]
+    public function thePaymentProviderRuleHasAAmountConditionBasedOn(PaymentProviderRuleInterface $rule, $minAmount, $maxAmount, string $base): void
+    {
+        $this->assertConditionForm(AmountConfigurationType::class, 'amount');
+
+        $this->addCondition($rule, $this->createConditionWithForm('amount', [
+            'minAmount' => $minAmount,
+            'maxAmount' => $maxAmount,
+            'gross' => true,
+            'base' => $base,
+        ]));
+    }
+
     #[Given('/^the (payment-provider-rule "[^"]+") has a condition amount from "([^"]+)" to "([^"]+)" which is net$/')]
     #[Given('/^the (payment-provider-rule) has a condition amount from "([^"]+)" to "([^"]+)" which is net$/')]
     public function thePaymentProviderRuleHasAAmountConditionWhichIsNet(PaymentProviderRuleInterface $rule, $minAmount, $maxAmount): void
@@ -495,15 +508,32 @@ final class PaymentContext implements Context
         ]));
     }
 
+    /**
+     * Without "based on" the configuration has no `base` (like rules stored before the setting existed); with it the
+     * percentage refers to "amount_to_pay" (after credit vouchers) or "order_total".
+     */
     #[Given('/^the (payment-provider-rule "[^"]+") has a action additional-percent of ([^"]+)%$/')]
     #[Given('/^the (payment-provider-rule) has a action additional-percent of ([^"]+)%$/')]
-    public function thePaymentProviderRuleHasAAdditionalPercentAction(PaymentProviderRuleInterface $rule, $amount): void
+    #[Given('/^the (payment-provider-rule) has a action additional-percent of ([^"]+)% based on "(amount_to_pay|order_total)"$/')]
+    public function thePaymentProviderRuleHasAAdditionalPercentAction(PaymentProviderRuleInterface $rule, $amount, ?string $base = null): void
     {
         $this->assertActionForm(AdditionPercentActionConfigurationType::class, 'additionPercent');
 
-        $this->addAction($rule, $this->createActionWithForm('additionPercent', [
+        $this->addAction($rule, $this->createActionWithForm('additionPercent', array_merge([
             'percent' => (int) $amount,
-        ]));
+        ], null === $base ? [] : ['base' => $base])));
+    }
+
+    /**
+     * A configuration stored before the setting `base` existed (the forms always store it now).
+     */
+    #[Given('/^the (payment-provider-rule) has a action additional-percent of ([^"]+)% stored without a base$/')]
+    public function thePaymentProviderRuleHasAAdditionalPercentActionWithoutBase(PaymentProviderRuleInterface $rule, $amount): void
+    {
+        $action = $this->createActionWithForm('additionPercent', ['percent' => (int) $amount]);
+        $action->setConfiguration(['percent' => (int) $amount]);
+
+        $this->addAction($rule, $action);
     }
 
     #[Given('/^the (payment-provider-rule "[^"]+") has a action discount-amount of ([^"]+) in (currency "[^"]+")$/')]
@@ -520,12 +550,13 @@ final class PaymentContext implements Context
 
     #[Given('/^the (payment-provider-rule "[^"]+") has a action discount-percent of ([^"]+)%$/')]
     #[Given('/^the (payment-provider-rule) has a action discount-percent of ([^"]+)%$/')]
-    public function thePaymentProviderRuleHasADiscountPercentAction(PaymentProviderRuleInterface $rule, $amount): void
+    #[Given('/^the (payment-provider-rule) has a action discount-percent of ([^"]+)% based on "(amount_to_pay|order_total)"$/')]
+    public function thePaymentProviderRuleHasADiscountPercentAction(PaymentProviderRuleInterface $rule, $amount, ?string $base = null): void
     {
         $this->assertActionForm(DiscountPercentActionConfigurationType::class, 'discountPercent');
 
-        $this->addAction($rule, $this->createActionWithForm('discountPercent', [
+        $this->addAction($rule, $this->createActionWithForm('discountPercent', array_merge([
             'percent' => (int) $amount,
-        ]));
+        ], null === $base ? [] : ['base' => $base])));
     }
 }

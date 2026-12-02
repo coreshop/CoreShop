@@ -27,6 +27,18 @@ class BehatKernel extends PimcoreKernel
         $collection->addBundle(new \CoreShop\Bundle\TestBundle\CoreShopTestBundle(), 0);
     }
 
+    /**
+     * Same as the application kernel: the environments test_precision (profile ui_precision) and test_cache (profile
+     * ui_cache) import Pimcore's dev and test configuration, which needs the dev bundles (web profiler).
+     */
+    protected function getEnvironmentsForDevBundles(): array
+    {
+        return array_merge(
+            ['test_precision', 'test_cache'],
+            parent::getEnvironmentsForDevBundles(),
+        );
+    }
+
     public function boot(): void
     {
         parent::boot();

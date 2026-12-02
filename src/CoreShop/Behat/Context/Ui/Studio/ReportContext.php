@@ -22,6 +22,7 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
 use CoreShop\Behat\Element\Studio\ReportElementInterface;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\StepArgumentTrait;
 use Webmozart\Assert\Assert;
 
 /**

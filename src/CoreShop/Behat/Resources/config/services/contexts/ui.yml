@@ -50,6 +50,24 @@ services:
         tags:
             - { name: fob.context_service }
 
+    coreshop.behat.context.ui.product_detail:
+        class: CoreShop\Behat\Context\Ui\Frontend\ProductDetailContext
+        arguments:
+            - '@behat.mink.default_session'
+            - '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
+            - '@CoreShop\Behat\Element\Frontend\ProductDetailElementInterface'
+            - '@translator'
+            - '@CoreShop\Bundle\TestBundle\Registry\TypeRegistryInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui.cart_rules:
+        class: CoreShop\Behat\Context\Ui\Frontend\CartRulesContext
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Registry\TypeRegistryInterface'
+        tags:
+            - { name: fob.context_service }
+
     coreshop.behat.context.ui.cart:
         class: CoreShop\Behat\Context\Ui\Frontend\CartContext
         arguments:
@@ -101,6 +119,20 @@ services:
             - '@CoreShop\Behat\Page\Frontend\Checkout\PaymentPageInterface'
             - '@CoreShop\Behat\Page\Frontend\Checkout\SummaryPageInterface'
             - '@CoreShop\Behat\Page\Frontend\Checkout\ThankYouPageInterface'
+            - '@CoreShop\Behat\Element\Frontend\CheckoutElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
+            - '@CoreShop\Behat\Service\CheckoutEventRecorder'
+            - '@CoreShop\Bundle\TestBundle\Element\Frontend\FrontendFormElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui.account:
+        class: CoreShop\Behat\Context\Ui\Frontend\AccountContext
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Frontend\FrontendFormElementInterface'
+            - '@CoreShop\Behat\Element\Frontend\AccountElementInterface'
+            - '@CoreShop\Bundle\CoreBundle\Test\Service\NotificationRuleListener'
         tags:
             - { name: fob.context_service }
 
@@ -126,5 +158,36 @@ services:
         class: CoreShop\Behat\Context\Ui\Frontend\FilterContext
         arguments:
             - '@CoreShop\Behat\Page\Frontend\CategoryPageInterface'
+            - '@CoreShop\Behat\Element\Frontend\FilterElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Registry\TypeRegistryInterface'
         tags:
             - { name: fob.context_service }
+
+    coreshop.behat.context.ui.catalog:
+        class: CoreShop\Behat\Context\Ui\Frontend\CatalogContext
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
+            - '@CoreShop\Behat\Element\Frontend\ProductListingElementInterface'
+            - '@CoreShop\Behat\Element\Frontend\CategoryNavigationElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui.storefront:
+        class: CoreShop\Behat\Context\Ui\Frontend\StorefrontContext
+        arguments:
+            - '@coreshop.behat.shared_storage'
+            - '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
+            - '@CoreShop\Behat\Page\Frontend\ProductPageInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Frontend\FlashMessagesElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Frontend\PaginationElementInterface'
+            - '@coreshop.security_service.frontend'
+            - '@coreshop.repository.user'
+            - '@coreshop.behat.context.domain.storefront_data'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.ui.storefront_header: '@CoreShop\Bundle\TestBundle\Context\Ui\Frontend\HeaderContext'
+
+    coreshop.behat.context.ui.storefront_form: '@CoreShop\Bundle\TestBundle\Context\Ui\Frontend\StorefrontFormContext'
+
+    coreshop.behat.context.ui.storefront_routes: '@CoreShop\Bundle\TestBundle\Context\Ui\Frontend\StorefrontRouteContext'

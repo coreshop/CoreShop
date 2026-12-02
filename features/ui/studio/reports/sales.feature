@@ -107,7 +107,7 @@ Feature: Sales and carts in the CoreShop reports
             | {date:d-m-Y:-1 year} | €60.00         |
         When I filter the report with:
             | from | {date:Y-m-d:-1 year -1 day} |
-            | to   | {date:Y-m-d:tomorrow}       |
+            | to   | {date:Y-m-d:+2 days}        |
         Then the report should list:
             | datetext             | salesFormatted |
             | {date:d-m-Y:-1 year} | €60.00         |

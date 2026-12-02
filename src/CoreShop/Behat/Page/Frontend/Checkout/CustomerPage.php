@@ -116,8 +116,7 @@ class CustomerPage extends AbstractFrontendPage implements CustomerPageInterface
 
     public function submitGuestCheckout(): void
     {
-        $this->getElement('guest_submit')->press();
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('guest_submit')->press());
     }
 
     protected function getDefinedElements(): array

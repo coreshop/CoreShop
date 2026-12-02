@@ -17,12 +17,19 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Page\Studio;
 
-use FriendsOfBehat\PageObjectExtension\Page\PageInterface;
+use CoreShop\Bundle\TestBundle\Page\Studio\StudioPageInterface as TestKitStudioPageInterface;
 
-/**
- * Marker for pages of Pimcore Studio. The CoreShop widgets inside Studio are no pages of their
- * own, they are handled by the elements in {@see \CoreShop\Behat\Element\Studio}.
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Page\Studio\StudioPageInterface}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
  */
-interface StudioPageInterface extends PageInterface
-{
+class_exists(TestKitStudioPageInterface::class);
+
+if (false) {
+    /**
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitStudioPageInterface} of coreshop/test-bundle instead
+     */
+    interface StudioPageInterface extends TestKitStudioPageInterface
+    {
+    }
 }

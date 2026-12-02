@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace CoreShop\Bundle\TrackingBundle\GoogleMarketing\Tracker;
 
+use CoreShop\Bundle\TrackingBundle\GoogleMarketing\Code\CodeBlock;
 use CoreShop\Bundle\TrackingBundle\GoogleMarketing\Code\CodeCollector;
 use CoreShop\Bundle\TrackingBundle\GoogleMarketing\SiteId\SiteId;
 
@@ -55,8 +56,26 @@ class Tracker extends AbstractTracker
         return new CodeCollector($this->blocks, self::BLOCK_AFTER_TRACK);
     }
 
+    /**
+     * The calls the e-commerce trackers collected for the request (gtag(), ga(), dataLayer.push()), block by block,
+     * without a loader: since Pimcore 2026.1 there is no Google Analytics configuration in Pimcore any more, the project
+     * loads gtag.js/analytics.js/Google Tag Manager with its own ids. GtmDataLayerBlockListener puts the code into the
+     * page with the queue stubs Google's snippets define, so calls made before the library is loaded are kept.
+     * Null when no tracker added anything.
+     */
     protected function buildCode(SiteId $siteId): ?string
     {
-        return null;
+        $parts = [];
+
+        foreach ($this->blocks as $block) {
+            $codeBlock = new CodeBlock();
+            $this->getCodeCollector()->enrichCodeBlock($siteId, $codeBlock, $block);
+
+            if ('' !== $codeBlock->asString()) {
+                $parts[] = $codeBlock->asString();
+            }
+        }
+
+        return [] === $parts ? null : implode("\n", $parts);
     }
 }

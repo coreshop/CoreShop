@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Context\Domain;
 
 use Behat\Behat\Context\Context;
+use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManager;
 use CoreShop\Component\Core\Model\OrderInterface;
@@ -25,13 +26,65 @@ use CoreShop\Component\Order\OrderInvoiceTransitions;
 use CoreShop\Component\Order\OrderPaymentTransitions;
 use CoreShop\Component\Order\OrderShipmentTransitions;
 use CoreShop\Component\Order\OrderTransitions;
+use CoreShop\Component\Payment\Model\PaymentInterface;
+use CoreShop\Component\Payment\Repository\PaymentRepositoryInterface;
 use Webmozart\Assert\Assert;
 
 final class OrderContext implements Context
 {
     public function __construct(
         private StateMachineManager $stateMachineManager,
+        private ?PaymentRepositoryInterface $paymentRepository = null,
     ) {
+    }
+
+    /**
+     * What is left to pay with a payment provider (minor units of 100): the payment total minus the completed
+     * payments (credit vouchers among them).
+     */
+    #[Then('/^(the order) amount to pay should be "([^"]+)"$/')]
+    public function theOrderAmountToPayShouldBe(OrderInterface $order, string $amount): void
+    {
+        Assert::notNull($this->paymentRepository);
+
+        $paid = 0;
+
+        foreach ($this->paymentRepository->findForPayable($order) as $payment) {
+            if (PaymentInterface::STATE_COMPLETED === $payment->getState()) {
+                $paid += $payment->getTotalAmount();
+            }
+        }
+
+        $actual = (string) max(0, (int) $order->getPaymentTotal() - $paid);
+
+        Assert::same($actual, $amount, sprintf('The amount to pay of the order is %s, expected %s.', $actual, $amount));
+    }
+
+    /**
+     * Columns: `provider` (identifier, empty for a voucher payment), `voucher` (code of a voucher payment), `amount`
+     * (minor units of 100), `state`; oldest first.
+     */
+    #[Then('/^(the order) should have the payments:$/')]
+    public function theOrderShouldHaveThePayments(OrderInterface $order, TableNode $table): void
+    {
+        Assert::notNull($this->paymentRepository);
+
+        $payments = array_values($this->paymentRepository->findForPayable($order));
+        usort($payments, static fn (PaymentInterface $a, PaymentInterface $b): int => (int) $a->getId() <=> (int) $b->getId());
+
+        $actual = array_map(
+            static fn (PaymentInterface $payment): array => [
+                'provider' => (string) $payment->getPaymentProvider()?->getIdentifier(),
+                'voucher' => (string) ($payment->getDetails()['voucher_code'] ?? ''),
+                'amount' => (string) $payment->getTotalAmount(),
+                'state' => (string) $payment->getState(),
+            ],
+            $payments,
+        );
+        $expected = $table->getColumnsHash();
+        $actual = array_map(static fn (array $row): array => array_intersect_key($row, $expected[0] ?? []), $actual);
+
+        Assert::same($actual, $expected, sprintf('The order has the payments %s.', json_encode($actual)));
     }
 
     #[Then('/^there should be one product in (my order)$/')]

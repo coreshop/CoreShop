@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behat recordings</title>
+<!-- Written by src/CoreShop/Bundle/TestBundle/Resources/recording/render.mjs (coreshop/test-bundle). Self-contained: open it from disk. -->
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1b1d22; --muted: #646a76; --line: #e2e5ea; --accent: #2f6fde;
+    --passed: #1f9d55; --failed: #d64545; --other: #8a8f98; --hover: #f0f3f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131417; --panel: #1b1d22; --text: #e9ebef; --muted: #9aa0ab; --line: #2c2f36; --accent: #7ea6ff;
+      --passed: #3cc07a; --failed: #ff6b6b; --other: #8a8f98; --hover: #23262c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 20px; }
+  header h1 { font-size: 18px; margin: 0 0 4px; }
+  .summary { color: var(--muted); }
+  .summary b { color: var(--text); }
+  .summary .f { color: var(--failed); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  .controls input[type=search] { flex: 1 1 240px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+  .controls select, .controls button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+  .controls label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  main { max-width: 1280px; margin: 0 auto; padding: 12px 20px 60px; }
+  h2 { font-size: 16px; margin: 28px 0 6px; text-transform: none; }
+  h3 { font-size: 13px; margin: 18px 0 6px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+  details.feature { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; }
+  details.feature > summary { list-style: none; cursor: pointer; padding: 9px 12px; display: flex; gap: 10px; align-items: center; }
+  details.feature > summary::-webkit-details-marker { display: none; }
+  details.feature > summary:hover { background: var(--hover); border-radius: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--other); }
+  .dot.passed { background: var(--passed); } .dot.failed { background: var(--failed); }
+  .grow { flex: 1; min-width: 0; }
+  .ftitle { font-weight: 600; }
+  .fpath, .num { color: var(--muted); font-size: 12px; }
+  .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .play { border: 1px solid var(--line); background: var(--bg); color: var(--accent); border-radius: 6px; padding: 3px 9px; cursor: pointer; font: inherit; font-size: 12px; white-space: nowrap; }
+  .fvideo { padding: 0 12px 12px; }
+  .scenario { border-top: 1px solid var(--line); }
+  .srow { display: flex; gap: 12px; align-items: center; padding: 7px 12px; cursor: pointer; }
+  .srow:hover { background: var(--hover); }
+  .srow img { width: 96px; height: 54px; object-fit: cover; object-position: top; border-radius: 4px; border: 1px solid var(--line); flex: none; background: var(--bg); }
+  .badge { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; color: #fff; background: var(--other); text-transform: uppercase; }
+  .badge.passed { background: var(--passed); } .badge.failed { background: var(--failed); }
+  .example { color: var(--muted); }
+  .detail { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); gap: 14px; padding: 4px 12px 14px; }
+  @media (max-width: 900px) { .detail { grid-template-columns: 1fr; } }
+  video { width: 100%; border-radius: 6px; background: #000; display: block; }
+  ol.steps { margin: 0; padding: 0; list-style: none; font-size: 13px; max-height: 560px; overflow: auto; }
+  ol.steps li { padding: 4px 6px; border-radius: 4px; cursor: pointer; display: grid; grid-template-columns: 48px 16px 1fr; gap: 6px; }
+  ol.steps li:hover { background: var(--hover); }
+  ol.steps li.current { background: var(--hover); outline: 1px solid var(--accent); }
+  ol.steps .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+  ol.steps .s.passed { color: var(--passed); } ol.steps .s.failed { color: var(--failed); } ol.steps .s.other { color: var(--other); }
+  ol.steps .k { font-weight: 600; color: var(--accent); }
+  ol.steps pre, .message { white-space: pre-wrap; word-break: break-word; margin: 4px 0 0; font: 12px/1.4 ui-monospace, Menlo, monospace; color: var(--muted); }
+  .message { color: var(--failed); background: var(--bg); padding: 8px; border-radius: 6px; margin-bottom: 8px; }
+  .hidden { display: none !important; }
+  .empty { color: var(--muted); padding: 40px 0; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Behat recordings <span class="fpath" id="run"></span></h1>
+  <div class="summary" id="summary"></div>
+  <div class="controls">
+    <input type="search" id="search" placeholder="Filter by feature, scenario or step text">
+    <select id="profile"><option value="">All profiles</option></select>
+    <label><input type="checkbox" id="failedOnly"> Failed only</label>
+    <button id="expand">Expand all</button>
+    <button id="collapse">Collapse all</button>
+  </div>
+</header>
+<main id="main"></main>
+<script>
+const DATA = /*DATA*/null;
+
+const $ = (tag, attrs = {}, ...children) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') el.className = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined) el.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c !== null && c !== undefined) el.append(c instanceof Node ? c : String(c));
+  return el;
+};
+const fmt = (s) => s >= 60 ? `${Math.floor(s / 60)}m${String(Math.round(s % 60)).padStart(2, '0')}s` : `${Number(s).toFixed(1)}s`;
+const mb = (b) => `${(b / 1048576).toFixed(1)} MB`;
+const statusClass = (s) => s === 'passed' ? 'passed' : (s === 'failed' ? 'failed' : 'other');
+const statusIcon = (s) => s === 'passed' ? '✓' : (s === 'failed' ? '✗' : '–');
+const featurePath = (file) => file.replace(/^features\/ui\/(studio|frontend)\//, '').replace(/^features\//, '');
+const area = (file) => { const p = featurePath(file).split('/'); return p.length > 1 ? p.slice(0, -1).join('/') : '(root)'; };
+
+document.getElementById('run').textContent = DATA.run;
+const total = DATA.scenarios.length;
+const failed = DATA.scenarios.filter((s) => s.result.status === 'failed').length;
+const passed = DATA.scenarios.filter((s) => s.result.status === 'passed').length;
+const seconds = DATA.scenarios.reduce((a, s) => a + s.duration, 0);
+const bytes = DATA.scenarios.reduce((a, s) => a + s.size, 0) + Object.values(DATA.features).reduce((a, f) => a + (f ? f.size : 0), 0);
+document.getElementById('summary').innerHTML =
+  `<b>${total}</b> scenarios · <b>${passed}</b> passed · <span class="${failed ? 'f' : ''}"><b>${failed}</b> failed</span>` +
+  (total - passed - failed ? ` · <b>${total - passed - failed}</b> other` : '') +
+  ` · ${fmt(seconds)} of video · ${mb(bytes)} · generated ${new Date(DATA.generatedAt).toLocaleString()}`;
+
+// profile -> area -> feature -> scenarios
+const tree = new Map();
+for (const s of DATA.scenarios) {
+  if (!tree.has(s.profile)) tree.set(s.profile, new Map());
+  const areas = tree.get(s.profile);
+  const a = area(s.feature.file);
+  if (!areas.has(a)) areas.set(a, new Map());
+  const features = areas.get(a);
+  if (!features.has(s.feature.file)) features.set(s.feature.file, []);
+  features.get(s.feature.file).push(s);
+}
+
+const profileSelect = document.getElementById('profile');
+for (const p of tree.keys()) profileSelect.append($('option', { value: p }, p));
+
+function scenarioNode (s) {
+  const node = $('div', { class: 'scenario' });
+  node.dataset.status = s.result.status;
+  node.dataset.text = [s.scenario.title, s.scenario.example || '', ...s.steps.map((st) => st.keyword + ' ' + st.text)].join('\n').toLowerCase();
+  const row = $('div', { class: 'srow' },
+    $('img', { src: s.thumb, loading: 'lazy', alt: '' }),
+    $('div', { class: 'grow' },
+      $('div', {}, s.scenario.title, s.scenario.example ? $('span', { class: 'example' }, ' · ', s.scenario.example) : null),
+      $('div', { class: 'fpath' }, `${s.feature.file}:${s.scenario.line} · ${s.steps.length} steps${s.lane ? ' · lane ' + s.lane : ''}`)),
+    $('span', { class: 'num' }, fmt(s.duration)),
+    $('span', { class: 'badge ' + statusClass(s.result.status) }, s.result.status));
+  let detail = null;
+  row.addEventListener('click', () => {
+    if (detail) { detail.querySelector('video')?.pause(); detail.remove(); detail = null; return; }
+    const video = $('video', { controls: '', preload: 'metadata', src: s.video });
+    const items = s.steps.map((st) => {
+      const li = $('li', { title: 'Jump to this step', onclick: () => { video.currentTime = st.at + 0.01; video.play(); } },
+        $('span', { class: 't' }, fmt(st.at)),
+        $('span', { class: 's ' + statusClass(st.status) }, statusIcon(st.status)),
+        $('span', {}, $('span', { class: 'k' }, st.keyword), ' ', st.text,
+          st.took !== null ? $('span', { class: 'fpath' }, ` (${fmt(st.took)})`) : null,
+          st.arguments ? $('pre', {}, st.arguments) : null,
+          st.message ? $('pre', { style: 'color: var(--failed)' }, st.message) : null));
+      li.dataset.at = st.at;
+      return li;
+    });
+    video.addEventListener('timeupdate', () => {
+      let current = null;
+      for (const li of items) if (Number(li.dataset.at) <= video.currentTime + 0.001) current = li;
+      items.forEach((li) => li.classList.toggle('current', li === current));
+    });
+    detail = $('div', { class: 'detail' },
+      $('div', {}, video),
+      $('div', {},
+        s.result.message ? $('div', { class: 'message' }, s.result.message) : null,
+        s.errors && s.errors.length ? $('div', { class: 'message' }, 'Recorder: ' + s.errors.join('; ')) : null,
+        $('ol', { class: 'steps' }, items)));
+    node.append(detail);
+  });
+  node.append(row);
+  return node;
+}
+
+function featureNode (file, scenarios, profile) {
+  const failedCount = scenarios.filter((s) => s.result.status === 'failed').length;
+  const duration = scenarios.reduce((a, s) => a + s.duration, 0);
+  const info = DATA.features[`${profile}:${file}`];
+  const details = $('details', { class: 'feature' });
+  const fvideo = $('div', { class: 'fvideo hidden' });
+  const play = info ? $('button', { class: 'play', title: 'All scenarios of this feature in one video', onclick: (e) => {
+    e.preventDefault();
+    details.open = true;
+    if (fvideo.classList.toggle('hidden')) { fvideo.querySelector('video')?.pause(); fvideo.replaceChildren(); return; }
+    fvideo.replaceChildren($('video', { controls: '', preload: 'metadata', src: info.video, autoplay: '' }));
+  } }, '▶ whole feature') : null;
+  details.append(
+    $('summary', {},
+      $('span', { class: 'dot ' + (failedCount ? 'failed' : 'passed') }),
+      $('div', { class: 'grow' }, $('div', { class: 'ftitle' }, scenarios[0].feature.title), $('div', { class: 'fpath' }, file)),
+      $('span', { class: 'num' }, `${scenarios.length} scenario${scenarios.length === 1 ? '' : 's'}${failedCount ? `, ${failedCount} failed` : ''} · ${fmt(duration)}`),
+      play),
+    fvideo,
+    ...scenarios.map(scenarioNode));
+  details.dataset.failed = failedCount;
+  return details;
+}
+
+const main = document.getElementById('main');
+for (const [profile, areas] of tree) {
+  const section = $('section', { 'data-profile': profile }, $('h2', {}, `Profile ${profile}`));
+  for (const [name, features] of [...areas].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const group = $('div', { class: 'area' }, $('h3', {}, name));
+    for (const [file, scenarios] of features) group.append(featureNode(file, scenarios, profile));
+    section.append(group);
+  }
+  main.append(section);
+}
+const empty = $('div', { class: 'empty hidden' }, 'No scenario matches the filter.');
+main.append(empty);
+
+function applyFilter () {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const failedOnly = document.getElementById('failedOnly').checked;
+  const profile = profileSelect.value;
+  let any = false;
+  for (const section of main.querySelectorAll('section')) {
+    let sectionVisible = false;
+    if (profile && section.dataset.profile !== profile) { section.classList.add('hidden'); continue; }
+    for (const group of section.querySelectorAll('.area')) {
+      let groupVisible = false;
+      for (const feature of group.querySelectorAll('details.feature')) {
+        const fileText = feature.querySelector('summary').textContent.toLowerCase();
+        let featureVisible = false;
+        for (const sc of feature.querySelectorAll('.scenario')) {
+          const ok = (!failedOnly || sc.dataset.status === 'failed') && (!q || fileText.includes(q) || sc.dataset.text.includes(q));
+          sc.classList.toggle('hidden', !ok);
+          featureVisible ||= ok;
+        }
+        feature.classList.toggle('hidden', !featureVisible);
+        if (featureVisible && (failedOnly || q)) feature.open = true;
+        groupVisible ||= featureVisible;
+      }
+      group.classList.toggle('hidden', !groupVisible);
+      sectionVisible ||= groupVisible;
+    }
+    section.classList.toggle('hidden', !sectionVisible);
+    any ||= sectionVisible;
+  }
+  empty.classList.toggle('hidden', any);
+}
+document.getElementById('search').addEventListener('input', applyFilter);
+document.getElementById('failedOnly').addEventListener('change', applyFilter);
+profileSelect.addEventListener('change', applyFilter);
+document.getElementById('expand').addEventListener('click', () => main.querySelectorAll('details.feature:not(.hidden)').forEach((d) => { d.open = true; }));
+document.getElementById('collapse').addEventListener('click', () => main.querySelectorAll('details.feature').forEach((d) => { d.open = false; }));
+// index.html#failed opens with the failed scenarios only.
+if (location.hash === '#failed') { document.getElementById('failedOnly').checked = true; }
+applyFilter();
+</script>
+</body>
+</html>

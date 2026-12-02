@@ -59,7 +59,8 @@ class SearchController extends FrontendController
                 '%' . $text . '%',
                 '%' . $text . '%',
                 '%' . $text . '%',
-                '%' . $this->container->get(StoreContextInterface::class)->getStore()->getId() . '%',
+                // stores is a multiselect, stored as ",1,2,": match the whole id (store 1 must not match 10 or 11).
+                '%,' . $this->container->get(StoreContextInterface::class)->getStore()->getId() . ',%',
             ];
 
             $list = $this->container->get('coreshop.repository.product')->getList();

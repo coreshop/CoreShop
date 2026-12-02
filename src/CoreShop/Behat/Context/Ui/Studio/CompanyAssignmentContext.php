@@ -21,6 +21,8 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Then;
 use Behat\Step\When;
 use CoreShop\Behat\Element\Studio\CompanyAssignmentElementInterface;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\PollingTrait;
+use CoreShop\Bundle\TestBundle\Context\Ui\Studio\StepArgumentTrait;
 use Webmozart\Assert\Assert;
 
 /**

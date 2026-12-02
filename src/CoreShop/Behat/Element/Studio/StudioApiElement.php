@@ -17,70 +17,19 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Element\Studio;
 
-use CoreShop\Behat\Page\Studio\StudioInteractionTrait;
-use FriendsOfBehat\PageObjectExtension\Element\Element;
+use CoreShop\Bundle\TestBundle\Element\Studio\StudioApiElement as TestKitStudioApiElement;
 
-class StudioApiElement extends Element implements StudioApiElementInterface
-{
-    use StudioInteractionTrait;
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Element\Studio\StudioApiElement}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
+ */
+class_exists(TestKitStudioApiElement::class);
 
-    private const API_PATH = '/pimcore-studio/api/';
-
+if (false) {
     /**
-     * How much of a response body is kept for the messages of failed assertions.
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitStudioApiElement} of coreshop/test-bundle instead
      */
-    private const BODY_EXCERPT = 300;
-
-    public function request(string $method, string $path, ?string $body = null): array
+    class StudioApiElement extends TestKitStudioApiElement
     {
-        $response = $this->send($method, $path, $body, self::BODY_EXCERPT);
-
-        return [
-            'status' => $response['status'],
-            'body' => preg_replace('/\s+/', ' ', $response['body']) ?? '',
-        ];
-    }
-
-    public function requestComplete(string $method, string $path, ?string $body = null): array
-    {
-        return $this->send($method, $path, $body, null);
-    }
-
-    /**
-     * @return array{status: int, body: string}
-     */
-    private function send(string $method, string $path, ?string $body, ?int $excerpt): array
-    {
-        $body = null === $body || '' === trim($body) ? null : trim($body);
-        $contentType = null;
-
-        if (null !== $body) {
-            $contentType = str_starts_with($body, '{') || str_starts_with($body, '[')
-                ? 'application/json'
-                : 'application/x-www-form-urlencoded';
-        }
-
-        /** @var array{status: int|string, body: string} $response */
-        $response = $this->getWebDriver()->executeAsyncScript(
-            <<<'JS'
-                const [method, url, body, contentType, excerpt, done] = arguments;
-                const init = { method, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } };
-
-                if (null !== body) {
-                    init.body = body;
-                    init.headers['Content-Type'] = contentType;
-                }
-
-                fetch(url, init)
-                    .then((response) => response.text().then((text) => done({ status: response.status, body: null === excerpt ? text : text.slice(0, excerpt) })))
-                    .catch((error) => done({ status: 0, body: String(error) }));
-                JS,
-            [strtoupper($method), self::API_PATH . ltrim($path, '/'), $body, $contentType, $excerpt],
-        );
-
-        return [
-            'status' => (int) $response['status'],
-            'body' => (string) $response['body'],
-        ];
     }
 }

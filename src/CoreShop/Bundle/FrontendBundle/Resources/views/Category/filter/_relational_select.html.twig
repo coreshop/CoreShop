@@ -1,5 +1,5 @@
 {% if objects|length > 0 %}
-<div class="list-group">
+<div class="list-group" {{ coreshop_test_html_attribute('filter-condition', (fieldName ?? label ?? '')) }} {{ coreshop_test_html_attribute('filter-type', 'relational_select') }}>
     {% if label %}
         <div class="list-group-item">
             {{ label|trans }}
@@ -10,10 +10,12 @@
         <div class="filter-group filter-group-checkbox">
             {% for value in values %}
                 {% set object = pimcore_object(value.value) %}
-                <label class="radio">
+                {% if object %}
+                <label class="radio" {{ coreshop_test_html_attribute('filter-option', object.id) }}>
                     <input name="{{ fieldName }}" type="radio" value="{{ object.id }}"  {% if currentValues == object.id %}  checked="checked" {% endif %}>
-                    ({{ value.count }}) {% if quantityUnit %} {{ quantityUnit.abbreviation }} {% endif %}
+                    {{ object.name ?? object.key }} ({{ value.count }}) {% if quantityUnit %} {{ quantityUnit.abbreviation }} {% endif %}
                 </label>
+                {% endif %}
             {% endfor %}
         </div>
     </div>

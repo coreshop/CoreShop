@@ -205,6 +205,70 @@ Feature: Managing payment provider rules in Pimcore Studio
             | amount   | 100  |
             | currency | EURO |
 
+    # Setting "base" of percentage fees and amount conditions (decision 18): new entries are based on the amount paid
+    # with the payment provider (after credit vouchers); the select shows it before anything is chosen.
+    Scenario: Percentage fees and amount conditions are based on the amount paid with the payment provider by default
+        Given adding a payment-provider-rule named "Card Fee"
+        When I open the CoreShop payment provider rules panel
+        And I open "Card Fee" in the CoreShop payment provider rules panel
+        And I add the condition "amount"
+        And I configure condition 1 with:
+            | minAmount | 10 |
+            | maxAmount | 0  |
+        And I add the action "additionPercent"
+        And I configure action 1 with:
+            | percent | 2 |
+        Then condition 1 should be configured with:
+            | base | Amount paid with the payment provider (after vouchers) |
+        And action 1 should be configured with:
+            | base | Amount paid with the payment provider (after vouchers) |
+        When I save the opened entry
+        And I reload the opened entry
+        Then action 1 should be configured with:
+            | percent | 2                                                      |
+            | base    | Amount paid with the payment provider (after vouchers) |
+        And condition 1 of the stored payment provider rule "Card Fee" should be configured with:
+            | minAmount | 1000          |
+            | base      | amount_to_pay |
+        And action 1 of the stored payment provider rule "Card Fee" should be configured with:
+            | percent | 2             |
+            | base    | amount_to_pay |
+
+    Scenario: Basing percentage fees and amount conditions on the full order total
+        Given adding a payment-provider-rule named "Card Fee"
+        When I open the CoreShop payment provider rules panel
+        And I open "Card Fee" in the CoreShop payment provider rules panel
+        And I add the condition "amount"
+        And I configure condition 1 with:
+            | minAmount | 10                                              |
+            | maxAmount | 0                                               |
+            | base      | Full order total (including what vouchers pay) |
+        And I add the action "discountPercent"
+        And I configure action 1 with:
+            | percent | 3                                               |
+            | base    | Full order total (including what vouchers pay) |
+        And I save the opened entry
+        And I reload the opened entry
+        Then condition 1 should be configured with:
+            | base | Full order total (including what vouchers pay) |
+        And action 1 should be configured with:
+            | percent | 3                                               |
+            | base    | Full order total (including what vouchers pay) |
+        And condition 1 of the stored payment provider rule "Card Fee" should be configured with:
+            | base | order_total |
+        And action 1 of the stored payment provider rule "Card Fee" should be configured with:
+            | percent | 3           |
+            | base    | order_total |
+
+    Scenario: A fee stored before the setting existed shows the amount paid with the payment provider
+        Given adding a payment-provider-rule named "Card Fee"
+        And the payment-provider-rule has a action additional-percent of 2% stored without a base
+        When I open the CoreShop payment provider rules panel
+        And I open "Card Fee" in the CoreShop payment provider rules panel
+        Then action 1 should be configured with:
+            | percent | 2                                                      |
+            | base    | Amount paid with the payment provider (after vouchers) |
+
     Scenario: Payment fees are shown the way they have been entered
         Given adding a payment-provider-rule named "Card Fee"
         And the payment-provider-rule has a action price of 3 in currency "EUR"

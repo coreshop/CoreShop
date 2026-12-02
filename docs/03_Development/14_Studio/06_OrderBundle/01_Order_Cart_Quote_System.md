@@ -98,7 +98,13 @@ The detail view uses a grid layout:
 | `customer` | right | all | 10 | Customer information |
 | `comments` | right | order, quote | 20 | Order comments |
 | `correspondence` | right | order | 30 | Email correspondence |
-| `detail` | bottom | all | 10 | Products/items table |
+| `detail` | bottom | all | 10 | Products/items table, price rules and the summary of the totals |
+
+The summary (`summary` of the sale detail, `OrderController::getSummary()`) lists the totals first (`total`,
+`payment_total`), then what credit vouchers paid (rows `voucher_credit` with `voucherCode`, label "Paid with voucher
+CODE", `coreshop_paid_with_voucher`) and the amount left to pay (`amount_to_pay`). A credit voucher is a payment, not a
+discount: the total and the taxes stay. Its payment (no payment provider, `voucherCode` in the payment data) is listed
+in the `payment` tab with "Paid with voucher CODE" as provider; refunding it gives the credit back to the code.
 
 ### Adding a Custom Tab
 

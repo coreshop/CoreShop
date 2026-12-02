@@ -1,0 +1,39 @@
+#!/bin/zsh
+# CoreShop testing kit: one entry point for the run tooling of Behat browser tests (Pimcore Studio and storefront)
+# with parallel lanes and recording. Run it from the project root (or set TESTKIT_PROJECT_DIR); settings come from
+# the environment and from `.testkit.env` in the project root, see testkit/env.sh.
+# Docs: docs/03_Development/16_Testing_Kit/02_Running.md
+#
+# Usage: coreshop-testkit <command> [arguments]
+#   run [behat args]          one Behat invocation on a lane (TESTKIT_LANE, default 1), profile from the arguments
+#   all [N] [PROFILES]        every feature of the profiles over N lanes (groups: studio, frontend, browser, domain,
+#                             everything = all profiles incl. the domain profile)
+#   lanes setup N|count|config|remove
+#   server start|stop|restart|status [lane...]
+#   build                     frontend build + server restart
+#   plan <lanes> [PROFILES]   print the lane plan of `all`
+#   behat-config [PROFILE] [json|suites]  the configuration of a Behat profile as Behat resolves it (lane 1's config)
+#   index-gc <prefix> <db>    drop search-index documents of deleted elements
+#   videos <run dir>          one video per profile with chapters (ffmpeg)
+#   verify-videos <run dir>   check the videos of a recording run (ffprobe)
+#   video-server [dir] [port] serve var/behat-videos with range requests (node)
+#   env                       print the effective settings (never the secrets)
+#   shell <command...>        run a command in the environment of a lane (e.g. bin/console ...)
+K="${0:A:h}/testkit"
+cmd=${1:-help}; [ $# -gt 0 ] && shift
+case "$cmd" in
+  run) exec "$K/behat.sh" "$@" ;;
+  all) exec "$K/behat.sh" all "$@" ;;
+  lanes) exec "$K/lanes.sh" "$@" ;;
+  server) exec "$K/server.sh" "$@" ;;
+  build) exec "$K/build.sh" "$@" ;;
+  plan) . "$K/env.sh"; testkit_resolve_profiles "${2:-$TESTKIT_DEFAULT_PROFILE}"; exec php "$K/plan.php" "$TESTKIT_PROJECT_DIR" "${1:-$(testkit_lanes)}" "$(testkit_durations_file)" "$TESTKIT_RESOLVED_PROFILES" ;;
+  behat-config) . "$K/env.sh"; exec php -d display_errors=stderr "$K/behat-config.php" "$TESTKIT_PROJECT_DIR" "$TESTKIT_BEHAT_CONFIG" "${1:-$TESTKIT_DEFAULT_PROFILE}" "${2:-json}" ;;
+  index-gc) . "$K/env.sh"; exec python3 -I "$K/index-gc.py" "$@" ;;
+  videos) exec python3 -I "$K/profile-videos.py" "$@" ;;
+  verify-videos) exec "$K/verify-videos.sh" "$@" ;;
+  video-server) . "$K/env.sh"; [ -x "$TESTKIT_NODE_DIR/node" ] && export PATH="$TESTKIT_NODE_DIR:$PATH"; exec node "$K/video-server.mjs" "${1:-$TESTKIT_PROJECT_DIR/var/behat-videos}" "${2:-8765}" ;;
+  env) . "$K/env.sh"; env | grep -E '^(TESTKIT_|APP_ENV=|PANTHER_EXTERNAL_BASE_URI=|PIMCORE_TEST_DB_DSN=|PHP_INI_SCAN_DIR=)' | grep -vE "${TESTKIT_SECRETS_PATTERN#^}" | sort ;;
+  shell) . "$K/env.sh"; cd "$TESTKIT_PROJECT_DIR" && exec "$@" ;;
+  *) sed -n '2,/^K=/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; [ "$cmd" = help ] ;;
+esac

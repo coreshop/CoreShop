@@ -2,10 +2,10 @@
 
 {% if cart.hasPriceRules %}
     {% for priceRule in cart.priceRuleItems %}
-        <div class="d-flex justify-content-between align-items-center gap-2">
+        <div class="d-flex justify-content-between align-items-center gap-2" {{ coreshop_test_html_attribute('cart-price-rule', priceRule.cartPriceRule.name) }}>
             <strong>{{ priceRule.cartPriceRule.label ?: priceRule.cartPriceRule.name }}:</strong>
             {% if priceRule.discount != 0 %}
-                <span>
+                <span {{ coreshop_test_html_attribute('cart-price-rule-discount') }}>
                     {{ currency.convertAndFormat(priceRule.discount(true)) }} <small>({{ currency.convertAndFormat(priceRule.discount(false)) }})</small>
                 </span>
             {% endif %}

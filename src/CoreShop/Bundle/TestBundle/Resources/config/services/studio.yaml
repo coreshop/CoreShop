@@ -1,0 +1,156 @@
+# Pimcore Studio part of the testing kit: page objects, elements and contexts that drive the Studio UI in the
+# browser. No PHP dependency on the Studio packages (they talk to the browser only); the hooks and services that
+# need the Generic Data Index or the Studio backend are registered by CoreShopTestExtension when those bundles are
+# installed. Docs: docs/03_Development/16_Testing_Kit/index.md
+services:
+    CoreShop\Bundle\TestBundle\Page\Studio\AbstractStudioPage:
+        abstract: true
+        parent: FriendsOfBehat\PageObjectExtension\Page\Page
+
+    CoreShop\Bundle\TestBundle\Page\Studio\LoginPageInterface: '@CoreShop\Bundle\TestBundle\Page\Studio\LoginPage'
+    CoreShop\Bundle\TestBundle\Page\Studio\LoginPage:
+        parent: CoreShop\Bundle\TestBundle\Page\Studio\AbstractStudioPage
+
+    CoreShop\Bundle\TestBundle\Page\Studio\DashboardPageInterface: '@CoreShop\Bundle\TestBundle\Page\Studio\DashboardPage'
+    CoreShop\Bundle\TestBundle\Page\Studio\DashboardPage:
+        parent: CoreShop\Bundle\TestBundle\Page\Studio\AbstractStudioPage
+
+    CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElementInterface: '@CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElement'
+    CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Bundle\TestBundle\Element\Studio\PanelElementInterface: '@CoreShop\Bundle\TestBundle\Element\Studio\PanelElement'
+    CoreShop\Bundle\TestBundle\Element\Studio\PanelElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $panels: '@CoreShop\Bundle\TestBundle\Registry\PanelRegistryInterface'
+
+    CoreShop\Bundle\TestBundle\Element\Studio\EntityManagerElementInterface: '@CoreShop\Bundle\TestBundle\Element\Studio\EntityManagerElement'
+    CoreShop\Bundle\TestBundle\Element\Studio\EntityManagerElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $panel: '@CoreShop\Bundle\TestBundle\Element\Studio\PanelElementInterface'
+
+    CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface: '@CoreShop\Bundle\TestBundle\Element\Studio\FormElement'
+    CoreShop\Bundle\TestBundle\Element\Studio\FormElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Bundle\TestBundle\Element\Studio\RuleEditorElementInterface: '@CoreShop\Bundle\TestBundle\Element\Studio\RuleEditorElement'
+    CoreShop\Bundle\TestBundle\Element\Studio\RuleEditorElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $entityManager: '@CoreShop\Bundle\TestBundle\Element\Studio\EntityManagerElementInterface'
+            $form: '@CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface'
+
+    CoreShop\Bundle\TestBundle\Element\Studio\ObjectEditorElementInterface: '@CoreShop\Bundle\TestBundle\Element\Studio\ObjectEditorElement'
+    CoreShop\Bundle\TestBundle\Element\Studio\ObjectEditorElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $form: '@CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface'
+
+    CoreShop\Bundle\TestBundle\Element\Studio\ClassEditorElementInterface: '@CoreShop\Bundle\TestBundle\Element\Studio\ClassEditorElement'
+    CoreShop\Bundle\TestBundle\Element\Studio\ClassEditorElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+        arguments:
+            $navigation: '@CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElementInterface'
+
+    CoreShop\Bundle\TestBundle\Element\Studio\StudioApiElementInterface: '@CoreShop\Bundle\TestBundle\Element\Studio\StudioApiElement'
+    CoreShop\Bundle\TestBundle\Element\Studio\StudioApiElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    CoreShop\Bundle\TestBundle\Element\Studio\StudioLayoutElementInterface: '@CoreShop\Bundle\TestBundle\Element\Studio\StudioLayoutElement'
+    CoreShop\Bundle\TestBundle\Element\Studio\StudioLayoutElement:
+        parent: FriendsOfBehat\PageObjectExtension\Element\Element
+
+    # Contexts (suites list them by these ids; CoreShop's old ids coreshop.behat.context.ui_studio.* are aliases)
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\LoginContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Page\Studio\LoginPageInterface'
+            - '@CoreShop\Bundle\TestBundle\Page\Studio\DashboardPageInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\NavigationContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\PanelContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\PanelElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Registry\PanelRegistryInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\EntityManagerContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\EntityManagerElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\FormContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\RuleEditorContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\RuleEditorElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\ObjectEditorContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\ObjectEditorElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\FormElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\ClassEditorContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\ClassEditorElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\StudioApiContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\StudioApiElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Registry\ResourceRegistryInterface'
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\StudioLayoutContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\StudioLayoutElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\PanelElementInterface'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Ui\Studio\TranslationContext:
+        public: true
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\StudioLayoutElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElementInterface'
+            - '@translator'
+        tags:
+            - { name: fob.context_service }
+
+    CoreShop\Bundle\TestBundle\Context\Setup\StudioUserContext:
+        public: true
+        tags:
+            - { name: fob.context_service }

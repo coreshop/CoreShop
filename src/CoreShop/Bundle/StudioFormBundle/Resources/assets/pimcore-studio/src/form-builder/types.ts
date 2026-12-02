@@ -42,6 +42,8 @@ export interface FieldDefinition<T = any> {
   tooltip?: string
   /** Custom props passed to component */
   componentProps?: Record<string, any>
+  /** Value shown while the data has none (Form.Item initialValue; schema: form option `studio_default`) */
+  initialValue?: unknown
   /** Value prop name for Form.Item (e.g. 'checked' for Checkbox/Switch) */
   valuePropName?: string
   /** Field width in grid (1-24, Ant Design Col span) */

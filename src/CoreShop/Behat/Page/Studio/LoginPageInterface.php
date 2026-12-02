@@ -17,26 +17,19 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Page\Studio;
 
-interface LoginPageInterface extends StudioPageInterface
-{
-    public function specifyUsername(string $username): void;
+use CoreShop\Bundle\TestBundle\Page\Studio\LoginPageInterface as TestKitLoginPageInterface;
 
-    public function specifyPassword(string $password): void;
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Page\Studio\LoginPageInterface}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
+ */
+class_exists(TestKitLoginPageInterface::class);
 
-    public function logIn(): void;
-
+if (false) {
     /**
-     * Signs in without the form: issues the login request of the form from the browser, so the
-     * session ends up exactly where a form login puts it. The app still has to be opened.
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitLoginPageInterface} of coreshop/test-bundle instead
      */
-    public function logInThroughApi(string $username, string $password): void;
-
-    public function hasLoginForm(): bool;
-
-    /**
-     * Waits until Studio shows that it refused the login (an error message), returns its errors.
-     *
-     * @return list<string>
-     */
-    public function waitForLoginRefusal(): array;
+    interface LoginPageInterface extends TestKitLoginPageInterface
+    {
+    }
 }

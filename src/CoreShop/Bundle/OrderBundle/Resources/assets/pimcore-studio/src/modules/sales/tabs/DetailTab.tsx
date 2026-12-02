@@ -52,6 +52,8 @@ interface SummaryItem {
   convertedValue?: number
   precision?: number
   factor?: number
+  // rows "voucher_credit": the code of the credit voucher that paid this amount
+  voucherCode?: string
 }
 
 export const DetailTab: React.FC = () => {
@@ -63,12 +65,18 @@ export const DetailTab: React.FC = () => {
   const { token } = theme.useToken()
 
   const summary = ((sale as any)?.summary || []) as SummaryItem[]
-  const isTotalRow = (key: string) => key === 'total' || key === 'payment_total'
+  const isTotalRow = (key: string) => key === 'total' || key === 'payment_total' || key === 'amount_to_pay'
+  // Credit vouchers are payments (they do not reduce the total): below the totals, what each voucher paid, then
+  // the amount left to pay with the payment provider.
   const sortedSummary = React.useMemo(() => {
-    const regular = summary.filter(item => !isTotalRow(item.key))
-    const totals = summary.filter(item => isTotalRow(item.key))
-    return [...regular, ...totals]
+    const isVoucherRow = (key: string) => key === 'voucher_credit'
+    const regular = summary.filter(item => !isTotalRow(item.key) && !isVoucherRow(item.key))
+    const totals = summary.filter(item => item.key === 'total' || item.key === 'payment_total')
+    const vouchers = summary.filter(item => isVoucherRow(item.key))
+    const amountToPay = summary.filter(item => item.key === 'amount_to_pay')
+    return [...regular, ...totals, ...vouchers, ...amountToPay]
   }, [summary])
+  const summaryRowKey = (item: SummaryItem) => item.voucherCode !== undefined ? `${item.key}:${item.voucherCode}` : item.key
 
   if (!sale) return null
 
@@ -223,8 +231,11 @@ export const DetailTab: React.FC = () => {
   }
 
   // Format summary key to readable label
-  const formatSummaryKey = (key: string, text?: string): string => {
+  const formatSummaryKey = (key: string, text?: string, voucherCode?: string): string => {
     if (text) return text
+    if (voucherCode !== undefined) {
+      return t('coreshop_paid_with_voucher', { code: voucherCode, defaultValue: `Paid with voucher ${voucherCode}` })
+    }
     return t(`coreshop_${key}`, {
       defaultValue: key
         .split('_')
@@ -269,15 +280,15 @@ export const DetailTab: React.FC = () => {
           <div className={styles.summaryWrapper}>
             {sortedSummary.map((item) => {
               const isTotal = isTotalRow(item.key)
-              const label = formatSummaryKey(item.key, item.text)
+              const label = formatSummaryKey(item.key, item.text, item.voucherCode)
               return (
                 <div
-                  key={item.key}
+                  key={summaryRowKey(item)}
                   className={`${styles.summaryRow} ${isTotal ? styles.summaryRowTotal : ''}`}
                   data-testid="coreshop-sale-summary"
-                  data-coreshop-key={item.key}
+                  data-coreshop-key={summaryRowKey(item)}
                 >
-                  <span className={styles.summaryLabel} style={isTotal ? { fontWeight: 600, color: token.colorText } : undefined}>
+                  <span className={styles.summaryLabel} style={isTotal ? { fontWeight: 600, color: token.colorText } : undefined} data-testid="coreshop-sale-summary-label">
                     {label}
                   </span>
                   <span

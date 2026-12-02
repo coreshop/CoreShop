@@ -15,8 +15,9 @@
     {% set retailPrice = currency.convertAndFormat(retailPriceUnformatted) %}
 
     <span class="price-new order-{% if order %}1{% else %}2{% endif %}" {{ coreshop_test_html_attribute('product-price', price) }}>{{ price }}</span>
-    {% if priceUnformatted < discountPriceUnformatted %}
-        <span class="price-old order-{% if order %}2{% else %}1{% endif %} text-decoration-line-through text-red" {{ coreshop_test_html_attribute('product-discount', discountPrice) }}><small>{{ discountPrice }}</small></span>
+    {# the discount price applies only when it is below the retail price (ProductPriceCalculator::getPrice()) #}
+    {% if discountPriceUnformatted > 0 and discountPriceUnformatted < retailPriceUnformatted and priceUnformatted < discountPriceUnformatted %}
+        <span class="price-old order-{% if order %}2{% else %}1{% endif %} text-decoration-line-through text-red" {{ coreshop_test_html_attribute('product-original-price', discountPrice) }}><small>{{ discountPrice }}</small></span>
     {% elseif priceUnformatted < retailPriceUnformatted %}
         <span class="price-old order-{% if order %}2{% else %}1{% endif %} text-decoration-line-through text-red" {{ coreshop_test_html_attribute('product-original-price', retailPrice) }}><small>{{ retailPrice }}</small></span>
     {% endif %}
@@ -26,9 +27,9 @@
 
     {% if display_tax %}
         {% if with_tax %}
-            <span class="order-3"><small>{{ 'coreshop.ui.inc_vat'|trans }}</small></span>
+            <span class="order-3" {{ coreshop_test_html_attribute('product-price-tax-label', 'incl') }}><small>{{ 'coreshop.ui.inc_vat'|trans }}</small></span>
         {% else %}
-            <span class="order-3"><small>{{ 'coreshop.ui.excl_vat'|trans }}</small></span>
+            <span class="order-3" {{ coreshop_test_html_attribute('product-price-tax-label', 'excl') }}><small>{{ 'coreshop.ui.excl_vat'|trans }}</small></span>
         {% endif %}
     {% endif %}
 {% endmacro %}
@@ -38,7 +39,7 @@
     {% import _self as product_price %}
 
     {% if with_tax is null %}
-        {% set with_tax = true %}
+        {% set with_tax = coreshop_display_with_tax(coreshop.context) %}
     {% endif %}
 
     {% set defaultUnitDefinition = product.unitDefinitions.defaultUnitDefinition %}
@@ -51,7 +52,7 @@
             : 'coreshop.ui.price.per_unit_name'|trans|format(defaultUnitDefinition.unit.translation(app.request.locale).fullLabel)
         %}
 
-        <span class="price-head">{{ 'coreshop.ui.price'|trans }} {{ price_suffix_label }}:</span>
+        <span class="price-head" {{ coreshop_test_html_attribute('product-default-unit-label') }}>{{ 'coreshop.ui.price'|trans }} {{ price_suffix_label }}:</span>
         {{ product_price.display_product_price(product, with_tax, order, display_tax) }}
         {#
         <div class="tax">
@@ -68,15 +69,15 @@
                 </div>
                 <ul class="list-group list-group-flush px-3 py-2">
                     {% for additionalUnit in additionalUnitDefinitions %}
-                        <li class="list-group-item py-1">
+                        <li class="list-group-item py-1" {{ coreshop_test_html_attribute('product-additional-unit', additionalUnit.unit.name) }}>
                             {% set additionalUnitPrice = product|coreshop_product_price(coreshop.context|merge({unitDefinition: additionalUnit}), with_tax) %}
                             {% set additionalUnitPrice = currency.convertAndFormat(additionalUnitPrice) %}
-                            <span class="price-head">{{ 'coreshop.ui.price'|trans }} per {{ additionalUnit.unit.translation(app.request.locale).fullLabel }}:</span>
+                            <span class="price-head">{{ 'coreshop.ui.price'|trans }} {{ 'coreshop.ui.price.per_unit_name'|trans|format(additionalUnit.unit.translation(app.request.locale).fullLabel) }}:</span>
                             <span class="price-new" {{ coreshop_test_html_attribute('product-unit-price-' ~ additionalUnit.unit.name, additionalUnitPrice) }}>
                                 {{ additionalUnitPrice }}
                             </span>
                             {% if additionalUnit.conversionRate > 1 %}
-                                <span class="badge badge-secondary">including {{ additionalUnit.conversionRate }} {{ defaultUnitDefinition.unit.translation(app.request.locale).fullLabel }}</span>
+                                <span class="badge badge-secondary" {{ coreshop_test_html_attribute('product-additional-unit-conversion') }}>{{ 'coreshop.ui.price.including_units'|trans|format(additionalUnit.conversionRate, defaultUnitDefinition.unit.translation(app.request.locale).fullLabel) }}</span>
                             {% endif %}
                         </li>
                     {% endfor %}

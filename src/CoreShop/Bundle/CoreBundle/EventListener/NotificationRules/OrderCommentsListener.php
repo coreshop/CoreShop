@@ -40,6 +40,7 @@ final class OrderCommentsListener extends AbstractNotificationRuleListener
         }
 
         $this->rulesProcessor->applyRules('order', $order, [
+            'store_id' => $order->getStore()?->getId(),
             'type' => 'create',
             'submitAsEmail' => $event->getArgument('submitAsEmail'),
             'comment' => $event->getSubject(),

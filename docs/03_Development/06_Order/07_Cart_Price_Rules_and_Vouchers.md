@@ -30,3 +30,21 @@ If a discount of €50 is applied, it will be distributed as follows:
 This example demonstrates how the discount is proportionally divided among the products based on their contribution to
 the total cart value. This proportional allocation ensures that the discount is fairly distributed and that tax
 calculations remain accurate.
+
+## Credit Vouchers
+
+A voucher code with a credit (`creditAvailable`, `creditUsed`, `creditCurrency`) of a rule with the action
+`voucherCredit` works like a gift card:
+
+- The action `voucherCredit` (`VoucherCreditActionProcessor`) discounts the cart by its remaining credit, at most the
+  total of the cart, converted from the currency of the credit into the currency of the cart. The discount is a
+  discount incl. tax (`cart_price_rule` adjustments), like the other discounts of cart price rules.
+- A code whose credit is spent does not apply ("This voucher is invalid").
+- Placing the order adds the discount to `creditUsed` of the code (`VoucherModifier`); cancelling the order gives it
+  back.
+- A percentage payment fee and the amount condition of payment provider rules refer by default to the total after the
+  credit vouchers, or to the order total before them: setting `base`, see
+  [Payment](../10_Payment/index.md#base-of-percentage-fees-and-amount-conditions).
+
+CoreShop 2027.1 books the credit as a payment of the order instead (a multi-purpose voucher in the sense of EU VAT:
+a means of payment, not a price reduction), see the branch `2027.x`.

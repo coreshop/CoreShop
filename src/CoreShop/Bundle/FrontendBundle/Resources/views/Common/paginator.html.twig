@@ -4,9 +4,9 @@
 {% macro generate_seo_pagination_url(page) %}
 {% apply spaceless %}
     {% if page == 1 %}
-        {% set pageUrl = pimcore_url({ page: null }) %}
+        {% set pageUrl = pimcore_url(coreshop_current_route_parameters()|merge({ page: null })) %}
     {% else %}
-        {% set pageUrl = pimcore_url({ page: page }) %}
+        {% set pageUrl = pimcore_url(coreshop_current_route_parameters()|merge({ page: page })) %}
     {% endif %}
 
     {{ pageUrl }}
@@ -16,20 +16,20 @@
 {% if pages.pageCount > 1 %}
     <div class="row">
         <div class="col-sm-6 pagination-block">
-            <ul class="pagination">
+            <ul class="pagination" {{ coreshop_test_html_attribute('pagination') }}>
                 {% if pages.previous is defined %}
                     {% if pages.previous %}
-                        <li class="page-item"><a class="page-link" href="{{ generator.generate_seo_pagination_url(pages.previous) }}">«</a></li>
+                        <li class="page-item"><a class="page-link" href="{{ generator.generate_seo_pagination_url(pages.previous) }}" {{ coreshop_test_html_attribute('pagination-previous') }}>«</a></li>
                     {% endif %}
                 {% endif %}
 
                 {% for page in pages.pagesInRange %}
-                    <li class="page-item {% if page == pages.current  %} active {% endif %}"><a class="page-link" href="{{ generator.generate_seo_pagination_url(page) }}">{{ page }}</a></li>
+                    <li class="page-item {% if page == pages.current  %} active {% endif %}"><a class="page-link" href="{{ generator.generate_seo_pagination_url(page) }}" {{ coreshop_test_html_attribute('pagination-page', page) }}{% if page == pages.current %} {{ coreshop_test_html_attribute('pagination-current') }}{% endif %}>{{ page }}</a></li>
                 {% endfor %}
 
                 {% if pages.next is defined %}
                     {% if pages.next %}
-                        <li class="page-item"><a class="page-link" href="{{ pimcore_url({ page: pages.next }) }}">»</a></li>
+                        <li class="page-item"><a class="page-link" href="{{ generator.generate_seo_pagination_url(pages.next) }}" {{ coreshop_test_html_attribute('pagination-next') }}>»</a></li>
                     {% endif %}
                 {% endif %}
             </ul>

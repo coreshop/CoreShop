@@ -1,0 +1,152 @@
+# CoreShop's entries in the registries of the testing kit (coreshop/test-bundle, config node core_shop_test).
+# Every bundle adds its own entries the same way in the Behat configuration it imports into its test environment;
+# the blocks are merged. Docs: docs/03_Development/16_Testing_Kit/index.md
+core_shop_test:
+    # The notification rules run in a messenger handler (transport coreshop_notification, a worker in production):
+    # the mail steps handle the queued notifications first, in the Behat process, like the worker would.
+    mails:
+        transports: [coreshop_notification]
+
+    studio:
+        # The test web server indexes data objects synchronously for Studio requests (no messenger worker runs
+        # during the scenarios) and has no Mercure hub.
+        synchronous_indexing: true
+        drop_mercure_updates: true
+
+        # "I open the CoreShop <name> panel": the navigation path (English labels of MainMenuBuilder's menu keys)
+        # and the widget id of every CoreShop panel.
+        panels:
+            settings: { path: [CoreShop, Settings], widget: coreshop-settings-widget, permission: coreshop_permission_settings, group: coreshop }
+            cart price rules: { path: [CoreShop, Price Rules, Cart Price Rules], widget: coreshop-order-cart-price-rules, permission: coreshop_permission_cart_price_rule, group: coreshop }
+            product price rules: { path: [CoreShop, Price Rules, Product Price Rules], widget: coreshop-product-product-price-rules, permission: coreshop_permission_product_price_rule, group: coreshop }
+            countries: { path: [CoreShop, Localization, Countries], widget: coreshop-address-countries, permission: coreshop_permission_country, group: coreshop }
+            states: { path: [CoreShop, Localization, States], widget: coreshop-address-states, permission: coreshop_permission_state, group: coreshop }
+            zones: { path: [CoreShop, Localization, Zones], widget: coreshop-address-zones, permission: coreshop_permission_zone, group: coreshop }
+            currencies: { path: [CoreShop, Localization, Currencies], widget: coreshop-currency-currencies, permission: coreshop_permission_currency, group: coreshop }
+            exchange rates: { path: [CoreShop, Localization, Exchange Rates], widget: coreshop-currency-exchange-rates, permission: coreshop_permission_exchange_rate, group: coreshop }
+            tax rates: { path: [CoreShop, Localization, Taxes], widget: coreshop-taxation-tax-rates, permission: coreshop_permission_tax_rate, group: coreshop }
+            tax rule groups: { path: [CoreShop, Localization, Tax Rules], widget: coreshop-taxation-tax-rule-groups, permission: coreshop_permission_tax_rule_group, group: coreshop }
+            orders: { path: [CoreShop, Order, Orders], widget: coreshop-order-manager, permission: coreshop_permission_order_list, group: coreshop }
+            quotes: { path: [CoreShop, Order, Quotes], widget: coreshop-quote-manager, permission: coreshop_permission_quote_list, group: coreshop }
+            carts: { path: [CoreShop, Order, Carts], widget: coreshop-cart-manager, permission: coreshop_permission_cart_list, group: coreshop }
+            carriers: { path: [CoreShop, Shipping, Carriers], widget: coreshop-shipping-carriers, permission: coreshop_permission_carrier, group: coreshop }
+            shipping rules: { path: [CoreShop, Shipping, Shipping Rules], widget: coreshop-shipping-shipping-rules, permission: coreshop_permission_shipping_rule, group: coreshop }
+            notification rules: { path: [CoreShop, Notification Rules], widget: coreshop_notification_rules, permission: coreshop_permission_notification, group: coreshop }
+            indices: { path: [CoreShop, Product, Indices], widget: coreshop-index-index, permission: coreshop_permission_index, group: coreshop }
+            filters: { path: [CoreShop, Product, Filter], widget: coreshop-index-filter, permission: coreshop_permission_filter, group: coreshop }
+            product units: { path: [CoreShop, Product, Product Units], widget: coreshop-product-product-units, permission: coreshop_permission_product_unit, group: coreshop }
+            customers: { path: [CoreShop, Customer, Customers], widget: coreshop-customer-customers, permission: coreshop_permission_customer_list, group: coreshop }
+            customer groups: { path: [CoreShop, Customer, Customer Groups], widget: coreshop-customer-customer-groups, permission: coreshop_permission_customer_group_list, group: coreshop }
+            payment providers: { path: [CoreShop, Payment Providers, Payment Providers], widget: coreshop_payment_providers, permission: coreshop_permission_payment_provider, group: coreshop }
+            payment provider rules: { path: [CoreShop, Payment Providers, Payment Provider Rules], widget: coreshop_payment_provider_rules, permission: coreshop_permission_payment_provider_rule, group: coreshop }
+            stores: { path: [CoreShop, Stores], widget: coreshop-store-store, permission: coreshop_permission_store, group: coreshop }
+            messenger: { path: [CoreShop, Messenger], widget: coreshop-messenger-widget, permission: coreshop_permission_messenger, group: coreshop }
+
+    storefront:
+        # "every storefront route should be opened by the examples of this feature, except:" (set "default"):
+        # CoreShop's routes, without those of the administration. Payum's own routes (payum_*) are gateway endpoints.
+        route_checks:
+            default:
+                include: ['/^coreshop_/']
+                exclude_paths: ['/{backend}', '/admin', '/pimcore-studio']
+
+    # Resources the generic DB assertions ("the stored country "Austria" should have:") and the Studio API steps
+    # ("{id:country:Austria}") address by name.
+    resources:
+        country: coreshop.repository.country
+        state: coreshop.repository.state
+        zone: coreshop.repository.zone
+        currency: coreshop.repository.currency
+        exchange rate: coreshop.repository.exchange_rate
+        tax rate: coreshop.repository.tax_rate
+        tax rule group: coreshop.repository.tax_rule_group
+        store: coreshop.repository.store
+        product unit: coreshop.repository.product_unit
+        payment provider: coreshop.repository.payment_provider
+        carrier: coreshop.repository.carrier
+        cart price rule: coreshop.repository.cart_price_rule
+        voucher code: coreshop.repository.cart_price_rule_voucher_code
+        product price rule: coreshop.repository.product_price_rule
+        shipping rule: coreshop.repository.shipping_rule
+        payment provider rule: coreshop.repository.payment_provider_rule
+        notification rule: coreshop.repository.notification_rule
+        product: coreshop.repository.product
+        category: coreshop.repository.category
+        customer: coreshop.repository.customer
+        customer group: coreshop.repository.customer_group
+        company: coreshop.repository.company
+        product specific price rule: coreshop.repository.product_specific_price_rule
+        product quantity price rule: coreshop.repository.product_quantity_price_rule
+        manufacturer: coreshop.repository.manufacturer
+        address: coreshop.repository.address
+        user: coreshop.repository.user
+        wishlist: coreshop.repository.wishlist
+        address identifier: coreshop.repository.address_identifier
+        attribute group: coreshop.repository.attribute_group
+        index: coreshop.repository.index
+        filter: coreshop.repository.filter
+        order: coreshop.repository.order
+        store values: coreshop.repository.product_store_values
+
+    # Keys of rule configurations (and multiselect fields) that hold ids => the resource the ids belong to.
+    resource_references:
+        countries: country
+        zones: zone
+        stores: store
+        currencies: currency
+        currency: currency
+        carriers: carrier
+        products: product
+        product: product
+        categories: category
+        customers: customer
+        customerGroups: customer group
+        companies: company
+        price_rules: cart price rule
+        shippingRule: shipping rule
+        paymentProviderRule: payment provider rule
+        paymentProviders: payment provider
+
+    # "every type of the "<registry>" registry should be covered by the examples of this feature" and CoreShop's own
+    # phrasings of it (cart price rules, product price rule actions, filter conditions).
+    type_registries:
+        cart price rule:
+            kinds:
+                condition: coreshop.cart_price_rule.conditions
+                action: coreshop.cart_price_rule.actions
+                item condition: coreshop.cart_item_price_rule.conditions
+                item action: coreshop.cart_item_price_rule.actions
+        product price rule action:
+            kind_column: rule
+            kinds:
+                price rule: { parameter: coreshop.product_price_rule.actions, label: price rule action }
+                specific price rule: { parameter: coreshop.product_specific_price_rule.actions, label: specific price rule action }
+        filter condition:
+            kinds:
+                user: { parameter: coreshop.filter.user_condition_types, label: user condition type }
+                pre: { parameter: coreshop.filter.pre_condition_types, label: pre condition type }
+        # the shipping step (checkout/shipping_rules.feature) and the payment step (checkout/payment_provider_rules.feature)
+        shipping rule:
+            kinds:
+                condition: { parameter: coreshop.shipping_rule.conditions, label: shipping rule condition }
+                action: { parameter: coreshop.shipping_rule.actions, label: shipping rule action }
+        payment provider rule:
+            kinds:
+                condition: { parameter: coreshop.payment_provider_rule.conditions, label: payment provider rule condition }
+                action: { parameter: coreshop.payment_provider_rule.actions, label: payment provider rule action }
+        # every e-commerce tracker for every tracked action of the storefront (crosscutting/tracking.feature)
+        tracker:
+            kind_column: action
+            type_column: tracker
+            kinds:
+                product view: { parameter: coreshop.tracking.trackers, label: tracker (product view) }
+                product impression: { parameter: coreshop.tracking.trackers, label: tracker (product impression) }
+                cart add: { parameter: coreshop.tracking.trackers, label: tracker (cart add) }
+                cart remove: { parameter: coreshop.tracking.trackers, label: tracker (cart remove) }
+                checkout step: { parameter: coreshop.tracking.trackers, label: tracker (checkout step) }
+                checkout complete: { parameter: coreshop.tracking.trackers, label: tracker (checkout complete) }
+        # the mails of the storefront (notification/notification_rule_types.feature): "<notification type>.<type>"
+        notification rule:
+            kinds:
+                condition: { parameter: coreshop.notification_rule.conditions, label: notification rule condition }
+                action: { parameter: coreshop.notification_rule.actions, label: notification rule action }

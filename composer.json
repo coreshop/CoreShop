@@ -178,6 +178,9 @@
       "src/CoreShop/*/*/Tests/"
     ]
   },
+  "bin": [
+    "src/CoreShop/Bundle/TestBundle/bin/coreshop-testkit"
+  ],
   "autoload-dev": {
     "psr-4": {
       "Pimcore\\Model\\DataObject\\": [

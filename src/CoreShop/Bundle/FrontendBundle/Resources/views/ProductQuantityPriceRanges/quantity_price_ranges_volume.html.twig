@@ -52,6 +52,7 @@
 
             {% for range in sorted_unit_range.ranges %}
                 <tr class=""
+                    {{ coreshop_test_html_attribute('product-quantity-price-range', sorted_unit_range.unit_definition is not null ? sorted_unit_range.unit_definition.unit.name : '') }}
                     {% if sorted_unit_range.unit_definition is not null %}
                         {{ coreshop_test_html_attribute('product-quantity-price-rule-unit-' ~ sorted_unit_range.unit_definition.unit.id) }}
                     {% else %}
@@ -65,16 +66,16 @@
                             {{ range.rangeStartingFrom }}
                         </span>
                         {% if range.isHighlighted %}
-                            <span class="badge badge-info">{{ 'coreshop.ui.product_quantity_price_rules.best_offer'|trans }}</span>
+                            <span class="badge badge-info" {{ coreshop_test_html_attribute('product-quantity-price-rule-best-offer') }}>{{ 'coreshop.ui.product_quantity_price_rules.best_offer'|trans }}</span>
                         {% endif %}
                         {% if range.hasPseudoPrice %}
-                            <small>{{ 'coreshop.ui.product_quantity_price_rules.list_price'|trans }}
+                            <small {{ coreshop_test_html_attribute('product-quantity-price-rule-note') }}>{{ 'coreshop.ui.product_quantity_price_rules.list_price'|trans }}
                                 <del>{{ currency.convertAndFormatFromCustomCurrency(range.currency.isoCode, range.pseudoPrice) }}</del>
                             </small>
                         {% elseif range.pricingBehaviour == 'percentage_decrease' %}
-                            <small>{{ 'coreshop.ui.product_quantity_price_rules.you_save'|trans }}: {{ range.percentage }}%</small>
+                            <small {{ coreshop_test_html_attribute('product-quantity-price-rule-note') }}>{{ 'coreshop.ui.product_quantity_price_rules.you_save'|trans }}: {{ range.percentage }}%</small>
                         {% elseif range.pricingBehaviour == 'amount_decrease' %}
-                            <small>{{ 'coreshop.ui.product_quantity_price_rules.you_save'|trans }}: {{ currency.convertAndFormatFromCustomCurrency(range.currency.isoCode, range.amount) }}</small>
+                            <small {{ coreshop_test_html_attribute('product-quantity-price-rule-note') }}>{{ 'coreshop.ui.product_quantity_price_rules.you_save'|trans }}: {{ currency.convertAndFormatFromCustomCurrency(range.currency.isoCode, range.amount) }}</small>
                         {% endif %}
                     </td>
                     {% set price = currency.convertAndFormat(coreshop_quantity_price_rule_range_price(range, product, coreshop.context|merge({'unitDefinition' : sorted_unit_range.unit_definition }), true)) %}

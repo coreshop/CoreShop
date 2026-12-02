@@ -31,8 +31,13 @@ class RangeFilterConditionProcessor implements FilterConditionProcessorInterface
         $field = $condition->getConfiguration()['field'];
         $rawValues = $list->getGroupByValues($field, true);
 
-        $minValue = count($rawValues) > 0 ? $rawValues[0]['value'] : 0;
-        $maxValue = count($rawValues) > 0 ? $rawValues[count($rawValues) - 1]['value'] : 0;
+        // products without a value (NULL, listed first) are no bound of the range
+        $boundValues = array_values(array_filter(
+            $rawValues,
+            static fn (array $value): bool => null !== $value['value'] && '' !== $value['value'],
+        ));
+        $minValue = count($boundValues) > 0 ? $boundValues[0]['value'] : 0;
+        $maxValue = count($boundValues) > 0 ? $boundValues[count($boundValues) - 1]['value'] : 0;
 
         $currentValueMin = $minValue;
         if (isset($currentFilter["$field-min"]) && ('' !== (string) $currentFilter["$field-min"])) {
