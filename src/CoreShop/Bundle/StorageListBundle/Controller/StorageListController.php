@@ -180,13 +180,6 @@ class StorageListController extends AbstractController
         $this->denyAccessUnlessGranted(sprintf('CORESHOP_%s', strtoupper($this->identifier)));
         $this->denyAccessUnlessGranted(sprintf('CORESHOP_%s_REMOVE_ITEM', strtoupper($this->identifier)));
 
-        // Removing changes the list: only with the CSRF token of the page (POST form), never by a plain link.
-        if (!$this->isCsrfTokenValid(sprintf('coreshop_%s_remove', $this->identifier), (string) $request->request->get('_token'))) {
-            $this->addFlash('error', $this->translator->trans('coreshop.ui.error.invalid_csrf_token'));
-
-            return $this->redirectToRoute($this->summaryRoute);
-        }
-
         $storageListItem = $this->itemRepository->find($this->getParameterFromRequest($request, 'item'));
         $storageList = $this->context->getStorageList();
 

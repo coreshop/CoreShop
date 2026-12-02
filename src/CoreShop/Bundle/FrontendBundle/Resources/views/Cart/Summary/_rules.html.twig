@@ -17,10 +17,9 @@
                 </span>
             {% endif %}
             {% if priceRule.cartPriceRule.isVoucherRule and is_granted('CORESHOP_CART_REMOVE_PRICE_RULE') %}
-                {# submits the form "coreshop-cart-remove-voucher-<n>" of Cart/Summary/_items (forms cannot be nested in the cart form) #}
-                <button type="submit" form="coreshop-cart-remove-voucher-{{ loop.index }}" title="{{ 'coreshop.ui.remove'|trans }}" class="btn btn-icon" {{ coreshop_test_html_attribute('cart-price-rule-remove', priceRule.voucherCode) }}>
+                <a title="{{ 'coreshop.ui.remove'|trans }}" class="btn btn-icon" href="{{ path('coreshop_cart_remove_price_rule', {'code' : priceRule.voucherCode }) }}" {{ coreshop_test_html_attribute('cart-price-rule-remove', priceRule.voucherCode) }}>
                     <i class="bi bi-trash"></i>
-                </button>
+                </a>
             {% endif %}
         </div>
     {% endfor %}

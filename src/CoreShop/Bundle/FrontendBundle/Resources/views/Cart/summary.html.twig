@@ -35,7 +35,6 @@
         <div class="row mt-2">
             <div class="col-12 col-sm-4 offset-sm-8">
                 <form method="post" action="{{ path('coreshop_cart_create_quote') }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token('coreshop_cart_create_quote') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_cart_create_quote') }}>
                     <button type="submit" class="btn btn-outline-primary w-100" {{ coreshop_test_html_attribute('cart-create-quote-button') }}>
                         {{ 'coreshop.ui.request_quote'|trans }}
                     </button>

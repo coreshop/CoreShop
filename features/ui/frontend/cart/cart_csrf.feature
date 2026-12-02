@@ -33,6 +33,8 @@ Feature: Removing from the cart and creating a quote need the page's CSRF token
         Then the latest stored cart should have the items:
             | product |
 
+    # Requires 2027.1 (BC break, see branch 2027.x): cart actions are POST forms with a CSRF token
+    @wip
     Scenario: A link to remove an item is not allowed
         When I send a GET request to the storefront route "coreshop_cart_remove" with "cartItem={cart_item:T-Shirt}"
         Then the storefront should have answered the request with status 405
@@ -40,6 +42,8 @@ Feature: Removing from the cart and creating a quote need the page's CSRF token
             | product | quantity |
             | T-Shirt | 1        |
 
+    # Requires 2027.1 (BC break, see branch 2027.x): cart actions are POST forms with a CSRF token
+    @wip
     Scenario Outline: Removing an item without the token of the page changes nothing
         When I see the summary of my cart
         And I send a POST request to the storefront route "coreshop_cart_remove" with "cartItem={cart_item:T-Shirt}" and the form data "<form data>"
@@ -88,6 +92,8 @@ Feature: Removing from the cart and creating a quote need the page's CSRF token
         And the latest stored cart should have the price rules:
             | rule |
 
+    # Requires 2027.1 (BC break, see branch 2027.x): cart actions are POST forms with a CSRF token
+    @wip
     Scenario: A link to remove a voucher is not allowed
         When I send a GET request to the storefront route "coreshop_cart_remove_price_rule" with "code=SPRING"
         Then the storefront should have answered the request with status 405
@@ -95,6 +101,8 @@ Feature: Removing from the cart and creating a quote need the page's CSRF token
             | rule   | voucherCode |
             | Spring | SPRING      |
 
+    # Requires 2027.1 (BC break, see branch 2027.x): cart actions are POST forms with a CSRF token
+    @wip
     Scenario Outline: Removing a voucher without the token of the page changes nothing
         When I see the summary of my cart
         And I send a POST request to the storefront route "coreshop_cart_remove_price_rule" and the form data "code=SPRING&<token>"
@@ -112,12 +120,16 @@ Feature: Removing from the cart and creating a quote need the page's CSRF token
             | _token=wrong                 |
             | _token={form_token:coreshop} |
 
+    # Requires 2027.1 (BC break, see branch 2027.x): cart actions are POST forms with a CSRF token
+    @wip
     Scenario: A link to turn the cart into a quote is not allowed
         When I send a GET request to the storefront route "coreshop_cart_create_quote"
         Then the storefront should have answered the request with status 405
         And there should be 0 stored quotes in total
         And there should be 1 stored cart in total
 
+    # Requires 2027.1 (BC break, see branch 2027.x): cart actions are POST forms with a CSRF token
+    @wip
     Scenario: Turning the cart into a quote without the token changes nothing
         When I see the summary of my cart
         And I send a POST request to the storefront route "coreshop_cart_create_quote" and the form data "_token=wrong"

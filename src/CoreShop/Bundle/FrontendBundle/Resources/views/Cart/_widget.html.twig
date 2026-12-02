@@ -19,12 +19,9 @@
                                     <div><span {{ coreshop_test_html_attribute('mini-cart-item-quantity') }}>x{{ item.quantity }}</span> - <span {{ coreshop_test_html_attribute('mini-cart-item-total') }}>{{ currency.convertAndFormat(item.total) }}</span></div>
                                     <div class="cart-close-item">
                                         {% if not item.isGiftItem and is_granted('CORESHOP_CART_REMOVE_ITEM') %}
-                                            <form method="post" action="{{ path('coreshop_cart_remove', {cartItem: item.id|coreshop_string}) }}" class="d-inline">
-                                                <input type="hidden" name="_token" value="{{ csrf_token('coreshop_cart_remove') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_cart_remove') }}>
-                                                <button type="submit" class="btn btn-link p-0 removeFromCart" title="{{ 'coreshop.ui.remove'|trans }}" data-id="{{ item.id }}" data-refresh="true" {{ coreshop_test_html_attribute('mini-cart-item-remove', item.product.name) }}>
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
-                                            </form>
+                                            <a href="{{ path('coreshop_cart_remove', {cartItem: item.id|coreshop_string}) }}" class="removeFromCart" title="{{ 'coreshop.ui.remove'|trans }}" data-id="{{ item.id }}" data-refresh="true" {{ coreshop_test_html_attribute('mini-cart-item-remove', item.product.name) }}>
+                                                <i class="bi bi-trash"></i>
+                                            </a>
                                         {% endif %}
                                     </div>
                                 </div>

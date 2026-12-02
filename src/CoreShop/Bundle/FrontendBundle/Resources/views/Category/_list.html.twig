@@ -19,18 +19,15 @@
                             <div class="position-absolute top-0 end-0 pt-2 pe-1 btn-wishlist-wrapper-white">
                                 {% set wishlist_product_id = coreshop_wishlist_product_id(product) %}
                                 {% if wishlist_product_id %}
-                                    <form method="post" action="{{ path('coreshop_wishlist_remove', {item: wishlist_product_id|coreshop_string}) }}">
-                                        <input type="hidden" name="_token" value="{{ csrf_token('coreshop_wishlist_remove') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_wishlist_remove') }}>
-                                        <button
-                                                type="submit"
-                                                title="{{ 'coreshop.ui.remove'|trans }}"
-                                                class="btn btn-link pb-0"
-                                                data-id="{{ wishlist_product_id }}"
-                                                {{ coreshop_test_html_attribute('wishlist-remove-button', product.name) }}
-                                        >
-                                            <i class="bi bi-heart-fill"></i>
-                                        </button>
-                                    </form>
+                                    <a
+                                            href="{{ path('coreshop_wishlist_remove', {item: wishlist_product_id|coreshop_string}) }}"
+                                            title="{{ 'coreshop.ui.remove'|trans }}"
+                                            class="btn btn-link pb-0"
+                                            data-id="{{ wishlist_product_id }}"
+                                            {{ coreshop_test_html_attribute('wishlist-remove-button', product.name) }}
+                                    >
+                                        <i class="bi bi-heart-fill"></i>
+                                    </a>
                                 {% endif %}
                             </div>
                         {%  endif %}

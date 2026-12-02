@@ -64,16 +64,4 @@
 
     {{ form_end(form) }}
 
-    {# Removing an item changes the cart: POST with a CSRF token. The buttons are inside the summary form
-       (Common/Order/_item) and point to these forms with their "form" attribute. #}
-    {% if is_granted('CORESHOP_CART_REMOVE_ITEM') %}
-        {% for item in cart.items %}
-            {% if not item.isGiftItem %}
-                <form id="coreshop-cart-remove-{{ item.id }}" method="post" action="{{ path('coreshop_cart_remove', {cartItem: item.id|coreshop_string}) }}" class="d-none">
-                    <input type="hidden" name="_token" value="{{ csrf_token('coreshop_cart_remove') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_cart_remove') }}>
-                </form>
-            {% endif %}
-        {% endfor %}
-    {% endif %}
-
 {% endblock %}

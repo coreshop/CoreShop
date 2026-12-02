@@ -42,18 +42,15 @@
                                             </div>
                                             <div>
                                                 {% if not is_shared_list %}
-                                                    <form method="post" action="{{ path('coreshop_wishlist_remove', {item: item.id|coreshop_string}) }}">
-                                                        <input type="hidden" name="_token" value="{{ csrf_token('coreshop_wishlist_remove') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_wishlist_remove') }}>
-                                                        <button
-                                                                type="submit"
-                                                                title="{{ 'coreshop.ui.remove'|trans }}"
-                                                                class="btn btn-link pb-0"
-                                                                data-id="{{ item.id }}"
-                                                                {{ coreshop_test_html_attribute('wishlist-remove-button', product.name) }}
-                                                        >
-                                                            <i class="bi bi-trash me-2"></i> {{ 'coreshop.ui.remove'|trans }}
-                                                        </button>
-                                                    </form>
+                                                    <a
+                                                            href="{{ path('coreshop_wishlist_remove', {item: item.id|coreshop_string}) }}"
+                                                            title="{{ 'coreshop.ui.remove'|trans }}"
+                                                            class="btn btn-link pb-0"
+                                                            data-id="{{ item.id }}"
+                                                            {{ coreshop_test_html_attribute('wishlist-remove-button', product.name) }}
+                                                    >
+                                                        <i class="bi bi-trash me-2"></i> {{ 'coreshop.ui.remove'|trans }}
+                                                    </a>
                                                 {% endif %}
                                             </div>
                                         </div>
