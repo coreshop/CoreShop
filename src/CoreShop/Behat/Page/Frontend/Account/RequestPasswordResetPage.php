@@ -44,9 +44,7 @@ class RequestPasswordResetPage extends AbstractFrontendPage implements RequestPa
 
     public function reset(): void
     {
-        $this->getElement('reset_button')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('reset_button')->click());
     }
 
     public function specifyEmail(?string $email): void
