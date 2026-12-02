@@ -1,0 +1,34 @@
+default:
+    suites:
+        ui_studio_localization:
+            contexts:
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+                - coreshop.behat.context.hook.studio_state
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
+                - coreshop.behat.context.transform.country
+                - coreshop.behat.context.transform.currency
+                - coreshop.behat.context.transform.zone
+                - coreshop.behat.context.transform.store
+
+                - coreshop.behat.context.setup.country
+                - coreshop.behat.context.setup.currency
+                - coreshop.behat.context.setup.zone
+                - coreshop.behat.context.setup.store
+                - coreshop.behat.context.setup.exchange_rate
+
+                - coreshop.behat.context.domain.country
+                - coreshop.behat.context.domain.resource_data
+
+                - coreshop.behat.context.ui_studio.login
+                - coreshop.behat.context.ui_studio.navigation
+                - coreshop.behat.context.ui_studio.coreshop_panel
+                - coreshop.behat.context.ui_studio.entity_manager
+                - coreshop.behat.context.ui_studio.form
+                - coreshop.behat.context.ui_studio.exchange_rate
+            filters:
+                tags: "@ui_studio&&@localization"

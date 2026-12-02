@@ -73,4 +73,6 @@ export interface ConditionProps {
   onChange: (data: Partial<FilterCondition>) => void
   indexId?: number
   registryId?: symbol | string
+  /** Pre-conditions or user conditions, for the test ids of nested lists */
+  kind?: 'condition' | 'pre-condition'
 }

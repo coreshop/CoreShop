@@ -67,23 +67,22 @@ const QuoteListInner: React.FC = () => {
   // Use the preset filter context
   const { selectedFilter, setSelectedFilter } = usePresetFilter()
 
-  React.useEffect(() => {
-    const fetchFolderConfig = async (): Promise<void> => {
-      try {
-        const response = await fetch('/pimcore-studio/api/coreshop/order/get-folder-configuration?saleType=quote')
-        const data: FolderConfig = await response.json()
+  const fetchFolderConfig = React.useCallback(async (): Promise<void> => {
+    try {
+      const response = await fetch('/pimcore-studio/api/coreshop/order/get-folder-configuration?saleType=quote')
+      const data: FolderConfig = await response.json()
 
-        if (data.success && data.folderId) {
-          setFolderId(data.folderId)
-        }
-      } catch (error) {
-        messageApi.error(renderApiError(getErrorMessage(error, 'Failed to fetch quote folder configuration')))
-      } finally {
-        setLoading(false)
-      }
+      // no folder while the shop has no quote yet: the first one creates it
+      setFolderId(data.success && data.folderId ? data.folderId : null)
+    } catch (error) {
+      messageApi.error(renderApiError(getErrorMessage(error, 'Failed to fetch quote folder configuration')))
+    } finally {
+      setLoading(false)
     }
+  }, [messageApi])
 
-    fetchFolderConfig()
+  React.useEffect(() => {
+    void fetchFolderConfig()
   }, [])
 
   const handleFilterChange = (filterId: string | null): void => {
@@ -92,6 +91,9 @@ const QuoteListInner: React.FC = () => {
   }
 
   const handleRefresh = (): void => {
+    if (folderId === null) {
+      void fetchFolderConfig()
+    }
     setListingKey(prev => prev + 1)
   }
 
@@ -99,14 +101,6 @@ const QuoteListInner: React.FC = () => {
     return (
       <div className={styles.loading}>
         <Spin size="large" />
-      </div>
-    )
-  }
-
-  if (folderId === null) {
-    return (
-      <div className={styles.loading}>
-        <span>{t('coreshop_no_folder_configured', { defaultValue: 'No folder configured for quotes' })}</span>
       </div>
     )
   }
@@ -121,19 +115,25 @@ const QuoteListInner: React.FC = () => {
           onRefresh={handleRefresh}
         />
       </div>
-      <div className={styles.listing}>
-        <DataObjectProvider id={folderId}>
-          <BaseListing
-            key={listingKey}
-            {...listingBuilder.build({
-              props: {
-                ...listingDefaultProps
-              },
-              config: {}
-            })}
-          />
-        </DataObjectProvider>
-      </div>
+      {folderId === null ? (
+        <div className={styles.loading} data-testid="coreshop-quote-listing-no-folder">
+          <span>{t('coreshop_sale_list_empty_quote', { defaultValue: 'There are no quotes yet.' })}</span>
+        </div>
+      ) : (
+        <div className={styles.listing} data-testid="coreshop-quote-listing">
+          <DataObjectProvider id={folderId}>
+            <BaseListing
+              key={listingKey}
+              {...listingBuilder.build({
+                props: {
+                  ...listingDefaultProps
+                },
+                config: {}
+              })}
+            />
+          </DataObjectProvider>
+        </div>
+      )}
     </div>
   )
 }

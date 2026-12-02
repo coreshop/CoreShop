@@ -70,7 +70,9 @@ class ConfigurationService extends BaseConfigurationService implements Configura
             $store = $this->getStore();
         }
 
-        $config = $this->getForStore($key, $store, true);
+        // Only the store's own configuration: the one without a store is the default of every
+        // other store and must not become this store's.
+        $config = null === $store ? $this->getForStore($key, $store, true) : $this->myConfigurationRepository->findForKeyAndStore($key, $store);
 
         if (!$config) {
             $config = $this->configurationFactory->createNew();
@@ -92,7 +94,9 @@ class ConfigurationService extends BaseConfigurationService implements Configura
             $store = $this->getStore();
         }
 
-        $config = $this->getForStore($key, $store, true);
+        // Only the store's own configuration: the one without a store is the default of every
+        // other store, removing the store's value must not remove it.
+        $config = null === $store ? $this->getForStore($key, $store, true) : $this->myConfigurationRepository->findForKeyAndStore($key, $store);
 
         if ($config instanceof ConfigurationInterface) {
             $this->entityManager->remove($config);

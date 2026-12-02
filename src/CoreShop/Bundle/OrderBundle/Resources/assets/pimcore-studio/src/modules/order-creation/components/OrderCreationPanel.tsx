@@ -17,6 +17,7 @@ import {
   DeleteOutlined,
   ShoppingCartOutlined,
   FileOutlined,
+  FileTextOutlined,
   CheckCircleOutlined,
   FolderOpenOutlined,
   PlusOutlined,
@@ -37,6 +38,9 @@ import type { OrderCreationStepRegistry } from '../registry/OrderCreationStepReg
 import { orderCreationServiceIds } from '../service-ids'
 import { orderCreationApi } from '../api'
 import { useSaleHelper } from '../../sales/hooks'
+import { isAllowed } from '@pimcore/studio-ui-bundle/modules/auth'
+import type { SaleType } from '../types'
+import { buildSaleCreationWidget } from './OrderCreationButton'
 
 const useStyles = createStyles(({ css, token }) => ({
   container: css`
@@ -171,7 +175,14 @@ const useStyles = createStyles(({ css, token }) => ({
   `
 }))
 
-const OrderCreationPanelContent: React.FC = () => {
+/** The permission a user needs to create a sale of the type (OrderCreationController::CREATE_PERMISSIONS). */
+const CREATE_PERMISSIONS: Record<SaleType, string> = {
+  cart: 'coreshop_permission_cart_create',
+  quote: 'coreshop_permission_quote_create',
+  order: 'coreshop_permission_order_create'
+}
+
+const OrderCreationPanelContent: React.FC<{ saleType: SaleType }> = ({ saleType }) => {
   const { t } = useTranslation()
   const { styles } = useStyles()
   const { openSale } = useSaleHelper()
@@ -184,7 +195,7 @@ const OrderCreationPanelContent: React.FC = () => {
   const [cartName, setCartName] = useState('')
   const [successModal, setSuccessModal] = useState<{
     open: boolean
-    type: 'cart' | 'order'
+    type: SaleType
     id: number
   } | null>(null)
   const [allowedClasses, setAllowedClasses] = useState<string[]>([])
@@ -209,20 +220,13 @@ const OrderCreationPanelContent: React.FC = () => {
   const handleNewCustomerSelected = useCallback(async (customerId: number) => {
     try {
       const details = await orderCreationApi.getCustomerDetails(customerId)
-      const customerName = [details.firstname, details.lastname].filter(Boolean).join(' ') || `Customer #${customerId}`
+      const customerName = [details.firstname, details.lastname].filter(Boolean).join(' ') || `#${customerId}`
 
-      widgetManager.openMainWidget({
-        name: `New Order - ${customerName}`,
-        id: `coreshop-order-creation-${customerId}`,
-        component: 'coreshop-order-creation-detail',
-        config: {
-          customerId
-        }
-      })
+      widgetManager.openMainWidget(buildSaleCreationWidget(saleType, customerId, customerName))
     } catch (err) {
-      messageApi.error(renderApiError(getErrorMessage(err, 'Failed to load customer')))
+      messageApi.error(renderApiError(getErrorMessage(err, t('coreshop_order_creation_customer_load_error', { defaultValue: 'Failed to load customer' }))))
     }
-  }, [widgetManager, messageApi])
+  }, [widgetManager, messageApi, saleType, t])
 
   const { open: openChangeSelector } = useElementSelector({
     selectionType: SelectionType.Single,
@@ -292,6 +296,16 @@ const OrderCreationPanelContent: React.FC = () => {
     }
   }
 
+  const handleCreateQuote = async (): Promise<void> => {
+    const id = await createSale('quote')
+    if (id) {
+      setSuccessModal({ open: true, type: 'quote', id })
+    }
+  }
+
+  // the kinds of sale this user may create; the one the panel has been opened for comes first
+  const mayCreate = (type: SaleType): boolean => isAllowed(CREATE_PERMISSIONS[type] as any)
+
   const handleSuccessClose = (): void => {
     setSuccessModal(null)
     fullReset()
@@ -324,36 +338,60 @@ const OrderCreationPanelContent: React.FC = () => {
   }
 
   return (
-    <div className={styles.container}>
+    <div
+      className={styles.container}
+      data-testid="coreshop-order-creation"
+      data-coreshop-customer-id={state.customerId}
+      data-coreshop-preview-loading={state.previewLoading ? 'true' : 'false'}
+    >
       {/* Toolbar - floating sticky */}
       <div className={styles.toolbar}>
-        <Button icon={<DeleteOutlined />} onClick={reset} disabled={state.creating} size="small">
+        <Button icon={<DeleteOutlined />} onClick={reset} disabled={state.creating} size="small" data-testid="coreshop-order-creation-reset">
           {t('coreshop_reset', { defaultValue: 'Reset' })}
         </Button>
-        <Button icon={<ReloadOutlined />} onClick={triggerPreview} disabled={state.creating} size="small">
+        <Button icon={<ReloadOutlined />} onClick={triggerPreview} disabled={state.creating} size="small" data-testid="coreshop-order-creation-refresh">
           {t('coreshop_refresh', { defaultValue: 'Refresh' })}
         </Button>
         <div className={styles.toolbarSpacer} />
-        <Button
-          type="primary"
-          icon={<ShoppingCartOutlined />}
-          onClick={handleCreateCart}
-          disabled={!isValid() || state.creating}
-          loading={state.creating}
-          size="small"
-        >
-          {t('coreshop_create_cart', { defaultValue: 'Create Cart' })}
-        </Button>
-        <Button
-          type="primary"
-          icon={<FileOutlined />}
-          onClick={() => { handleCreateOrder()} }
-          disabled={!isValid() || state.creating}
-          loading={state.creating}
-          size="small"
-        >
-          {t('coreshop_create_order', { defaultValue: 'Create Order' })}
-        </Button>
+        {mayCreate('cart') && (
+          <Button
+            type={saleType === 'cart' ? 'primary' : 'default'}
+            icon={<ShoppingCartOutlined />}
+            onClick={handleCreateCart}
+            data-testid="coreshop-order-creation-create-cart"
+            disabled={!isValid() || state.creating}
+            loading={state.creating}
+            size="small"
+          >
+            {t('coreshop_create_cart', { defaultValue: 'Create Cart' })}
+          </Button>
+        )}
+        {mayCreate('quote') && (
+          <Button
+            type={saleType === 'quote' ? 'primary' : 'default'}
+            icon={<FileTextOutlined />}
+            onClick={() => { void handleCreateQuote() }}
+            data-testid="coreshop-order-creation-create-quote"
+            disabled={!isValid() || state.creating}
+            loading={state.creating}
+            size="small"
+          >
+            {t('coreshop_create_quote', { defaultValue: 'Create Quote' })}
+          </Button>
+        )}
+        {mayCreate('order') && (
+          <Button
+            type={saleType === 'order' ? 'primary' : 'default'}
+            icon={<FileOutlined />}
+            onClick={() => { void handleCreateOrder() }}
+            data-testid="coreshop-order-creation-create-order"
+            disabled={!isValid() || state.creating}
+            loading={state.creating}
+            size="small"
+          >
+            {t('coreshop_create_order', { defaultValue: 'Create Order' })}
+          </Button>
+        )}
       </div>
 
       {/* Content */}
@@ -365,7 +403,7 @@ const OrderCreationPanelContent: React.FC = () => {
         <div key={state.resetKey} className={styles.content}>
           {/* Customer + Base Settings side by side */}
           <div className={styles.topRow}>
-            <div className={styles.block}>
+            <div className={styles.block} data-testid="coreshop-order-creation-step-customer">
               <CustomerInfoCard
                 customer={state.customerDetails}
                 onChangeCustomer={handleChangeCustomer}
@@ -374,7 +412,7 @@ const OrderCreationPanelContent: React.FC = () => {
             {steps.filter(s => s.key === 'base').map((step) => {
               const StepComponent = step.component
               return (
-                <div key={step.key} className={styles.block}>
+                <div key={step.key} className={styles.block} data-testid={`coreshop-order-creation-step-${step.key}`}>
                   <StepComponent
                     state={state}
                     dispatch={dispatch}
@@ -390,6 +428,7 @@ const OrderCreationPanelContent: React.FC = () => {
           {state.previewError && (
             <Alert
               type="error"
+              data-testid="coreshop-order-creation-error"
               message={state.previewError}
               showIcon
               closable
@@ -399,6 +438,7 @@ const OrderCreationPanelContent: React.FC = () => {
           {state.createError && (
             <Alert
               type="error"
+              data-testid="coreshop-order-creation-error"
               message={state.createError}
               showIcon
               closable
@@ -418,7 +458,12 @@ const OrderCreationPanelContent: React.FC = () => {
                 const disabled = stepDisabled.get(step.key) ?? false
                 const StepComponent = step.component
                 return (
-                  <div key={step.key} className={`${styles.block} ${disabled ? styles.blockDisabled : ''}`}>
+                  <div
+                    key={step.key}
+                    className={`${styles.block} ${disabled ? styles.blockDisabled : ''}`}
+                    data-testid={`coreshop-order-creation-step-${step.key}`}
+                    data-coreshop-disabled={disabled ? 'true' : 'false'}
+                  >
                     <StepComponent
                       state={state}
                       dispatch={dispatch}
@@ -457,6 +502,7 @@ const OrderCreationPanelContent: React.FC = () => {
         onOk={() => { handleConfirmCreateCart()} }
         onCancel={() => setCartNameModalOpen(false)}
         okText={t('coreshop_create', { defaultValue: 'Create' })}
+        okButtonProps={{ 'data-testid': 'coreshop-order-creation-cart-name-confirm' } as any}
         cancelText={t('coreshop_cancel', { defaultValue: 'Cancel' })}
       >
         <Form layout="vertical">
@@ -465,6 +511,7 @@ const OrderCreationPanelContent: React.FC = () => {
           >
             <Input
               value={cartName}
+              data-testid="coreshop-order-creation-cart-name"
               onChange={(e) => setCartName(e.target.value)}
               placeholder={t('coreshop_cart_name_placeholder', {
                 defaultValue: 'Enter a name for this cart'
@@ -483,21 +530,32 @@ const OrderCreationPanelContent: React.FC = () => {
         centered
         width={480}
       >
+        <div
+          data-testid="coreshop-order-creation-success"
+          data-coreshop-sale-type={successModal?.type}
+          data-coreshop-sale-id={successModal?.id}
+        >
         <Result
           icon={<CheckCircleOutlined style={{ color: '#52c41a' }} />}
           title={
             successModal?.type === 'cart'
               ? t('coreshop_order_creation_cart_created', { defaultValue: 'Cart Created Successfully' })
-              : t('coreshop_order_creation_order_created', { defaultValue: 'Order Created Successfully' })
+              : successModal?.type === 'quote'
+                ? t('coreshop_order_creation_quote_created', { defaultValue: 'Quote created successfully' })
+                : t('coreshop_order_creation_order_created', { defaultValue: 'Order Created Successfully' })
           }
           subTitle={
             successModal?.type === 'cart'
               ? t('coreshop_order_creation_cart_created_description', {
                   defaultValue: 'The cart has been saved and is ready for further processing.'
                 })
-              : t('coreshop_order_creation_order_created_description', {
-                  defaultValue: 'The order has been created and confirmed.'
-                })
+              : successModal?.type === 'quote'
+                ? t('coreshop_order_creation_quote_created_description', {
+                    defaultValue: 'The quote has been created successfully.'
+                  })
+                : t('coreshop_order_creation_order_created_description', {
+                    defaultValue: 'The order has been created and confirmed.'
+                  })
           }
           extra={
             <Space direction="vertical" size="middle" style={{ width: '100%' }}>
@@ -505,16 +563,20 @@ const OrderCreationPanelContent: React.FC = () => {
                 type="primary"
                 icon={<FolderOpenOutlined />}
                 onClick={handleSuccessOpen}
+                data-testid="coreshop-order-creation-open"
                 block
                 size="large"
               >
                 {successModal?.type === 'cart'
                   ? t('coreshop_order_creation_open_cart', { defaultValue: 'Open Cart' })
-                  : t('coreshop_order_creation_open_order', { defaultValue: 'Open Order' })}
+                  : successModal?.type === 'quote'
+                    ? t('coreshop_order_creation_open_quote', { defaultValue: 'Open Quote' })
+                    : t('coreshop_order_creation_open_order', { defaultValue: 'Open Order' })}
               </Button>
               <Button
                 icon={<PlusOutlined />}
                 onClick={handleSuccessCreateAnother}
+                data-testid="coreshop-order-creation-create-another"
                 block
               >
                 {t('coreshop_order_creation_create_another_same_customer', {
@@ -524,6 +586,7 @@ const OrderCreationPanelContent: React.FC = () => {
               <Button
                 icon={<CloseOutlined />}
                 onClick={handleSuccessClose}
+                data-testid="coreshop-order-creation-close"
                 block
               >
                 {t('coreshop_close', { defaultValue: 'Close' })}
@@ -531,6 +594,7 @@ const OrderCreationPanelContent: React.FC = () => {
             </Space>
           }
         />
+        </div>
       </Modal>
     </div>
   )
@@ -538,15 +602,18 @@ const OrderCreationPanelContent: React.FC = () => {
 
 interface OrderCreationPanelProps {
   customerId?: number
+  /** The kind of sale the panel has been opened for ("Create Order", "Create Quote", "Create Cart"). */
+  saleType?: SaleType
 }
 
-// Main exported component - receives customerId from widget config
+// Main exported component - receives customerId and saleType from widget config
 export const OrderCreationPanel: React.FC<OrderCreationPanelProps> = (config) => {
   const customerId = config?.customerId
+  const saleType: SaleType = config?.saleType === 'cart' || config?.saleType === 'quote' ? config.saleType : 'order'
 
   return (
     <OrderCreationProvider initialCustomerId={customerId}>
-      <OrderCreationPanelContent />
+      <OrderCreationPanelContent saleType={saleType} />
     </OrderCreationProvider>
   )
 }

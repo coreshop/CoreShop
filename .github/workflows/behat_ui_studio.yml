@@ -1,0 +1,338 @@
+name: Behat UI Studio
+on:
+  push:
+    branches: [ '2026.x' ]
+    paths:
+      - 'composer.json'
+      - 'features/**'
+      - 'behat.yml.dist'
+      - '*.php'
+      - 'src/**'
+      - '.github/workflows/behat_ui_studio.yml'
+  pull_request_target:
+    branches: [ '2026.x' ]
+  release:
+    types: [ created ]
+  schedule:
+    - cron: "0 1 * * 1"
+
+# A newer push to the same pull request or branch supersedes the run that is still going: the
+# shards of the older run would only report on a commit nobody looks at any more. The event name
+# is part of the group so that a release or the weekly schedule is never cancelled by a push that
+# happens to share the ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+env:
+  APP_ENV: "test"
+  CORESHOP_SKIP_DB_SETUP: "1"
+  PIMCORE_TEST_DB_DSN: "mysql://root:root@127.0.0.1:3306/coreshop_test"
+  DATABASE_URL: "mysql://root:root@127.0.0.1:3306/coreshop_test"
+  PIMCORE_OPENSEARCH_DSN: "opensearch://127.0.0.1:9200?ssl=false&ssl_verify=false"
+  PIMCORE_ADMIN_USER: "admin"
+  PIMCORE_ADMIN_PASSWORD: "admin"
+  # Studio is a single page app with absolute routes and API paths, it cannot run behind
+  # index_test.php. The web server inherits APP_ENV=test from above instead.
+  PANTHER_EXTERNAL_BASE_URI: "http://localhost:9080"
+  PIMCORE_KERNEL_CLASS: 'Kernel'
+  PIMCORE_SECRET: "${{ secrets.PIMCORE_SECRET }}"
+  PIMCORE_INSTALL_ENCRYPTION_SECRET: "${{ secrets.PIMCORE_SECRET }}"
+  PIMCORE_INSTANCE_IDENTIFIER: "${{ secrets.PIMCORE_INSTANCE_IDENTIFIER }}"
+  PIMCORE_INSTALL_INSTANCE_IDENTIFIER: "${{ secrets.PIMCORE_INSTANCE_IDENTIFIER }}"
+  PIMCORE_INSTALL_PRODUCT_KEY: "${{ secrets.PIMCORE_PRODUCT_KEY }}"
+  PIMCORE_PRODUCT_KEY: "${{ secrets.PIMCORE_PRODUCT_KEY }}"
+
+permissions:
+  contents: read
+
+jobs:
+  # The pull request trigger has no `paths:` filter on purpose: a workflow that does not start
+  # reports no check at all, and a required check that never reports blocks the pull request
+  # forever. The filter lives here instead — the tests are skipped when nothing relevant changed,
+  # and the `Behat UI Studio` gate at the end still reports a result.
+  changes:
+    name: "Detect relevant changes"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
+    steps:
+      - name: Match the changed files
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          # Kept in sync with the `push` trigger's `paths:` above, as regular expressions.
+          PATTERNS: |
+            ^composer\.json$
+            ^features/.*$
+            ^behat\.yml\.dist$
+            ^[^/]*\.php$
+            ^src/.*$
+            ^\.github/workflows/behat_ui_studio\.yml$
+        run: |
+          # Anything but a pull request (push, release, schedule) is filtered by its trigger
+          # already. The files endpoint lists at most 3000 files; a larger pull request just runs.
+          if [ -z "$PR" ] || [ "$CHANGED_FILES" -gt 3000 ]; then
+            echo 'relevant=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)')"
+
+          if grep -qE -f <(sed '/^[[:space:]]*$/d; s/^[[:space:]]*//' <<< "$PATTERNS") <<< "$files"; then
+            echo 'relevant=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'relevant=false' >> "$GITHUB_OUTPUT"
+            echo 'No relevant files changed — the tests are skipped.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  behat_ui_studio:
+    # `release` and `schedule` always run the workflow file from the default branch, so this job
+    # also fires for releases of the other lines. Only tags of this line are checked here; the
+    # other lines have their own copy of this workflow.
+    if: ${{ needs.changes.outputs.relevant == 'true' && (github.event_name != 'release' || startsWith(github.event.release.tag_name, '2026.')) }}
+    needs: changes
+    runs-on: ubuntu-latest
+    # A hanging browser or web server must not hold a runner for the default six hours.
+    timeout-minutes: 90
+    continue-on-error: ${{ matrix.allow-failure }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ 8.4, 8.5 ]
+        pimcore: [ ^2026.2 ]
+        dependencies: [ highest ]
+        # The suites are spread over the shards by scenario count. Keep this list and the
+        # `--shards` argument of the Behat step in sync.
+        shard: [ 1, 2, 3, 4 ]
+        include:
+          - php: 8.4
+            allow-failure: false
+          - php: 8.5
+            allow-failure: true
+
+    services:
+      database:
+        image: "mysql:8"
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        # Installing the Pimcore class definitions issues hundreds of CREATE/ALTER TABLE
+        # statements, and every one of them waits on an fsync. The test database lives and dies
+        # with the job, so it has no business touching the disk at all — a RAM disk takes the
+        # durability cost out of the DDL and out of the scenarios that write through it.
+        options: >-
+          --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+          --tmpfs /var/lib/mysql:rw,noexec,nosuid,size=2g
+
+      opensearch:
+        image: "opensearchproject/opensearch:2.11.1"
+        env:
+          discovery.type: single-node
+          plugins.security.disabled: "true"
+          OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+          action.auto_create_index: "false"
+        ports:
+          - 9200:9200
+
+    name: "${{ matrix.pimcore }}, PHP ${{ matrix.php }}, Deps ${{ matrix.dependencies }}, Shard ${{ matrix.shard }}/4"
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # On `schedule` the workflow runs from the default branch and `github.sha` is that
+          # branch's head, not this line's — check the line's branch out explicitly. Releases
+          # (the tag) and pushes keep `github.sha`, pull requests their head commit.
+          ref: ${{ github.event.pull_request.head.sha || (github.event_name == 'schedule' && '2026.x') || github.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          allow-unsafe-pr-checkout: true
+
+      - uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: stable
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          ini-values: display_errors=On, display_startup_errors=On, error_reporting=32767
+          extensions: intl, gd, simpleXML, dom, exif, fileinfo, iconv, mbstring, mysqli, pdo_mysql, zip, zlib
+          tools: symfony
+          # No coverage is collected here. A loaded Xdebug (mode "develop" by default) only adds
+          # overhead to the web server and to Behat.
+          coverage: none
+
+      - name: Check PHP Version
+        run: php -v
+
+      - name: Setup DB
+        run: |
+          mysql --host 127.0.0.1 --port ${{ job.services.database.ports['3306'] }} -uroot -proot -e "CREATE DATABASE coreshop_test CHARSET=utf8mb4;"
+
+      - name: Get composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
+
+      - name: Cache composer dependencies
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: pimcore/pimcore
+        run: composer req pimcore/pimcore:${{ matrix.pimcore }} --no-interaction --no-scripts --no-update
+
+      - if: matrix.dependencies == 'highest'
+        name: Install dependencies highest
+        run: composer update --no-progress --prefer-dist --optimize-autoloader
+
+      - if: matrix.dependencies == 'lowest'
+        name: Install dependencies lowest
+        run: composer update --no-progress --prefer-dist --optimize-autoloader --prefer-lowest
+
+      - name: Cache clear
+        run: bin/console cache:clear
+
+      - name: Assets Install
+        run: bin/console assets:install --symlink
+
+      - name: Configure OpenSearch Client
+        run: |
+          mkdir -p config/local
+          cat > config/local/opensearch.yaml << 'EOF'
+          pimcore_open_search_client:
+            clients:
+              default:
+                hosts: ['http://127.0.0.1:9200']
+                ssl_verification: false
+          EOF
+
+      - name: Install Pimcore
+        run: PIMCORE_KERNEL_CLASS=Kernel vendor/bin/pimcore-install --install-profile 'CoreShop\Bundle\CoreBundle\InstallProfile\CoreShopInstallProfile' --skip-validation --no-interaction
+
+      - name: Rebuild Pimcore classes
+        run: |
+          bin/console pimcore:deployment:classes-rebuild --force --create-classes
+          bin/console generic-data-index:update:index -r
+
+      - name: Install CoreShop
+        run: |
+          bin/console coreshop:install
+          composer dump-autoload
+
+      # Studio reads its trees and object listings from the Generic Data Index. The CoreShop
+      # classes only exist now, so their indices are created here; during the scenarios the
+      # index is kept up to date synchronously (SynchronousIndexingSubscriber).
+      - name: Build the Generic Data Index
+        run: |
+          bin/console generic-data-index:update:index -r
+          # The root elements are only queued by the command above; there is no worker in CI.
+          bin/console messenger:consume pimcore_generic_data_index_queue --time-limit=30
+
+      - name: Install Browser Drivers
+        run: vendor/bin/bdi detect drivers
+
+      # The database lives on a 2 GB tmpfs (see the service above), and MySQL 8 writes a binary log
+      # that nobody needs here: installing Pimcore and every purge of the scenarios go through it. A
+      # full tmpfs does not fail anything, every COMMIT just waits forever ("Disk is full writing
+      # binlog ... Waiting for someone to free space"), which happened locally after a day of runs.
+      # Drop what the installation wrote and let MySQL expire binary logs after five minutes.
+      - name: Keep the binary log of the test database small
+        run: |
+          mysql --host 127.0.0.1 --port ${{ job.services.database.ports['3306'] }} -uroot -proot -e "
+            SET GLOBAL binlog_expire_logs_seconds = 300;
+            SET GLOBAL max_binlog_size = 67108864;
+            FLUSH BINARY LOGS;
+            PURGE BINARY LOGS BEFORE NOW();"
+
+      # Every scenario boots Studio, which issues 20 to 30 API requests before it is usable, so
+      # the time per request of the web server multiplies into the run time. Two settings that
+      # only concern the web server of this job (measured locally: ~120 ms -> ~40 ms per request;
+      # together with the test side changes the suites take ~40 instead of ~75 minutes in total):
+      # - APP_DEBUG=0: the debug kernel checks the freshness of its container and of every cached
+      #   catalogue on each request. Nothing changes the code during the run, so the container is
+      #   built once, up front, with cache:warmup.
+      # - OPcache sized for Pimcore + CoreShop: the defaults (128 MB, 10000 files, 8 MB interned
+      #   strings) overflow after one Studio boot, and every file beyond the limit is compiled again
+      #   on every request. PHP_INI_SCAN_DIR with a leading ":" adds the directory to the default
+      #   scan directories of whichever SAPI the Symfony CLI starts (php-fpm or php-cgi).
+      - name: Run Symfony Webserver
+        run: |
+          mkdir -p "$RUNNER_TEMP/studio-php"
+          cat > "$RUNNER_TEMP/studio-php/zz-studio-behat.ini" << 'EOF'
+          opcache.memory_consumption=512
+          opcache.interned_strings_buffer=64
+          opcache.max_accelerated_files=100000
+          EOF
+
+          APP_DEBUG=0 bin/console cache:warmup --no-debug
+
+          APP_DEBUG=0 PHP_INI_SCAN_DIR=":$RUNNER_TEMP/studio-php" symfony server:start --port=9080 --dir=public --daemon --no-tls
+
+          # The first request fills OPcache, it should not count against a scenario's timeout. A
+          # login page that answers with an error fails the job here instead of every scenario.
+          curl --fail --silent --show-error --output /dev/null --write-out "%{http_code} %{time_total}s\n" http://localhost:9080/pimcore-studio/login
+
+      - name: Run Behat
+        run: |
+          suites=$(php -d display_errors=stderr .github/bin/behat-shard.php --profile=ui_studio --shard=${{ matrix.shard }} --shards=4)
+
+          if [ -z "$suites" ]; then
+            echo "No suites assigned to this shard."
+
+            exit 0
+          fi
+
+          # Behat takes a single --suite, so the suites run one after the other. Each of them runs
+          # even when an earlier one failed, so one run reports every failing scenario.
+          status=0
+
+          for suite in $suites; do
+            echo "::group::behat --suite=$suite"
+
+            vendor/bin/behat --strict --no-interaction -vvv -f progress --config behat.yml.dist -p ui_studio --suite "$suite" || status=1
+
+            echo "::endgroup::"
+          done
+
+          exit $status
+
+      - name: Upload Logs
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          # Artifact names have to be unique within a run, so the shard belongs in here.
+          name: "Studio Logs (PHP ${{ matrix.php }}, Pimcore ${{ matrix.pimcore }}, Shard ${{ matrix.shard }})"
+          path: |
+            var/log/
+            etc/build/
+          if-no-files-found: ignore
+
+  # The one check to require in the branch ruleset. The matrix jobs above are named after their
+  # matrix entries, which change with every PHP or Pimcore bump and are not unique across
+  # workflows. `always()` is load-bearing: without it this job is skipped when a test fails, and
+  # a skipped required check counts as passed.
+  required:
+    name: "Behat UI Studio"
+    needs: [ changes, behat_ui_studio ]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          case " $RESULTS " in
+            *' failure '*|*' cancelled '*) exit 1 ;;
+          esac

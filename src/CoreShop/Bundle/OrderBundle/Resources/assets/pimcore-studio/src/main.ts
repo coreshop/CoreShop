@@ -61,10 +61,11 @@ import {
 import { OrderCreationStepRegistry } from './modules/order-creation/registry'
 import { orderCreationServiceIds } from './modules/order-creation/service-ids'
 import { OrderCreationPanel } from './modules/order-creation/components'
-import { useOrderCreationNavItem } from './modules/order-creation/components/OrderCreationButton'
+import { useOrderCreationNavItem, useQuoteCreationNavItem, useCartCreationNavItem } from './modules/order-creation/components/OrderCreationButton'
 import { orderCreationWidgetRestorer } from './modules/order-creation/OrderCreationWidgetRestorer'
 import { BaseStepConfig, ProductsStepConfig, TotalsStepConfig } from './modules/order-creation/steps'
 import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeFieldDefinitionCoreShopCartPriceRule
 } from './dynamic-types'
@@ -265,6 +266,14 @@ const plugin: IAbstractPlugin = {
           name: 'coreshopCreateOrder',
           useCustomMainNavItem: useOrderCreationNavItem,
         })
+        registerMenuButton({
+          name: 'coreshopCreateQuote',
+          useCustomMainNavItem: useQuoteCreationNavItem,
+        })
+        registerMenuButton({
+          name: 'coreshopCreateCart',
+          useCustomMainNavItem: useCartCreationNavItem,
+        })
     },
 
     onStartup({ moduleSystem }) {
@@ -285,10 +294,10 @@ const plugin: IAbstractPlugin = {
         const widgets = container.get<WidgetRegistry>(serviceIds.widgetManager)
 
         // Register Cart Price Rules widget
-        widgets.registerWidget({
+        widgets.registerWidget(createCoreShopWidget({
             name: 'coreshop-order-cart-price-rules',
             component: CartPriceRuleManager
-        })
+        }))
 
         // Register Sale List widgets
         widgets.registerWidget({

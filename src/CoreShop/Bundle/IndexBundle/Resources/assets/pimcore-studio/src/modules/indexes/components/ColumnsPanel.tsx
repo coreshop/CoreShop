@@ -19,6 +19,7 @@ import { SelectedFieldsTree } from './SelectedFieldsTree'
 import { FieldEditModal } from './FieldEditModal'
 import { getUniqueColumnName } from '../columnNames'
 import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { useTranslation } from 'react-i18next'
 
 interface ColumnsPanelProps {
   index: Index
@@ -31,6 +32,7 @@ export const ColumnsPanel: React.FC<ColumnsPanelProps> = ({
   config,
   onChange
 }) => {
+  const { t } = useTranslation()
   const messageApi = useMessage()
   const [classDefinition, setClassDefinition] = React.useState<ClassDefinitionResponse | null>(null)
   const [loading, setLoading] = React.useState(false)
@@ -75,7 +77,10 @@ export const ColumnsPanel: React.FC<ColumnsPanelProps> = ({
       dataType: field.dataType,
       columnType: undefined,
       getter: field.getter,
-      getterConfig: field.configuration,
+      // The configuration of the field (className/key of an object brick, keyConfigId/
+      // groupConfigId of a classification store) is that of the column, not of its getter: the
+      // getter forms have fields of their own (brickField, collectionField, …) and reject others.
+      getterConfig: undefined,
       interpreter: field.interpreter,
       interpreterConfig: undefined,
       configuration: field.configuration
@@ -131,12 +136,15 @@ export const ColumnsPanel: React.FC<ColumnsPanelProps> = ({
 
   if (!index.class) {
     return (
-      <div style={{
-        padding: 48,
-        textAlign: 'center',
-        color: 'var(--ant-color-text-tertiary)'
-      }}>
-        Please select a class in the Settings tab first
+      <div
+        style={{
+          padding: 48,
+          textAlign: 'center',
+          color: 'var(--ant-color-text-tertiary)'
+        }}
+        data-testid="coreshop-index-no-class"
+      >
+        {t('coreshop_indexes_select_class_first', { defaultValue: 'Please select a class in the Settings tab first' })}
       </div>
     )
   }
@@ -208,6 +216,7 @@ export const ColumnsPanel: React.FC<ColumnsPanelProps> = ({
         columns={columns}
         editingIndex={editingIndex}
         config={config}
+        worker={index.worker}
         onClose={handleCloseModal}
         onSave={handleSaveField}
       />

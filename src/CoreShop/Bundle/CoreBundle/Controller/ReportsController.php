@@ -30,8 +30,16 @@ use Symfony\Contracts\Service\Attribute\SubscribedService;
 
 class ReportsController extends AdminController
 {
+    /**
+     * The reports of CoreShop were Pimcore custom reports in the classic admin: Pimcore's permission
+     * for reports guards them.
+     */
+    public const string PERMISSION = 'reports';
+
     public function getReportDataAction(Request $request): Response
     {
+        $this->checkPermission(self::PERMISSION);
+
         $reportId = $this->getParameterFromRequest($request, 'report');
         $reportRegistry = $this->container->get('coreshop.registry.reports');
 
@@ -53,6 +61,8 @@ class ReportsController extends AdminController
         Request $request,
         SerializerInterface $serializer,
     ): Response {
+        $this->checkPermission(self::PERMISSION);
+
         $reportType = $this->getParameterFromRequest($request, 'report');
         $reportRegistry = $this->container->get('coreshop.registry.reports');
 

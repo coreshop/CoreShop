@@ -14,6 +14,7 @@ import React from 'react'
 import { Card, Typography, Space, theme } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { createStyles } from 'antd-style'
+import { formatCurrency as formatMoney } from '@coreshop/pimcore/src/utils'
 import type { OrderCreationStepConfig, OrderCreationStepProps } from '../types'
 
 /**
@@ -23,10 +24,9 @@ const formatCurrency = (value: number, isoCode?: string): string => {
   const amount = value / 100
   if (isoCode) {
     try {
-      return new Intl.NumberFormat(undefined, {
-        style: 'currency',
-        currency: isoCode
-      }).format(amount)
+      // The locale of every other amount of the sales UI: the browser's own locale would format the same
+      // amount differently on every machine.
+      return formatMoney(value, isoCode)
     } catch {
       // Fallback if currency code is invalid
     }
@@ -144,12 +144,21 @@ const TotalsStepComponent: React.FC<OrderCreationStepProps> = ({ state }) => {
             ? t(labelConfig.key, { defaultValue: labelConfig.defaultValue })
             : item.key
           return (
-            <div key={item.key} className={`${styles.summaryRow} ${isTotal ? styles.summaryRowTotal : ''}`}>
+            <div
+              key={item.key}
+              className={`${styles.summaryRow} ${isTotal ? styles.summaryRowTotal : ''}`}
+              data-testid="coreshop-sale-summary"
+              data-coreshop-key={item.key}
+            >
               <span className={styles.summaryLabel} style={isTotal ? { fontWeight: 600, color: token.colorText } : undefined}>
                 {label}
               </span>
               <div className={styles.summaryValues}>
-                <span className={styles.summaryValue} style={isTotal ? { fontWeight: 700, fontSize: 15 } : undefined}>
+                <span
+                  className={styles.summaryValue}
+                  style={isTotal ? { fontWeight: 700, fontSize: 15 } : undefined}
+                  data-testid="coreshop-sale-summary-value"
+                >
                   {formatCurrency(item.value, currencyCode)}
                 </span>
                 {showConverted && (

@@ -123,6 +123,11 @@ export const CoreBundleIconModule: AbstractModule = {
       name: 'coreshop_report',
       component: chartsIcon
     })
+
+    iconLibrary.register({
+      name: 'coreshop_nav_icon_reports',
+      component: chartsIcon
+    })
     
     iconLibrary.register({
       name: 'coreshop_report_carts',

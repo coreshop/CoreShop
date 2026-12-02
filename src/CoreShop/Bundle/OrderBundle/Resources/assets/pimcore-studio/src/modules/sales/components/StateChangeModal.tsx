@@ -96,13 +96,15 @@ export const StateChangeModal: React.FC<StateChangeModalProps> = ({
       footer={null}
       width={450}
     >
-      <div className={styles.content}>
+      <div className={styles.content} data-testid="coreshop-state-change">
         <div className={styles.description}>{description}</div>
 
         <Space direction="horizontal" wrap className={styles.buttonContainer}>
           {transitions.map((trans) => (
             <Button
               key={trans.transition}
+              data-testid="coreshop-state-change-transition"
+              data-coreshop-transition={trans.transition}
               className={styles.transitionButton}
               style={{
                 backgroundColor: '#524646',

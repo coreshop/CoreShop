@@ -14,35 +14,11 @@ import React from 'react'
 import { Tabs, Collapse, Typography } from 'antd'
 import { DocumentSelect } from '@coreshop/pimcore/src/components/DocumentSelect'
 import { useStudioLanguages } from '@coreshop/resource/src/components/localization/useStudioLanguages'
-import { storeApi } from '@coreshop/store/src/modules/stores/api'
+import { useStores } from '@coreshop/store/src/components/StoreSelect'
 
 interface Store {
   id: number
   name: string
-}
-
-// Module-level cache for stores
-let cachedStores: Store[] | null = null
-let storeLoadPromise: Promise<Store[]> | null = null
-
-const loadStores = async (): Promise<Store[]> => {
-  if (cachedStores) return cachedStores
-  if (storeLoadPromise) return storeLoadPromise
-
-  storeLoadPromise = (async () => {
-    try {
-      const stores = await storeApi.list()
-      cachedStores = stores.map((s: any) => ({ id: s.id, name: s.name }))
-      return cachedStores
-    } catch (err) {
-      console.error('Failed to load stores:', err)
-      return []
-    } finally {
-      storeLoadPromise = null
-    }
-  })()
-
-  return storeLoadPromise
 }
 
 interface StoreLocalizedMailDocumentsWidgetProps {
@@ -56,22 +32,9 @@ export const StoreLocalizedMailDocumentsWidget: React.FC<StoreLocalizedMailDocum
 }) => {
   const languages = useStudioLanguages()
   const mails = value ?? {}
-  const [stores, setStores] = React.useState<Store[]>(cachedStores ?? [])
-  const [loading, setLoading] = React.useState(!cachedStores)
-
-  React.useEffect(() => {
-    (async () => {
-      if (!cachedStores) {
-        setLoading(true)
-      }
-      try {
-        const loadedStores = await loadStores()
-        setStores(loadedStores)
-      } finally {
-        setLoading(false)
-      }
-    })()
-  }, [])
+  // module-level cache of the StoreBundle, follows created/deleted stores
+  const [storeRows, loading] = useStores()
+  const stores: Store[] = React.useMemo(() => storeRows.map((s: any) => ({ id: s.id, name: s.name })), [storeRows])
 
   const handleMailChange = (storeId: number, lang: string, documentId: number | null) => {
     onChange?.({
@@ -92,9 +55,10 @@ export const StoreLocalizedMailDocumentsWidget: React.FC<StoreLocalizedMailDocum
 
     const languageTabs = languages.map(lang => ({
       key: lang,
-      label: lang.toUpperCase(),
+      // Stable hooks for UI tests: the tab of a language and the field inside it.
+      label: <span data-testid={`coreshop-form-tab-${lang}`}>{lang.toUpperCase()}</span>,
       children: (
-        <div style={{ padding: 8 }}>
+        <div style={{ padding: 8 }} data-testid={`coreshop-field-${lang}`}>
           <DocumentSelect
             value={storeMailConfig[lang] ?? null}
             onChange={(id) => handleMailChange(store.id, lang, id)}
@@ -107,12 +71,15 @@ export const StoreLocalizedMailDocumentsWidget: React.FC<StoreLocalizedMailDocum
     return {
       key: String(store.id),
       label: store.name,
+      // The mails of a store are addressed by the name of the store: `mails.Austria.en`.
       children: (
-        <Tabs
-          defaultActiveKey={languages[0]}
-          items={languageTabs}
-          size="small"
-        />
+        <div data-testid={`coreshop-field-${store.name}`}>
+          <Tabs
+            defaultActiveKey={languages[0]}
+            items={languageTabs}
+            size="small"
+          />
+        </div>
       ),
     }
   })

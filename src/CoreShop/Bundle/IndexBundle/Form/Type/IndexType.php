@@ -40,10 +40,10 @@ class IndexType extends AbstractResourceType
     {
         $builder
             ->add('name', TextType::class)
-            ->add('worker', IndexWorkerChoiceType::class)
+            ->add('worker', IndexWorkerChoiceType::class, ['label' => 'coreshop_indexes_worker'])
             ->add('class', IndexablePimcoreClassChoiceType::class)
             ->add('columns', IndexColumnCollectionType::class)
-            ->add('indexLastVersion', CheckboxType::class)
+            ->add('indexLastVersion', CheckboxType::class, ['label' => 'coreshop_indexes_index_last_version'])
         ;
 
         $builder

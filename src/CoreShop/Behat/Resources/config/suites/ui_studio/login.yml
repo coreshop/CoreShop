@@ -1,0 +1,16 @@
+default:
+    suites:
+        ui_studio_login:
+            contexts:
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+                - coreshop.behat.context.hook.studio_state
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
+
+                - coreshop.behat.context.ui_studio.login
+            filters:
+                tags: "@ui_studio&&@login"

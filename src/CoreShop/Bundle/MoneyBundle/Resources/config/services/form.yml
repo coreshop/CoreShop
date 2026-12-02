@@ -5,5 +5,9 @@ services:
     CoreShop\Bundle\MoneyBundle\Form\Type\MoneyType:
         arguments:
             - '%coreshop.currency.decimal_factor%'
+            - '@request_stack'
+            # Set to the URL prefix of the Pimcore Studio API when Studio is installed
+            # (CoreShopMoneyExtension), see MoneyType for what changes for those requests.
+            - null
         tags:
             - { name: form.type }

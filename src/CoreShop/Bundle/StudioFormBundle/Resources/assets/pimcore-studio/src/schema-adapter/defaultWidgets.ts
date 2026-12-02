@@ -12,10 +12,11 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { Input, InputNumber, Switch, Select, DatePicker, TimePicker, ColorPicker, Slider, Checkbox, Radio } from 'antd'
+import { Input, InputNumber, Switch, Select, DatePicker, TimePicker, ColorPicker, Slider } from 'antd'
 import type { WidgetRegistry } from './WidgetRegistry'
 import { CollectionWidget } from './CollectionWidget'
 import { GridCollectionWidget } from './GridCollectionWidget'
+import { ChoiceCheckboxGroup, ChoiceRadioGroup, ChoiceSelect } from './ChoiceWidgets'
 
 /**
  * Register default Ant Design widget resolvers by Symfony block prefix.
@@ -50,7 +51,7 @@ export const registerDefaultWidgets = (registry: WidgetRegistry): void => {
     valuePropName: 'checked',
   }))
 
-  // ChoiceType → block prefix 'choice'
+  // ChoiceType → block prefix 'choice' (the labels of the choices get translated)
   registry.register('choice', (field) => {
     const choices = field.choices ?? []
     const flatOptions = choices.map(c => ({
@@ -62,7 +63,7 @@ export const registerDefaultWidgets = (registry: WidgetRegistry): void => {
     if (field.expanded) {
       if (field.multiple) {
         return {
-          component: Checkbox.Group,
+          component: ChoiceCheckboxGroup,
           props: {
             options: flatOptions.map(({ value, label }) => ({ value, label })),
           },
@@ -70,7 +71,7 @@ export const registerDefaultWidgets = (registry: WidgetRegistry): void => {
       }
 
       return {
-        component: Radio.Group,
+        component: ChoiceRadioGroup,
         props: {
           options: flatOptions.map(({ value, label }) => ({ value, label })),
           optionType: 'default',
@@ -95,7 +96,7 @@ export const registerDefaultWidgets = (registry: WidgetRegistry): void => {
     }
 
     return {
-      component: Select,
+      component: ChoiceSelect,
       props: {
         options,
         allowClear: true,

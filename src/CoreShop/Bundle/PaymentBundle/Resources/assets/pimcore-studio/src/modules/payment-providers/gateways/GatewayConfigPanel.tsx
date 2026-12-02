@@ -69,6 +69,11 @@ const loadGatewayConfig = async (): Promise<GatewayConfigResponse> => {
   return loadPromise
 }
 
+/** An empty configuration arrives as an empty list (PHP array), a filled one as an object. */
+const toConfigValues = (value: unknown): Record<string, any> | undefined => {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : undefined
+}
+
 export interface GatewayConfigPanelProps {
   gatewayConfig?: GatewayConfig
   onChange: (gatewayConfig: GatewayConfig) => void
@@ -132,19 +137,27 @@ export const GatewayConfigPanel: React.FC<GatewayConfigPanelProps> = ({
     ? gatewayRegistry.get(selectedFactory)
     : undefined
 
+  // The backend reads and writes the gateway settings as `config`. `decryptedConfig` only
+  // carries them (in plain text) when Payum encrypts the stored configuration.
+  const configValues = toConfigValues(gatewayConfig?.decryptedConfig) ?? toConfigValues(gatewayConfig?.config) ?? {}
+
   const handleFactoryChange = (factoryName: string) => {
     onChange({
-      ...(gatewayConfig ?? { id: 0, gatewayName: '', config: [], decryptedConfig: {} }),
+      ...(gatewayConfig ?? { id: 0, gatewayName: '' }),
       factoryName,
       // Reset config when factory changes
-      config: [],
+      config: {},
       decryptedConfig: {}
     })
   }
 
-  const handleConfigChange = (config: Record<string, any>) => {
+  const handleConfigChange = (draft: Record<string, any>) => {
+    // Forms report the changed values only
+    const config = { ...configValues, ...draft }
+
     onChange({
-      ...(gatewayConfig ?? { id: 0, factoryName: '', gatewayName: '', config: [] }),
+      ...(gatewayConfig ?? { id: 0, factoryName: '', gatewayName: '' }),
+      config,
       decryptedConfig: config
     })
   }
@@ -163,6 +176,7 @@ export const GatewayConfigPanel: React.FC<GatewayConfigPanelProps> = ({
   return (
     <div>
       <Form.Item
+        data-testid="coreshop-field-factoryName"
         label={t('coreshop_payment_provider_factory', { defaultValue: 'Payment Gateway' })}
         required
       >
@@ -192,14 +206,14 @@ export const GatewayConfigPanel: React.FC<GatewayConfigPanelProps> = ({
           {GatewayConfigurator ? (
             // Custom React configurator takes precedence
             <GatewayConfigurator
-              config={gatewayConfig?.decryptedConfig ?? {}}
+              config={configValues}
               onChange={handleConfigChange}
             />
           ) : factoryBlockPrefix ? (
             // Schema-based form from backend FormType
             <SchemaForm
               blockPrefix={factoryBlockPrefix}
-              data={gatewayConfig?.decryptedConfig ?? {}}
+              data={configValues}
               onChange={handleConfigChange}
             />
           ) : (

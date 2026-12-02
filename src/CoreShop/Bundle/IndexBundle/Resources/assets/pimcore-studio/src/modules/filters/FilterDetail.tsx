@@ -35,7 +35,7 @@ export const FilterDetail: React.FC<FilterDetailProps> = ({
   const tabs = [
     {
       key: 'settings',
-      label: t('coreshop_settings', { defaultValue: 'Settings' }),
+      label: <span data-testid="coreshop-form-tab-settings">{t('coreshop_settings', { defaultValue: 'Settings' })}</span>,
       children: (
         <SettingsForm
           filter={filter}
@@ -45,13 +45,14 @@ export const FilterDetail: React.FC<FilterDetailProps> = ({
     },
     {
       key: 'pre-conditions',
-      label: t('coreshop_filters_pre_conditions', { defaultValue: 'Pre-Conditions' }),
+      label: <span data-testid="coreshop-form-tab-pre-conditions">{t('coreshop_filters_pre_conditions', { defaultValue: 'Pre-Conditions' })}</span>,
       children: (
         <ConditionsPanel
           conditions={filter.preConditions ?? []}
           availableTypes={config.pre_conditions}
           onChange={(preConditions) => onChange({ ...filter, preConditions })}
           registryId={serviceIds.preConditionRegistry}
+          kind="pre-condition"
           indexId={filter.index ?? undefined}
           disabled={!hasIndex}
         />
@@ -59,13 +60,14 @@ export const FilterDetail: React.FC<FilterDetailProps> = ({
     },
     {
       key: 'conditions',
-      label: t('coreshop_filters_user_conditions', { defaultValue: 'User Conditions' }),
+      label: <span data-testid="coreshop-form-tab-conditions">{t('coreshop_filters_user_conditions', { defaultValue: 'User Conditions' })}</span>,
       children: (
         <ConditionsPanel
           conditions={filter.conditions ?? []}
           availableTypes={config.user_conditions}
           onChange={(conditions) => onChange({ ...filter, conditions })}
           registryId={serviceIds.userConditionRegistry}
+          kind="condition"
           indexId={filter.index ?? undefined}
           disabled={!hasIndex}
         />

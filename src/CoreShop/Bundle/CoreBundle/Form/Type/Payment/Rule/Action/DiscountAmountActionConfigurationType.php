@@ -71,6 +71,6 @@ class DiscountAmountActionConfigurationType extends AbstractType
 
     public function getBlockPrefix(): string
     {
-        return 'coreshop_shipping_rule_action_discount_amount';
+        return 'coreshop_payment_provider_rule_action_discount_amount';
     }
 }

@@ -99,13 +99,16 @@ export const CreatePaymentModal: React.FC<CreatePaymentModalProps> = ({
       okText={t('coreshop_save', { defaultValue: 'Save' })}
       cancelText={t('coreshop_cancel', { defaultValue: 'Cancel' })}
       confirmLoading={loading}
+      okButtonProps={{ 'data-testid': 'coreshop-sale-payment-create-confirm' } as any}
       destroyOnClose
     >
-      <SchemaForm
-        blockPrefix="coreshop_order_payment_creation"
-        data={formData}
-        onChange={(draft) => setFormData((prev) => ({ ...prev, ...draft }))}
-      />
+      <div data-testid="coreshop-sale-payment-create">
+        <SchemaForm
+          blockPrefix="coreshop_order_payment_creation"
+          data={formData}
+          onChange={(draft) => setFormData((prev) => ({ ...prev, ...draft }))}
+        />
+      </div>
     </Modal>
   )
 }

@@ -53,6 +53,13 @@ class ProductSpecificPriceRules extends Data implements
 
     public string $fieldtype = 'coreShopProductSpecificPriceRules';
 
+    /**
+     * Parameter of getDataFromEditmode(): the data is a draft (Studio's automatic save, "Save
+     * draft"), a rule that is still being configured is taken over as it is instead of failing the
+     * save. The rules get validated when the object is saved or published.
+     */
+    public const PARAM_OMIT_VALIDATION = 'coreshop_omit_validation';
+
     //private $formFactory;
     /**
      * @var int
@@ -130,19 +137,15 @@ class ProductSpecificPriceRules extends Data implements
 
             $reflectionClass = new \ReflectionClass($newPriceRule);
             $property = $reflectionClass->getProperty('id');
-            $property->setAccessible(true);
             $property->setValue($newPriceRule, null);
 
             $property = $reflectionClass->getProperty('product');
-            $property->setAccessible(true);
             $property->setValue($newPriceRule, null);
 
             $property = $reflectionClass->getProperty('conditions');
-            $property->setAccessible(true);
             $property->setValue($newPriceRule, new ArrayCollection());
 
             $property = $reflectionClass->getProperty('actions');
-            $property->setAccessible(true);
             $property->setValue($newPriceRule, new ArrayCollection());
 
             foreach ($priceRule->getConditions() as $condition) {
@@ -150,7 +153,6 @@ class ProductSpecificPriceRules extends Data implements
 
                 $reflectionClass = new \ReflectionClass($newCondition);
                 $property = $reflectionClass->getProperty('id');
-                $property->setAccessible(true);
                 $property->setValue($newCondition, null);
 
                 $newPriceRule->addCondition($newCondition);
@@ -161,7 +163,6 @@ class ProductSpecificPriceRules extends Data implements
 
                 $reflectionClass = new \ReflectionClass($newAction);
                 $property = $reflectionClass->getProperty('id');
-                $property->setAccessible(true);
                 $property->setValue($newAction, null);
 
                 $newPriceRule->addAction($newAction);
@@ -316,7 +317,9 @@ class ProductSpecificPriceRules extends Data implements
 
                 $form->submit($dataRow);
 
-                if ($form->isValid()) {
+                $isDraft = (bool) ($params[self::PARAM_OMIT_VALIDATION] ?? false);
+
+                if ($form->isValid() || ($isDraft && $form->getData() instanceof ProductSpecificPriceRuleInterface)) {
                     $formData = $form->getData();
                     $formData->setProduct($object->getId());
 

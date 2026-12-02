@@ -11,6 +11,7 @@
  */
 
 import { IAbstractPlugin, container } from '@pimcore/studio-ui-bundle'
+import { InputNumber } from 'antd'
 import { CurrencyBundleIconModule } from './modules/icon-library'
 import { serviceIds } from '@pimcore/studio-ui-bundle/app'
 import type { WidgetRegistry } from '@pimcore/studio-ui-bundle/modules/widget-manager'
@@ -24,6 +25,7 @@ import { registerCoreShopDocumentEditableSelects } from '@coreshop/resource/src/
 import { CurrencyManager } from './modules/currencies/CurrencyManager'
 import { ExchangeRateManager } from './modules/exchange-rates/ExchangeRateManager'
 import { loadCurrencies, getCurrencyCache } from './components/CurrencySelect'
+import { MoneyInput } from './components/MoneyInput'
 import {
     DynamicTypeObjectDataCoreShopCurrency,
     DynamicTypeObjectDataCoreShopCurrencyMultiselect,
@@ -31,6 +33,7 @@ import {
 } from './dynamic-types'
 import { initCurrencyConfig } from './modules/currency-config'
 import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeFieldDefinitionCoreShopCurrency,
     DynamicTypeFieldDefinitionCoreShopCurrencyMultiselect,
@@ -71,6 +74,16 @@ const plugin: IAbstractPlugin = {
                 component: EntityChoiceWidget,
                 props: { loadOptions: loadCurrencies, getCachedOptions: getCurrencyCache, droppableAccept: 'coreshop:currency', mode: field.multiple ? 'multiple' as const : undefined }
             }))
+
+            // MoneyType (block prefix "coreshop_money", e.g. the amounts of rule conditions and
+            // actions): the value is the amount in the smallest unit of the currency, the input
+            // shows the decimal amount. MoneyType takes the smallest unit for requests from Studio
+            // (view var "minor_units"); a form that wants the decimal amount gets a plain input.
+            formWidgetRegistry.register('coreshop_money', (field) => (
+                field.extra?.minor_units === false
+                    ? { component: InputNumber, props: { style: { width: '100%' } } }
+                    : { component: MoneyInput }
+            ))
         } catch {
             // Main Studio app only — object editor / StudioForm services are absent in the
             // reduced document editor iframe. The document editables are already registered above.
@@ -84,10 +97,10 @@ const plugin: IAbstractPlugin = {
             // Register Currency entity widget (used by menu)
             const widgets = container.get<WidgetRegistry>(serviceIds.widgetManager)
 
-            widgets.registerWidget({
+            widgets.registerWidget(createCoreShopWidget({
                 name: 'coreshop-currency-currencies',
                 component: CurrencyManager
-            })
+            }))
 
             widgets.registerWidget({
                 name: 'coreshop-currency-exchange-rates',

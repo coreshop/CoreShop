@@ -17,7 +17,7 @@ import { useMessage } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
 import { storeApi } from '@coreshop/store/src/modules/stores/api'
 import { settingsApi, type ConfigurationData } from './api'
-import { StoreSettingsForm } from './StoreSettingsForm'
+import { StoreSettingsForm, normalizeStoreSettings } from './StoreSettingsForm'
 import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
 
 interface StoreInfo {
@@ -43,7 +43,7 @@ export const SettingsManager: React.FC = () => {
       setLoading(true)
       try {
         const [storeList, config] = await Promise.all([
-          storeApi.list(),
+          storeApi.listOptions(),
           settingsApi.getAll()
         ])
 
@@ -74,7 +74,9 @@ export const SettingsManager: React.FC = () => {
   const handleSave = async () => {
     setSaving(true)
     try {
-      await settingsApi.saveAll(configData)
+      await settingsApi.saveAll(Object.fromEntries(
+        Object.entries(configData).map(([storeId, values]) => [storeId, normalizeStoreSettings(values)])
+      ))
       messageApi.success(t('coreshop_settings_save_success', { defaultValue: 'Settings saved successfully' }))
     } catch (error) {
       messageApi.error(renderApiError(getErrorMessage(error, 'Failed to save settings')))
@@ -85,7 +87,7 @@ export const SettingsManager: React.FC = () => {
 
   if (loading) {
     return (
-      <Card title={t('coreshop_settings', { defaultValue: 'Settings' })} style={{ height: '100%' }}>
+      <Card title={t('coreshop_settings', { defaultValue: 'Settings' })} style={{ height: '100%' }} data-testid="coreshop-settings" data-coreshop-loading="true">
         <div style={{ display: 'flex', justifyContent: 'center', padding: 40 }}>
           <Spin size="large" />
         </div>
@@ -95,15 +97,19 @@ export const SettingsManager: React.FC = () => {
 
   if (stores.length === 0) {
     return (
-      <Card title={t('coreshop_settings', { defaultValue: 'Settings' })} style={{ height: '100%' }}>
-        <Empty description={t('coreshop_no_stores', { defaultValue: 'No stores configured' })} />
+      <Card title={t('coreshop_settings', { defaultValue: 'Settings' })} style={{ height: '100%' }} data-testid="coreshop-settings" data-coreshop-loading="false">
+        <Empty data-testid="coreshop-settings-no-stores" description={t('coreshop_no_stores', { defaultValue: 'No stores configured' })} />
       </Card>
     )
   }
 
   const tabItems = stores.map(store => ({
     key: String(store.id),
-    label: store.name,
+    label: (
+      <span data-testid="coreshop-settings-store" data-coreshop-id={store.id} data-coreshop-name={store.name}>
+        {store.name}
+      </span>
+    ),
     children: (
       <StoreSettingsForm
         storeId={String(store.id)}
@@ -117,12 +123,16 @@ export const SettingsManager: React.FC = () => {
     <Card
       title={t('coreshop_settings', { defaultValue: 'Settings' })}
       style={{ height: '100%' }}
+      data-testid="coreshop-settings"
+      data-coreshop-loading="false"
+      data-coreshop-saving={saving ? 'true' : 'false'}
       extra={
         <Button
           type="primary"
           icon={<SaveOutlined />}
           onClick={handleSave}
           loading={saving}
+          data-testid="coreshop-settings-save"
         >
           {t('save', { defaultValue: 'Save' })}
         </Button>

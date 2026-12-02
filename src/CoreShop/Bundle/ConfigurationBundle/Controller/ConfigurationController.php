@@ -26,6 +26,8 @@ class ConfigurationController extends ResourceController
 {
     public function saveAllAction(Request $request, ConfigurationServiceInterface $configurationService): Response
     {
+        $this->isGrantedOr403();
+
         $values = $this->getParameterFromRequest($request, 'values');
         $values = array_htmlspecialchars($values);
 

@@ -46,7 +46,7 @@ export const ReportsManager: React.FC = () => {
     {
       key: 'sales',
       label: (
-        <span>
+        <span data-testid="coreshop-form-tab-sales">
           <LineChartOutlined />
           {t('coreshop_report_sales', { defaultValue: 'Sales' })}
         </span>
@@ -56,7 +56,7 @@ export const ReportsManager: React.FC = () => {
     {
       key: 'products',
       label: (
-        <span>
+        <span data-testid="coreshop-form-tab-products">
           <ShoppingOutlined />
           {t('coreshop_report_products', { defaultValue: 'Products' })}
         </span>
@@ -66,7 +66,7 @@ export const ReportsManager: React.FC = () => {
     {
       key: 'categories',
       label: (
-        <span>
+        <span data-testid="coreshop-form-tab-categories">
           <AppstoreOutlined />
           {t('coreshop_report_categories', { defaultValue: 'Categories' })}
         </span>
@@ -76,7 +76,7 @@ export const ReportsManager: React.FC = () => {
     {
       key: 'customers',
       label: (
-        <span>
+        <span data-testid="coreshop-form-tab-customers">
           <TeamOutlined />
           {t('coreshop_report_customers', { defaultValue: 'Customers' })}
         </span>
@@ -86,7 +86,7 @@ export const ReportsManager: React.FC = () => {
     {
       key: 'carriers',
       label: (
-        <span>
+        <span data-testid="coreshop-form-tab-carriers">
           <CarOutlined />
           {t('coreshop_report_carriers', { defaultValue: 'Carriers' })}
         </span>
@@ -96,7 +96,7 @@ export const ReportsManager: React.FC = () => {
     {
       key: 'payment_providers',
       label: (
-        <span>
+        <span data-testid="coreshop-form-tab-payment_providers">
           <CreditCardOutlined />
           {t('coreshop_report_payment_providers', { defaultValue: 'Payment Providers' })}
         </span>
@@ -106,7 +106,7 @@ export const ReportsManager: React.FC = () => {
     {
       key: 'carts',
       label: (
-        <span>
+        <span data-testid="coreshop-form-tab-carts">
           <ShoppingCartOutlined />
           {t('coreshop_report_carts', { defaultValue: 'Carts' })}
         </span>
@@ -116,7 +116,7 @@ export const ReportsManager: React.FC = () => {
     {
       key: 'carts_abandoned',
       label: (
-        <span>
+        <span data-testid="coreshop-form-tab-carts_abandoned">
           <StopOutlined />
           {t('coreshop_report_carts_abandoned', { defaultValue: 'Abandoned Carts' })}
         </span>
@@ -126,7 +126,7 @@ export const ReportsManager: React.FC = () => {
     {
       key: 'vouchers',
       label: (
-        <span>
+        <span data-testid="coreshop-form-tab-vouchers">
           <TagOutlined />
           {t('coreshop_report_vouchers', { defaultValue: 'Vouchers' })}
         </span>
@@ -136,7 +136,7 @@ export const ReportsManager: React.FC = () => {
     {
       key: 'manufacturer',
       label: (
-        <span>
+        <span data-testid="coreshop-form-tab-manufacturer">
           <BankOutlined />
           {t('coreshop_report_manufacturer', { defaultValue: 'Manufacturer' })}
         </span>
@@ -146,7 +146,7 @@ export const ReportsManager: React.FC = () => {
   ]
 
   return (
-    <Card title={t('coreshop_reports', { defaultValue: 'Reports' })} style={{ height: '100%' }}>
+    <Card title={t('coreshop_reports', { defaultValue: 'Reports' })} style={{ height: '100%' }} data-testid="coreshop-reports">
       <Tabs
         defaultActiveKey="sales"
         items={tabItems}

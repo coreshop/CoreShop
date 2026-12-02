@@ -86,14 +86,14 @@ export const CustomerList: React.FC = () => {
 
   if (folderId === null) {
     return (
-      <div className={styles.loading}>
+      <div className={styles.loading} data-testid='coreshop-customer-listing-no-folder'>
         <span>{t('coreshop_no_folder_configured', { defaultValue: 'No folder configured for customers' })}</span>
       </div>
     )
   }
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-testid='coreshop-customer-listing'>
       <div className={styles.listing}>
         <DataObjectProvider id={folderId}>
           <BaseListing

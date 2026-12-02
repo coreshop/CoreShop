@@ -70,8 +70,11 @@ export const EntityList: React.FC<EntityListProps> = ({
       // Pimcore's drag wrappers need this class to keep rows at 24px
       className: `ant-tree-node--has-drag-and-drop ${it.active === false ? styles.inactive : ''}`,
       isLeaf: true,
-      actions: [{ key: 'delete', icon: 'trash' }],
+      // menuKey ends up in the `data-menu-id` of the context menu entry: a stable hook for UI tests
+      actions: [{ key: 'delete', icon: 'trash', menuKey: 'coreshop-entity-list-delete' }],
       meta: { item: it } satisfies NodeMeta,
+      // rc-tree forwards data attributes of a node to its DOM element
+      ...({ 'data-testid': `coreshop-entity-list-item-${it.id}`, 'data-coreshop-name': it.name } as object),
     })
 
     const buildGroupNode = (
@@ -84,7 +87,8 @@ export const EntityList: React.FC<EntityListProps> = ({
       icon: <Icon value='folder' />,
       className: 'ant-tree-node--has-drag-and-drop',
       meta: { group } satisfies NodeMeta,
-      children: children.map(buildLeafNode)
+      children: children.map(buildLeafNode),
+      ...({ 'data-testid': `coreshop-entity-list-group-${key}`, 'data-coreshop-name': group.name } as object),
     })
 
     if (!groups || groups.length === 0 || !resolveGroupId) {
@@ -170,11 +174,11 @@ export const EntityList: React.FC<EntityListProps> = ({
     <ContentLayout
       renderToolbar={ (
         <PimToolbar>
-          <IconButton icon={{ value: 'refresh' }} onClick={ onReload }>
+          <IconButton data-testid='coreshop-entity-list-reload' icon={{ value: 'refresh' }} onClick={ onReload }>
             {t('toolbar.reload', { defaultValue: 'Reload' })}
           </IconButton>
-          <Dropdown menu={{ items: [{ key: 'add', label: addLabel ?? t('toolbar.new', { defaultValue: 'New' }), icon: <Icon value='new' />, onClick: () => onAdd() }] }} trigger={ ['click'] }>
-            <DropdownButton>
+          <Dropdown menu={{ items: [{ key: 'add', label: <span data-testid='coreshop-entity-list-add'>{addLabel ?? t('toolbar.new', { defaultValue: 'New' })}</span>, icon: <Icon value='new' />, onClick: () => onAdd() }] }} trigger={ ['click'] }>
+            <DropdownButton data-testid='coreshop-entity-list-new'>
               {t('toolbar.new', { defaultValue: 'New' })}
             </DropdownButton>
           </Dropdown>

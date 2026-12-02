@@ -121,9 +121,11 @@ export const PimcoreRelationWidget: React.FC<PimcoreRelationWidgetProps> = ({
     onChange?.(newValue.id)
   }, [handleChange, onChange])
 
+  // Stable hook for UI tests: the relation widgets of Studio have no test ids of their own.
   if (multiple) {
     return (
       <Spin spinning={loading}>
+        <div data-testid="coreshop-relation" data-coreshop-multiple="true">
         <ManyToManyRelation
           value={relationValue}
           onChange={handleMultiChange}
@@ -138,6 +140,7 @@ export const PimcoreRelationWidget: React.FC<PimcoreRelationWidgetProps> = ({
           height={200}
           pathFormatterClass={null}
         />
+        </div>
       </Spin>
     )
   }
@@ -151,6 +154,7 @@ export const PimcoreRelationWidget: React.FC<PimcoreRelationWidgetProps> = ({
 
   return (
     <Spin spinning={loading}>
+      <div data-testid="coreshop-relation" data-coreshop-multiple="false">
       <ManyToOneRelation
         value={singleValue}
         onChange={handleSingleChange}
@@ -163,6 +167,7 @@ export const PimcoreRelationWidget: React.FC<PimcoreRelationWidgetProps> = ({
         width="100%"
         pathFormatterClass={undefined}
       />
+      </div>
     </Spin>
   )
 }

@@ -73,6 +73,7 @@ export const GenerateVariantsToolbarButton: React.FC = () => {
     <>
       <Button
         type="default"
+        data-testid="coreshop-variant-generator-open"
         onClick={() => setModalOpen(true)}
       >
         {t('coreshop.variant_generator.generate', { defaultValue: 'Generate Variants' })}

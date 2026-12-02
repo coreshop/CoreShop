@@ -26,10 +26,18 @@ final class ProductUnitTranslationType extends AbstractResourceType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('fullLabel', TextType::class)
-            ->add('fullPluralLabel', TextType::class)
-            ->add('shortLabel', TextType::class)
-            ->add('shortPluralLabel', TextType::class)
+            ->add('fullLabel', TextType::class, [
+                'label' => 'coreshop_product_unit_full_label',
+            ])
+            ->add('fullPluralLabel', TextType::class, [
+                'label' => 'coreshop_product_unit_full_plural_label',
+            ])
+            ->add('shortLabel', TextType::class, [
+                'label' => 'coreshop_product_unit_short_label',
+            ])
+            ->add('shortPluralLabel', TextType::class, [
+                'label' => 'coreshop_product_unit_short_plural_label',
+            ])
         ;
     }
 

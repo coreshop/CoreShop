@@ -8,3 +8,4 @@ CoreShop\Component\Index\Model\Index:
           - NotBlank: { groups: [coreshop] }
       columns:
           - CoreShop\Bundle\IndexBundle\Validator\Constraints\UniqueIndexColumnNames: { groups: [coreshop] }
+          - CoreShop\Bundle\IndexBundle\Validator\Constraints\WorkerReservedIndexColumnNames: { groups: [coreshop] }

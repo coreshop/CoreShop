@@ -13,10 +13,11 @@ declare(strict_types=1);
  * Each suite is therefore weighted by the number of scenarios its tag filter matches, and the
  * suites are then distributed longest-first onto the shard that is currently the emptiest.
  *
- * The scenario count is an approximation of the runtime, not a measurement of it: a scenario
- * outline counts once, and no scenario is more expensive than another. It is good enough to keep
- * the shards within a few percent of each other, and it needs no timing data to be carried
- * between runs.
+ * The scenario count is an approximation of the runtime, not a measurement of it: every example
+ * of a scenario outline counts as one scenario (Behat runs each of them with its own hooks, and in
+ * the browser profiles with its own login), and no scenario is more expensive than another. It is
+ * good enough to keep the shards within a few percent of each other, and it needs no timing data
+ * to be carried between runs.
  *
  * Usage:
  *   php .github/bin/behat-shard.php --shard=2 --shards=4
@@ -92,8 +93,9 @@ $profileFilter = $settings['gherkin']['filters']['tags'] ?? null;
 
 /**
  * Collects the tags of every scenario below the features directory. Tags written above `Feature:`
- * belong to all of its scenarios, tags written above a scenario only to that one. A scenario
- * outline counts as a single scenario.
+ * belong to all of its scenarios, tags written above a scenario only to that one. Every row of an
+ * outline's examples is a scenario of its own — that is how Behat runs and counts them — and
+ * carries the tags of the outline plus those written above its `Examples:` block.
  *
  * @return list<array<string, true>>
  */
@@ -114,9 +116,19 @@ $scenarioTags = static function (string $directory): array {
     foreach ($files as $file) {
         $featureTags = [];
         $pendingTags = [];
+        // Tags of the outline whose examples are being read, null outside of an outline.
+        $outlineTags = null;
+        // Tags of the rows of the current examples table: false while its header row is still to
+        // come, null outside of an examples table.
+        $exampleTags = null;
+        $examplesBlockTags = [];
 
         foreach (file($file->getPathname()) as $line) {
             $line = trim($line);
+
+            if ('' === $line || str_starts_with($line, '#')) {
+                continue;
+            }
 
             if (str_starts_with($line, '@')) {
                 foreach (preg_split('/\s+/', $line) as $tag) {
@@ -133,9 +145,47 @@ $scenarioTags = static function (string $directory): array {
                 continue;
             }
 
-            if (str_starts_with($line, 'Scenario:') || str_starts_with($line, 'Scenario Outline:')) {
+            if (str_starts_with($line, 'Background:') || str_starts_with($line, 'Rule:')) {
+                $outlineTags = null;
+                $exampleTags = null;
+
+                continue;
+            }
+
+            if (str_starts_with($line, 'Scenario:')) {
                 $scenarios[] = $featureTags + $pendingTags;
                 $pendingTags = [];
+                $outlineTags = null;
+                $exampleTags = null;
+
+                continue;
+            }
+
+            if (str_starts_with($line, 'Scenario Outline:') || str_starts_with($line, 'Scenario Template:')) {
+                $outlineTags = $featureTags + $pendingTags;
+                $pendingTags = [];
+                $exampleTags = null;
+
+                continue;
+            }
+
+            if (null !== $outlineTags && (str_starts_with($line, 'Examples:') || str_starts_with($line, 'Scenarios:'))) {
+                // The first row of the table is its header.
+                $exampleTags = false;
+                $examplesBlockTags = $outlineTags + $pendingTags;
+                $pendingTags = [];
+
+                continue;
+            }
+
+            if (null !== $exampleTags && str_starts_with($line, '|')) {
+                if (false === $exampleTags) {
+                    $exampleTags = $examplesBlockTags;
+
+                    continue;
+                }
+
+                $scenarios[] = $exampleTags;
             }
         }
     }

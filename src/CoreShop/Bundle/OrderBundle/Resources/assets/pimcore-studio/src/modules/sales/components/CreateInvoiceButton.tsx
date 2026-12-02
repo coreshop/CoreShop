@@ -20,6 +20,7 @@ export const CreateInvoiceButton: React.FC = () => {
 
   return (
     <Button
+      data-testid="coreshop-sale-create-invoice"
       type="default"
       icon={<PlusOutlined />}
       onClick={() => openAction('createInvoice')}

@@ -167,6 +167,9 @@ final class CoreShopProductExtension extends AbstractModelExtension implements P
                     'CoreShop\\Bundle\\ProductBundle\\StudioBackend\\DataAdapter\\ProductUnitDefinitionsAdapter' => [
                         'coreShopProductUnitDefinitions',
                     ],
+                    'CoreShop\\Bundle\\ProductBundle\\StudioBackend\\DataAdapter\\ProductUnitDefinitionAdapter' => [
+                        'coreShopProductUnitDefinition',
+                    ],
                     'CoreShop\\Bundle\\ProductBundle\\StudioBackend\\DataAdapter\\ProductSpecificPriceRulesAdapter' => [
                         'coreShopProductSpecificPriceRules',
                     ],

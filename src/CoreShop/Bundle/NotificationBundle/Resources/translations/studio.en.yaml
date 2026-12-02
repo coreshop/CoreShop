@@ -2,6 +2,12 @@
 coreshop_email_document: 'Email Document'
 coreshop_notification_rule: 'Notification Rule'
 coreshop_notification_rule_type: 'Rule Type'
+coreshop_notification_rule_type_order: 'Order'
+coreshop_notification_rule_type_quote: 'Quote'
+coreshop_notification_rule_type_shipment: 'Shipment'
+coreshop_notification_rule_type_invoice: 'Invoice'
+coreshop_notification_rule_type_payment: 'Payment'
+coreshop_notification_rule_type_user: 'User'
 coreshop_mail_rule_do_not_send_to_designated_recipient: 'Do not send to designated recipient'
 
 # Studio v2 - Notification Rules

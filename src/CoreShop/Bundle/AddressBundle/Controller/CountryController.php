@@ -25,6 +25,8 @@ class CountryController extends ResourceController
 {
     public function listActiveAction(): JsonResponse
     {
+        $this->isGrantedOr403();
+
         /**
          * @var CountryRepositoryInterface $repository
          */

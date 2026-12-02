@@ -1,0 +1,50 @@
+default:
+    suites:
+        ui_studio_product_price_rule:
+            contexts:
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+                - coreshop.behat.context.hook.studio_state
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
+                - coreshop.behat.context.transform.country
+                - coreshop.behat.context.transform.currency
+                - coreshop.behat.context.transform.zone
+                - coreshop.behat.context.transform.store
+                - coreshop.behat.context.transform.tax_rate
+                - coreshop.behat.context.transform.tax_rule_group
+                - coreshop.behat.context.transform.category
+                - coreshop.behat.context.transform.product
+                - coreshop.behat.context.transform.customer
+                - coreshop.behat.context.transform.customer_group
+                - coreshop.behat.context.transform.shipping
+                - coreshop.behat.context.transform.cart_price_rule
+                - coreshop.behat.context.transform.product_price_rule
+
+                - coreshop.behat.context.setup.country
+                - coreshop.behat.context.setup.currency
+                - coreshop.behat.context.setup.zone
+                - coreshop.behat.context.setup.store
+                - coreshop.behat.context.setup.tax_rate
+                - coreshop.behat.context.setup.tax_rule_group
+                - coreshop.behat.context.setup.category
+                - coreshop.behat.context.setup.product
+                - coreshop.behat.context.setup.customer
+                - coreshop.behat.context.setup.customer_group
+                - coreshop.behat.context.setup.shipping
+                - coreshop.behat.context.setup.cart_price_rule
+                - coreshop.behat.context.setup.product_price_rule
+
+                - coreshop.behat.context.domain.resource_data
+
+                - coreshop.behat.context.ui_studio.login
+                - coreshop.behat.context.ui_studio.navigation
+                - coreshop.behat.context.ui_studio.coreshop_panel
+                - coreshop.behat.context.ui_studio.entity_manager
+                - coreshop.behat.context.ui_studio.form
+                - coreshop.behat.context.ui_studio.rule_editor
+            filters:
+                tags: "@ui_studio&&@product_price_rule"

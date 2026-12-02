@@ -49,6 +49,16 @@ function convertAllowedTypes(props: ClassDefinitionProps): DataComponentProps {
   }
 }
 
+/**
+ * Form.Item hands value and onChange to its direct child, so the wrapper passes everything on.
+ * The wrapper is a stable hook for UI tests: the relation widgets of Studio have no test ids.
+ */
+const RelationsField: React.FC<any> = (props) => (
+  <div data-testid="coreshop-relation" data-coreshop-multiple="true">
+    <ManyToManyRelation {...props} />
+  </div>
+)
+
 export class DynamicTypeObjectDataCoreShopRelations extends DynamicTypeObjectDataAbstract {
   id: string = 'coreShopRelations'
   supportsBatchAppendModes: boolean = true
@@ -62,7 +72,7 @@ export class DynamicTypeObjectDataCoreShopRelations extends DynamicTypeObjectDat
     const convertedTypes = convertAllowedTypes(props)
 
     return (
-      <ManyToManyRelation
+      <RelationsField
         {...props}
         {...convertedTypes}
         className={props.className}

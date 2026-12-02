@@ -153,7 +153,7 @@ export const AssignToExistingCompanyPanel: React.FC<AssignToExistingCompanyPanel
 
   if (step === 'loading') {
     return (
-      <div className={styles.centered}>
+      <div className={styles.centered} data-testid="coreshop-company-assignment" data-coreshop-assignment="existing" data-coreshop-step="loading">
         <Spin size="large" />
       </div>
     )
@@ -161,7 +161,7 @@ export const AssignToExistingCompanyPanel: React.FC<AssignToExistingCompanyPanel
 
   if (step === 'success') {
     return (
-      <div className={styles.container}>
+      <div className={styles.container} data-testid="coreshop-company-assignment" data-coreshop-assignment="existing" data-coreshop-step="success">
         <Result
           status="success"
           title={t('coreshop_customer_transformer_assignment_form_success', {
@@ -174,7 +174,7 @@ export const AssignToExistingCompanyPanel: React.FC<AssignToExistingCompanyPanel
 
   if (step === 'error') {
     return (
-      <div className={styles.container}>
+      <div className={styles.container} data-testid="coreshop-company-assignment" data-coreshop-assignment="existing" data-coreshop-step="error">
         <Result
           status="error"
           title={t('coreshop_customer_transformer_error', {
@@ -189,7 +189,7 @@ export const AssignToExistingCompanyPanel: React.FC<AssignToExistingCompanyPanel
   }
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-testid="coreshop-company-assignment" data-coreshop-assignment="existing" data-coreshop-step="form">
       <div className={styles.header}>
         <h2>
           {t('coreshop_customer_transformer_assignment_form_title', {
@@ -212,6 +212,7 @@ export const AssignToExistingCompanyPanel: React.FC<AssignToExistingCompanyPanel
 
         <Button
           type="primary"
+          data-testid="coreshop-company-assignment-submit"
           icon={<CheckOutlined />}
           onClick={handleSubmit}
           loading={submitting}

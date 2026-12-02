@@ -34,6 +34,8 @@ class OrderCommentController extends PimcoreController
 {
     public function listAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $orderId = $this->getParameterFromRequest($request, 'id');
         $order = $this->getOrderRepository()->find($orderId);
 
@@ -59,6 +61,8 @@ class OrderCommentController extends PimcoreController
 
     public function addAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $comment = $this->getParameterFromRequest($request, 'comment');
         $submitAsEmail = $this->getParameterFromRequest($request, 'submitAsEmail') === 'true';
         $orderId = $this->getParameterFromRequest($request, 'id');
@@ -85,6 +89,8 @@ class OrderCommentController extends PimcoreController
 
     public function deleteAction(Request $request): JsonResponse
     {
+        $this->checkPermission('coreshop_permission_order_detail');
+
         $commentId = $this->getParameterFromRequest($request, 'id');
 
         $objectNoteService = $this->container->get(NoteServiceInterface::class);

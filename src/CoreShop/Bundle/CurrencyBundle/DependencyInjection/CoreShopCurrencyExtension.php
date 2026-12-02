@@ -37,8 +37,11 @@ final class CoreShopCurrencyExtension extends AbstractModelExtension implements 
         if (array_key_exists('PimcoreStudioBackendBundle', $bundles)) {
             $container->prependExtensionConfig('pimcore_studio_backend', [
                 'data_object_data_adapter_mapping' => [
+                    // Not a select, but the adapter does what the field needs: it hands the
+                    // conversion between the stored and the edited value to the field definition.
                     'CoreShop\\Bundle\\ResourceBundle\\StudioBackend\\DataAdapter\\CoreShopSelectAdapter' => [
                         'coreShopCurrency',
+                        'coreShopMoneyCurrency',
                     ],
                     'CoreShop\\Bundle\\ResourceBundle\\StudioBackend\\DataAdapter\\CoreShopMultiSelectAdapter' => [
                         'coreShopCurrencyMultiselect',

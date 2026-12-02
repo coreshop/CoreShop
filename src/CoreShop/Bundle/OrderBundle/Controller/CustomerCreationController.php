@@ -41,6 +41,9 @@ class CustomerCreationController extends PimcoreController
         FolderCreationServiceInterface $folderCreationService,
         ErrorSerializer $errorSerializer,
     ): Response {
+        // Addresses and customers are created while creating an order, a quote or a cart
+        $this->checkPermissionsHasOneOf(OrderCreationController::CREATE_PERMISSIONS);
+
         $form = $this->container->get('form.factory')->createNamed('', AdminCustomerCreationType::class);
 
         if ($request->getMethod() === 'POST') {

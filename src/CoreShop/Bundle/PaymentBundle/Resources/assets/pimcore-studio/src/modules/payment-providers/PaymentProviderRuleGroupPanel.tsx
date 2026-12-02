@@ -69,11 +69,13 @@ export const PaymentProviderRuleGroupPanel: React.FC<PaymentProviderRuleGroupPan
       key: 'paymentProviderRule',
       width: '40%',
       render: (value: number | undefined, _: PaymentProviderRuleGroup, index: number) => (
-        <PaymentProviderRuleSelect
-          value={value}
-          onChange={(newValue) => handleUpdate(index, 'paymentProviderRule', newValue)}
-          style={{ width: '100%' }}
-        />
+        <div data-testid="coreshop-field-paymentProviderRule">
+          <PaymentProviderRuleSelect
+            value={value}
+            onChange={(newValue) => handleUpdate(index, 'paymentProviderRule', newValue)}
+            style={{ width: '100%' }}
+          />
+        </div>
       )
     },
     {
@@ -82,12 +84,14 @@ export const PaymentProviderRuleGroupPanel: React.FC<PaymentProviderRuleGroupPan
       key: 'priority',
       width: '20%',
       render: (value: number, _: PaymentProviderRuleGroup, index: number) => (
-        <InputNumber
-          value={value}
-          onChange={(newValue) => handleUpdate(index, 'priority', newValue ?? 100)}
-          min={0}
-          style={{ width: '100%' }}
-        />
+        <div data-testid="coreshop-field-priority">
+          <InputNumber
+            value={value}
+            onChange={(newValue) => handleUpdate(index, 'priority', newValue ?? 100)}
+            min={0}
+            style={{ width: '100%' }}
+          />
+        </div>
       )
     },
     {
@@ -96,10 +100,12 @@ export const PaymentProviderRuleGroupPanel: React.FC<PaymentProviderRuleGroupPan
       key: 'stopPropagation',
       width: '20%',
       render: (value: boolean, _: PaymentProviderRuleGroup, index: number) => (
-        <Checkbox
-          checked={value}
-          onChange={(e) => handleUpdate(index, 'stopPropagation', e.target.checked)}
-        />
+        <div data-testid="coreshop-field-stopPropagation">
+          <Checkbox
+            checked={value}
+            onChange={(e) => handleUpdate(index, 'stopPropagation', e.target.checked)}
+          />
+        </div>
       )
     },
     {
@@ -112,8 +118,10 @@ export const PaymentProviderRuleGroupPanel: React.FC<PaymentProviderRuleGroupPan
           onConfirm={() => handleRemove(index)}
           okText={t('yes', { defaultValue: 'Yes' })}
           cancelText={t('no', { defaultValue: 'No' })}
+          okButtonProps={{ 'data-testid': 'coreshop-collection-remove-confirm' } as any}
         >
           <Button
+            data-testid="coreshop-collection-remove"
             type="text"
             danger
             icon={<DeleteOutlined />}
@@ -128,6 +136,7 @@ export const PaymentProviderRuleGroupPanel: React.FC<PaymentProviderRuleGroupPan
     <div>
       <Space style={{ marginBottom: 16 }}>
         <Button
+          data-testid="coreshop-collection-add"
           type="primary"
           icon={<PlusOutlined />}
           onClick={handleAdd}
@@ -141,6 +150,7 @@ export const PaymentProviderRuleGroupPanel: React.FC<PaymentProviderRuleGroupPan
         columns={columns}
         pagination={false}
         size="small"
+        onRow={() => ({ 'data-testid': 'coreshop-collection-row' } as React.HTMLAttributes<HTMLElement>)}
       />
     </div>
   )

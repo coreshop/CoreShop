@@ -28,6 +28,7 @@ import { loadCountries, getCountryCache } from './components/CountrySelect'
 import { loadStates, getStateCache } from './components/StateSelect'
 import { loadZones, getZoneCache } from './components/ZoneMultiSelect'
 import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeObjectDataCoreShopCountry,
     DynamicTypeObjectDataCoreShopCountryMultiselect,
@@ -94,18 +95,18 @@ const plugin: IAbstractPlugin = {
         try {
             const widgets = container.get<WidgetRegistry>(serviceIds.widgetManager)
 
-            widgets.registerWidget({
+            widgets.registerWidget(createCoreShopWidget({
                 name:  'coreshop-address-zones',
                 component: ZoneManager
-            })
-            widgets.registerWidget({
+            }))
+            widgets.registerWidget(createCoreShopWidget({
                 name: 'coreshop-address-countries',
                 component: CountryManager
-            })
-            widgets.registerWidget({
+            }))
+            widgets.registerWidget(createCoreShopWidget({
                 name: 'coreshop-address-states',
                 component: StateManager
-            })
+            }))
         } catch {
             // Main Studio app only — widget manager absent in the document editor iframe.
         }

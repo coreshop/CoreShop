@@ -32,7 +32,9 @@ final class PaymentProviderRuleType extends RuleType
                 'entry_type' => PaymentProviderRuleTranslationType::class,
             ])
             ->add('name', TextareaType::class)
-            ->add('active', CheckboxType::class)
+            ->add('active', CheckboxType::class, [
+                'label' => 'coreshop_active',
+            ])
             ->add('conditions', PaymentProviderRuleConditionCollectionType::class)
             ->add('actions', PaymentProviderRuleActionCollectionType::class)
         ;

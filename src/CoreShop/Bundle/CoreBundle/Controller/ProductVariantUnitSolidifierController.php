@@ -52,6 +52,8 @@ class ProductVariantUnitSolidifierController extends AdminController
             ]);
         }
 
+        $this->checkElementPermission($object, 'view');
+
         $strategy = null;
         $errorStatus = false;
 
@@ -92,9 +94,18 @@ class ProductVariantUnitSolidifierController extends AdminController
             ]);
         }
 
+        $variants = $object->getChildren([AbstractObject::OBJECT_TYPE_VARIANT], true);
+
+        // The unit definitions and quantity price rules of the product are copied into every variant
+        $this->checkElementPermission($object, 'view');
+
+        foreach ($variants as $variant) {
+            $this->checkElementPermission($variant, 'save');
+        }
+
         $dispatchedVariants = [];
 
-        foreach ($object->getChildren([AbstractObject::OBJECT_TYPE_VARIANT], true) as $variant) {
+        foreach ($variants as $variant) {
             if (!$variant instanceof ProductInterface) {
                 continue;
             }

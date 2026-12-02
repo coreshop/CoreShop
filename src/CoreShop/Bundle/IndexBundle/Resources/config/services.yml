@@ -52,6 +52,12 @@ services:
     coreshop.form_registry.index.worker:
         class: CoreShop\Bundle\ResourceBundle\Form\Registry\FormTypeRegistry
 
+    CoreShop\Bundle\IndexBundle\Validator\Constraints\WorkerReservedIndexColumnNamesValidator:
+        arguments:
+            - '@coreshop.registry.index.worker'
+        tags:
+            - { name: validator.constraint_validator }
+
     # Index Class Helper Registry
     coreshop.registry.index.extensions:
         class: CoreShop\Component\Registry\ServiceRegistry

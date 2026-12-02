@@ -22,6 +22,8 @@ import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities
 import type { ResourceConfigProvider } from '@coreshop/resource/src/config'
 import { coreshopResourceServiceIds } from '@coreshop/resource/src/config'
 import { useTableCardStyles } from '../../sales/styles/useTableCardStyles'
+import { withColumnTestIds } from '../../sales/utils/testIds'
+import { formatCurrency as formatMoney } from '@coreshop/pimcore/src/utils'
 import type {
   OrderCreationStepConfig,
   OrderCreationState,
@@ -49,10 +51,9 @@ const formatCurrency = (value: number, isoCode?: string): string => {
   const amount = value / 100
   if (isoCode) {
     try {
-      return new Intl.NumberFormat(undefined, {
-        style: 'currency',
-        currency: isoCode
-      }).format(amount)
+      // The locale of every other amount of the sales UI: the browser's own locale would format the same
+      // amount differently on every machine.
+      return formatMoney(value, isoCode)
     } catch {
       // Fallback if currency code is invalid
     }
@@ -190,6 +191,7 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
       render: (value: number, _: OrderCreationItem, index: number) => (
         <InputNumber
           min={1}
+          data-testid="coreshop-order-creation-item-quantity"
           value={value}
           onChange={(val) => handleQuantityChange(index, val)}
           size="small"
@@ -265,9 +267,10 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
           })}
           onConfirm={() => handleRemoveProduct(index)}
           okText={t('coreshop_yes', { defaultValue: 'Yes' })}
+          okButtonProps={{ 'data-testid': 'coreshop-order-creation-item-remove-confirm' } as any}
           cancelText={t('coreshop_no', { defaultValue: 'No' })}
         >
-          <Button type="text" danger icon={<DeleteOutlined />} size="small" />
+          <Button type="text" danger icon={<DeleteOutlined />} size="small" data-testid="coreshop-order-creation-item-remove" />
         </Popconfirm>
       )
     }
@@ -283,6 +286,7 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
             type="primary"
             icon={<PlusOutlined />}
             onClick={openProductSelector}
+            data-testid="coreshop-order-creation-add-products"
             size="small"
           >
             {t('coreshop_order_creation_add_products', { defaultValue: 'Add Products' })}
@@ -293,7 +297,8 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
       {state.formData.items.length > 0 ? (
         <Table
           dataSource={state.formData.items}
-          columns={columns}
+          columns={withColumnTestIds(columns as any)}
+          onRow={(record: OrderCreationItem) => ({ 'data-testid': 'coreshop-order-creation-item', 'data-coreshop-product-id': record.product }) as any}
           rowKey={(_, index) => `item-${index}`}
           pagination={false}
           size="small"
@@ -312,6 +317,7 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
               type="primary"
               icon={<PlusOutlined />}
               onClick={openProductSelector}
+            data-testid="coreshop-order-creation-add-products"
             >
               {t('coreshop_order_creation_add_products', { defaultValue: 'Add Products' })}
             </Button>

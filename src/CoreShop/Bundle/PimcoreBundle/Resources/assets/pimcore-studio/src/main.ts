@@ -14,6 +14,7 @@ import { IAbstractPlugin, container } from '@pimcore/studio-ui-bundle'
 import { serviceIds } from '@pimcore/studio-ui-bundle/app'
 import { DynamicTypeObjectDataRegistry } from '@pimcore/studio-ui-bundle/modules/element'
 import { PimcoreBundleIconModule } from './modules/icon-library'
+import { installLayoutRestoreGuard } from './modules/widget-manager/layout-restore-guard'
 import { registerCoreShopFieldDefinitionTypes } from '@coreshop/pimcore/src/dynamic-types/field-definitions'
 import {
     DynamicTypeObjectDataCoreShopSerializedData,
@@ -38,6 +39,9 @@ const plugin: IAbstractPlugin = {
     priority: -1200,
 
     onInit() {
+        // Studio may lose the stored layout while it boots, see layout-restore-guard.ts
+        installLayoutRestoreGuard()
+
         const objectDataRegistry = container.get<DynamicTypeObjectDataRegistry>(
             serviceIds['DynamicTypes/ObjectDataRegistry']
         )

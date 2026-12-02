@@ -63,8 +63,8 @@ export const SelectedFieldsTree: React.FC<SelectedFieldsTreeProps> = ({
         icon: <Icon value={ getIconForFieldType(column.dataType ?? 'data') } />,
         isLeaf: true,
         actions: [
-          { key: 'edit', icon: 'edit', translationKey: 'coreshop_indexes_field_edit' },
-          { key: 'delete', icon: 'trash' }
+          { key: 'edit', menuKey: 'coreshop-index-column-edit', icon: 'edit', translationKey: 'coreshop_indexes_field_edit' },
+          { key: 'delete', menuKey: 'coreshop-index-column-delete', icon: 'trash' }
         ],
         meta: { index } satisfies NodeMeta
       }))
@@ -78,7 +78,13 @@ export const SelectedFieldsTree: React.FC<SelectedFieldsTreeProps> = ({
     if (index === undefined) return initialComponent
 
     return (
-      <span onDoubleClick={ () => { onEdit(columns[index], index) } }>
+      <span
+        onDoubleClick={ () => { onEdit(columns[index], index) } }
+        data-testid="coreshop-index-column"
+        data-coreshop-name={ columns[index]?.name }
+        data-coreshop-column-type={ columns[index]?.columnType ?? '' }
+        data-coreshop-index={ String(index) }
+      >
         {initialComponent}
       </span>
     )
@@ -124,7 +130,7 @@ export const SelectedFieldsTree: React.FC<SelectedFieldsTreeProps> = ({
   )
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-testid="coreshop-index-columns">
       <div className={styles.header}>
         <Title level={5} className={styles.title}>
           {t('coreshop_indexes_selected_fields')} ({columns.length})

@@ -13,12 +13,14 @@
 import React from 'react'
 import { Tabs, Spin } from 'antd'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
+import { useTranslation } from 'react-i18next'
 import type { ActionComponentProps } from '@coreshop/rule/src/rules'
 import type { RuleCondition, RuleAction } from '@coreshop/rule/src/rules/types'
 import { CartItemConditionsPanel } from '../cart-item/CartItemConditionsPanel'
 import { CartItemActionsPanel } from '../cart-item/CartItemActionsPanel'
 import { cartPriceRuleApi } from '../api'
 import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { ruleTestIds } from '@coreshop/rule/src/rules/components/test-ids'
 
 interface CartItemConfig {
   conditions: string[]
@@ -29,6 +31,7 @@ export const CartItemAction: React.FC<ActionComponentProps> = ({
   data,
   onChange
 }) => {
+  const { t } = useTranslation()
   const messageApi = useMessage()
   const [config, setConfig] = React.useState<CartItemConfig | null>(null)
   const [loading, setLoading] = React.useState(true)
@@ -60,7 +63,7 @@ export const CartItemAction: React.FC<ActionComponentProps> = ({
   if (loading || !config) {
     return (
       <div style={{ padding: 24, textAlign: 'center' }}>
-        <Spin tip="Loading cart item configuration..." />
+        <Spin tip={t('coreshop_cart_item_loading_configuration', { defaultValue: 'Loading cart item configuration...' })} />
       </div>
     )
   }
@@ -68,7 +71,7 @@ export const CartItemAction: React.FC<ActionComponentProps> = ({
   const tabItems = [
     {
       key: 'conditions',
-      label: 'Conditions',
+      label: <span data-testid={ruleTestIds.tab('conditions')}>{t('coreshop_conditions', { defaultValue: 'Conditions' })}</span>,
       children: (
         <CartItemConditionsPanel
           conditions={conditions}
@@ -79,7 +82,7 @@ export const CartItemAction: React.FC<ActionComponentProps> = ({
     },
     {
       key: 'actions',
-      label: 'Actions',
+      label: <span data-testid={ruleTestIds.tab('actions')}>{t('coreshop_actions', { defaultValue: 'Actions' })}</span>,
       children: (
         <CartItemActionsPanel
           actions={actions}

@@ -73,7 +73,7 @@ class CarriersReport implements ReportInterface
                   FROM $tableName as `order`
                   INNER JOIN objects as o
                     ON o.id = `order`.oo_id
-                  WHERE store = :storeId AND creationDate > :fromTimestamp AND creationDate < :toTimestamp
+                  WHERE store = :storeId AND creationDate > :fromTimestamp AND creationDate < :toTimestamp AND saleState='" . OrderSaleStates::STATE_ORDER . "'
                 ) t
               WHERE store = :storeId AND carrier IS NOT NULL AND creationDate > :fromTimestamp AND creationDate < :toTimestamp AND saleState='" . OrderSaleStates::STATE_ORDER . "'
               GROUP BY carrier";
@@ -94,6 +94,7 @@ class CarriersReport implements ReportInterface
 
             $data[] = [
                 'carrier' => $carrier instanceof CarrierInterface ? $carrier->getIdentifier() : $result['carrier'],
+                'count' => (int) $result['total'],
                 'data' => (float) $result['percentage'],
             ];
         }

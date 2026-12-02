@@ -1,0 +1,61 @@
+default:
+    suites:
+        ui_studio_order:
+            contexts: &order_contexts
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+                - coreshop.behat.context.hook.studio_state
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
+                - coreshop.behat.context.transform.tax_rate
+                - coreshop.behat.context.transform.tax_rule_group
+                - coreshop.behat.context.transform.store
+                - coreshop.behat.context.transform.country
+                - coreshop.behat.context.transform.currency
+                - coreshop.behat.context.transform.product
+                - coreshop.behat.context.transform.order
+                - coreshop.behat.context.transform.cart
+                - coreshop.behat.context.transform.customer
+                - coreshop.behat.context.transform.address
+                - coreshop.behat.context.transform.payment
+                - coreshop.behat.context.transform.shipping
+
+                - coreshop.behat.context.setup.tax_rate
+                - coreshop.behat.context.setup.tax_rule_group
+                - coreshop.behat.context.setup.store
+                - coreshop.behat.context.setup.country
+                - coreshop.behat.context.setup.currency
+                - coreshop.behat.context.setup.cart
+                - coreshop.behat.context.setup.product
+                - coreshop.behat.context.setup.order
+                - coreshop.behat.context.setup.sale
+                - coreshop.behat.context.setup.locale
+                - coreshop.behat.context.setup.customer
+                - coreshop.behat.context.setup.address
+                - coreshop.behat.context.setup.payment
+                - coreshop.behat.context.setup.order_shipment
+                - coreshop.behat.context.setup.order_invoice
+                - coreshop.behat.context.setup.shipping
+                - coreshop.behat.context.setup.order_edit
+
+                - coreshop.behat.context.domain.order
+                - coreshop.behat.context.domain.resource_data
+                - coreshop.behat.context.domain.sale_data
+
+                - coreshop.behat.context.ui_studio.login
+                - coreshop.behat.context.ui_studio.navigation
+                - coreshop.behat.context.ui_studio.coreshop_panel
+                - coreshop.behat.context.ui_studio.form
+                - coreshop.behat.context.ui_studio.sale
+                - coreshop.behat.context.ui_studio.order_creation
+                - coreshop.behat.context.ui_studio.studio_api
+            filters:
+                tags: "@ui_studio&&@order"
+
+        ui_studio_order_creation:
+            contexts: *order_contexts
+            filters:
+                tags: "@ui_studio&&@order_creation"
