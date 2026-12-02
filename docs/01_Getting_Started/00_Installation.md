@@ -64,8 +64,6 @@ CoreShop:
                  path: coreshop_logout
                  target: coreshop_login
                  invalidate_session: false
-                 # the storefront's logout links use logout_path(), which adds the CSRF token
-                 enable_csrf: true
       ```
     - Add Access Control. Find your existing `access_control` entry and add the following lines after the existing ones:
       ```yaml

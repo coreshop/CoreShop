@@ -83,6 +83,8 @@ Feature: Logging in and out of the storefront
     When I open the storefront route "coreshop_customer_profile"
     Then I should be on the storefront route "coreshop_login"
 
+  # Requires 2027.1 (BC break, see branch 2027.x): logging out needs the CSRF token (enable_csrf of the firewall's logout)
+  @wip
   Scenario: A logout link of another site does not log the customer out
     Given I am logged in as "john@example.com"
     And I opened the storefront route "coreshop_customer_profile"
