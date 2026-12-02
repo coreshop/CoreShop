@@ -24,8 +24,8 @@
         }
     ],
     "require": {
-        "coreshop/currency": "^2026.1",
-        "coreshop/resource-bundle": "^2026.1",
+        "coreshop/currency": "^2027.1",
+        "coreshop/resource-bundle": "^2027.1",
         "pimcore/pimcore": "^2026.3",
         "symfony/intl": "^6.4.14 || ^7.2"
     },
@@ -50,7 +50,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "2026.x-dev"
+            "dev-main": "2027.x-dev"
         }
     },
     "config": {
