@@ -24,7 +24,7 @@ abstract class DriverHelper
 {
     public static function waitForPageToLoad(Session $session): void
     {
-        self::waitFor($session, 1000, "document.readyState === 'complete'");
+        $session->wait(1000, "document.readyState === 'complete'"); // Session::wait() on purpose, see waitFor()
     }
 
     /**
