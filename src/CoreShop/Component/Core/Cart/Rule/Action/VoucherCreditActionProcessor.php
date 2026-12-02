@@ -25,17 +25,8 @@ use CoreShop\Component\Order\Model\OrderInterface;
 use CoreShop\Component\Order\Model\PriceRuleItemInterface;
 use CoreShop\Component\Order\Repository\CartPriceRuleVoucherRepositoryInterface;
 
-/**
- * A credit voucher is a means of payment (a multi-purpose voucher), not a price reduction: the action discounts
- * nothing, it only keeps the rule on the cart while the code has credit left. `CartVoucherCreditProcessor` lets the
- * credit pay the order (a neutral `voucher_credit` adjustment) and placing the order books it as a payment
- * (`VoucherCreditPaymentManagerInterface`).
- */
 class VoucherCreditActionProcessor implements CartPriceRuleActionProcessorInterface
 {
-    /**
-     * $moneyConverter and $cartRuleApplier are no longer used (the credit is no discount); kept for subclasses.
-     */
     public function __construct(
         protected CurrencyConverterInterface $moneyConverter,
         protected CartRuleApplierInterface $cartRuleApplier,
@@ -54,7 +45,7 @@ class VoucherCreditActionProcessor implements CartPriceRuleActionProcessorInterf
 
         $voucherCode = $this->voucherCodeRepository->findByCode($cartPriceRuleItem->getVoucherCode());
 
-        if (!$voucherCode instanceof CartPriceRuleVoucherCodeInterface) {
+        if (!$voucherCode) {
             return false;
         }
 
@@ -62,8 +53,20 @@ class VoucherCreditActionProcessor implements CartPriceRuleActionProcessorInterf
             return false;
         }
 
-        // a code whose credit is spent does not apply
-        return $voucherCode->getCreditAvailable() - $voucherCode->getCreditUsed() > 0;
+        $discount = $this->getDiscount($cart, $voucherCode);
+        $discount = $this->moneyConverter->convert(
+            $discount,
+            $voucherCode->getCreditCurrency()->getIsoCode(),
+            $cart->getCurrency()->getIsoCode(),
+        );
+
+        if ($discount <= 0) {
+            return false;
+        }
+
+        $this->cartRuleApplier->applyDiscount($cart, $cartPriceRuleItem, $discount, true, true);
+
+        return true;
     }
 
     public function unApplyRule(
@@ -74,9 +77,6 @@ class VoucherCreditActionProcessor implements CartPriceRuleActionProcessorInterf
         return true;
     }
 
-    /**
-     * @deprecated since 2026.4: the credit is no discount any more, `CartVoucherCreditProcessor` computes what it pays
-     */
     protected function getDiscount(OrderInterface $cart, CartPriceRuleVoucherCodeInterface $voucherCode): int
     {
         return min($cart->getTotal(), $voucherCode->getCreditAvailable() - $voucherCode->getCreditUsed());

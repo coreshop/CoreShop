@@ -23,7 +23,6 @@ use CoreShop\Component\Order\Checkout\CheckoutStepInterface;
 use CoreShop\Component\Order\Checkout\OptionalCheckoutStepInterface;
 use CoreShop\Component\Order\Checkout\ValidationCheckoutStepInterface;
 use CoreShop\Component\Order\Manager\CartManagerInterface;
-use CoreShop\Component\Order\Model\AdjustmentInterface;
 use CoreShop\Component\Order\Model\OrderInterface;
 use CoreShop\Component\Payment\Model\PaymentProviderInterface;
 use CoreShop\Component\Payment\Validator\PaymentProviderValidatorInterface;
@@ -47,8 +46,7 @@ class PaymentCheckoutStep implements CheckoutStepInterface, OptionalCheckoutStep
 
     public function isRequired(OrderInterface $cart): bool
     {
-        // what credit vouchers do not pay (neutral voucher_credit adjustments, negative)
-        return $cart->getTotal() + $cart->getNeutralAdjustmentsTotal(AdjustmentInterface::VOUCHER_CREDIT) > 0;
+        return $cart->getTotal() > 0;
     }
 
     public function doAutoForward(OrderInterface $cart): bool

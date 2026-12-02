@@ -22,7 +22,6 @@ use Behat\Step\Given;
 use CoreShop\Bundle\TestBundle\Service\SharedStorageInterface;
 use CoreShop\Bundle\WorkflowBundle\Applier\StateMachineApplier;
 use CoreShop\Component\Core\Model\OrderInterface;
-use CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface;
 use CoreShop\Component\Order\OrderInvoiceTransitions;
 use CoreShop\Component\Order\OrderSaleTransitions;
 use CoreShop\Component\Order\OrderShipmentTransitions;
@@ -52,7 +51,7 @@ final class OrderContext implements Context
         Assert::notNull($this->paymentRepository);
 
         foreach ($this->paymentRepository->findForPayable($order) as $payment) {
-            if (($payment->getDetails()[VoucherCreditPaymentManagerInterface::DETAIL_VOUCHER_CODE] ?? null) === $code) {
+            if (($payment->getDetails()['voucher_code'] ?? null) === $code) {
                 $this->stateMachineApplier->apply($payment, PaymentTransitions::IDENTIFIER, $transition, false);
 
                 return;

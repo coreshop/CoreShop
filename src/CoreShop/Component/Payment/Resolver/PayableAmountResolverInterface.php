@@ -25,9 +25,9 @@ use CoreShop\Component\Payment\Model\PayableInterface;
  * action/condition configuration:
  *
  * - `amount_to_pay` (default, also for configurations without the setting): what is paid through the payment
- *   provider, i.e. the total minus what other means of payment (credit vouchers) pay of it. An order paid completely
- *   by vouchers has a base of 0.
- * - `order_total`: the full total of the order, whatever pays it.
+ *   provider, i.e. the total after discounts such as credit vouchers. An order whose total the vouchers take to 0 has
+ *   a base of 0.
+ * - `order_total`: the full total of the order before credit vouchers.
  *
  * Both never include the payment provider fee itself.
  */

@@ -34,6 +34,8 @@ Feature: A percentage payment fee is charged on the amount paid with the payment
       | kind   | type          | configuration |
       | action | voucherCredit |               |
 
+  # Requires 2027.1 (BC break, see branch 2027.x): credit vouchers are booked as payments, not as discounts
+  @wip
   Scenario Outline: A fee of 10% <case> when a credit voucher pays 30.00
     Given the payment provider "Bankwire" is offered with a rule that has these conditions and actions:
       | kind   | type            | configuration                      |
@@ -63,6 +65,8 @@ Feature: A percentage payment fee is charged on the amount paid with the payment
       | of the order total (132.00)                         | order_total   | €13.20 | €145.20 | €115.20 | 1320       | 14520        | 11520           |
 
   # The provider was chosen before the voucher was applied; the credit pays everything.
+  # Requires 2027.1 (BC break, see branch 2027.x): credit vouchers are booked as payments, not as discounts
+  @wip
   Scenario Outline: An order paid completely by a credit voucher: <case>
     Given the payment provider "Bankwire" is offered with a rule that has these conditions and actions:
       | kind   | type            | configuration                      |

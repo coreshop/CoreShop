@@ -11,25 +11,6 @@ core_shop_workflow:
                         on: ['cancel']
                         do: ['@CoreShop\Component\Core\Inventory\Operator\OrderInventoryOperatorInterface', 'cancel']
                         args: ['object']
-                    # after request_payment: the order payment state is awaiting_payment
-                    book_voucher_credit_payments:
-                        priority: 10
-                        on: ['create']
-                        do: ['@CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface', 'bookPayments']
-                        args: ['object']
-                    # after the provider payments and the order payment state were cancelled
-                    refund_voucher_credit_payments:
-                        priority: 10
-                        on: ['cancel']
-                        do: ['@CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface', 'refundPayments']
-                        args: ['object']
-        coreshop_payment:
-            callbacks:
-                after:
-                    return_voucher_credit:
-                        on: ['refund']
-                        do: ['@CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface', 'returnCredit']
-                        args: ['object']
         coreshop_order_payment:
             callbacks:
                 after:

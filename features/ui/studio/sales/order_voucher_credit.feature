@@ -1,4 +1,5 @@
-@ui_studio @order
+# Requires 2027.1 (BC break, see branch 2027.x): credit vouchers are booked as payments, not as discounts
+@ui_studio @order @wip
 Feature: The sale detail shows what a credit voucher paid
     In order to see how an order was paid
     As an administrator

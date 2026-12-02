@@ -27,12 +27,6 @@ interface AdjustmentInterface extends ResourceInterface
 
     public const string CART_PRICE_RULE = 'cart_price_rule';
 
-    /**
-     * A credit voucher pays a part of the order: a neutral adjustment (it changes no total) labelled with the voucher
-     * code, the amount is the negative amount the voucher pays. Placing the order books it as a payment.
-     */
-    public const string VOUCHER_CREDIT = 'voucher_credit';
-
     public function getId(): ?int;
 
     public function getAdjustable(): ?AdjustableInterface;

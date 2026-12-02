@@ -19,7 +19,6 @@ namespace CoreShop\Bundle\FrontendBundle\Controller;
 
 use CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface;
 use CoreShop\Component\Core\Model\OrderInterface;
-use CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface;
 use CoreShop\Component\Order\Checkout\CheckoutException;
 use CoreShop\Component\Order\Checkout\CheckoutManagerFactoryInterface;
 use CoreShop\Component\Order\Checkout\CheckoutStepInterface;
@@ -235,9 +234,7 @@ class CheckoutController extends FrontendController
 
         $response = $this->redirectToRoute('coreshop_payment_token', ['token' => (string) $order->getToken()]);
 
-        // nothing to pay with a payment provider: a total of 0, or credit vouchers paid everything (their payments
-        // were booked when the order was created)
-        if (0 === $order->getTotal() || 0 >= $this->container->get(VoucherCreditPaymentManagerInterface::class)->getAmountToPay($order)) {
+        if (0 === $order->getTotal()) {
             $orderStateMachine = $this->container->get(StateMachineManagerInterface::class)->get($order, 'coreshop_order');
             $orderPaymentStateMachine = $this->container->get(StateMachineManagerInterface::class)->get($order, 'coreshop_order_payment');
 
@@ -304,7 +301,6 @@ class CheckoutController extends FrontendController
                 'event_dispatcher' => EventDispatcherInterface::class,
                 TrackerInterface::class => TrackerInterface::class,
                 StateMachineManagerInterface::class,
-                VoucherCreditPaymentManagerInterface::class => VoucherCreditPaymentManagerInterface::class,
             ],
         );
     }

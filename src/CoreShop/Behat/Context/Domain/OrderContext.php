@@ -22,7 +22,6 @@ use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManager;
 use CoreShop\Component\Core\Model\OrderInterface;
-use CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface;
 use CoreShop\Component\Order\OrderInvoiceTransitions;
 use CoreShop\Component\Order\OrderPaymentTransitions;
 use CoreShop\Component\Order\OrderShipmentTransitions;
@@ -35,7 +34,6 @@ final class OrderContext implements Context
 {
     public function __construct(
         private StateMachineManager $stateMachineManager,
-        private ?VoucherCreditPaymentManagerInterface $voucherCreditPaymentManager = null,
         private ?PaymentRepositoryInterface $paymentRepository = null,
     ) {
     }
@@ -47,9 +45,17 @@ final class OrderContext implements Context
     #[Then('/^(the order) amount to pay should be "([^"]+)"$/')]
     public function theOrderAmountToPayShouldBe(OrderInterface $order, string $amount): void
     {
-        Assert::notNull($this->voucherCreditPaymentManager);
+        Assert::notNull($this->paymentRepository);
 
-        $actual = (string) $this->voucherCreditPaymentManager->getAmountToPay($order);
+        $paid = 0;
+
+        foreach ($this->paymentRepository->findForPayable($order) as $payment) {
+            if (PaymentInterface::STATE_COMPLETED === $payment->getState()) {
+                $paid += $payment->getTotalAmount();
+            }
+        }
+
+        $actual = (string) max(0, (int) $order->getPaymentTotal() - $paid);
 
         Assert::same($actual, $amount, sprintf('The amount to pay of the order is %s, expected %s.', $actual, $amount));
     }
@@ -69,7 +75,7 @@ final class OrderContext implements Context
         $actual = array_map(
             static fn (PaymentInterface $payment): array => [
                 'provider' => (string) $payment->getPaymentProvider()?->getIdentifier(),
-                'voucher' => (string) ($payment->getDetails()[VoucherCreditPaymentManagerInterface::DETAIL_VOUCHER_CODE] ?? ''),
+                'voucher' => (string) ($payment->getDetails()['voucher_code'] ?? ''),
                 'amount' => (string) $payment->getTotalAmount(),
                 'state' => (string) $payment->getState(),
             ],

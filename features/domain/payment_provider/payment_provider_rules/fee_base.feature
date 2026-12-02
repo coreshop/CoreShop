@@ -25,6 +25,8 @@ Feature: The base of percentage payment fees and amount conditions
     And the payment-provider-rule is active
     And the payment-provider-rule belongs to payment provider "Bankwire"
 
+  # Requires 2027.1 (BC break, see branch 2027.x): credit vouchers are booked as payments, not as discounts
+  @wip
   Scenario Outline: A percentage fee of the amount to pay and of the order total
     Given the payment-provider-rule has a action <action> of 10% based on "<base>"
     And the voucher code "GIFT" is a credit voucher with credit "<credit>" in currency "EUR"

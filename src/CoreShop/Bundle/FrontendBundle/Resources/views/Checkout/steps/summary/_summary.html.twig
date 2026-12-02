@@ -56,7 +56,6 @@
 <div class="d-flex justify-content-between gap-2" {{ coreshop_test_html_attribute('cart-summary-line', 'total') }}>
     <strong>{{ 'coreshop.ui.total'|trans }}:</strong> <span {{ coreshop_test_html_attribute('order-total') }}>{{ currency.convertAndFormat(cart.total) }}</span>
 </div>
-{% include '@CoreShopFrontend/Common/Order/_voucher_payments.html.twig' with {'cart': cart} only %}
 
 
 

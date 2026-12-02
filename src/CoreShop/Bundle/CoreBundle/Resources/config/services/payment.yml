@@ -5,26 +5,11 @@ services:
     coreshop.form_registry.payment.settings:
         class: CoreShop\Bundle\ResourceBundle\Form\Registry\FormTypeRegistry
 
-    # credit vouchers (cart price rule action voucherCredit) are booked as payments of the order
-    CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface: '@CoreShop\Component\Core\Payment\VoucherCreditPaymentManager'
-    CoreShop\Component\Core\Payment\VoucherCreditPaymentManager:
-        arguments:
-            - '@coreshop.repository.cart_price_rule_voucher_code'
-            - '@CoreShop\Component\Currency\Converter\CurrencyConverterInterface'
-            - '@coreshop.factory.payment'
-            - '@coreshop.repository.payment'
-            - '@doctrine.orm.default_entity_manager'
-            - '@CoreShop\Bundle\WorkflowBundle\Applier\StateMachineApplierInterface'
-            - '@CoreShop\Bundle\OrderBundle\StateResolver\OrderPaymentStateResolver'
-            - '%coreshop.currency.decimal_factor%'
-            - '%coreshop.currency.decimal_precision%'
-
-    # base of percentage fees and amount conditions of payment provider rules: credit vouchers of carts and orders
+    # base of percentage fees and amount conditions of payment provider rules for carts and orders (credit vouchers)
     CoreShop\Component\Core\Payment\OrderPayableAmountResolver:
         decorates: CoreShop\Component\Payment\Resolver\PayableAmountResolverInterface
         arguments:
             - '@.inner'
-            - '@CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface'
 
     CoreShop\Component\Core\Payment\Resolver\StoreBasedPaymentProviderResolver:
         decoration_priority: 10

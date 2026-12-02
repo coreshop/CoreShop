@@ -151,7 +151,6 @@ services:
         class: CoreShop\Behat\Context\Domain\OrderContext
         arguments:
             - '@CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface'
-            - '@CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface'
             - '@coreshop.repository.payment'
         tags:
             - { name: fob.context_service }
