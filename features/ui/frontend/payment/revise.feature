@@ -67,6 +67,8 @@ Feature: Revising the payment of an order
     When I open the storefront route "coreshop_order_revise" with "token={order_token_of:john@example.com}"
     Then I should see the info message "You can no longer change payment of this order"
 
+  # Requires 2027.1 (BC break, see branch 2027.x): placing the order and the checkout forms need a CSRF token
+  @wip
   Scenario: The cancel button needs the token of the revise page
     Given I should see the revise page of the order "1"
     When I post the storefront form "coreshop" directly with "_token=invalid&cancel="

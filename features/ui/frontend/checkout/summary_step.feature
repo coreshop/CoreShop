@@ -79,6 +79,8 @@ Feature: The summary step
     And there should be 0 stored orders of "john@example.com"
     And the checkout should have dispatched the events ""
 
+  # Requires 2027.1 (BC break, see branch 2027.x): placing the order and the checkout forms need a CSRF token
+  @wip
   Scenario: Placing the order needs the token of the summary: a link of another site places no order
     Given I add product "T-Shirt" to the cart
     And I check out up to the summary with the carrier "Post" and the payment provider "Bankwire"
@@ -91,6 +93,8 @@ Feature: The summary step
     And there should be 0 stored orders of "john@example.com"
     And the checkout should have dispatched the events ""
 
+  # Requires 2027.1 (BC break, see branch 2027.x): placing the order and the checkout forms need a CSRF token
+  @wip
   Scenario: The summary form needs its token: a form of another site places no order
     Given I add product "T-Shirt" to the cart
     And I check out up to the summary with the carrier "Post" and the payment provider "Bankwire"

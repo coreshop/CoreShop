@@ -17,7 +17,6 @@ declare(strict_types=1);
 
 namespace CoreShop\Bundle\FrontendBundle\Controller;
 
-use CoreShop\Bundle\CoreBundle\Checkout\Step\SummaryCheckoutStep;
 use CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface;
 use CoreShop\Component\Core\Model\OrderInterface;
 use CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface;
@@ -42,11 +41,6 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class CheckoutController extends FrontendController
 {
-    /**
-     * CSRF token id of `coreshop_checkout_do` (query or form field `_token`).
-     */
-    public const CHECKOUT_DO_TOKEN_ID = SummaryCheckoutStep::CHECKOUT_DO_TOKEN_ID;
-
     public function processAction(Request $request): Response
     {
         $this->denyAccessUnlessGranted('CORESHOP_CHECKOUT');
@@ -167,18 +161,6 @@ class CheckoutController extends FrontendController
     public function doCheckoutAction(Request $request): Response
     {
         $this->denyAccessUnlessGranted('CORESHOP_ORDER_CREATE');
-
-        /*
-         * Placing the order changes data: the last checkout step (SummaryCheckoutStep) redirects here with a CSRF
-         * token after the customer submitted the summary. A link or a form of another site cannot place an order.
-         */
-        $token = $request->query->get('_token', $request->request->get('_token'));
-
-        if (!$this->isCsrfTokenValid(self::CHECKOUT_DO_TOKEN_ID, is_string($token) ? $token : null)) {
-            $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.error.invalid_csrf_token'));
-
-            return $this->redirectToRoute('coreshop_checkout', $this->stepParams($request, 'summary'));
-        }
 
         $cart = $this->getCart();
         $checkoutManager = $this->getCheckoutManagerFactory()->createCheckoutManager($cart);

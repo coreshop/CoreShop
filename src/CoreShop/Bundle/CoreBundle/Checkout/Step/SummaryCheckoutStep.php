@@ -31,19 +31,12 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\RouterInterface;
-use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 class SummaryCheckoutStep implements CheckoutStepInterface, RedirectCheckoutStepInterface
 {
-    /**
-     * CSRF token id that `coreshop_checkout_do` (placing the order) checks.
-     */
-    public const string CHECKOUT_DO_TOKEN_ID = 'coreshop_checkout_do';
-
     public function __construct(
         private FormFactoryInterface $formFactory,
         private RouterInterface $router,
-        private ?CsrfTokenManagerInterface $csrfTokenManager = null,
         private ?StateMachineManagerInterface $stateMachineManager = null,
     ) {
     }
@@ -59,10 +52,9 @@ class SummaryCheckoutStep implements CheckoutStepInterface, RedirectCheckoutStep
     }
 
     /**
-     * Called after commitStep() accepted the submitted summary form (CSRF token and terms checked):
-     * "submitOrder" goes on to placing the order with a CSRF token for `coreshop_checkout_do`, "submitQuote"
-     * turns the cart into a quote right here (the route `coreshop_cart_create_quote` only takes POST requests
-     * with its own token).
+     * Called after commitStep() accepted the submitted summary form (terms checked): "submitOrder" goes on to
+     * placing the order (`coreshop_checkout_do`), "submitQuote" turns the cart of a logged-in customer into a quote
+     * right here.
      */
     public function getResponse(OrderInterface $cart, Request $request): RedirectResponse
     {
@@ -70,11 +62,7 @@ class SummaryCheckoutStep implements CheckoutStepInterface, RedirectCheckoutStep
         $submitOrder = $form->get('submitOrder');
 
         if ($submitOrder instanceof ClickableInterface && $submitOrder->isClicked()) {
-            $parameters = null !== $this->csrfTokenManager ?
-                ['_token' => $this->csrfTokenManager->getToken(self::CHECKOUT_DO_TOKEN_ID)->getValue()] :
-                [];
-
-            return new RedirectResponse($this->router->generate('coreshop_checkout_do', $parameters));
+            return new RedirectResponse($this->router->generate('coreshop_checkout_do'));
         }
 
         // A quote is shown to a logged-in customer only (QuoteController): a guest would lose the cart to a quote
@@ -83,14 +71,17 @@ class SummaryCheckoutStep implements CheckoutStepInterface, RedirectCheckoutStep
             return new RedirectResponse($this->router->generate('coreshop_checkout', ['stepIdentifier' => $this->getIdentifier()]));
         }
 
-        if (null !== $this->stateMachineManager) {
-            $workflow = $this->stateMachineManager->get($cart, OrderSaleTransitions::IDENTIFIER);
+        // without the state machine manager (a service definition of a project) the cart action creates the quote
+        if (null === $this->stateMachineManager) {
+            return new RedirectResponse($this->router->generate('coreshop_cart_create_quote'));
+        }
 
-            if ($workflow->can($cart, OrderSaleTransitions::TRANSITION_QUOTE)) {
-                $workflow->apply($cart, OrderSaleTransitions::TRANSITION_QUOTE);
+        $workflow = $this->stateMachineManager->get($cart, OrderSaleTransitions::IDENTIFIER);
 
-                return new RedirectResponse($this->router->generate('coreshop_quote_detail', ['quote' => $cart->getId()]));
-            }
+        if ($workflow->can($cart, OrderSaleTransitions::TRANSITION_QUOTE)) {
+            $workflow->apply($cart, OrderSaleTransitions::TRANSITION_QUOTE);
+
+            return new RedirectResponse($this->router->generate('coreshop_quote_detail', ['quote' => $cart->getId()]));
         }
 
         return new RedirectResponse($this->router->generate('coreshop_cart_summary'));
