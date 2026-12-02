@@ -1,4 +1,5 @@
-@domain @filter
+# Requires 2027.1 (BC break, see branch 2027.x): order keys with underscores, default order key name and the filter sort migration
+@domain @filter @wip
 Feature: The order key of a filter
   New filters sort by the name. Filters had the order key "o_id" by default, which the storefront never applied
   (it fell back to the name); the migration moves those filters to "name", so their order stays the same now that

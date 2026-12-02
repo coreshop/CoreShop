@@ -137,8 +137,6 @@ class CategoryController extends FrontendController
         $this->validateCategory($request, $category);
 
         $viewParameters = [];
-        // sort names offered besides the configured ones: the order key of the category's filter
-        $filterSortNames = [];
 
         if ($category->getFilter() instanceof FilterInterface) {
             $filteredList = $this->container->get(FilteredListingFactoryInterface::class)->createList(
@@ -174,7 +172,6 @@ class CategoryController extends FrontendController
             ) : $orderDirection);
             $sort = $this->getParameterFromRequest($request, 'sort', $sortKey);
             $sortParsed = $this->parseSorting($sort, array_unique(array_filter([$orderKey, ...$this->getSortApplier()->getSortOptions()])));
-            $filterSortNames = array_filter([(string) $orderKey]);
 
             $this->getSortApplier()->applyToIndexListing($filteredList, $sortParsed['name'], $sortParsed['direction']);
 
@@ -253,7 +250,6 @@ class CategoryController extends FrontendController
         $viewParameters['validSortElements'] = array_values(array_unique([
             ...$this->getParameter('coreshop.frontend.category.valid_sort_options'),
             ...$this->getSortApplier()->getSortOptions(),
-            ...$filterSortNames,
         ]));
 
         foreach ($paginator as $product) {
@@ -300,15 +296,14 @@ class CategoryController extends FrontendController
             'direction' => 'asc',
         ];
 
-        // the direction follows the LAST underscore: sort names may contain underscores ("o_id_desc")
-        $separator = strrpos($sortString, '_');
+        $sortString = explode('_', $sortString);
 
-        if (false === $separator) {
+        if (count($sortString) < 2) {
             return $sort;
         }
 
-        $name = substr($sortString, 0, $separator);
-        $direction = substr($sortString, $separator + 1);
+        $name = $sortString[0];
+        $direction = $sortString[1];
 
         $validNames = [...$this->getParameter('coreshop.frontend.category.valid_sort_options'), ...$additionalValidNames];
 
