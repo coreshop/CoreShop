@@ -36,8 +36,9 @@ $this->container->get('coreshop.repository.payment')->add($payment);
 
 ## What a payment pays
 
-`OrderInterface::getPaymentTotal()` is the whole total of the order (payment fee included) in minor units of 100, the
-unit of `PaymentInterface::getTotalAmount()`. The order payment state compares the payments with it
+`OrderInterface::getPaymentTotal()` is the total of the order in minor units of 100, the unit of
+`PaymentInterface::getTotalAmount()`. `CartPaymentProcessor` sets it before it adds the payment fee, so the payment
+total of a cart does not contain the fee (CoreShop 2027.1 includes it, see the branch `2027.x`). The order payment state compares the payments with it
 (`OrderPaymentStateResolver`: completed payments >= payment total → `paid`). A new payment of the payment provider
 (`OrderPaymentProvider::provideOrderPayment()`) is created for the payment total.
 

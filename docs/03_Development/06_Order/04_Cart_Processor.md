@@ -13,7 +13,7 @@ The following processors are implemented by default:
 - [Cart Rule Auto Processor](https://github.com/coreshop/CoreShop/blob/2026.x/src/CoreShop/Component/Core/Order/Processor/CartRuleAutoProcessor.php)
 - [Cart Shipping Processor](https://github.com/coreshop/CoreShop/blob/2026.x/src/CoreShop/Component/Core/Order/Processor/CartShippingProcessor.php)
 - [Cart Tax Processor](https://github.com/coreshop/CoreShop/blob/2026.x/src/CoreShop/Component/Core/Order/Processor/CartTaxProcessor.php)
-- [Cart Payment Processor](https://github.com/coreshop/CoreShop/blob/2026.x/src/CoreShop/Component/Core/Order/Processor/CartPaymentProcessor.php) (payment fee: percentages of the amount paid with the payment provider or of the order total, see [Payment](../10_Payment/index.md#base-of-percentage-fees-and-amount-conditions); the payment total is the whole total, the fee included)
+- [Cart Payment Processor](https://github.com/coreshop/CoreShop/blob/2026.x/src/CoreShop/Component/Core/Order/Processor/CartPaymentProcessor.php) (payment fee: percentages of the amount paid with the payment provider or of the order total, see [Payment](../10_Payment/index.md#base-of-percentage-fees-and-amount-conditions))
 
 These processors handle all necessary price calculations for the cart. To extend cart calculations, a new processor
 should be created.
