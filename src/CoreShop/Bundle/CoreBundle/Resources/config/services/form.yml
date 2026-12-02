@@ -1,7 +1,6 @@
 parameters:
 
-    # coreshop_customer_guest: the email must not belong to a registered customer (RegisteredUser)
-    coreshop.form.type.customer_guest.validation_groups: [coreshop, coreshop_customer_guest]
+    coreshop.form.type.customer_guest.validation_groups: [coreshop]
     coreshop.form.type.customer_registration_type.validation_groups: [coreshop]
     coreshop.form.type.guest_registration_type.validation_groups: [coreshop_customer]
     coreshop.form.type.product_price_rule.condition.quantity.validation_groups: [coreshop]
