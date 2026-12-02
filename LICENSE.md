@@ -29,8 +29,8 @@ the
 source code or within the source code repositories. CoreShop may provide the Customer with minor updates and
 improvements to a Module or the Bundle at CoreShop’s free discretion. The Software is protected by copyright worldwide.
 
-1.4. By installing or starting to use any Software (the day of such installation or starting of usage being the “*
-*Effective
+1.4. By installing or starting to use any Software (the day of such installation or starting of usage being the “
+**Effective
 Day**”), the Customer agrees to all terms and conditions of the CCL and confirms that
 
 a) Currently a valid PCL does exist between Customer and Pimcore and has not yet been terminated,
@@ -46,8 +46,8 @@ complete.
 
 CoreShop GmbH grants the Customer a non-exclusive, non-transferable, non-sublicensable, geographically unlimited right,
 limited in time to the term of the CCL, to use the Software subject to the terms of the CCL. This license includes the
-right to modify, adapt, and customize the Software (such modification, adaptation, and customization each a “*
-*Derivative**”) for the Customer’s internal non-commercial and commercial purposes, strictly in accordance with the
+right to modify, adapt, and customize the Software (such modification, adaptation, and customization each a “
+**Derivative**”) for the Customer’s internal non-commercial and commercial purposes, strictly in accordance with the
 following conditions. Unless if required by CoreShop GmbH for compliance with applicable laws or any order of a
 governmental authority, the Customer is not obliged to share a Derivative with CoreShop GmbH or anyone else.
 
@@ -72,11 +72,11 @@ non-profit or tax-exempt under applicable law and operate exclusively for charit
 purposes without profit distribution. Government bodies, municipalities, political parties, and public institutions are
 excluded unless explicitly approved by CoreShop GmbH.
 
-YOUR COMPANY NAME] shall decide at its own reasonable discretion whether (a) the Threshold is exceeded or (b) the
+CoreShop GmbH shall decide at its own reasonable discretion whether (a) the Threshold is exceeded or (b) the
 requirements for non-profit or educational usage of the Bundle are met. Legal recourse is excluded with regard to such
 decision of CoreShop GmbH.
 
-2.2.2. Non-Production Use and Transition to Production Use (Bundle)
+2.1.2. Non-Production Use and Transition to Production Use (Bundle)
 For non-production purposes, such as demonstrations, prototype design, proofs of concept, and sales presentations (
 collectively referred to as “**Non-Production Use**”), the use of the Suite is free of charge.
 
@@ -109,7 +109,7 @@ of a backup copy is permitted if it is necessary to secure the contractual use.
 
 2.2.5. The Customer must not, at any time, (i) rent, lease, lend, sell, license, assign, distribute, publish, transfer,
 or otherwise make available the Software; (ii) use the Software in any manner or for any purpose that infringes,
-misappropriate, or otherwise wireless any intellectual property ride or other ride of any person, or that violates any
+misappropriates, or otherwise violates any intellectual property right or other right of any person, or that violates any
 applicable law.
 
 2.3. If the Customer violates any of the provisions sect. 2.1 and 2.2, all rights of usage granted under the CCL shall
@@ -177,8 +177,8 @@ accordingly.
 5.1. From time to time during the Term, either Party may disclose or make available to the other Party information about
 its business affairs, products, confidential intellectual property, trade secrets, third-party confidential information,
 and other sensitive or proprietary information, whether orally or in written, electronic, or other form or media, and
-whether or not marked, designated or otherwise identified as "confidential" (collectively, "**Confidential Information
-**"). Confidential Information does not include information that, at the time of disclosure is: (a) in the public
+whether or not marked, designated or otherwise identified as "confidential" (collectively, "**Confidential Information**
+"). Confidential Information does not include information that, at the time of disclosure is: (a) in the public
 domain; (b) known to the receiving Party at the time of disclosure; (c) rightfully obtained by the receiving Party on a
 non-confidential basis from a third party; or (d) independently developed by the receiving Party. The receiving Party
 shall not disclose the disclosing Party's Confidential Information to any person or entity, except to the receiving
