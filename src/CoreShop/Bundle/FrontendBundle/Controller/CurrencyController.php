@@ -32,8 +32,6 @@ use Symfony\Contracts\Service\Attribute\SubscribedService;
 
 class CurrencyController extends FrontendController
 {
-    public const string SWITCH_TOKEN_ID = 'coreshop_switch_currency';
-
     public function widgetAction(Request $request): Response
     {
         $currencies = $this->container->get('coreshop.repository.currency')->findActiveForStore($this->container->get(ShopperContextInterface::class)->getStore());
@@ -44,9 +42,8 @@ class CurrencyController extends FrontendController
     }
 
     /**
-     * Switches the currency of the store for the visitor (cookie) and the cart. A POST form of the currency widget with
-     * the token `coreshop_switch_currency` (since 2026.4; it was a GET link, which any other site could follow for the
-     * visitor). Only the currencies the store offers can be chosen. Leads back to the page the form was on.
+     * Switches the currency of the store for the visitor (cookie) and the cart. Only the currencies the store offers
+     * can be chosen. Leads back to the page the link was on (a referer of the same host), else to the homepage.
      */
     public function switchAction(Request $request): Response
     {
@@ -61,14 +58,6 @@ class CurrencyController extends FrontendController
             throw $this->createNotFoundException();
         }
 
-        $response = new RedirectResponse($this->getRedirectTarget($request));
-
-        if (!$this->isCsrfTokenValid(self::SWITCH_TOKEN_ID, (string) $request->request->get('_token'))) {
-            $this->addFlash('coreshop_global_error', $this->container->get('translator')->trans('coreshop.ui.error.invalid_csrf_token'));
-
-            return $response;
-        }
-
         $cartManager = $this->container->get(CartManagerInterface::class);
         $cartContext = $this->container->get(CartContextInterface::class);
         $cart = $cartContext->getCart();
@@ -81,7 +70,7 @@ class CurrencyController extends FrontendController
             $cartManager->persistCart($cart);
         }
 
-        return $response;
+        return new RedirectResponse($this->getRedirectTarget($request));
     }
 
     private function isOfferedByStore(CurrencyInterface $currency, StoreInterface $store): bool

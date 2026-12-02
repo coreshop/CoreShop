@@ -100,6 +100,8 @@ Feature: Shopping in another currency
     And the latest stored cart should have these values:
       | currency.isoCode | EUR |
 
+  # Requires 2027.1 (BC break, see branch 2027.x): switching the currency is a POST form with a CSRF token
+  @wip
   Scenario: A link to switch the currency is not allowed
     Given I add product "T-Shirt" to the cart
     When I send a GET request to the storefront route "coreshop_switch_currency" with "currencyCode=GBP"
@@ -107,6 +109,8 @@ Feature: Shopping in another currency
     And the latest stored cart should have these values:
       | currency.isoCode | EUR |
 
+  # Requires 2027.1 (BC break, see branch 2027.x): switching the currency is a POST form with a CSRF token
+  @wip
   Scenario: Switching the currency without the token of the page changes nothing
     Given I add product "T-Shirt" to the cart
     When I send a POST request to the storefront route "coreshop_switch_currency" with "currencyCode=GBP" and the form data "_token=forged"
