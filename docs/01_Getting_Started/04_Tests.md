@@ -46,3 +46,7 @@ APP_ENV=test PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop4_1___
 # Run Behat
 CORESHOP_SKIP_DB_SETUP=1 PANTHER_EXTERNAL_BASE_URI=http://127.0.0.1:9080/index_test.php PANTHER_NO_HEADLESS=0 PIMCORE_TEST_DB_DSN=mysql://root:ROOT@127.0.0.1:3306/coreshop4_1___behat php -d memory_limit=-1 vendor/bin/behat -c behat.yml.dist -p ui -vvv features/ui/frontend/wishlist/adding_product_to_wishlist.feature 
 ```
+
+Page objects wait for the page they navigate to with `DriverHelper::waitForNavigation($session, $action)`: it marks the
+current document, runs the click or submit and waits until a new document has loaded. `waitForPageToLoad()` alone
+returns at once for the page that is just being left.
