@@ -28,7 +28,7 @@ use Symfony\Component\Form\Util\InheritDataAwareIterator;
  * A guest (customer without user, e.g. from a guest checkout) who registers with the same email keeps the customer:
  * what the registration form submitted is mapped onto the guest, which becomes the data of the form.
  *
- * Before 2026.4 this replaced the form data in PRE_SUBMIT with setData(), which the form ignores when the
+ * Before 2026.3.2 this replaced the form data in PRE_SUBMIT with setData(), which the form ignores when the
  * controller created it with data (the data is locked): every registration created a new customer next to the guest.
  */
 final class CustomerRegistrationFormSubscriber implements EventSubscriberInterface

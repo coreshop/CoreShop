@@ -60,7 +60,7 @@ amount chosen by the setting `base` of their configuration (Studio: "Based on"):
 | `amount_to_pay` (default) | what is paid with the payment provider: the total without the payment fee minus what credit vouchers pay, never below 0 | fee 10.20, the provider collects 112.20; an order paid completely by vouchers has no fee |
 | `order_total` | the full total without the payment fee, whatever pays it | fee 13.20 (the voucher pays a part of it), the provider collects 115.20 |
 
-A configuration without `base` (stored before 2026.4) counts as `amount_to_pay`: until then a credit voucher was a
+A configuration without `base` (stored before 2026.3.2) counts as `amount_to_pay`: until 2027.1 a credit voucher was a
 discount, which reduced the total and so the fee base, so such rules keep calculating as before. Studio shows
 `amount_to_pay` for new entries and stores it on save (`empty_data`). Fixed amounts (`price`, `additionAmount`,
 `discountAmount`) have no base; to charge a fixed fee only when something is left to pay, add an `amount` condition

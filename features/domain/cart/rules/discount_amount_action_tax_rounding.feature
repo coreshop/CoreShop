@@ -26,7 +26,7 @@ Feature: Adding a new cart rule
     And I add the product "Potential" to my cart
     And I add the product "Voucher" to my cart
 
-  # The rule used a credit voucher of 10 € until 2026.4; a credit voucher is a payment since then (it changes no taxes),
+  # The rule used a credit voucher of 10 € until 2027.1; a credit voucher is a payment since then (it changes no taxes),
   # so a gross discount of 10 € tests the tax rounding of the spread discount now.
   Scenario: Add a new discount rule with 10 € discount
     And adding a cart price rule named "discount"

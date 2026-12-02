@@ -101,5 +101,5 @@ once. A refund in Studio does the same.
 
 The default order mails render no totals.
 
-Orders placed before 2026.4 booked the credit as a discount on the items; they keep it (see "Credit vouchers are a
-payment, not a discount" in `CHANGELOG-2026.4.x.md`).
+Orders placed before 2027.1 booked the credit as a discount on the items; they keep it (see "Credit vouchers are a
+payment, not a discount" in `CHANGELOG-2027.1.x.md`).

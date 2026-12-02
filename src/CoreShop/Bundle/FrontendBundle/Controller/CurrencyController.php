@@ -45,7 +45,7 @@ class CurrencyController extends FrontendController
 
     /**
      * Switches the currency of the store for the visitor (cookie) and the cart. A POST form of the currency widget with
-     * the token `coreshop_switch_currency` (since 2026.4; it was a GET link, which any other site could follow for the
+     * the token `coreshop_switch_currency` (since 2027.1; it was a GET link, which any other site could follow for the
      * visitor). Only the currencies the store offers can be chosen. Leads back to the page the form was on.
      */
     public function switchAction(Request $request): Response

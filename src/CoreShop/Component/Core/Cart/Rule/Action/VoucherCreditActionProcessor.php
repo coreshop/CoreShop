@@ -75,7 +75,7 @@ class VoucherCreditActionProcessor implements CartPriceRuleActionProcessorInterf
     }
 
     /**
-     * @deprecated since 2026.4: the credit is no discount any more, `CartVoucherCreditProcessor` computes what it pays
+     * @deprecated since 2027.1: the credit is no discount any more, `CartVoucherCreditProcessor` computes what it pays
      */
     protected function getDiscount(OrderInterface $cart, CartPriceRuleVoucherCodeInterface $voucherCode): int
     {
