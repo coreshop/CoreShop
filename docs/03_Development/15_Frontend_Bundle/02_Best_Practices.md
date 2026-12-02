@@ -39,45 +39,32 @@ route from the query parameters only, which fails for routes with path parameter
 `/{name}~c{category}`). `coreshop_current_route_parameters()` returns the path parameters of the current route and
 nothing for the URL slugs of data objects.
 
-### Actions that change data: POST forms with a CSRF token
+### Actions that change data
 
-A link (`<a href>`, a GET request) must never change data: another site can make the browser of a logged-in
-customer follow it (an image, a link in a mail). The actions of the storefront that change the cart, the wishlist or
-the account are POST forms with a CSRF token, and their routes only accept POST:
+A link (`<a href>`, a GET request) should not change data: another site can make the browser of a logged-in
+customer follow it (an image, a link in a mail). In 2026.x these storefront actions are still links (GET) without a
+token, so that the templates of projects keep working:
 
-| Route | Token id | Rendered by |
-|-------|----------|-------------|
-| `coreshop_cart_remove` | `coreshop_cart_remove` | `Cart/Summary/_items` (forms) + `Cart/Summary/_item` (buttons), `Cart/_widget` |
-| `coreshop_cart_remove_price_rule` (field `code`) | `coreshop_cart_remove_price_rule` | `Cart/Summary/_items` (forms) + `Cart/Summary/_rules` (buttons) |
-| `coreshop_cart_create_quote` | `coreshop_cart_create_quote` | `Cart/summary` ("Request a quote") |
-| `coreshop_customer_address_delete` | `coreshop_customer_address_delete` | `Customer/addresses` |
-| `coreshop_wishlist_remove` | `coreshop_wishlist_remove` | `Wishlist/summary`, `Product/detail`, `Product/_preview`, `Category/_grid`, `Category/_list` |
-| `coreshop_cart_remove` from the summary step | `coreshop_cart_remove` | `Checkout/steps/summary` (forms) + `Common/Order/_item` (buttons) |
-| `coreshop_checkout_do` (places the order; query `_token`) | `coreshop_checkout_do` | issued by `SummaryCheckoutStep` after the summary form was submitted |
-| `coreshop_switch_currency` (changes the cart's currency) | `coreshop_switch_currency` | `Currency/_widget` (one form per currency of the store, the entry is the button) |
+| Route | Rendered by |
+|-------|-------------|
+| `coreshop_cart_remove` | `Cart/Summary/_item`, `Cart/_widget`, `Common/Order/_item` (summary step) |
+| `coreshop_cart_remove_price_rule` (query `code`) | `Cart/Summary/_rules` |
+| `coreshop_cart_create_quote` | `Cart/summary` ("Request a quote", a form without token), `SummaryCheckoutStep` without state machine manager |
+| `coreshop_customer_address_delete` | `Customer/addresses` |
+| `coreshop_wishlist_remove` | `Wishlist/summary`, `Product/detail`, `Product/_preview`, `Category/_grid`, `Category/_list` |
+| `coreshop_checkout_do` (places the order) | issued by `SummaryCheckoutStep` after the summary form was submitted |
+| `coreshop_switch_currency` (changes the cart's currency) | `Currency/_widget` (one link per currency of the store) |
 
-```twig
-<form method="post" action="{{ path('coreshop_wishlist_remove', {item: item.id|coreshop_string}) }}">
-    <input type="hidden" name="_token" value="{{ csrf_token('coreshop_wishlist_remove') }}">
-    <button type="submit">{{ 'coreshop.ui.remove'|trans }}</button>
-</form>
-```
-
-Forms cannot be nested: the items and vouchers of the cart page are inside the cart form, so their remove buttons
-point to forms rendered after it with the `form` attribute (`<button type="submit" form="coreshop-cart-remove-42">`).
-A `formaction` button inside the cart form would not do: it would become the default button of the form, and Enter in
-a quantity field would remove the first item. A request without a valid token changes nothing: the customer lands on
-the cart (wishlist) with the message `coreshop.ui.error.invalid_csrf_token`. Selecting and deleting named carts
-(`coreshop_cart_list`) and the other forms of the storefront are Symfony forms with their own token — including the
-forms of the checkout steps and of the revise page (`csrf_protection: true`; `AbstractResourceType` turns it off for
-API forms, so a storefront form type based on it has to turn it on). A custom last checkout step that leads to
-`coreshop_checkout_do` passes `_token` with `csrf_token('coreshop_checkout_do')`.
+CoreShop 2027.1 turns them into POST forms with a CSRF token (routes that accept POST only), protects the forms of
+the checkout steps, the revise page and the address form of the account with CSRF tokens and requires the token for
+the logout (see the branch `2027.x` and its changelog). Selecting and deleting named carts (`coreshop_cart_list`), adding to the cart or the wishlist
+and the forms of the account (personal information, password) are Symfony forms with their own token already.
 
 The deprecated pay route `/pay/{order}` with the numeric id pays only orders of the logged-in customer; links for
 guests and mails use `/pay/{token}` (`coreshop_payment_token`), the thank-you and revise pages the order token.
 
-Logging out is a link with a token as well: templates use `logout_path()` (Symfony adds `_csrf_token` when the
-firewall's logout has `enable_csrf: true`, see the installation guide); `/logout` without the token answers 403.
+Logging out: templates use `logout_path()`. Symfony adds `_csrf_token` to the link when the firewall's logout has
+`enable_csrf: true`; a project can turn that on (then `/logout` without the token answers 403).
 
 ### Currencies and languages
 
@@ -130,8 +117,7 @@ core_shop_frontend:
 A page that renders a form with a CSRF token puts the token into the visitor's session and is therefore never cached:
 the product page and every listing with product tiles (add-to-cart and wishlist forms) are not cacheable. Pages
 without forms (content pages, empty listings, a search without results) are. The header renders no token for
-visitors: the currency switcher only renders its forms when the store has more than one currency, and the mini cart
-builds the form of the named carts only for logged-in customers. Add the routes of your own session-dependent pages
+visitors (the mini cart builds the form of the named carts without CSRF protection for them). Add the routes of your own session-dependent pages
 to `excluded_routes` and the name of your remember-me cookie (`security.yaml`) to `excluded_cookies`.
 
 ### Accessibility
