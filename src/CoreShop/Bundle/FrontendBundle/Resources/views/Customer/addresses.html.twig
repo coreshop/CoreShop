@@ -48,13 +48,11 @@
                                     {% endif %}
 
                                     {% if is_granted('CORESHOP_CUSTOMER_PROFILE_ADDRESS_DELETE') %}
-                                        <form method="post" action="{{ path('coreshop_customer_address_delete', {address: address.id|coreshop_string}) }}" class="d-inline">
-                                            <input type="hidden" name="_token" value="{{ csrf_token('coreshop_customer_address_delete') }}" {{ coreshop_test_html_attribute('csrf-token', 'coreshop_customer_address_delete') }}>
-                                            <button type="submit" class="btn btn-secondary" {{ coreshop_test_html_attribute('address-delete',  address.street) }}>
-                                                <i class="bi bi-trash me-2"></i>
-                                                {{ 'coreshop.ui.delete'|trans }}
-                                            </button>
-                                        </form>
+                                        <a href="{{ path('coreshop_customer_address_delete', {address: address.id|coreshop_string}) }}"
+                                           class="btn btn-secondary" {{ coreshop_test_html_attribute('address-delete',  address.street) }}>
+                                            <i class="bi bi-trash me-2"></i>
+                                            {{ 'coreshop.ui.delete'|trans }}
+                                        </a>
                                     {% endif %}
                                 </div>
                             </td>

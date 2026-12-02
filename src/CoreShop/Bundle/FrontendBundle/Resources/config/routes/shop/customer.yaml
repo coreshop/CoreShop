@@ -38,7 +38,6 @@ coreshop_customer_address_delete:
     path:       /customer/addresses/delete/{address}
     controller: CoreShop\Bundle\FrontendBundle\Controller\CustomerController::addressDeleteAction
     requirements: { address: '\d+' }
-    methods:    [POST]
 
 coreshop_customer_address_edit:
     path:       /customer/address/{name}~a{address}
