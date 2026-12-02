@@ -186,9 +186,9 @@ Test attributes for the shared steps (besides the many page specific ones the ex
 | `category-menu-left` (name), `category-menu-left-active` | `Category/_menu-left` | Category menu of the left column (first level, children of the active category) |
 | `filter-condition` (field name or label), `filter-type` (template), `filter-option` (value) | `Category/filter/_*` | A filter condition and its options |
 | `filter-range-min`, `filter-range-max`, `category-filter-submit` | `Category/filter/_range`, `Category/index` | Inputs of a range condition, the submit button of the filter |
-| `cart-summary-line` (`subtotal`, `subtotal-excl`, `discount`, `discount-excl`, `shipping`, `shipping-excl`, `tax`, `payment-fee`, `total-tax`, `total`, `comment`), `cart-summary-tax` (tax name) | `Cart/Summary/_summary`, `Checkout/steps/summary/_summary` | A line of the totals of the cart and of the summary step (the cart shows the payment fee too) |
-| `cart-item-row` / `cart-item-name` (item name), `cart-item-unit-price`, `cart-item-total-price`, `cart-item-quantity-input`, `cart-remove-button` (item name) | `Cart/Summary/_item` | An item of the cart page; the remove button is a link (a POST form with a CSRF token in 2027.1) |
-| `csrf-token` (token id: `coreshop_cart_remove`, `coreshop_cart_remove_price_rule`, `coreshop_wishlist_remove`, `coreshop_cart_create_quote`, `coreshop_customer_address_delete`, `coreshop_switch_currency`) | none in 2026.x (2027.1: `Cart/Summary/_items`, `Cart/_widget`, `Wishlist/summary`, `Product/detail`, `Product/_preview`, `Category/_grid`, `Category/_list`, `Currency/_widget`) | The hidden CSRF token of an action form (for crafted requests, `{csrf_token:...}`) |
+| `cart-summary-line` (`subtotal`, `subtotal-excl`, `discount`, `discount-excl`, `shipping`, `shipping-excl`, `tax`, `payment-fee`, `total-tax`, `total`, `voucher-payment`, `amount-to-pay`, `comment`), `cart-summary-tax` (tax name), `cart-summary-voucher` (code of a `voucher-payment` line), `amount-to-pay` | `Cart/Summary/_summary`, `Checkout/steps/summary/_summary`, `Common/Order/_voucher_payments` | A line of the totals of the cart and of the summary step (the cart shows the payment fee too); what a credit voucher pays and the amount to pay follow the total |
+| `cart-item-row` / `cart-item-name` (item name), `cart-item-unit-price`, `cart-item-total-price`, `cart-item-quantity-input`, `cart-remove-button` (item name) | `Cart/Summary/_item` | An item of the cart page; the remove button is a `<button>` of a POST form (see below) |
+| `csrf-token` (token id: `coreshop_cart_remove`, `coreshop_cart_remove_price_rule`, `coreshop_wishlist_remove`, `coreshop_cart_create_quote`, `coreshop_customer_address_delete`, `coreshop_switch_currency`) | `Cart/Summary/_items`, `Cart/_widget`, `Wishlist/summary`, `Product/detail`, `Product/_preview`, `Category/_grid`, `Category/_list`, `Currency/_widget` | The hidden CSRF token of an action form (for crafted requests, `{csrf_token:...}`) |
 | `shipping-calculator`, `shipping-calculator-carrier` (carrier name), `shipping-calculator-price`, `shipping-calculator-free`, `shipping-calculator-no-carrier` | `Cart/ShipmentCalculator/_widget` | The shipping estimate of the cart page (form `coreshop_shipping_calculator`, posted and replaced by `shop.js`) |
 | `wishlist-items`, `wishlist-item-row` / `wishlist-item-name` (product name), `wishlist-empty`, `share-wishlist-link` | `Wishlist/summary` | The wishlist page (the shared view has no remove buttons and no share link) |
 | `named-cart` (cart name, "My Cart" without one), `cart` (radio, cart name), `name`, `total`, `cart-select-button`, `cart-delete-button` | `Cart/list_storage_lists` | The cart list of multi-cart |
@@ -260,9 +260,8 @@ In parameters and queries, `{category:Shoes}` / `{manufacturer:Nike}` is the id 
 
 ### Crafted requests and a second browser (`StorefrontContext`)
 
-Data-changing actions of the storefront are POST forms with a CSRF token (in 2026.x the cart, wishlist, address
-delete and currency actions are still links; the scenarios that prove they need the token are `@wip` until 2027.1). To
-prove that a link or a form of another site changes nothing, a scenario sends the request from the browser (same origin, with the session
+Data-changing actions of the storefront are POST forms with a CSRF token. To prove that a link or a form of
+another site changes nothing, a scenario sends the request from the browser (same origin, with the session
 cookie, redirects followed) and then checks the database:
 
 ```gherkin
