@@ -20,15 +20,9 @@ namespace CoreShop\Bundle\CoreBundle\EventListener\NotificationRules;
 use CoreShop\Component\Core\Context\ShopperContextInterface;
 use CoreShop\Component\Notification\Processor\RulesProcessorInterface;
 use CoreShop\Component\Order\Model\OrderInterface;
-use Symfony\Component\PropertyAccess\PropertyAccess;
 
 abstract class AbstractNotificationRuleListener
 {
-    /**
-     * State fields whose values a notification carries (see {@see states()}).
-     */
-    private const array STATE_FIELDS = ['orderState', 'paymentState', 'shippingState', 'invoiceState', 'saleState', 'quoteState', 'state'];
-
     public function __construct(
         protected RulesProcessorInterface $rulesProcessor,
         protected ShopperContextInterface $shopperContext,
@@ -59,30 +53,5 @@ abstract class AbstractNotificationRuleListener
         }
 
         return $parameters;
-    }
-
-    /**
-     * The states of the subject when the event happened (`orderState`, `paymentState`, ..., `state` of payments and
-     * documents). The rules run later, in a messenger handler: the state conditions compare these, not the states the
-     * subject has by then (all notifications of a checkout saw the order "confirmed").
-     *
-     * @return array<string, string>
-     */
-    protected function states(object $subject): array
-    {
-        $accessor = PropertyAccess::createPropertyAccessor();
-        $states = [];
-
-        foreach (self::STATE_FIELDS as $field) {
-            if ($accessor->isReadable($subject, $field)) {
-                $value = $accessor->getValue($subject, $field);
-
-                if (is_string($value)) {
-                    $states[$field] = $value;
-                }
-            }
-        }
-
-        return $states;
     }
 }

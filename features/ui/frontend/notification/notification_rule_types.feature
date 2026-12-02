@@ -51,13 +51,9 @@ Feature: Every condition and action of notification rules as the customer gets t
       | kind      | type                          | configuration                     | mails |
       | condition | order.orderTransition         | {"transition": "confirm"}         | 1     |
       | condition | order.orderTransition         | {"transition": "cancel"}          | 0     |
-      | condition | order.orderState              | {"orderState": "confirmed"}       | 3     |
       | condition | order.orderPaymentTransition  | {"transition": "pay"}             | 1     |
-      | condition | order.orderPaymentState       | {"orderPaymentState": "paid"}     | 8     |
       | condition | order.orderShippingTransition | {"transition": "ship"}            | 1     |
-      | condition | order.orderShippingState      | {"orderShippingState": "shipped"} | 6     |
       | condition | order.orderInvoiceTransition  | {"transition": "invoice"}         | 1     |
-      | condition | order.orderInvoiceState       | {"orderInvoiceState": "invoiced"} | 3     |
       | condition | order.saleState               | {"saleState": "order"}            | 12    |
       | condition | order.carriers                | {"carriers": ["{carrier:Post}"]}  | 12    |
       | condition | order.carriers                | {"carriers": ["{carrier:DHL}"]}   | 0     |
@@ -69,15 +65,24 @@ Feature: Every condition and action of notification rules as the customer gets t
       | condition | order.stores                  | {"stores": ["{store:Germany}"]}   | 0     |
       | condition | payment.paymentTransition     | {"transition": "complete"}        | 1     |
       | condition | payment.paymentTransition     | {"transition": "refund"}          | 0     |
-      | condition | payment.paymentState          | {"paymentState": "completed"}     | 1     |
       | condition | payment.stores                | {"stores": ["{store:Austria}"]}   | 2     |
       | condition | payment.stores                | {"stores": ["{store:Germany}"]}   | 0     |
       | condition | shipment.shipmentTransition   | {"transition": "ship"}            | 1     |
-      | condition | shipment.shipmentState        | {"shipmentState": "shipped"}      | 1     |
       | condition | shipment.stores               | {"stores": ["{store:Austria}"]}   | 2     |
       | condition | invoice.invoiceTransition     | {"transition": "complete"}        | 1     |
-      | condition | invoice.invoiceState          | {"invoiceState": "complete"}      | 1     |
       | condition | invoice.stores                | {"stores": ["{store:Austria}"]}   | 2     |
+
+    # Requires 2027.1 (BC break, see branch 2027.x): state conditions compare the state at the time of the event
+    @wip
+    Examples:
+      | kind      | type                          | configuration                     | mails |
+      | condition | order.orderState              | {"orderState": "confirmed"}       | 3     |
+      | condition | order.orderPaymentState       | {"orderPaymentState": "paid"}     | 8     |
+      | condition | order.orderShippingState      | {"orderShippingState": "shipped"} | 6     |
+      | condition | order.orderInvoiceState       | {"orderInvoiceState": "invoiced"} | 3     |
+      | condition | payment.paymentState          | {"paymentState": "completed"}     | 1     |
+      | condition | shipment.shipmentState        | {"shipmentState": "shipped"}      | 1     |
+      | condition | invoice.invoiceState          | {"invoiceState": "complete"}      | 1     |
 
   Scenario Outline: The action "<type>" of a rule about an order, its payments, shipments and invoices
     Given the site has an active notification rule "Rule" with the <kind> "<type>" configured as <configuration>

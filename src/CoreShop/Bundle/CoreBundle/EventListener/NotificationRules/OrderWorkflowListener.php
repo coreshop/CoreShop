@@ -43,7 +43,6 @@ final class OrderWorkflowListener extends AbstractNotificationRuleListener
         }
 
         $this->rulesProcessor->applyRules($order->getSaleState(), $order, [
-            'states' => $this->states($order),
             'store_id' => $order->getStore()?->getId(),
             'workflow' => $event->getWorkflowName(),
             'fromState' => $event->getMarking()->getPlaces(),

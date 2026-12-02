@@ -30,7 +30,6 @@ final class OrderUpdateListener extends AbstractNotificationRuleListener
         }
 
         $this->rulesProcessor->applyRules($order->getSaleState(), $order, array_merge($this->orderParameters($order), [
-            'states' => $this->states($order),
             'quoteNumber' => $order->getQuoteNumber(),
             'backend_updated' => true,
         ]));
