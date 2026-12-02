@@ -58,8 +58,11 @@ class VoucherModifier implements VoucherModifierInterface
                 $voucherCode->setUsed(true);
                 $voucherCode->setUses($voucherCode->getUses() + 1);
 
-                if ($voucherCode->isCreditCode()) {
-                    $voucherCode->setCreditUsed(-1 * $item->getDiscount(true));
+                if ($voucherCode->isCreditCode() && 0 !== $item->getDiscount(true)) {
+                    // A credit code can pay several orders until its credit is spent. Since 2026.4 the credit of the
+                    // core action voucherCredit is a payment (VoucherCreditPaymentManager books it), not a discount:
+                    // only an action that still discounts a credit code (custom) takes its credit here.
+                    $voucherCode->setCreditUsed($voucherCode->getCreditUsed() + (-1 * $item->getDiscount(true)));
                 }
 
                 $this->entityManager->persist($voucherCode);
@@ -119,7 +122,9 @@ class VoucherModifier implements VoucherModifierInterface
                     $voucherCode->setUses($voucherCode->getUses() - 1);
                     $voucherCode->setUsed($voucherCode->getUses() !== 0);
 
-                    if ($voucherCode->isCreditCode()) {
+                    if ($voucherCode->isCreditCode() && 0 !== $item->getDiscount(true)) {
+                        // orders whose credit was booked as a discount (before 2026.4, custom actions); the credit of
+                        // a voucher payment comes back with the refund of the payment
                         $voucherCode->setCreditUsed(max(0, $voucherCode->getCreditUsed() - (-1 * $item->getDiscount(true))));
                     }
 

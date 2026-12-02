@@ -1,0 +1,17 @@
+{% import '@CoreShopFrontend/Common/Macro/currency.html.twig' as currency %}
+{#
+    Credit vouchers pay the order like a payment (multi-purpose vouchers): they reduce neither the total nor the taxes.
+    Below the total: what each voucher code pays (neutral adjustments "voucher_credit", labelled with the code) and
+    what is left to pay with the payment provider. Parameter: cart (a cart or an order).
+#}
+{% set voucher_payments = cart.adjustments('voucher_credit') %}
+{% if voucher_payments is not empty %}
+    {% for voucher_payment in voucher_payments %}
+        <div class="d-flex justify-content-between gap-2" {{ coreshop_test_html_attribute('cart-summary-line', 'voucher-payment') }} {{ coreshop_test_html_attribute('cart-summary-voucher', voucher_payment.label) }}>
+            <strong>{{ 'coreshop.ui.paid_with_voucher'|trans({'%code%': voucher_payment.label}) }}:</strong> {{ currency.convertAndFormat(voucher_payment.amount) }}
+        </div>
+    {% endfor %}
+    <div class="d-flex justify-content-between gap-2" {{ coreshop_test_html_attribute('cart-summary-line', 'amount-to-pay') }}>
+        <strong>{{ 'coreshop.ui.amount_to_pay'|trans }}:</strong> <span {{ coreshop_test_html_attribute('amount-to-pay') }}>{{ currency.convertAndFormat(cart.total + cart.neutralAdjustmentsTotal('voucher_credit')) }}</span>
+    </div>
+{% endif %}

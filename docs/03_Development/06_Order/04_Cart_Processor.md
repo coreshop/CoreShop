@@ -14,6 +14,7 @@ The following processors are implemented by default:
 - [Cart Shipping Processor](https://github.com/coreshop/CoreShop/blob/2026.x/src/CoreShop/Component/Core/Order/Processor/CartShippingProcessor.php)
 - [Cart Tax Processor](https://github.com/coreshop/CoreShop/blob/2026.x/src/CoreShop/Component/Core/Order/Processor/CartTaxProcessor.php)
 - [Cart Payment Processor](https://github.com/coreshop/CoreShop/blob/2026.x/src/CoreShop/Component/Core/Order/Processor/CartPaymentProcessor.php) (payment fee: percentages of the amount paid with the payment provider or of the order total, see [Payment](../10_Payment/index.md#base-of-percentage-fees-and-amount-conditions); the payment total is the whole total, the fee included)
+- [Cart Voucher Credit Processor](https://github.com/coreshop/CoreShop/blob/2026.x/src/CoreShop/Component/Core/Order/Processor/CartVoucherCreditProcessor.php) (priority 290: what credit vouchers pay, as neutral `voucher_credit` adjustments, see [Credit Vouchers](./07_Cart_Price_Rules_and_Vouchers.md#credit-vouchers))
 
 These processors handle all necessary price calculations for the cart. To extend cart calculations, a new processor
 should be created.
