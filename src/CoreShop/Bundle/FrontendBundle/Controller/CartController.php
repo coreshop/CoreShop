@@ -72,11 +72,13 @@ class CartController extends FrontendController
             'multi_cart_enabled' => $this->getParameter('coreshop.storage_list.multi_list.order'),
         ];
 
-        // Named carts belong to logged-in customers. The form's CSRF token would otherwise put every visitor's page
-        // into a session (and out of the full page cache) although the template of the mini cart does not render it.
-        if ($multiCartEnabled && null !== $this->getUser()) {
+        if ($multiCartEnabled) {
+            // Named carts belong to logged-in customers; the mini cart template does not render this form. For
+            // visitors it is built without CSRF protection: its token would put every visitor's page into a session
+            // (and out of the full page cache). Overridden templates that render it keep working.
             $form = $this->container->get('form.factory')->createNamed('coreshop', CartListType::class, ['list' => $this->getCart()], [
                 'context' => $this->container->get(ShopperContextInterface::class)->getContext(),
+                'csrf_protection' => null !== $this->getUser(),
             ]);
 
             $params['form'] = $form->createView();
