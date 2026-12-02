@@ -27,7 +27,7 @@ class_exists(TestKitStudioPageInterface::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitStudioPageInterface} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitStudioPageInterface} of coreshop/test-bundle instead
      */
     interface StudioPageInterface extends TestKitStudioPageInterface
     {

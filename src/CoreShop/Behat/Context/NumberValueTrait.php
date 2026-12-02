@@ -27,7 +27,7 @@ class_exists(TestKitNumberValueTrait::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitNumberValueTrait} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitNumberValueTrait} of coreshop/test-bundle instead
      */
     trait NumberValueTrait
     {

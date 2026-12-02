@@ -27,7 +27,7 @@ class_exists(TestKitStorefrontPage::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitStorefrontPage} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitStorefrontPage} of coreshop/test-bundle instead
      */
     class StorefrontPage extends TestKitStorefrontPage
     {

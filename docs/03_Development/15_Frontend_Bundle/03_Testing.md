@@ -1202,7 +1202,7 @@ Then the order should have the payments:
 When I apply payment transition "refund" to the voucher payment "CREDIT" of my order
 # creditUsed read anew from the database
 Then the voucher code "CREDIT" should have used the credit "0"
-# a gross amount discount (the tax rounding feature used a credit voucher before 2026.4)
+# a gross amount discount
 Given the cart rule has a action discount with 10 in currency "EUR" off including tax
 ```
 

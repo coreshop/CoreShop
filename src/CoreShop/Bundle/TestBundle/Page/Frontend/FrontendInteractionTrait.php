@@ -400,5 +400,5 @@ trait FrontendInteractionTrait
     }
 }
 
-// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.4).
+// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.3.2).
 class_alias(FrontendInteractionTrait::class, 'CoreShop\Behat\Page\Frontend\FrontendInteractionTrait');

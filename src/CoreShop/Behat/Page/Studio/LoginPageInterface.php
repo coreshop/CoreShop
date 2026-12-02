@@ -27,7 +27,7 @@ class_exists(TestKitLoginPageInterface::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitLoginPageInterface} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitLoginPageInterface} of coreshop/test-bundle instead
      */
     interface LoginPageInterface extends TestKitLoginPageInterface
     {

@@ -266,5 +266,5 @@ class StudioLayoutElement extends Element implements StudioLayoutElementInterfac
     }
 }
 
-// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.4).
+// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.3.2).
 class_alias(StudioLayoutElement::class, 'CoreShop\Behat\Element\Studio\StudioLayoutElement');

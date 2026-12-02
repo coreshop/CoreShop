@@ -10,7 +10,7 @@ Feature: Shopping in another currency
   # total, not the sum of converted unit prices): 1 EUR = 0.8567 GBP, T-Shirt 19.99 EUR = 17.13 GBP,
   # 2 x T-Shirt 39.98 EUR = 34.25 GBP, shipping 10.00 EUR = 8.57 GBP, total 49.98 EUR = 42.82 GBP (the cart gets the
   # cheapest carrier before the checkout: the totals and the mini cart contain the shipping).
-  # The switch is a POST form with the token coreshop_switch_currency (since 2026.4: it was a GET link) and leads
+  # The switch is a POST form with the token coreshop_switch_currency (since 2027.1: it is a GET link in 2026.x) and leads
   # back to the page; the chosen currency is a cookie per store (it survives the login and belongs to the browser).
 
   Background:

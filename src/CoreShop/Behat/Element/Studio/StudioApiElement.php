@@ -27,7 +27,7 @@ class_exists(TestKitStudioApiElement::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitStudioApiElement} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitStudioApiElement} of coreshop/test-bundle instead
      */
     class StudioApiElement extends TestKitStudioApiElement
     {

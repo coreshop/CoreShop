@@ -109,5 +109,5 @@ interface HeaderElementInterface
     public function hasLink(string $link): bool;
 }
 
-// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.4).
+// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.3.2).
 class_alias(HeaderElementInterface::class, 'CoreShop\Behat\Element\Frontend\HeaderElementInterface');

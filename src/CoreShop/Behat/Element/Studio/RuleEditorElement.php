@@ -27,7 +27,7 @@ class_exists(TestKitRuleEditorElement::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitRuleEditorElement} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitRuleEditorElement} of coreshop/test-bundle instead
      */
     class RuleEditorElement extends TestKitRuleEditorElement
     {

@@ -27,7 +27,7 @@ class_exists(TestKitClassEditorElementInterface::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitClassEditorElementInterface} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitClassEditorElementInterface} of coreshop/test-bundle instead
      */
     interface ClassEditorElementInterface extends TestKitClassEditorElementInterface
     {

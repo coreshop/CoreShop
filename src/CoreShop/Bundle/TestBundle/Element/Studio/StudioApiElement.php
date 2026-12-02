@@ -85,5 +85,5 @@ class StudioApiElement extends Element implements StudioApiElementInterface
     }
 }
 
-// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.4).
+// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.3.2).
 class_alias(StudioApiElement::class, 'CoreShop\Behat\Element\Studio\StudioApiElement');

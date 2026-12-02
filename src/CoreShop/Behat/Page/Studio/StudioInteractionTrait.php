@@ -27,7 +27,7 @@ class_exists(TestKitStudioInteractionTrait::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitStudioInteractionTrait} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitStudioInteractionTrait} of coreshop/test-bundle instead
      */
     trait StudioInteractionTrait
     {

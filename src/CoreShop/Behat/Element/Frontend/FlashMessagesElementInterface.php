@@ -27,7 +27,7 @@ class_exists(TestKitFlashMessagesElementInterface::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitFlashMessagesElementInterface} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitFlashMessagesElementInterface} of coreshop/test-bundle instead
      */
     interface FlashMessagesElementInterface extends TestKitFlashMessagesElementInterface
     {

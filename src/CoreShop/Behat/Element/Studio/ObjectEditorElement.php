@@ -27,7 +27,7 @@ class_exists(TestKitObjectEditorElement::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitObjectEditorElement} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitObjectEditorElement} of coreshop/test-bundle instead
      */
     class ObjectEditorElement extends TestKitObjectEditorElement
     {

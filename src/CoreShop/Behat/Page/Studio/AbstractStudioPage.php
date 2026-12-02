@@ -27,7 +27,7 @@ class_exists(TestKitAbstractStudioPage::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitAbstractStudioPage} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitAbstractStudioPage} of coreshop/test-bundle instead
      */
     abstract class AbstractStudioPage extends TestKitAbstractStudioPage
     {

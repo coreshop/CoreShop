@@ -4,9 +4,9 @@ Feature: The address book of the account
   As a customer
   I want to keep my addresses: add them for any country we deliver to, change and delete them
 
-  # Address form "coreshop" (AddressType, CSRF protected since 2026.4): salutation, names, company, street, number,
+  # Address form "coreshop" (AddressType, CSRF protected since 2027.1): salutation, names, company, street, number,
   # postcode, city, country (active countries), state, phone. Addresses are listed by street; the edit route carries
-  # the street in the URL (a street with "/" made the list fail with 500 before 2026.4). Deleting is a POST form
+  # the street in the URL (a street with "/" made the list fail with 500 before 2026.3.2). Deleting is a POST form
   # with a CSRF token (account_security.feature).
 
   Background:

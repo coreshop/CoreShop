@@ -27,5 +27,5 @@ interface DashboardPageInterface extends StudioPageInterface
     public function isLoggedIn(): bool;
 }
 
-// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.4).
+// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.3.2).
 class_alias(DashboardPageInterface::class, 'CoreShop\Behat\Page\Studio\DashboardPageInterface');

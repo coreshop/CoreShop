@@ -7,7 +7,7 @@ Feature: Every condition and action of notification rules as the customer gets t
   # One rule per example: the type under test plus a fixed counterpart. A condition sends the mail document
   # /en/mails/rule (action "<notification type>.mail", to the customer); an action is narrowed down by a condition.
   # The rules run in the messenger handler after the actions (like the worker): conditions on states compare the
-  # state at the time of the event (the listeners pass it along since 2026.4), not the state the order has by then.
+  # state at the time of the event (the listeners pass it along since 2027.1), not the state the order has by then.
   #
   # The life of an order in the first outlines, 12 notifications of the type "order" (in this order):
   # placed with the offline payment provider: order payment "request_payment", order "create", sales type "order",

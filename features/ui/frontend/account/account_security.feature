@@ -5,7 +5,7 @@ Feature: Only the customer changes the account, only with the pages of the shop
   I want links and forms of other sites to change nothing and other customers to reach nothing of mine by its id
 
   # Data-changing account actions are POST forms with a CSRF token: deleting an address (coreshop_customer_address_delete,
-  # POST only since 2026.4, token "coreshop_customer_address_delete"), the address form (CSRF since 2026.4), the
+  # POST only since 2027.1, token "coreshop_customer_address_delete"), the address form (CSRF since 2027.1), the
   # personal information and the password forms (profile.feature), logging out (login_and_logout.feature).
   # Id-based routes check the owner: an address of another customer cannot be opened, changed or deleted, an order
   # of another customer is not shown (the order history instead), a quote of another customer neither (quotes.feature).

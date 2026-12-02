@@ -6,7 +6,7 @@ Feature: Logging in and out of the storefront
 
   # The account pages and the quote page send a visitor to the login page with the page as login target (query
   # parameter "target", rendered as the "_target_path" of the login form); the firewall leads back to it after the
-  # login. Before 2026.4 they sent visitors to the homepage. The login page accepts only targets of this host
+  # login. Before 2026.3.2 they sent visitors to the homepage. The login page accepts only targets of this host
   # (login.feature: a foreign host is ignored).
   # Logging out needs the CSRF token of the logout link (logout_path() of the templates, enable_csrf of the
   # firewall's logout): a link of another site is refused with 403 and changes nothing.

@@ -6,11 +6,11 @@ Feature: Requesting a quote instead of ordering
 
   # A quote is the cart in the sale state "quote" with a quote number (QuoteCommitter: copies of the addresses, the
   # cart is gone afterwards). The cart page has a "Request a quote" button (POST with the token
-  # coreshop_cart_create_quote, since 2026.4); visitors are sent to the login page first and come back to the cart,
-  # an empty cart and a customer without address get a message (before 2026.4 a visitor's cart turned into a quote
+  # coreshop_cart_create_quote, since 2027.1; a form without token in 2026.x); visitors are sent to the login page first and come back to the cart,
+  # an empty cart and a customer without address get a message (before 2026.3.2 a visitor's cart turned into a quote
   # nobody could open, and a cart without address failed with 500). The quote page shows the quote to its customer
   # only (others are sent to the homepage, visitors to the login page) with addresses, items, quantities and totals
-  # (Common/order_detail partials since 2026.4; before, the quantity column was empty for normal items).
+  # (Common/order_detail partials since 2026.3.2; before, the quantity column was empty for normal items).
   # A quote cannot be turned into an order in the storefront (the sale workflow has no transition from "quote")
   # and there is no list of quotes in the account.
   #
@@ -129,7 +129,7 @@ Feature: Requesting a quote instead of ordering
     When I open the storefront route "coreshop_quote_detail" with "quote={quote.id}"
     Then I should be on the storefront route "coreshop_login"
 
-  # A guest (guest checkout) cannot open a quote: before 2026.4 the summary offered the quote button to guests, the
+  # A guest (guest checkout) cannot open a quote: before 2026.3.2 the summary offered the quote button to guests, the
   # cart turned into a quote and the guest landed on the login page without cart and without quote.
   Scenario: A guest of the checkout is offered no quote, a crafted summary form makes none
     Given configuration guest checkout is enabled

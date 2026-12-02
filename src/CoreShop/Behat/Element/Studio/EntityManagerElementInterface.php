@@ -27,7 +27,7 @@ class_exists(TestKitEntityManagerElementInterface::class);
 
 if (false) {
     /**
-     * @deprecated since CoreShop 2026.4, use {@see TestKitEntityManagerElementInterface} of coreshop/test-bundle instead
+     * @deprecated since CoreShop 2026.3.2, use {@see TestKitEntityManagerElementInterface} of coreshop/test-bundle instead
      */
     interface EntityManagerElementInterface extends TestKitEntityManagerElementInterface
     {

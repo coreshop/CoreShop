@@ -380,5 +380,5 @@ class RuleEditorElement extends Element implements RuleEditorElementInterface
     }
 }
 
-// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.4).
+// Deprecated name of this class, kept for existing suites and bundles (since CoreShop 2026.3.2).
 class_alias(RuleEditorElement::class, 'CoreShop\Behat\Element\Studio\RuleEditorElement');
