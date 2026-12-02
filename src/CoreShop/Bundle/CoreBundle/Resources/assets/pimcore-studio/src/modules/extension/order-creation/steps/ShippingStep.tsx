@@ -17,6 +17,7 @@ import React from 'react'
 import { Card, Typography, Spin } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useFormSchema, DynamicForm, sectionFilterDecorator } from '@coreshop/studio-form'
+import { formatCurrency as formatMoney } from '@coreshop/pimcore/src/utils'
 import type { FormDecorator } from '@coreshop/studio-form'
 
 const hideSectionTitleDecorator: FormDecorator = (config) => ({
@@ -35,10 +36,9 @@ const formatCurrency = (value: number | undefined | null, isoCode?: string): str
   const amount = value / 100
   if (isoCode) {
     try {
-      return new Intl.NumberFormat(undefined, {
-        style: 'currency',
-        currency: isoCode,
-      }).format(amount)
+      // The locale of every other amount of the sales UI: the browser's own locale would format the same
+      // amount differently on every machine.
+      return formatMoney(value, isoCode)
     } catch {
       // Fallback
     }

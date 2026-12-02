@@ -14,6 +14,7 @@ import React from 'react'
 import { Card, Typography, Space, theme } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { createStyles } from 'antd-style'
+import { formatCurrency as formatMoney } from '@coreshop/pimcore/src/utils'
 import type { OrderCreationStepConfig, OrderCreationStepProps } from '../types'
 
 /**
@@ -23,10 +24,9 @@ const formatCurrency = (value: number, isoCode?: string): string => {
   const amount = value / 100
   if (isoCode) {
     try {
-      return new Intl.NumberFormat(undefined, {
-        style: 'currency',
-        currency: isoCode
-      }).format(amount)
+      // The locale of every other amount of the sales UI: the browser's own locale would format the same
+      // amount differently on every machine.
+      return formatMoney(value, isoCode)
     } catch {
       // Fallback if currency code is invalid
     }
