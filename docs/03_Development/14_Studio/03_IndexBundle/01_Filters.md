@@ -81,6 +81,13 @@ interface Filter {
   conditions?: FilterCondition[]
 }
 
+```
+
+`orderDirection` is stored in lower case (`asc` / `desc`, labelled `ASC` / `DESC` in the form). Filters created by
+earlier versions may still hold `ASC` / `DESC`: `FilterType` accepts the direction in any case and stores it in lower
+case on the next save.
+
+```typescript
 interface FilterCondition {
   id?: number
   type: string
