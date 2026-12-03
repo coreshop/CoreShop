@@ -239,12 +239,14 @@ Feature: Managing product price rules in Pimcore Studio
         Then action 1 should be configured with:
             | price    | 150  |
             | currency | EURO |
-        When I set the "priority" field to "2"
+        When I open the "settings" tab of the form
+        And I set the "priority" field to "2"
         And I save the opened entry
         Then action 1 of the stored product price rule "Member Prices" should be configured with:
             | price    | 15000 |
             | currency | EURO  |
         When I reload the opened entry
+        And I open the "settings" tab of the form
         And I set the "priority" field to "3"
         And I save the opened entry
         Then action 1 of the stored product price rule "Member Prices" should be configured with:

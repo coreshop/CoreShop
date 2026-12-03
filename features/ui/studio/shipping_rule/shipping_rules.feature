@@ -243,7 +243,8 @@ Feature: Managing shipping rules in Pimcore Studio
         And action 1 should be configured with:
             | price    | 150  |
             | currency | EURO |
-        When I set the "name" field to "Big Parcel"
+        When I open the "settings" tab of the form
+        And I set the "name" field to "Big Parcel"
         And I save the opened entry
         Then condition 1 of the stored shipping rule "Big Parcel" should be configured with:
             | minAmount | 15000  |
@@ -252,6 +253,7 @@ Feature: Managing shipping rules in Pimcore Studio
             | price    | 15000 |
             | currency | EURO  |
         When I reload the opened entry
+        And I open the "settings" tab of the form
         And I set the "name" field to "Huge Parcel"
         And I save the opened entry
         Then condition 1 of the stored shipping rule "Huge Parcel" should be configured with:

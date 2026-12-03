@@ -295,9 +295,11 @@ Feature: Managing payment provider rules in Pimcore Studio
         And action 1 should be configured with:
             | price    | 150  |
             | currency | EURO |
-        When I set the "name" field to "Credit Card Fee"
+        When I open the "settings" tab of the form
+        And I set the "name" field to "Credit Card Fee"
         And I save the opened entry
         And I reload the opened entry
+        And I open the "settings" tab of the form
         And I set the "name" field to "Debit Card Fee"
         And I save the opened entry
         Then condition 1 of the stored payment provider rule "Debit Card Fee" should be configured with:

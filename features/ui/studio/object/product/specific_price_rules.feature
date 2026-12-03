@@ -276,7 +276,8 @@ Feature: Managing the specific price rules of a product in the object editor of 
         And I open the price rule "VIP" of the object field "specificPriceRules"
         Then the "price" field of action 1 should be "150"
         And the "amount" field of action 2 should be "10"
-        When I set the "priority" field to "2"
+        When I open the "settings" tab of the form
+        And I set the "priority" field to "2"
         And I save and publish the object
         Then action 1 of the stored product specific price rule "VIP" should be configured with:
             | price    | 15000 |
@@ -286,6 +287,7 @@ Feature: Managing the specific price rules of a product in the object editor of 
             | currency | EURO |
         When I reload the object
         And I open the price rule "VIP" of the object field "specificPriceRules"
+        And I open the "settings" tab of the form
         And I set the "priority" field to "3"
         And I save and publish the object
         Then action 1 of the stored product specific price rule "VIP" should be configured with:
