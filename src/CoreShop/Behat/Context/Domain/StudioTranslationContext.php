@@ -54,7 +54,8 @@ final class StudioTranslationContext implements Context
     ];
 
     /**
-     * @param iterable<string, WorkflowInterface> $workflows
+     * @param iterable<WorkflowInterface> $workflows the CoreShop workflows (`state_machine.<name>`
+     *                                               services, listed in the service definition)
      */
     public function __construct(
         private ParameterBagInterface $parameterBag,
@@ -114,7 +115,7 @@ final class StudioTranslationContext implements Context
 
         $missingWorkflows = array_diff($names, $found);
         if ([] !== $missingWorkflows) {
-            throw new \RuntimeException(sprintf('The workflows "%s" are not registered.', implode('", "', $missingWorkflows)));
+            throw new \RuntimeException(sprintf('The workflows "%s" are not checked: add their services (state_machine.<name>) to the arguments of coreshop.behat.context.domain.studio_translation.', implode('", "', $missingWorkflows)));
         }
 
         $this->assertTranslated($keys, $locales);
