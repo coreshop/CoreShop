@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        branches: [ '5.0', '5.1', '2026.x' ]
+        branch: [ '5.0', '5.1', '2026.x', '2027.x' ]
 
     steps:
       - uses: actions/checkout@v7
