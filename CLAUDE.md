@@ -97,7 +97,7 @@ Use `studio.en.yml` as the source of truth for English keys.
 
 - PHP 8.3+, PSR-12 via ECS, PHPStan level 3
 - Pimcore ^2026.3, Symfony 6.3+ or 7.0+
-- Branch strategy: `4.0`, `4.1`, `5.0`, `2026.x` — no `master`; PRs target the lowest affected version branch, changes flow upward via automated upmerge (see `.github/workflows/upmerge.yaml`).
+- Branch strategy: `4.0`, `4.1`, `5.0`, `5.1`, `2026.x`, `2027.x` — no `master`; PRs target the lowest affected version branch, changes flow upward via automated upmerge `4.1` → `5.0` → `5.1` → `2026.x` → `2027.x` (see `.github/workflows/upmerge.yaml`).
 
 ### Before Committing
 ```bash
