@@ -62,7 +62,7 @@ const generateTabLabel = (rule: ProductSpecificPriceRule, t: (key: string, opts?
           backgroundColor: '#ff4d4f',
           borderRadius: '50%',
           marginLeft: 4
-        }} title={t('inactive', { defaultValue: 'Inactive' })} />
+        }} title={t('coreshop_inactive', { defaultValue: 'Inactive' })} />
       )}
     </Space>
   )

@@ -148,3 +148,4 @@ coreshop_unit_definitions_default_unit_first: 'Bitte zuerst eine Standardeinheit
 coreshop_unit_definitions_no_additional_units: 'Keine zusätzlichen Einheiten definiert'
 coreshop_unit_definitions_unit: 'Einheit'
 coreshop_unit_definitions_conversion_rate: 'Umrechnungsfaktor'
+coreshop_inactive: 'Inaktiv'

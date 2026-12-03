@@ -148,3 +148,4 @@ coreshop_unit_definitions_default_unit_first: 'Please select a default unit firs
 coreshop_unit_definitions_no_additional_units: 'No additional units defined'
 coreshop_unit_definitions_unit: 'Unit'
 coreshop_unit_definitions_conversion_rate: 'Conversion Rate'
+coreshop_inactive: 'Inactive'
