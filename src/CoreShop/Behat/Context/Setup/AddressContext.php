@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Context\Setup;
 
 use Behat\Behat\Context\Context;
+use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use CoreShop\Bundle\TestBundle\Service\SharedStorageInterface;
 use CoreShop\Component\Address\Model\AddressIdentifierInterface;
@@ -83,6 +84,22 @@ final class AddressContext implements Context
     public function theAddressHasTheKey(AddressInterface $address, string $key): void
     {
         $address->setKey($key);
+
+        $this->saveAddress($address);
+    }
+
+    /**
+     * Text fields of the address of the scenario: `firstname`, `lastname`, `company`, `phoneNumber`, `salutation`,
+     * `street`, `number`, `postcode`, `city`.
+     */
+    #[Given('/^the (address) has these values:$/')]
+    public function theAddressHasTheseValues(AddressInterface $address, TableNode $table): void
+    {
+        foreach ($table->getRowsHash() as $field => $value) {
+            $setter = 'set' . ucfirst((string) $field);
+            Assert::methodExists($address, $setter, sprintf('An address has no field "%s".', $field));
+            $address->$setter((string) $value);
+        }
 
         $this->saveAddress($address);
     }

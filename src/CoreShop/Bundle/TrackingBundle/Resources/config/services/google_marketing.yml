@@ -34,6 +34,7 @@ services:
             - '@Pimcore\Http\ResponseHelper'
             - '@CoreShop\Bundle\TrackingBundle\GoogleMarketing\SiteId\SiteIdProvider'
             - '@CoreShop\Bundle\TrackingBundle\Tracker\Google\TagManager\CodeTracker'
+            - '@CoreShop\Bundle\TrackingBundle\GoogleMarketing\Tracker\Tracker'
         tags:
             - { name: kernel.event_listener, event: kernel.response, method: onKernelResponse, priority: -100 }
 

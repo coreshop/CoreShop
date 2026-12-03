@@ -32,9 +32,8 @@ class CartPriceRuleProcessor implements CartPriceRuleProcessorInterface
     public function process(OrderInterface $cart, CartPriceRuleInterface $cartPriceRule, ?CartPriceRuleVoucherCodeInterface $voucherCode = null): bool
     {
         if ($this->cartPriceRuleValidator->isValidCartRule($cart, $cartPriceRule, $voucherCode)) {
-            $this->proposalCartPriceRuleCalculator->calculatePriceRule($cart, $cartPriceRule, $voucherCode);
-
-            return true;
+            // applied only when one of its actions applies (e.g. not a credit voucher whose credit is spent)
+            return null !== $this->proposalCartPriceRuleCalculator->calculatePriceRule($cart, $cartPriceRule, $voucherCode);
         }
 
         return false;

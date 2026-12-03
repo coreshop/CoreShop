@@ -24,6 +24,7 @@ use CoreShop\Component\Core\Repository\CurrencyRepositoryInterface;
 use CoreShop\Component\Order\Context\CartContextInterface;
 use CoreShop\Component\Order\Manager\CartManagerInterface;
 use CoreShop\Component\Store\Context\StoreContextInterface;
+use CoreShop\Component\Store\Model\StoreInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,14 +41,20 @@ class CurrencyController extends FrontendController
         ]);
     }
 
+    /**
+     * Switches the currency of the store for the visitor (cookie) and the cart. Only the currencies the store offers
+     * can be chosen. Leads back to the page the link was on (a referer of the same host), else to the homepage.
+     */
     public function switchAction(Request $request): Response
     {
         $this->denyAccessUnlessGranted('CORESHOP_CURRENCY_SWITCH');
 
         $currencyCode = $this->getParameterFromRequest($request, 'currencyCode');
         $currency = $this->getCurrencyRepository()->getByCode($currencyCode);
+        $store = $this->container->get(StoreContextInterface::class)->getStore();
 
-        if (!$currency instanceof CurrencyInterface) {
+        // a currency the store does not offer was set on the cart before, while the prices stayed in another one
+        if (!$currency instanceof CurrencyInterface || !$this->isOfferedByStore($currency, $store)) {
             throw $this->createNotFoundException();
         }
 
@@ -55,7 +62,6 @@ class CurrencyController extends FrontendController
         $cartContext = $this->container->get(CartContextInterface::class);
         $cart = $cartContext->getCart();
 
-        $store = $this->container->get(StoreContextInterface::class)->getStore();
         $this->container->get(CurrencyStorageInterface::class)->set($store, $currency);
 
         $cart->setCurrency($currency);
@@ -64,7 +70,32 @@ class CurrencyController extends FrontendController
             $cartManager->persistCart($cart);
         }
 
-        return new RedirectResponse($request->headers->get('referer', $request->getSchemeAndHttpHost()));
+        return new RedirectResponse($this->getRedirectTarget($request));
+    }
+
+    private function isOfferedByStore(CurrencyInterface $currency, StoreInterface $store): bool
+    {
+        foreach ($this->getCurrencyRepository()->findActiveForStore($store) as $offered) {
+            if ($offered->getId() === $currency->getId()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The page the visitor switched on (referer of the same host), else the homepage of the shop.
+     */
+    private function getRedirectTarget(Request $request): string
+    {
+        $referer = $request->headers->get('referer');
+
+        if (is_string($referer) && parse_url($referer, \PHP_URL_HOST) === $request->getHost()) {
+            return $referer;
+        }
+
+        return $this->generateUrl('coreshop_index');
     }
 
     protected function getCurrencyRepository(): CurrencyRepositoryInterface

@@ -1,4 +1,4 @@
-@ui @account_login
+@ui @ui_cache @account_login
 Feature: Login in to the store validation
     In order to avoid making mistakes when signing in to the store
     As a Visitor

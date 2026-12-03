@@ -30,4 +30,26 @@ interface WishlistPageInterface extends FrontendPageInterface
     public function getShareWishlistLink(): string;
 
     public function removeProduct(string $productName): void;
+
+    /**
+     * Opens the wishlist of the visitor unless the browser shows a wishlist page (own or shared).
+     */
+    public function openUnlessShown(): void;
+
+    /**
+     * @return list<string> the products shown, in their order
+     */
+    public function getProductNames(): array;
+
+    /**
+     * Products with a remove button.
+     *
+     * @return list<string>
+     */
+    public function getRemovableProductNames(): array;
+
+    /**
+     * Whether the page shows the share link (only on the visitor's own list).
+     */
+    public function showsShareLink(): bool;
 }

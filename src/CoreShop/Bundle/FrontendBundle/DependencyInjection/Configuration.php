@@ -52,10 +52,56 @@ final class Configuration implements ConfigurationInterface
         ;
 
         $this->addCategorySection($rootNode);
+        $this->addFullPageCacheSection($rootNode);
         $this->addControllerSection($rootNode);
         $this->addPimcoreResourcesSection($rootNode);
 
         return $treeBuilder;
+    }
+
+    /**
+     * Pages of Pimcore's full page cache must never depend on the visitor: see FullPageCacheExclusionListener.
+     */
+    private function addFullPageCacheSection(ArrayNodeDefinition $node): void
+    {
+        $node->children()
+            ->arrayNode('full_page_cache')
+                ->addDefaultsIfNotSet()
+                ->children()
+                    ->arrayNode('excluded_routes')
+                        ->info('Routes (names, * as wildcard) whose pages show the visitor\'s state: never stored in the full page cache.')
+                        ->scalarPrototype()->end()
+                        ->defaultValue([
+                            'coreshop_login',
+                            'coreshop_login_check',
+                            'coreshop_logout',
+                            'coreshop_register',
+                            'coreshop_customer_*',
+                            'coreshop_cart_*',
+                            'coreshop_partial_*',
+                            'coreshop_checkout*',
+                            'coreshop_wishlist_*',
+                            'coreshop_quote_*',
+                            'coreshop_order_*',
+                            'coreshop_payment*',
+                            'coreshop_switch_currency',
+                            'payum_*',
+                        ])
+                    ->end()
+                    ->arrayNode('excluded_cookies')
+                        ->info('Cookies (names, * as wildcard) that hold the visitor\'s state: a request with one is neither served from nor stored into the full page cache.')
+                        ->scalarPrototype()->end()
+                        ->defaultValue([
+                            'APP_CORESHOP_REMEMBER_ME',
+                            'REMEMBERME',
+                            '_currency_*',
+                            '_store_id',
+                        ])
+                    ->end()
+                ->end()
+            ->end()
+        ->end()
+        ;
     }
 
     private function addCategorySection(ArrayNodeDefinition $node): void

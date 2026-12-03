@@ -61,7 +61,7 @@ final class PimcoreDaoContext extends BasePimcoreDaoContext
         $list->load();
 
         foreach ($list->getObjects() as $obj) {
-            $obj->delete();
+            $this->deleteObject($obj);
         }
 
         parent::purgeObjects();

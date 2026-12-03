@@ -1,13 +1,21 @@
-<li class="nav-item dropdown me-2 me-lg-1">
-    <a class="nav-link dropdown-toggle" href="#" id="currencyDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" {{ coreshop_test_html_attribute('currency-selector') }}>
-        {{ coreshop.currency.symbol }} <small>({{ coreshop.currency.isoCode }})</small>
-    </a>
+{# a store with one currency has nothing to switch: no menu #}
+{% set switchable = currencies|length > 1 %}
+<li class="nav-item{% if switchable %} dropdown{% endif %} me-2 me-lg-1">
+    {% if switchable %}
+        <a class="nav-link dropdown-toggle" href="#" id="currencyDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" {{ coreshop_test_html_attribute('currency-selector') }} {{ coreshop_test_html_attribute('currency-current', coreshop.currency.isoCode) }}>
+            {{ coreshop.currency.symbol }} <small>({{ coreshop.currency.isoCode }})</small>
+        </a>
 
-    <div class="dropdown-menu" aria-labelledby="currencyDropdown" >
-        {% for currency in currencies %}
-            <a class="dropdown-item" href="{{ path('coreshop_switch_currency', {'currencyCode': currency.isoCode}) }}" {{ coreshop_test_html_attribute('currency-selector-code', currency.isoCode) }}>
-                {{ currency.name }} ({{ currency.isoCode }})
-            </a>
-        {% endfor %}
-    </div>
+        <div class="dropdown-menu" aria-labelledby="currencyDropdown" >
+            {% for currency in currencies %}
+                <a class="dropdown-item" href="{{ path('coreshop_switch_currency', {'currencyCode': currency.isoCode}) }}" {{ coreshop_test_html_attribute('currency-selector-code', currency.isoCode) }}>
+                    {{ currency.name }} ({{ currency.isoCode }})
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <span class="nav-link" {{ coreshop_test_html_attribute('currency-selector') }} {{ coreshop_test_html_attribute('currency-current', coreshop.currency.isoCode) }}>
+            {{ coreshop.currency.symbol }} <small>({{ coreshop.currency.isoCode }})</small>
+        </span>
+    {% endif %}
 </li>

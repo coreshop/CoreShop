@@ -18,11 +18,13 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Page\Frontend\Checkout;
 
 use CoreShop\Bundle\TestBundle\Page\Frontend\AbstractFrontendPage;
-use CoreShop\Bundle\TestBundle\Service\DriverHelper;
+use CoreShop\Bundle\TestBundle\Page\Frontend\FrontendInteractionTrait;
 use CoreShop\Component\Core\Model\PaymentProviderInterface;
 
 class PaymentPage extends AbstractFrontendPage implements PaymentPageInterface
 {
+    use FrontendInteractionTrait;
+
     public function getRouteName(): string
     {
         return 'coreshop_checkout';
@@ -35,9 +37,8 @@ class PaymentPage extends AbstractFrontendPage implements PaymentPageInterface
 
     public function submitStep(): void
     {
-        $this->getElement('submit_payment_step')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        // scrolled to the middle first: a flash message in the corner can cover the button
+        $this->clickAndNavigate($this->getElement('submit_payment_step'));
     }
 
     protected function getAdditionalParameters(): array

@@ -43,7 +43,15 @@ class CartItemQuantityModifier implements StorageListItemQuantityModifierInterfa
         Assert::isInstanceOf($item, OrderItemInterface::class);
 
         $currentQuantity = $item->getQuantity();
-        if ((!$this->allowZeroQuantity && 0 >= $targetQuantity) || $currentQuantity === $targetQuantity) {
+        if (!$this->allowZeroQuantity && 0 >= $targetQuantity) {
+            return;
+        }
+
+        if ($currentQuantity === $targetQuantity) {
+            // The unit may have changed (the add-to-cart form presets the quantity before the unit is
+            // chosen): the quantity in the default unit follows it.
+            $this->updateDefaultUnitQuantity($item);
+
             return;
         }
 
@@ -56,16 +64,21 @@ class CartItemQuantityModifier implements StorageListItemQuantityModifierInterfa
 
         $item->setQuantity($cleanTargetQuantity);
 
-        if ($item->hasUnitDefinition()) {
-            $item->setDefaultUnitQuantity(($item->getUnitDefinition()?->getConversionRate() ?? 1.0) * $item->getQuantity());
-        } else {
-            $item->setDefaultUnitQuantity($item->getQuantity() ?? 1.0);
-        }
+        $this->updateDefaultUnitQuantity($item);
 
         $this->eventDispatcher?->dispatch(
             new GenericEvent($item, ['targetQuantity' => $cleanTargetQuantity]),
             CartEvents::POST_UPDATE_ITEM,
         );
+    }
+
+    protected function updateDefaultUnitQuantity(OrderItemInterface $item): void
+    {
+        if ($item->hasUnitDefinition()) {
+            $item->setDefaultUnitQuantity(($item->getUnitDefinition()?->getConversionRate() ?? 1.0) * $item->getQuantity());
+        } else {
+            $item->setDefaultUnitQuantity($item->getQuantity() ?? 1.0);
+        }
     }
 
     public function roundQuantity(StorageListItemInterface $item, float $targetQuantity): float

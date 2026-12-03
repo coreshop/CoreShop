@@ -17,27 +17,10 @@ declare(strict_types=1);
 
 namespace CoreShop\Behat\Context\Hook;
 
-use Behat\Behat\Context\Context;
-use Behat\Hook\BeforeScenario;
-use Doctrine\Common\DataFixtures\Purger\ORMPurger;
-use Doctrine\ORM\EntityManagerInterface;
+use CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext as TestKitDoctrineORMContext;
 
-final class DoctrineORMContext implements Context
-{
-    public function __construct(
-        private EntityManagerInterface $entityManager,
-    ) {
-    }
-
-    #[BeforeScenario]
-    public function purgeDatabase(): void
-    {
-        $this->entityManager->getConnection()->getConfiguration()->setMiddlewares(
-            [new \Doctrine\DBAL\Logging\Middleware(new \Psr\Log\NullLogger())],
-        );
-
-        $purger = new ORMPurger($this->entityManager);
-        $purger->purge();
-        $this->entityManager->clear();
-    }
-}
+/*
+ * Moved to coreshop/test-bundle: {@see \CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext}.
+ * The old name keeps working, it is an alias of the new class (declared next to it).
+ */
+class_exists(TestKitDoctrineORMContext::class);

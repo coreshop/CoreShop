@@ -1,4 +1,4 @@
-@ui @cart
+@ui @ui_cache @cart
 Feature: Loosing cart after log out
 
     Background:

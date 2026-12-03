@@ -18,7 +18,7 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Element\Studio;
 
 use Behat\Mink\Element\NodeElement;
-use CoreShop\Behat\Page\Studio\StudioInteractionTrait;
+use CoreShop\Bundle\TestBundle\Page\Studio\StudioInteractionTrait;
 use FriendsOfBehat\PageObjectExtension\Element\Element;
 
 class CompanyAssignmentElement extends Element implements CompanyAssignmentElementInterface

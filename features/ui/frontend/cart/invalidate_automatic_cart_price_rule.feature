@@ -1,4 +1,4 @@
-@ui @car
+@ui @cart
 Feature: Applying a valid cart-price-rule that gets invalidated after the cart changes
 
     Background:

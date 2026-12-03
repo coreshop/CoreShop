@@ -19,11 +19,25 @@ namespace CoreShop\Component\Payment\Rule\Action;
 
 use CoreShop\Component\Payment\Model\PayableInterface;
 use CoreShop\Component\Payment\Model\PaymentProviderInterface;
+use CoreShop\Component\Payment\Resolver\PayableAmountResolverInterface;
 
+/**
+ * The fee is a percentage of the amount configured by `base` (see `PayableAmountResolverInterface`): by default what
+ * is paid through the payment provider (after credit vouchers), or the full order total.
+ */
 class DiscountPercentActionProcessor implements ProviderPriceModificationActionProcessorInterface
 {
+    public function __construct(
+        protected ?PayableAmountResolverInterface $amountResolver = null,
+    ) {
+    }
+
     public function getModification(PaymentProviderInterface $paymentProvider, PayableInterface $payable, int $price, array $configuration, array $context): int
     {
+        if (null !== $this->amountResolver) {
+            $price = $this->amountResolver->getAmount($payable, $this->amountResolver->getBase($configuration));
+        }
+
         return (int) round(-1 * ($price * ($configuration['percent'] / 100)));
     }
 }

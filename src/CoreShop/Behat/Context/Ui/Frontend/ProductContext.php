@@ -22,6 +22,7 @@ use Behat\Mink\Session;
 use Behat\Step\Then;
 use Behat\Step\When;
 use CoreShop\Behat\Page\Frontend\ProductPageInterface;
+use CoreShop\Bundle\TestBundle\Service\DriverHelper;
 use CoreShop\Bundle\TestBundle\Service\JavascriptHelper;
 use CoreShop\Component\Core\Model\ProductInterface;
 use CoreShop\Component\Product\Model\ProductUnitInterface;
@@ -55,7 +56,16 @@ final class ProductContext implements Context
             $path = $product->getClass()->getLinkGenerator()->generate($product, ['_locale' => 'en']);
         }
 
-        Assert::true($this->productPage->isOpenWithUri($path));
+        // The variant selector redirects by script: wait for the page of the variant.
+        $end = microtime(true) + 10;
+
+        while (!$this->productPage->isOpenWithUri((string) $path) && microtime(true) < $end) {
+            usleep(50000);
+        }
+
+        Assert::true($this->productPage->isOpenWithUri((string) $path), sprintf('The browser shows %s, expected the page %s.', $this->session->getCurrentUrl(), (string) $path));
+        DriverHelper::waitForPageToLoad($this->session);
+        JavascriptHelper::waitForVariantsToBeReady($this->session);
     }
 
     #[When('/^I open the (product\'s) detail page$/')]

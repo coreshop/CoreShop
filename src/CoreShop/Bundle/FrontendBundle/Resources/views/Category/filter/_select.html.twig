@@ -1,5 +1,5 @@
 {% if values|length > 0 %}
-<div class="list-group">
+<div class="list-group" {{ coreshop_test_html_attribute('filter-condition', (fieldName ?? label ?? '')) }} {{ coreshop_test_html_attribute('filter-type', 'select') }}>
     {% if label %}
         <div class="list-group-item" {{ coreshop_test_html_attribute('category-filter-label') }}>
             {{ label|trans }}
@@ -9,7 +9,7 @@
     <div class="list-group-item">
         <div class="filter-group filter-group-checkbox">
             {% for value in values %}
-                <label class="radio">
+                <label class="radio" {{ coreshop_test_html_attribute('filter-option', value['value']) }}>
                     <input name="{{ fieldName }}" type="radio" value="{{ value['value'] }}" {% if currentValue == value['value'] %} checked="checked" {% endif %} {{ coreshop_test_html_attribute('category-filter-select',value['value']) }}>
                     {{ value['value']|trans }} {% if quantityUnit %} {{ quantityUnit.abbreviation }} {% endif %}
                 </label>

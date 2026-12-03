@@ -21,3 +21,13 @@ is meant as a Demo and not as a production-ready store.
 ## Best Practice
 
 We have a separate Guide how we recommend you use the Frontend Bundle: [Best Practices](02_Best_Practices.md)
+
+## Assets
+
+The storefront JavaScript and CSS sources, what the scripts do, and how to rebuild the committed build reproducibly:
+[Storefront Assets](04_Assets.md)
+
+## Testing
+
+The storefront is tested with Behat in a real browser: how to run the scenarios, the shared steps, elements and test
+attributes, and the check that every page renders: [Testing the storefront](03_Testing.md)

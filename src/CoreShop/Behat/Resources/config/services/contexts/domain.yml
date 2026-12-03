@@ -151,6 +151,7 @@ services:
         class: CoreShop\Behat\Context\Domain\OrderContext
         arguments:
             - '@CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface'
+            - '@coreshop.repository.payment'
         tags:
             - { name: fob.context_service }
 
@@ -202,6 +203,7 @@ services:
             - '@coreshop.repository.filter'
             - '@CoreShop\Component\Index\Factory\FilteredListingFactoryInterface'
             - '@CoreShop\Component\Index\Filter\FilterProcessorInterface'
+            - '@coreshop.behat.shared_storage'
         tags:
             - { name: fob.context_service }
 
@@ -231,6 +233,8 @@ services:
         class: CoreShop\Behat\Context\Domain\CartPriceRuleVoucherCodeContext
         arguments:
             - '@coreshop.behat.shared_storage'
+            - '@coreshop.repository.cart_price_rule_voucher_code'
+            - '@doctrine.orm.default_entity_manager'
         tags:
             - { name: fob.context_service }
 
@@ -295,53 +299,9 @@ services:
     coreshop.behat.context.domain.resource_data:
         class: CoreShop\Behat\Context\Domain\ResourceDataContext
         arguments:
-            - country: '@coreshop.repository.country'
-              state: '@coreshop.repository.state'
-              zone: '@coreshop.repository.zone'
-              currency: '@coreshop.repository.currency'
-              exchange rate: '@coreshop.repository.exchange_rate'
-              tax rate: '@coreshop.repository.tax_rate'
-              tax rule group: '@coreshop.repository.tax_rule_group'
-              store: '@coreshop.repository.store'
-              product unit: '@coreshop.repository.product_unit'
-              payment provider: '@coreshop.repository.payment_provider'
-              carrier: '@coreshop.repository.carrier'
-              cart price rule: '@coreshop.repository.cart_price_rule'
-              voucher code: '@coreshop.repository.cart_price_rule_voucher_code'
-              product price rule: '@coreshop.repository.product_price_rule'
-              shipping rule: '@coreshop.repository.shipping_rule'
-              payment provider rule: '@coreshop.repository.payment_provider_rule'
-              notification rule: '@coreshop.repository.notification_rule'
-              product: '@coreshop.repository.product'
-              category: '@coreshop.repository.category'
-              customer: '@coreshop.repository.customer'
-              customer group: '@coreshop.repository.customer_group'
-              company: '@coreshop.repository.company'
-              product specific price rule: '@coreshop.repository.product_specific_price_rule'
-              product quantity price rule: '@coreshop.repository.product_quantity_price_rule'
-              manufacturer: '@coreshop.repository.manufacturer'
-              address: '@coreshop.repository.address'
-              address identifier: '@coreshop.repository.address_identifier'
-              attribute group: '@coreshop.repository.attribute_group'
-              index: '@coreshop.repository.index'
-              filter: '@coreshop.repository.filter'
-            # keys of rule configurations that hold ids => the resource the ids belong to
-            - countries: country
-              zones: zone
-              stores: store
-              currencies: currency
-              currency: currency
-              carriers: carrier
-              products: product
-              product: product
-              categories: category
-              customers: customer
-              customerGroups: customer group
-              companies: company
-              price_rules: cart price rule
-              shippingRule: shipping rule
-              paymentProviderRule: payment provider rule
-              paymentProviders: payment provider
+            # the resources and references of core_shop_test.resources / .resource_references (services.yml)
+            - '@CoreShop\Bundle\TestBundle\Registry\ResourceRegistryInterface'
+            - '%coreshop_test.resource_references%'
         tags:
             - { name: fob.context_service }
 
@@ -370,5 +330,16 @@ services:
         class: CoreShop\Behat\Context\Domain\MessengerContext
         arguments:
             - '@doctrine.dbal.default_connection'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.domain.storefront_data:
+        class: CoreShop\Behat\Context\Domain\StorefrontDataContext
+        arguments:
+            - '@coreshop.repository.customer'
+            - '@coreshop.repository.user'
+            - '@coreshop.repository.wishlist'
+            - '@security.password_hasher_factory'
+            - '@coreshop.repository.order'
         tags:
             - { name: fob.context_service }

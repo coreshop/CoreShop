@@ -776,7 +776,8 @@ class OrderController extends PimcoreController
             $return[] = [
                 'id' => $payment->getId(),
                 'datePayment' => $payment->getDatePayment() ? $payment->getDatePayment()->getTimestamp() : '',
-                'provider' => $payment->getPaymentProvider()->getIdentifier(),
+                // a payment added without a payment provider has none
+                'provider' => $payment->getPaymentProvider()?->getIdentifier(),
                 'paymentNumber' => $payment->getNumber(),
                 'details' => $details,
                 'amount' => $payment->getTotalAmount(),

@@ -7,3 +7,9 @@ services:
         arguments:
             - '@kernel'
 
+
+    coreshop.behat.context.cli.migration:
+        class: CoreShop\Behat\Context\Cli\MigrationContext
+        arguments:
+            - '@doctrine.dbal.default_connection'
+            - '@doctrine.orm.entity_manager'

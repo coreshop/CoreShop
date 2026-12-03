@@ -19,7 +19,9 @@ namespace CoreShop\Behat\Element\Studio;
 
 use Behat\Mink\Element\NodeElement;
 use Behat\Mink\Session;
-use CoreShop\Behat\Page\Studio\StudioInteractionTrait;
+use CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElementInterface;
+use CoreShop\Bundle\TestBundle\Element\Studio\PanelElementInterface;
+use CoreShop\Bundle\TestBundle\Page\Studio\StudioInteractionTrait;
 use FriendsOfBehat\PageObjectExtension\Element\Element;
 
 class SettingsElement extends Element implements SettingsElementInterface
@@ -39,7 +41,7 @@ class SettingsElement extends Element implements SettingsElementInterface
         Session $session,
         array|\ArrayAccess $minkParameters,
         private MainNavigationElementInterface $navigation,
-        private CoreShopPanelElementInterface $panel,
+        private PanelElementInterface $panel,
     ) {
         parent::__construct($session, $minkParameters);
     }

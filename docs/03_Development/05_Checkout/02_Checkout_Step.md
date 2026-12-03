@@ -123,3 +123,13 @@ class PaymentCheckoutStep implements CheckoutStepInterface, OptionalCheckoutStep
 }
 
 ```
+
+## The last step and placing the order
+
+The last step implements `RedirectCheckoutStepInterface`; its response leads to `coreshop_checkout_do`, which places the
+order. CoreShop 2027.1 lets that route check a CSRF token (`coreshop_checkout_do`) and protects the forms of the default
+steps with CSRF tokens; a custom last step will have to pass the token then (see the branch `2027.x`).
+
+An optional step (`OptionalCheckoutStepInterface`) the cart does not need is not part of the checkout of that cart:
+its URL leads to the homepage like an unknown step.
+

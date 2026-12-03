@@ -22,6 +22,8 @@ use CoreShop\Bundle\PayumBundle\Factory\GetStatusFactoryInterface;
 use CoreShop\Bundle\PayumBundle\Factory\ResolveNextRouteFactoryInterface;
 use CoreShop\Component\Core\Model\PaymentInterface;
 use CoreShop\Component\Core\Model\PaymentProviderInterface;
+use CoreShop\Component\Customer\Context\CustomerContextInterface;
+use CoreShop\Component\Customer\Context\CustomerNotFoundException;
 use CoreShop\Component\Order\Model\OrderInterface;
 use CoreShop\Component\Order\Payment\OrderPaymentProviderInterface;
 use CoreShop\Component\Order\Repository\OrderRepositoryInterface;
@@ -62,6 +64,15 @@ class PaymentController extends AbstractController
             throw new NotFoundHttpException(sprintf('Order with %s "%s" does not exist.', $property, $identifier));
         }
 
+        /*
+         * The order token is a secret only the customer knows (thank-you page, revise link). An order id is not:
+         * the deprecated numeric route only pays orders of the logged-in customer, and answers exactly as for an
+         * unknown order otherwise (guests use the token route).
+         */
+        if ('id' === $property && !$this->belongsToCurrentCustomer($order)) {
+            throw new NotFoundHttpException(sprintf('Order with %s "%s" does not exist.', $property, $identifier));
+        }
+
         /**
          * @var PaymentInterface $payment
          */
@@ -91,6 +102,19 @@ class PaymentController extends AbstractController
         $this->getPayum()->getHttpRequestVerifier()->invalidate($token);
 
         return $this->redirectToRoute($resolveNextRoute->getRouteName(), $resolveNextRoute->getRouteParameters());
+    }
+
+    protected function belongsToCurrentCustomer(OrderInterface $order): bool
+    {
+        try {
+            $customer = $this->container->get(CustomerContextInterface::class)->getCustomer();
+        } catch (CustomerNotFoundException) {
+            return false;
+        }
+
+        $orderCustomer = $order->getCustomer();
+
+        return null !== $orderCustomer && null !== $customer->getId() && $orderCustomer->getId() === $customer->getId();
     }
 
     protected function getPayum(): Payum
@@ -134,6 +158,7 @@ class PaymentController extends AbstractController
                 ResolveNextRouteFactoryInterface::class => ResolveNextRouteFactoryInterface::class,
                 ConfirmOrderFactoryInterface::class => ConfirmOrderFactoryInterface::class,
                 new SubscribedService('payum', Payum::class),
+                CustomerContextInterface::class => CustomerContextInterface::class,
             ],
         );
     }

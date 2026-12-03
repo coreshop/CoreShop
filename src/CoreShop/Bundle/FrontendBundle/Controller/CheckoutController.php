@@ -51,6 +51,13 @@ class CheckoutController extends FrontendController
         $checkoutManager = $this->getCheckoutManagerFactory()->createCheckoutManager($this->getCart());
 
         $stepIdentifier = $this->getParameterFromRequest($request, 'stepIdentifier');
+
+        // an unknown step, or an optional step this cart skips (shipping without shippable items, payment of a
+        // cart without total): the checkout manager has no such step
+        if (!is_string($stepIdentifier) || !in_array($stepIdentifier, $checkoutManager->getSteps(), true)) {
+            return $this->redirectToRoute('coreshop_index');
+        }
+
         $step = $checkoutManager->getStep($stepIdentifier);
         $dataForStep = [];
         $cart = $this->getCart();
@@ -239,8 +246,7 @@ class CheckoutController extends FrontendController
                 $orderPaymentStateMachine->apply($order, OrderPaymentTransitions::TRANSITION_PAY);
             }
 
-            $this->container->get('event_dispatcher')->dispatch(new CheckoutEvent($this->getCart(), ['order' => $order]), CheckoutEvents::CHECKOUT_DO_POST);
-
+            // CHECKOUT_DO_POST is dispatched once for every order, below.
             $response = $this->redirectToRoute('coreshop_checkout_thank_you', ['token' => $order->getToken()]);
         }
 

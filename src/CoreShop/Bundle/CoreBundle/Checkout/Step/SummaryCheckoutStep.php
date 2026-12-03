@@ -18,10 +18,13 @@ declare(strict_types=1);
 namespace CoreShop\Bundle\CoreBundle\Checkout\Step;
 
 use CoreShop\Bundle\CoreBundle\Form\Type\Checkout\SummaryType;
+use CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface;
+use CoreShop\Component\Core\Model\CustomerInterface;
 use CoreShop\Component\Order\Checkout\CheckoutException;
 use CoreShop\Component\Order\Checkout\CheckoutStepInterface;
 use CoreShop\Component\Order\Checkout\RedirectCheckoutStepInterface;
 use CoreShop\Component\Order\Model\OrderInterface;
+use CoreShop\Component\Order\OrderSaleTransitions;
 use Symfony\Component\Form\ClickableInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -34,6 +37,7 @@ class SummaryCheckoutStep implements CheckoutStepInterface, RedirectCheckoutStep
     public function __construct(
         private FormFactoryInterface $formFactory,
         private RouterInterface $router,
+        private ?StateMachineManagerInterface $stateMachineManager = null,
     ) {
     }
 
@@ -47,17 +51,40 @@ class SummaryCheckoutStep implements CheckoutStepInterface, RedirectCheckoutStep
         return false;
     }
 
+    /**
+     * Called after commitStep() accepted the submitted summary form (terms checked): "submitOrder" goes on to
+     * placing the order (`coreshop_checkout_do`), "submitQuote" turns the cart of a logged-in customer into a quote
+     * right here.
+     */
     public function getResponse(OrderInterface $cart, Request $request): RedirectResponse
     {
         $form = $this->createForm($request, $cart);
-
         $submitOrder = $form->get('submitOrder');
 
-        $nextAction = $submitOrder instanceof ClickableInterface && $submitOrder->isClicked()
-            ? 'coreshop_checkout_do'
-            : 'coreshop_cart_create_quote';
+        if ($submitOrder instanceof ClickableInterface && $submitOrder->isClicked()) {
+            return new RedirectResponse($this->router->generate('coreshop_checkout_do'));
+        }
 
-        return new RedirectResponse($this->router->generate($nextAction));
+        // A quote is shown to a logged-in customer only (QuoteController): a guest would lose the cart to a quote
+        // nobody can open. The summary offers guests no quote button; a crafted request stays on the summary.
+        if (!$cart->getCustomer() instanceof CustomerInterface || null === $cart->getCustomer()->getUser()) {
+            return new RedirectResponse($this->router->generate('coreshop_checkout', ['stepIdentifier' => $this->getIdentifier()]));
+        }
+
+        // without the state machine manager (a service definition of a project) the cart action creates the quote
+        if (null === $this->stateMachineManager) {
+            return new RedirectResponse($this->router->generate('coreshop_cart_create_quote'));
+        }
+
+        $workflow = $this->stateMachineManager->get($cart, OrderSaleTransitions::IDENTIFIER);
+
+        if ($workflow->can($cart, OrderSaleTransitions::TRANSITION_QUOTE)) {
+            $workflow->apply($cart, OrderSaleTransitions::TRANSITION_QUOTE);
+
+            return new RedirectResponse($this->router->generate('coreshop_quote_detail', ['quote' => $cart->getId()]));
+        }
+
+        return new RedirectResponse($this->router->generate('coreshop_cart_summary'));
     }
 
     public function validate(OrderInterface $cart): bool

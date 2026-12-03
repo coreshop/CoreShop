@@ -255,6 +255,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
         tooltip={tooltip}
         hidden={field.hidden}
         valuePropName={field.valuePropName}
+        initialValue={field.initialValue}
       >
         <FieldComponent
           disabled={field.disabled}

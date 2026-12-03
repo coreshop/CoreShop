@@ -205,6 +205,8 @@ final class ProductQuantityPriceRuleContext implements Context
         $range->setCurrency($currency);
 
         $this->addRange($rule, $range);
+
+        $this->sharedStorage->set('quantity-price-rule-range', $range);
     }
 
     #[Given('/^the (quantity price rule "[^"]+") has a range starting from ([^"]+) with behaviour percentage-decrease of (\d+)% for (unit "[^"]+")$/')]
@@ -227,6 +229,8 @@ final class ProductQuantityPriceRuleContext implements Context
         $range->setUnitDefinition($unitDefinition);
 
         $this->addRange($rule, $range);
+
+        $this->sharedStorage->set('quantity-price-rule-range', $range);
     }
 
     #[Given('/^the (quantity price rule "[^"]+") has a range starting from to ([^"]+) with behaviour percentage-increase of ([^"]+)% (unit "[^"]+")$/')]
@@ -249,6 +253,8 @@ final class ProductQuantityPriceRuleContext implements Context
         $range->setUnitDefinition($unitDefinition);
 
         $this->addRange($rule, $range);
+
+        $this->sharedStorage->set('quantity-price-rule-range', $range);
     }
 
     #[Given('/^the (quantity price rule "[^"]+") has a range starting from ([^"]+) with behaviour amount-decrease of ([^"]+) in (currency "[^"]+") (unit "[^"]+")$/')]
@@ -273,6 +279,8 @@ final class ProductQuantityPriceRuleContext implements Context
         $range->setUnitDefinition($unitDefinition);
 
         $this->addRange($rule, $range);
+
+        $this->sharedStorage->set('quantity-price-rule-range', $range);
     }
 
     #[Given('/^the (quantity price rule "[^"]+") has a range starting from ([^"]+) with behaviour amount-increase of ([^"]+) in (currency "[^"]+") (unit "[^"]+")$/')]
@@ -297,6 +305,8 @@ final class ProductQuantityPriceRuleContext implements Context
         $range->setUnitDefinition($unitDefinition);
 
         $this->addRange($rule, $range);
+
+        $this->sharedStorage->set('quantity-price-rule-range', $range);
     }
 
     #[Given('/^the (quantity price rule "[^"]+") has a range starting from ([^"]+) with behaviour fixed of ([^"]+) in (currency "[^"]+") (unit "[^"]+")$/')]
@@ -339,6 +349,30 @@ final class ProductQuantityPriceRuleContext implements Context
         $unitDefinition = $this->findUnitDefinition($product, $unit);
 
         $range->setUnitDefinition($unitDefinition);
+
+        $this->objectManager->persist($range);
+        $this->objectManager->flush();
+    }
+
+    /**
+     * Marks the range as the best offer of the table on the product page.
+     */
+    #[Given('/^the (price range) is highlighted$/')]
+    public function theQuantityPriceRangeIsHighlighted(QuantityRangeInterface $range): void
+    {
+        $range->setHighlighted(true);
+
+        $this->objectManager->persist($range);
+        $this->objectManager->flush();
+    }
+
+    /**
+     * The "list price" shown struck through next to the range (minor units).
+     */
+    #[Given('/^the (price range) has a pseudo price of (\d+)$/')]
+    public function theQuantityPriceRangeHasAPseudoPrice(QuantityRangeInterface $range, int $pseudoPrice): void
+    {
+        $range->setPseudoPrice($pseudoPrice);
 
         $this->objectManager->persist($range);
         $this->objectManager->flush();

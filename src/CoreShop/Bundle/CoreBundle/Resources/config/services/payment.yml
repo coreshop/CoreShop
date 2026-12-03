@@ -5,6 +5,12 @@ services:
     coreshop.form_registry.payment.settings:
         class: CoreShop\Bundle\ResourceBundle\Form\Registry\FormTypeRegistry
 
+    # base of percentage fees and amount conditions of payment provider rules for carts and orders (credit vouchers)
+    CoreShop\Component\Core\Payment\OrderPayableAmountResolver:
+        decorates: CoreShop\Component\Payment\Resolver\PayableAmountResolverInterface
+        arguments:
+            - '@.inner'
+
     CoreShop\Component\Core\Payment\Resolver\StoreBasedPaymentProviderResolver:
         decoration_priority: 10
         decorates: CoreShop\Component\Payment\Resolver\PaymentProviderResolverInterface

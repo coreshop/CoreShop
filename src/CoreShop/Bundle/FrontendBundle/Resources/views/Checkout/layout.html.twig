@@ -6,7 +6,13 @@
 
 {% block content %}
     {% include '@CoreShopFrontend/Checkout/_order-steps.html.twig' %}
-    <div class="checkout-step step-{{ identifier }}">
+    {# messages of the step before (invalid step, expired form) #}
+    {% include '@CoreShopFrontend/Common/flash_messages.html.twig' %}
+    {# a step that could not be committed (CheckoutException::getTranslatableText()) #}
+    {% if exception is defined and exception is not empty %}
+        <div class="alert alert-danger" role="alert" {{ coreshop_test_html_attribute('checkout-error') }}>{{ exception|trans }}</div>
+    {% endif %}
+    <div class="checkout-step step-{{ identifier }}" {{ coreshop_test_html_attribute('checkout-step-content', identifier) }}>
         {% block checkout %}
         {% endblock %}
     </div>

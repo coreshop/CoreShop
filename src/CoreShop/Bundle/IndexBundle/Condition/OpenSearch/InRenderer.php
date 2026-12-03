@@ -29,6 +29,8 @@ use Webmozart\Assert\Assert;
 
 class InRenderer implements DynamicRendererInterface
 {
+    use OpenSearchFieldTrait;
+
     public function render(WorkerInterface $worker, ConditionInterface $condition, array $params = []): array
     {
         /**
@@ -42,11 +44,14 @@ class InRenderer implements DynamicRendererInterface
             $values = $condition->getValue();
         }
 
-        $fieldName = $params['mappedFieldName'] ?? $condition->getFieldName();
+        $fieldName = $this->getFieldPath($worker, $condition, $params);
+        $fieldType = $this->getFieldType($worker, $condition, $params);
 
         if (count($values) === 0) {
             return [];
         }
+
+        $values = array_values(array_map(fn ($value): mixed => $this->castValue($fieldType, $value), $values));
 
         $conditionType = ($condition instanceof NotInCondition || $condition instanceof NotInArrayCondition) ? 'must_not' : 'must';
 

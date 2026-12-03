@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Context\Ui\Frontend;
 
 use Behat\Behat\Context\Context;
+use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
@@ -252,6 +253,19 @@ final class CartContext implements Context
         $this->cartPage->changeQuantity($productName, $quantity);
     }
 
+    #[When('/^I change "([^"]+)" quantity to "([^"]*)" without the browser\'s validation$/')]
+    public function iChangeQuantityWithoutTheBrowsersValidation(string $productName, string $quantity): void
+    {
+        $this->cartPage->open();
+        $this->cartPage->changeQuantity($productName, $quantity, false);
+    }
+
+    #[Then('/^the quantity field of "([^"]+)" in my cart should accept steps of "([^"]+)" with the precision "(\d+)"$/')]
+    public function theQuantityFieldInMyCartShouldAcceptStepsOf(string $productName, string $step, string $precision): void
+    {
+        Assert::same($this->cartPage->getQuantityFieldSettings($productName), ['step' => $step, 'precision' => $precision]);
+    }
+
     #[Given('/^I create a new named cart "([^"]+)"$/')]
     public function iCreatedANewNamedCart(string $cartName): void
     {
@@ -294,12 +308,193 @@ final class CartContext implements Context
         $this->cartsListPage->selectNamedCart($name);
     }
 
+    /**
+     * The carts of the customer on the cart list page. Columns (any subset): `name` ("My Cart" for an
+     * unnamed one), `total`, `selected` (`yes` for the active cart).
+     */
+    #[Then('/^the cart list should show:$/')]
+    public function theCartListShouldShow(TableNode $table): void
+    {
+        $this->cartsListPage->open();
+        $this->assertRecords('carts of the cart list', $this->cartsListPage->getNamedCarts(), $table);
+    }
+
+    #[When('/^I delete the named cart ("[^"]+")$/')]
+    public function iDeleteTheNamedCart(string $name): void
+    {
+        $this->cartsListPage->open();
+        $this->cartsListPage->deleteNamedCart(trim($name, '"'));
+    }
+
     #[Then('my cart\'s total should be :total')]
     public function myCartsTotalShouldBe($total): void
     {
         $this->cartPage->open();
 
         Assert::same($this->cartPage->getTotal(), $total);
+    }
+
+    /**
+     * Every line of the totals block (exactly these): `subtotal`, `subtotal-excl`, `discount`,
+     * `discount-excl`, `shipping`, `shipping-excl`, `tax <tax name>`, `payment-fee`, `total-tax`,
+     * `total`, `voucher-payment <code>`, `amount-to-pay`, `comment`.
+     */
+    #[Then('/^the cart should show the totals:$/')]
+    public function theCartShouldShowTheTotals(TableNode $table): void
+    {
+        $this->cartPage->openUnlessShown();
+
+        $expected = $table->getRowsHash();
+        $actual = $this->cartPage->getSummaryLines();
+        ksort($expected);
+        ksort($actual);
+
+        Assert::same($actual, $expected, sprintf('The cart shows the totals %s, expected %s.', json_encode($actual, \JSON_UNESCAPED_UNICODE), json_encode($expected, \JSON_UNESCAPED_UNICODE)));
+    }
+
+    /**
+     * Some lines of the totals block as `<line> <amount>` separated by `;` (for outlines):
+     * `"subtotal €100.00; discount -€10.00; total €100.00"`. The lines listed must show these amounts;
+     * `discount`, `shipping`, `payment-fee`, `voucher-payment <code>` and `amount-to-pay` must not be shown unless
+     * they are listed.
+     */
+    #[Then('/^the cart should show the totals ("[^"]+")$/')]
+    public function theCartShouldShowTheTotalsInline(string $totals): void
+    {
+        $this->cartPage->openUnlessShown();
+
+        $expected = [];
+
+        foreach (array_filter(array_map('trim', explode(';', trim($totals, '"')))) as $entry) {
+            $position = (int) strrpos($entry, ' ');
+            $expected[substr($entry, 0, $position)] = substr($entry, $position + 1);
+        }
+
+        $shown = $this->cartPage->getSummaryLines();
+        $actual = array_intersect_key($shown, $expected);
+
+        // lines that must not be shown unless listed (a voucher payment is `voucher-payment <code>`)
+        foreach ($shown as $line => $amount) {
+            $optional = in_array($line, ['discount', 'shipping', 'payment-fee', 'amount-to-pay'], true) || str_starts_with($line, 'voucher-payment ');
+
+            if ($optional && !isset($expected[$line])) {
+                $actual[$line] = $amount;
+            }
+        }
+
+        ksort($expected);
+        ksort($actual);
+
+        Assert::same($actual, $expected, sprintf('The cart shows the totals %s, expected %s.', json_encode($shown, \JSON_UNESCAPED_UNICODE), json_encode($expected, \JSON_UNESCAPED_UNICODE)));
+    }
+
+    /**
+     * Columns (any subset): `rule` (name), `discount` (as shown: incl. tax, net in brackets),
+     * `removable` (`yes` for vouchers with a remove button).
+     */
+    #[Then('/^the cart should show the price rules:$/')]
+    public function theCartShouldShowThePriceRules(TableNode $table): void
+    {
+        $this->cartPage->openUnlessShown();
+        $this->assertRecords('price rules of the cart', $this->cartPage->getPriceRules(), $table);
+    }
+
+    #[Then('/^the cart price rule ("[^"]+") should (apply|not apply)$/')]
+    public function theCartPriceRuleShouldApply(string $rule, string $applies): void
+    {
+        $this->cartPage->openUnlessShown();
+
+        $names = array_column($this->cartPage->getPriceRules(), 'rule');
+
+        Assert::same(in_array(trim($rule, '"'), $names, true), 'apply' === $applies, sprintf('The cart price rule %s should %s, the cart shows the rules "%s".', $rule, $applies, implode(', ', $names)));
+    }
+
+    #[Then('/^the cart should show no price rules$/')]
+    public function theCartShouldShowNoPriceRules(): void
+    {
+        $this->cartPage->openUnlessShown();
+
+        Assert::isEmpty($this->cartPage->getPriceRules(), sprintf('The cart shows the price rules %s.', json_encode($this->cartPage->getPriceRules(), \JSON_UNESCAPED_UNICODE)));
+    }
+
+    /**
+     * Columns (any subset): `name`, `gift` (`yes`/`no`), `removable` (`yes`/`no`), `quantity` (the
+     * value of the quantity field, `read-only` without one), `unitPrice`, `total` (as shown).
+     */
+    #[Then('/^the cart should show the items:$/')]
+    public function theCartShouldShowTheItems(TableNode $table): void
+    {
+        $this->cartPage->openUnlessShown();
+        $this->assertRecords('items of the cart', $this->cartPage->getItems(), $table);
+    }
+
+    #[When('/^I remove the voucher ("[^"]+") from the cart$/')]
+    public function iRemoveTheVoucherFromTheCart(string $code): void
+    {
+        $this->cartPage->openUnlessShown();
+        $this->cartPage->removeVoucher(trim($code, '"'));
+    }
+
+    #[When('/^I apply an empty voucher code$/')]
+    public function iApplyAnEmptyVoucherCode(): void
+    {
+        $this->cartPage->openUnlessShown();
+        $this->cartPage->applyVoucherCode('');
+    }
+
+    #[When('/^I apply the voucher code ("[^"]+") with the Enter key$/')]
+    public function iApplyTheVoucherCodeWithTheEnterKey(string $code): void
+    {
+        $this->cartPage->openUnlessShown();
+        $this->cartPage->applyVoucherCodeWithEnter(trim($code, '"'));
+    }
+
+    #[Then('/^the cart should (not )?offer the shipping estimate$/')]
+    public function theCartShouldOfferTheShippingEstimate(?string $not = null): void
+    {
+        $this->cartPage->openUnlessShown();
+
+        Assert::same($this->cartPage->hasShippingCalculator(), '' === (string) $not, sprintf('The cart should %soffer the shipping estimate.', $not));
+    }
+
+    #[When('/^I estimate the shipping costs to ("[^"]+") ("[^"]+")$/')]
+    public function iEstimateTheShippingCostsTo(string $country, string $postcode): void
+    {
+        $this->cartPage->openUnlessShown();
+        $this->cartPage->estimateShipping(trim($country, '"'), trim($postcode, '"'));
+    }
+
+    #[Then('/^the shipping estimate should offer:$/')]
+    public function theShippingEstimateShouldOffer(TableNode $table): void
+    {
+        $expected = [];
+
+        foreach ($table->getColumnsHash() as $row) {
+            $expected[$row['carrier']] = $row['price'];
+        }
+
+        Assert::same($this->cartPage->getEstimatedCarriers(), $expected, sprintf('The shipping estimate offers %s.', json_encode($this->cartPage->getEstimatedCarriers(), \JSON_UNESCAPED_UNICODE)));
+    }
+
+    #[Then('/^the shipping estimate should find no carrier$/')]
+    public function theShippingEstimateShouldFindNoCarrier(): void
+    {
+        Assert::null($this->cartPage->getEstimatedCarriers(), sprintf('The shipping estimate offers %s.', json_encode($this->cartPage->getEstimatedCarriers(), \JSON_UNESCAPED_UNICODE)));
+    }
+
+    /**
+     * @param list<array<string, string>> $records
+     */
+    private function assertRecords(string $description, array $records, TableNode $table): void
+    {
+        $expected = $table->getColumnsHash();
+        $columns = array_keys($expected[0] ?? []);
+        $actual = array_map(
+            static fn (array $record): array => array_combine($columns, array_map(static fn (string $column): string => (string) ($record[$column] ?? ''), $columns)),
+            $records,
+        );
+
+        Assert::same($actual, $expected, sprintf('The %s are %s, expected %s.', $description, json_encode($actual, \JSON_UNESCAPED_UNICODE), json_encode($expected, \JSON_UNESCAPED_UNICODE)));
     }
 
     private function findUnitDefinition(ProductInterface $product, ProductUnitInterface $unit)

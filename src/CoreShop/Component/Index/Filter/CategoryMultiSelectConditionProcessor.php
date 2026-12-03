@@ -18,7 +18,7 @@ declare(strict_types=1);
 namespace CoreShop\Component\Index\Filter;
 
 use CoreShop\Component\Index\Condition\ConcatCondition;
-use CoreShop\Component\Index\Condition\LikeCondition;
+use CoreShop\Component\Index\Condition\InArrayCondition;
 use CoreShop\Component\Index\Listing\ListingInterface;
 use CoreShop\Component\Index\Model\FilterConditionInterface;
 use CoreShop\Component\Index\Model\FilterInterface;
@@ -44,7 +44,7 @@ class CategoryMultiSelectConditionProcessor implements FilterConditionProcessorI
                 continue;
             }
 
-            $explode = explode(',', $v['value']);
+            $explode = explode(',', (string) $v['value']);
             foreach ($explode as $e) {
                 if (empty($e)) {
                     continue;
@@ -104,19 +104,19 @@ class CategoryMultiSelectConditionProcessor implements FilterConditionProcessorI
         if (!empty($values)) {
             $fieldName = $isPrecondition ? 'PRECONDITION_' . $field : $field;
 
-            $likeConditions = [];
+            $categoryConditions = [];
 
+            // The category ids of a product: ",4,7," in a MySQL column (rendered as LIKE '%,7,%'),
+            // an array in an OpenSearch document (rendered as terms).
             foreach ($values as $v) {
-                $v = ',' . $v . ',';
-
-                $likeConditions[] = new LikeCondition($field, 'both', $v);
+                $categoryConditions[] = new InArrayCondition($field, [trim((string) $v)]);
             }
 
             unset($v);
 
             $concatenator = $condition->getConfiguration()['concatenator'] ?: 'OR';
 
-            $list->addCondition(new ConcatCondition($field, $concatenator, $likeConditions), $fieldName);
+            $list->addCondition(new ConcatCondition($field, $concatenator, $categoryConditions), $fieldName);
         }
 
         return $currentFilter;

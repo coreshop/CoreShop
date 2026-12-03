@@ -61,9 +61,7 @@ class ChangeProfilePage extends AbstractFrontendPage implements ChangeProfilePag
 
     public function save(): void
     {
-        $this->getElement('save_changes')->click();
-
-        DriverHelper::waitForPageToLoad($this->getSession());
+        DriverHelper::waitForNavigation($this->getSession(), fn () => $this->getElement('save_changes')->click());
     }
 
     protected function getDefinedElements(): array

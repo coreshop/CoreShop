@@ -1,0 +1,73 @@
+default:
+    suites:
+        ui_cart_rules:
+            contexts:
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+                - coreshop.behat.context.hook.studio_state
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
+                - coreshop.behat.context.transform.tax_rate
+                - coreshop.behat.context.transform.tax_rule_group
+                - coreshop.behat.context.transform.store
+                - coreshop.behat.context.transform.product
+                - coreshop.behat.context.transform.country
+                - coreshop.behat.context.transform.product_specific_price_rule
+                - coreshop.behat.context.transform.product_price_rule
+                - coreshop.behat.context.transform.currency
+                - coreshop.behat.context.transform.product_unit
+                - coreshop.behat.context.transform.product_quantity_price_rule
+                - coreshop.behat.context.transform.cart_price_rule
+                - coreshop.behat.context.transform.category
+                - coreshop.behat.context.transform.customer
+                - coreshop.behat.context.transform.customer_group
+                - coreshop.behat.context.transform.zone
+                - coreshop.behat.context.transform.shipping
+                - coreshop.behat.context.transform.payment
+                - coreshop.behat.context.transform.address
+
+                - coreshop.behat.context.setup.store
+                - coreshop.behat.context.setup.product
+                - coreshop.behat.context.setup.tax_rate
+                - coreshop.behat.context.setup.tax_rule_group
+                - coreshop.behat.context.setup.product_price_rule
+                - coreshop.behat.context.setup.product_specific_price_rule
+                - coreshop.behat.context.setup.product_unit
+                - coreshop.behat.context.setup.product_quantity_price_rule
+                - coreshop.behat.context.setup.frontend_security
+                - coreshop.behat.context.setup.customer
+                - coreshop.behat.context.setup.currency
+                - coreshop.behat.context.setup.country
+                - coreshop.behat.context.setup.exchange_rate
+                - coreshop.behat.context.setup.cart_price_rule
+                - coreshop.behat.context.setup.cart_price_rule_configuration
+                - coreshop.behat.context.setup.category
+                - coreshop.behat.context.setup.customer_group
+                - coreshop.behat.context.setup.zone
+                - coreshop.behat.context.setup.shipping
+                - coreshop.behat.context.setup.payment
+
+                - coreshop.behat.context.ui.cart
+                - coreshop.behat.context.ui.cart_rules
+                - coreshop.behat.context.ui.checkout
+                - coreshop.behat.context.ui.product
+                - coreshop.behat.context.ui.product_detail
+                - coreshop.behat.context.ui.user
+                - coreshop.behat.context.ui.register
+                - coreshop.behat.context.ui.store
+                - coreshop.behat.context.ui.currency
+
+                # shared storefront steps and DB assertions (docs: 03_Development/15_Frontend_Bundle/03_Testing.md)
+                - coreshop.behat.context.hook.storefront_state
+                - coreshop.behat.context.setup.storefront_account
+                - coreshop.behat.context.domain.resource_data
+                - coreshop.behat.context.domain.sale_data
+                - coreshop.behat.context.domain.storefront_data
+                - coreshop.behat.context.ui.storefront
+                - coreshop.behat.context.ui.storefront_header
+                - coreshop.behat.context.ui.storefront_form
+            filters:
+                tags: "@ui&&@cart_rules"

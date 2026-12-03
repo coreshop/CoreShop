@@ -44,8 +44,12 @@ class FilterProcessor implements FilterProcessorInterface
         }
 
         if ($filter->hasPreConditions()) {
+            // Pre-conditions apply their configured values only: the parameters of the request
+            // (the address of the category page) must not change or lift them.
+            $preConditionParameters = new ParameterBag();
+
             foreach ($preConditions as $condition) {
-                $currentFilter = $this->getPreConditionProcessorForCondition($condition)->addCondition($condition, $filter, $list, $currentFilter, $parameterBag, true);
+                $currentFilter = $this->getPreConditionProcessorForCondition($condition)->addCondition($condition, $filter, $list, $currentFilter, $preConditionParameters, true);
             }
         }
 

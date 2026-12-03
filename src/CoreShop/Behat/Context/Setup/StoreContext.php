@@ -26,6 +26,7 @@ use CoreShop\Component\Core\Model\StoreInterface;
 use CoreShop\Component\Resource\Factory\FactoryInterface;
 use CoreShop\Component\Store\Context\FixedStoreContext;
 use Doctrine\ORM\EntityManagerInterface;
+use Pimcore\Model\Site;
 
 final class StoreContext implements Context
 {
@@ -91,6 +92,17 @@ final class StoreContext implements Context
     public function theStoreIsDefault(StoreInterface $store): void
     {
         $store->setIsDefault(true);
+
+        $this->saveStore($store);
+    }
+
+    /**
+     * The store of a Pimcore site (the last one of the scenario): requests to a domain of the site are in the store.
+     */
+    #[Given('/^the (store "[^"]+") belongs to the (site)$/')]
+    public function theStoreBelongsToTheSite(StoreInterface $store, Site $site): void
+    {
+        $store->setSiteId($site->getId());
 
         $this->saveStore($store);
     }

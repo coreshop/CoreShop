@@ -26,5 +26,8 @@ default:
                 - CoreShop\Bundle\TestBundle\Context\Setup\ClassContext
 
                 - coreshop.behat.context.domain.filter
+                - coreshop.behat.context.domain.resource_data
+
+                - coreshop.behat.context.cli.migration
             filters:
                 tags: "@domain&&@filter"

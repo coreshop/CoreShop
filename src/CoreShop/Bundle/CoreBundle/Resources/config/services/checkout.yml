@@ -55,6 +55,7 @@ services:
         arguments:
             - '@form.factory'
             - '@router'
+            - '@CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface'
 
     # Forms
     CoreShop\Bundle\CoreBundle\Form\Type\Checkout\AddressType:
