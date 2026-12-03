@@ -17,7 +17,7 @@ import { Form, Collapse, Row, Col, Tag, Tabs } from 'antd'
 import { GlobalOutlined } from '@ant-design/icons'
 import type { FormInstance } from 'antd/es/form'
 import type { FormBuilderConfig, FieldDefinition, SectionDefinition } from '../types'
-import { useTranslation } from 'react-i18next'
+import { useTranslateIfExists } from '../../utils/translateIfExists'
 
 export interface DynamicFormProps<T = any> {
   /** Form configuration from builder */
@@ -100,7 +100,8 @@ export const DynamicForm = <T extends Record<string, any> = any>({
 }: DynamicFormProps<T>): React.JSX.Element => {
   const [internalForm] = Form.useForm()
   const form = externalForm ?? internalForm
-  const { t } = useTranslation()
+  // labels arrive translated from the backend or as keys of hand-written forms
+  const translate = useTranslateIfExists()
 
   // The entity and locale the form was last reset for, and the data it was last synced with.
   const initializedRef = React.useRef(false)
@@ -215,7 +216,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     const FieldComponent = field.component
 
     // Translate label if it's a translation key
-    let label = field.label ? t(field.label, { defaultValue: field.label }) : undefined
+    let label = field.label ? translate(field.label) : undefined
 
     // For localized fields, show a visual indicator and the locale
     let localizedLabel: React.ReactNode = label
@@ -232,7 +233,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     }
 
     // Translate tooltip if provided
-    const tooltip = field.tooltip ? t(field.tooltip, { defaultValue: field.tooltip }) : undefined
+    const tooltip = field.tooltip ? translate(field.tooltip) : undefined
 
     // For localized fields, use translations[currentLocale][fieldName] path
     const fieldName = field.localized && currentLocale
@@ -317,8 +318,8 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     if (!content) return null
 
     // Translate section title and description
-    const title = t(section.title, { defaultValue: section.title })
-    const description = section.description ? t(section.description, { defaultValue: section.description }) : undefined
+    const title = translate(section.title)
+    const description = section.description ? translate(section.description) : undefined
 
     if (section.collapsible) {
       return (
@@ -386,7 +387,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
           items={sortedTabs.map((tab) => ({
             key: tab.key,
             // Stable hook for UI tests, tabs are addressed by their key: `coreshop-form-tab-rules`.
-            label: <span data-testid={`coreshop-form-tab-${tab.key}`}>{t(tab.title, { defaultValue: tab.title })}</span>,
+            label: <span data-testid={`coreshop-form-tab-${tab.key}`}>{translate(tab.title)}</span>,
             children: (
               <>
                 {sortedSections.map(section => renderSection(section, tab.key))}
