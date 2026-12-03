@@ -1,0 +1,7 @@
+default:
+    suites:
+        domain_studio_translation:
+            contexts:
+                - coreshop.behat.context.domain.studio_translation
+            filters:
+                tags: "@domain&&@studio_translation"

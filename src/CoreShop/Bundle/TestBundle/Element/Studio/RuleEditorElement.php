@@ -155,6 +155,15 @@ class RuleEditorElement extends Element implements RuleEditorElementInterface
         return (string) $this->findEntry($entry, $root)->getAttribute('data-coreshop-type');
     }
 
+    public function getTitle(string $entry, ?NodeElement $root = null): string
+    {
+        [$kind] = $this->splitLocator($entry);
+        // the title of the entry comes before the titles of the entries nested in it
+        $title = $this->findEntry($entry, $root)->find('css', $this->testId(self::PREFIX . $kind . '-title'));
+
+        return null === $title ? '' : trim($title->getText());
+    }
+
     public function getProblems(string $kind, ?string $parent = null, ?NodeElement $root = null): array
     {
         $problems = [];

@@ -326,6 +326,15 @@ services:
         tags:
             - { name: fob.context_service }
 
+    coreshop.behat.context.domain.studio_translation:
+        class: CoreShop\Behat\Context\Domain\StudioTranslationContext
+        arguments:
+            - '@parameter_bag'
+            - '@translator'
+            - !tagged_iterator { tag: workflow, index_by: name }
+        tags:
+            - { name: fob.context_service }
+
     coreshop.behat.context.domain.messenger:
         class: CoreShop\Behat\Context\Domain\MessengerContext
         arguments:

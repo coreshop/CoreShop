@@ -31,7 +31,7 @@ Feature: Managing notification rules in Pimcore Studio
         And I switch on the "active" field
         And I add the condition "order.orderTransition"
         And I configure condition 1 with:
-            | transition | confirm |
+            | transition | Confirm |
         And I save the opened entry
         And I reload the opened entry
         And I open the "settings" tab of the form
@@ -39,7 +39,7 @@ Feature: Managing notification rules in Pimcore Studio
         And the "active" field should be switched on
         And the opened rule should have the conditions "order.orderTransition"
         And condition 1 should be configured with:
-            | transition | confirm |
+            | transition | Confirm |
         And the stored notification rule "Order Confirmation" should have:
             | type   | order |
             | active | true  |
@@ -111,9 +111,9 @@ Feature: Managing notification rules in Pimcore Studio
         And the "active" field should be switched on
         And the opened rule should have the conditions "order.orderState, order.orderPaymentTransition, order.comment, order.backendCreated"
         And condition 1 should be configured with:
-            | orderState | confirmed |
+            | orderState | Confirmed |
         And condition 2 should be configured with:
-            | transition | pay |
+            | transition | Pay |
         And condition 3 should be configured with:
             | commentAction | create |
         And condition 4 should be configured with:
@@ -132,19 +132,19 @@ Feature: Managing notification rules in Pimcore Studio
         And I open "Order Confirmation" in the CoreShop notification rules panel
         And I add the condition "order.orderState"
         And I configure condition 1 with:
-            | orderState | confirmed |
+            | orderState | Confirmed |
         And I add the condition "order.orderTransition"
         And I configure condition 2 with:
             | transition | Cancel |
         And I add the condition "order.orderPaymentState"
         And I configure condition 3 with:
-            | orderPaymentState | paid |
+            | orderPaymentState | Paid |
         And I add the condition "order.orderShippingTransition"
         And I configure condition 4 with:
-            | transition | ship |
+            | transition | Ship |
         And I add the condition "order.saleState"
         And I configure condition 5 with:
-            | saleState | order |
+            | saleState | Order |
         And I add the condition "order.carriers"
         And I configure condition 6 with:
             | carriers | Post |
@@ -158,15 +158,15 @@ Feature: Managing notification rules in Pimcore Studio
         And I reload the opened entry
         Then the opened rule should have the conditions "order.orderState, order.orderTransition, order.orderPaymentState, order.orderShippingTransition, order.saleState, order.carriers, order.comment, order.backendCreated"
         And condition 1 should be configured with:
-            | orderState | confirmed |
+            | orderState | Confirmed |
         And condition 2 should be configured with:
             | transition | Cancel |
         And condition 3 should be configured with:
-            | orderPaymentState | paid |
+            | orderPaymentState | Paid |
         And condition 4 should be configured with:
-            | transition | ship |
+            | transition | Ship |
         And condition 5 should be configured with:
-            | saleState | order |
+            | saleState | Order |
         And condition 6 should be configured with:
             | carriers | Post |
         And condition 7 should be configured with:
