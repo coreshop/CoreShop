@@ -205,14 +205,14 @@ Feature: Managing notification rules in Pimcore Studio
 
         Examples:
             | notification type | type                        | field         | value          | stored value   |
-            | shipment          | shipment.shipmentState      | shipmentState | shipped        | shipped        |
-            | shipment          | shipment.shipmentTransition | transition    | ship           | ship           |
-            | invoice           | invoice.invoiceState        | invoiceState  | complete       | complete       |
-            | invoice           | invoice.invoiceTransition   | transition    | complete       | complete       |
-            | payment           | payment.paymentState        | paymentState  | completed      | completed      |
-            | payment           | payment.paymentTransition   | transition    | refund         | refund         |
+            | shipment          | shipment.shipmentState      | shipmentState | Shipped        | shipped        |
+            | shipment          | shipment.shipmentTransition | transition    | Ship           | ship           |
+            | invoice           | invoice.invoiceState        | invoiceState  | Complete       | complete       |
+            | invoice           | invoice.invoiceTransition   | transition    | Complete       | complete       |
+            | payment           | payment.paymentState        | paymentState  | Completed      | completed      |
+            | payment           | payment.paymentTransition   | transition    | Refund         | refund         |
             | quote             | quote.quoteState            | quoteState    | New            | new            |
-            | quote             | quote.quoteTransition       | transition    | create         | create         |
+            | quote             | quote.quoteTransition       | transition    | Create         | create         |
             | user              | user.userType               | userType      | Password Reset | password-reset |
 
     Scenario: Restricting a notification rule to stores
