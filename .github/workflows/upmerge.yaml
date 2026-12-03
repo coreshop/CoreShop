@@ -29,6 +29,9 @@ jobs:
           -
             base_branch: "5.1"
             target_branch: "2026.x"
+          -
+            base_branch: "2026.x"
+            target_branch: "2027.x"
 
     steps:
       -
