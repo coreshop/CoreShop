@@ -381,7 +381,24 @@ services:
               form-type: App\Form\Type\Rule\Condition\MinimumWeightConfigurationType
 ```
 
-### Step 3: Done
+### Step 3: Name the Type
+
+The rule editor titles every entry "Condition: <name>" / "Action: <name>". The name is the translation of
+`coreshop_condition_<type>` / `coreshop_action_<type>` (the `type` of the service tag, without the scope of a
+notification rule: `order.orderState` uses `coreshop_condition_orderState`). Add the key to `studio.en.yaml` and
+`studio.de.yaml` of your bundle:
+
+```yaml
+coreshop_condition_minimumWeight: 'Minimum Weight'
+```
+
+Without the key the editor shows the identifier ("Condition: minimumWeight"), and the Behat suite
+`domain_studio_translation` fails for the types of CoreShop. Custom components get the same title with
+`useTypeLabel()` / `formatTypeLabel(kind, type, t, i18n)` from `@coreshop/rule/src/rules/components`
+(`getTypeTranslationKey()` returns the key, `getTypeName()` only the name). The title carries the test id
+`coreshop-rule-condition-title` / `coreshop-rule-action-title` (`ruleTestIds.title(kind)`).
+
+### Step 4: Done
 
 No React/TypeScript code needed. The condition form is rendered automatically in Studio.
 

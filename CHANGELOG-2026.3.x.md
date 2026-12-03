@@ -328,6 +328,36 @@ vouchers (default) — or `order_total` — the total without the payment fee pl
   translations `coreshop_payment_rule_base`, `coreshop_payment_rule_base_amount_to_pay`,
   `coreshop_payment_rule_base_order_total`.
 
+### Studio shows labels instead of identifiers and translation keys
+
+Studio showed identifiers and raw keys in several places: the titles of rule conditions and actions ("Condition:
+customerGroups"), form fields without a label (`gatewayConfig`, `shippingRules`, the filter settings), the workflow
+states and transitions of notification rule conditions, and states and transitions that had no translation.
+
+- The rule editor names conditions and actions with `coreshop_condition_<type>` / `coreshop_action_<type>` ("Condition:
+  Customer Groups"); the scope of notification rule types is no longer shown. New helpers `formatTypeLabel()`,
+  `getTypeName()`, `getTypeTranslationKey()` and `useTypeLabel()` in `@coreshop/rule/src/rules/components`. The keys
+  `coreshop_rule_condition_type_scoped` and `coreshop_rule_action_type_scoped` were removed. Custom condition and action
+  types add `coreshop_condition_<type>` / `coreshop_action_<type>` to their `studio` translations.
+- `FormSchemaGenerator` translates labels only when the key exists (form domain, then `studio`) and gives fields
+  without a `label` one derived from their name (`coreshop_<snake_case name>`, otherwise the humanized name). Before,
+  Studio showed the field name, and Pimcore created an empty translation for every unknown text it was asked for. The
+  frontend (`DynamicForm`, choice widgets) translates only known keys: new `translateIfExists()` /
+  `useTranslateIfExists()` in `@coreshop/studio-form`.
+- The state and transition choices of notification rule conditions (`AbstractWorkflowPlaceConfigurationType`,
+  `AbstractStateTransitionConfigurationType`) now have the labels `coreshop_workflow_state_<workflow>_<place>` /
+  `coreshop_workflow_transition_<workflow>_<transition>`; the stored values are unchanged. Subclasses that override
+  the choices are not affected.
+- `WorkflowStateInfoManager` reads the Studio labels from the `studio` domain first, then `admin`. The sale detail
+  header translates the states. 23 missing transition translations (payment, shipment, invoice, quote, sales type,
+  `coreshop_order_confirm`) were added in English and German.
+- Testing: new domain suite `domain_studio_translation` (every rule type and workflow state/transition has an English
+  and a German `studio` translation). `RuleEditorElementInterface::getTitle()` and `FormElementInterface::getLabel()` (testing kit) and
+  `SaleElementInterface::getStateLabels()` (core Behat) are new methods; other implementations must add them. New steps
+  `… should be titled "…"`, `the "…" field should be labelled "…"`, `the opened sale should show the states:`. The
+  raw-key check of `TranslationContext` also fails for field names (`baseCountry`) and identifiers after a prefix
+  (`Condition: customerGroups`).
+
 ### Testing kit and test services
 
 The storefront browser tests and the shared testing kit of `coreshop/test-bundle` (#3330). The old
