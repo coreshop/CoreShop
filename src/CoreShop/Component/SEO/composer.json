@@ -24,7 +24,7 @@
         }
     ],
     "require": {
-        "coreshop/registry": "^2026.1",
+        "coreshop/registry": "^2027.1",
         "pimcore/pimcore": "^2026.3",
         "webmozart/assert": "^1.10"
     },
@@ -48,7 +48,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "2026.x-dev"
+            "dev-main": "2027.x-dev"
         }
     },
     "config": {

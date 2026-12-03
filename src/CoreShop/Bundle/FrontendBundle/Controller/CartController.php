@@ -72,13 +72,11 @@ class CartController extends FrontendController
             'multi_cart_enabled' => $this->getParameter('coreshop.storage_list.multi_list.order'),
         ];
 
-        if ($multiCartEnabled) {
-            // Named carts belong to logged-in customers; the mini cart template does not render this form. For
-            // visitors it is built without CSRF protection: its token would put every visitor's page into a session
-            // (and out of the full page cache). Overridden templates that render it keep working.
+        // Named carts belong to logged-in customers. The form's CSRF token would otherwise put every visitor's page
+        // into a session (and out of the full page cache) although the template of the mini cart does not render it.
+        if ($multiCartEnabled && null !== $this->getUser()) {
             $form = $this->container->get('form.factory')->createNamed('coreshop', CartListType::class, ['list' => $this->getCart()], [
                 'context' => $this->container->get(ShopperContextInterface::class)->getContext(),
-                'csrf_protection' => null !== $this->getUser(),
             ]);
 
             $params['form'] = $form->createView();
@@ -90,6 +88,10 @@ class CartController extends FrontendController
     public function createQuoteAction(Request $request, StateMachineManagerInterface $machineManager)
     {
         $this->denyAccessUnlessGranted('CORESHOP_QUOTE_CREATE');
+
+        if (!$this->isCsrfTokenValid('coreshop_cart_create_quote', (string) $request->request->get('_token'))) {
+            return $this->redirectWithInvalidCsrfToken();
+        }
 
         // A quote is shown to its customer only: a visitor's cart would turn into a quote nobody can open
         // (and the visitor would lose the cart).
@@ -360,6 +362,10 @@ class CartController extends FrontendController
         $this->denyAccessUnlessGranted('CORESHOP_CART');
         $this->denyAccessUnlessGranted('CORESHOP_CART_REMOVE_ITEM');
 
+        if (!$this->isCsrfTokenValid('coreshop_cart_remove', (string) $request->request->get('_token'))) {
+            return $this->redirectWithInvalidCsrfToken();
+        }
+
         $cartItem = $this->container->get('coreshop.repository.order_item')->find($this->getParameterFromRequest($request, 'cartItem'));
 
         if (!$cartItem instanceof OrderItemInterface) {
@@ -387,6 +393,10 @@ class CartController extends FrontendController
         $this->denyAccessUnlessGranted('CORESHOP_CART');
         $this->denyAccessUnlessGranted('CORESHOP_CART_REMOVE_PRICE_RULE');
 
+        if (!$this->isCsrfTokenValid('coreshop_cart_remove_price_rule', (string) $request->request->get('_token'))) {
+            return $this->redirectWithInvalidCsrfToken();
+        }
+
         $code = (string) $this->getParameterFromRequest($request, 'code', '');
         $cart = $this->getCart();
 
@@ -402,6 +412,17 @@ class CartController extends FrontendController
         $this->getCartManager()->persistCart($cart);
 
         $this->addFlash('success', $this->container->get('translator')->trans('coreshop.ui.success.voucher.successfully_removed'));
+
+        return $this->redirectToRoute('coreshop_cart_summary');
+    }
+
+    /**
+     * A data-changing request without the CSRF token of the page (a link or form of another site, an expired
+     * session): nothing changes, the customer is sent back to the cart.
+     */
+    protected function redirectWithInvalidCsrfToken(): Response
+    {
+        $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.error.invalid_csrf_token'));
 
         return $this->redirectToRoute('coreshop_cart_summary');
     }

@@ -24,9 +24,9 @@
         }
     ],
     "require": {
-        "coreshop/resource-bundle": "^2026.1",
-        "coreshop/storage-list-bundle": "^2026.1",
-        "coreshop/wishlist": "^2026.1"
+        "coreshop/resource-bundle": "^2027.1",
+        "coreshop/storage-list-bundle": "^2027.1",
+        "coreshop/wishlist": "^2027.1"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.0",
@@ -48,7 +48,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "2026.x-dev"
+            "dev-main": "2027.x-dev"
         }
     }
 }

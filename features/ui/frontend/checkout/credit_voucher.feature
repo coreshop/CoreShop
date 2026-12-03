@@ -1,5 +1,4 @@
-# Requires 2027.1 (BC break, see branch 2027.x): credit vouchers are booked as payments, not as discounts
-@ui @checkout @wip
+@ui @checkout
 Feature: A credit voucher pays the order like a payment
   In order to spend a gift card
   As a customer
