@@ -383,7 +383,7 @@ services:
 
 ### Step 3: Name the Type
 
-The rule editor titles every entry "Condition: <name>" / "Action: <name>". The name is the translation of
+The rule editor titles every entry `Condition: <name>` / `Action: <name>`. The name is the translation of
 `coreshop_condition_<type>` / `coreshop_action_<type>` (the `type` of the service tag, without the scope of a
 notification rule: `order.orderState` uses `coreshop_condition_orderState`). Add the key to `studio.en.yaml` and
 `studio.de.yaml` of your bundle:
