@@ -382,7 +382,7 @@ Elements are located by `data-testid` wherever possible. Pimcore Studio ships ma
 | `coreshop-order-creation-reset`, `-refresh`, `-create-cart`, `-create-quote`, `-create-order`, `-cart-name`, `-cart-name-confirm`, `-error` | `OrderCreationPanel` | Toolbar (a create button per sale type the user may create), name dialog of a cart, error alerts |
 | `coreshop-order-creation-success` (`data-coreshop-sale-type`, `data-coreshop-sale-id`), `-open`, `-create-another`, `-close` | `OrderCreationPanel` | Dialog after creating a sale |
 | `coreshop-order-creation-customer-name`, `-customer-email`, `-change-customer` | `CustomerInfoCard` | Customer of the new sale |
-| `coreshop-order-creation-add-products`, `coreshop-order-creation-item` (`data-coreshop-product-id`), `-item-quantity`, `-item-remove`, `-item-remove-confirm` | `ProductsStep` | Products of the new sale |
+| `coreshop-order-creation-add-products`, `coreshop-order-creation-item` (`data-coreshop-product-id`), `-item-quantity`, `-item-custom-price`, `-item-custom-discount`, `-item-remove`, `-item-remove-confirm` | `ProductsStep` | Products of the new sale |
 | `coreshop-order-creation-shipping-price` | `ShippingStep` | Price of the chosen carrier |
 | `coreshop-company-assignment` (`data-coreshop-assignment` `new`/`existing`, `data-coreshop-step` `loading`/`form`/`success`/`error`), `-submit`, `-duplicates` | `AssignToNewCompanyPanel`, `AssignToExistingCompanyPanel`, `AssignmentForm` | Panels that assign a customer to a company |
 | `coreshop-form-tab-settings`, `-fields` | `IndexDetail` | Tabs of an opened index |
@@ -977,6 +977,8 @@ Then the "address" step of the new sale should be disabled
 Then the "shipping" step of the new sale should be enabled
 When I add the products "/t-shirt, /hat" to the new sale
 When I change the quantity of "T-Shirt" in the new sale to 2
+When I change the custom price of "T-Shirt" in the new sale to "15.50"
+When I give "T-Shirt" in the new sale a discount of 10%
 When I remove "Hat" from the new sale
 Then the new sale should list these products:
     | productName | quantity | price   | total   |
@@ -993,6 +995,10 @@ Then Studio should confirm that an order has been created
 Then Studio should confirm that a cart has been created
 When I open the created sale
 ```
+
+The custom price is typed as the decimal amount (the input converts it with the configured decimal factor), the
+discount as a percentage. The rows of `the new sale should list these products:` can also check the inputs
+`customItemPrice` (`15.50`) and `customItemDiscount` (`10.00`).
 
 The products are picked by their full path, so create them with a fixed key (`the site has a product "T-Shirt" with
 key "t-shirt"` and `the product is priced at 2000 for store "Austria"`). Customers created by the setup steps have the

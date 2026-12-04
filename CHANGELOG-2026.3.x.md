@@ -407,6 +407,26 @@ select and title of these types now shows a name from the `studio` domain; the s
   given as a list. New helpers `createResponseError()` and `getResponseMessage()` in
   `@coreshop/resource/src/utils/error-handling`.
 
+### Studio converts amounts with the configured decimal factor
+
+Several Studio components converted money with a hard-coded factor of 100 instead of
+`core_shop_currency.money_decimal_factor`, which shows wrong amounts (and stores wrong custom prices) with a factor such
+as 1000 or 10000:
+
+- `formatCurrency()` of `@coreshop/pimcore/src/utils` (all amounts of the sale detail: items, totals, payments,
+  invoices, shipments) divides by the configured factor. It takes an optional fourth argument `decimalFactor`; without it
+  the factor CurrencyBundle loads when Studio starts is used (`getMoneyDecimalFactor()` / `setMoneyDecimalFactor()` in
+  `@coreshop/pimcore/src/utils/money`, 100 until it has been loaded). The signature stays compatible.
+- Order creation: the prices of the products, the shipping price and the totals are formatted with the configured
+  factor; the custom price of an item is a `MoneyInput`. The discount of an item is a percentage (as
+  `CartItemsProcessor` applies it) and is no longer multiplied by 100: a discount of 10 was sent as 1000 %.
+- The "Add Payment" dialog prefills the unpaid amount as the decimal amount of the configured factor (the
+  `order-payment/add-payment` action multiplies it by the factor).
+- The chart of the sales report converts the amounts with the configured factor.
+
+The Studio package `@coreshop/order` now depends on `@coreshop/currency` (the OrderBundle already required
+`coreshop/currency-bundle`).
+
 ### Testing kit and test services
 
 The storefront browser tests and the shared testing kit of `coreshop/test-bundle` (#3330). The old

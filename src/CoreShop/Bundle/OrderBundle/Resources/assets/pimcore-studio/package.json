@@ -14,6 +14,7 @@
   "private": true,
   "dependencies": {
     "zustand": "^5.0.7",
+    "@coreshop/currency": "file:../../../../CurrencyBundle/Resources/assets/pimcore-studio",
     "@coreshop/payment": "file:../../../../PaymentBundle/Resources/assets/pimcore-studio",
     "@coreshop/pimcore": "file:../../../../PimcoreBundle/Resources/assets/pimcore-studio",
     "@coreshop/resource": "file:../../../../ResourceBundle/Resources/assets/pimcore-studio",
