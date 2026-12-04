@@ -638,7 +638,7 @@ coreshop_change_shipment_state_description: 'Select a new state for this shipmen
 coreshop_to_invoice: 'To Invoice'
 coreshop_to_ship: 'To Ship'
 coreshop_cart_pricerule_add: 'Add Price Rule'
-coreshop_cart_pricerule_select: 'Select Price Rule'
+coreshop_cart_pricerule_select: 'Select a cart price rule to view details.'
 coreshop_cart_pricerules: 'Price Rules'
 coreshop_header: 'Header'
 coreshop_name_required: 'Name is required'

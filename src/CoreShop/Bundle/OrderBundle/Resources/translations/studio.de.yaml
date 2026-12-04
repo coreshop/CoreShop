@@ -634,7 +634,7 @@ coreshop_change_shipment_state_description: 'Wählen Sie einen neuen Status für
 coreshop_to_invoice: 'Zu fakturieren'
 coreshop_to_ship: 'Zu versenden'
 coreshop_cart_pricerule_add: 'Preisregel hinzufügen'
-coreshop_cart_pricerule_select: 'Preisregel auswählen'
+coreshop_cart_pricerule_select: 'Wählen Sie eine Warenkorb-Preisregel aus, um Details anzuzeigen.'
 coreshop_cart_pricerules: 'Preisregeln'
 coreshop_header: 'Kopfzeile'
 coreshop_name_required: 'Name ist erforderlich'

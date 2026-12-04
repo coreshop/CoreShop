@@ -26,7 +26,10 @@ use Symfony\Component\Workflow\WorkflowInterface;
 /**
  * Checks that Studio can name everything the container registers, in the `studio` domain Studio
  * translates in: the condition and action types of every rule engine (Studio shows them as
- * `coreshop_condition_<type>` / `coreshop_action_<type>`) and the states and transitions of the
+ * `coreshop_condition_<type>` / `coreshop_action_<type>`), the interpreters, getters, workers and
+ * filter conditions of the index and filter editors (`coreshop_index_interpreter_type_<type>`,
+ * `coreshop_index_getter_type_<type>`, `coreshop_index_worker_type_<type>`,
+ * `coreshop_filter_condition_type_<type>`) and the states and transitions of the
  * CoreShop workflows (`coreshop_workflow_state_<workflow>_<state>`,
  * `coreshop_workflow_transition_<workflow>_<transition>`).
  *
@@ -51,6 +54,25 @@ final class StudioTranslationContext implements Context
         'shipping_rule' => ['conditions' => 'coreshop_condition_%s', 'actions' => 'coreshop_action_%s'],
         'payment_provider_rule' => ['conditions' => 'coreshop_condition_%s', 'actions' => 'coreshop_action_%s'],
         'notification_rule' => ['conditions' => 'coreshop_condition_%s', 'actions' => 'coreshop_action_%s'],
+    ];
+
+    /**
+     * Types of the index and filter editors (container parameter => translation key, what it is).
+     * Pre-conditions and conditions of a filter share their types and their names.
+     */
+    private const INDEX_TYPES = [
+        'coreshop.index.interpreters' => ['coreshop_index_interpreter_type_%s', 'index interpreter'],
+        'coreshop.index.getters' => ['coreshop_index_getter_type_%s', 'index getter'],
+        'coreshop.index.workers' => ['coreshop_index_worker_type_%s', 'index worker'],
+        'coreshop.filter.pre_condition_types' => ['coreshop_filter_condition_type_%s', 'filter pre-condition'],
+        'coreshop.filter.user_condition_types' => ['coreshop_filter_condition_type_%s', 'filter condition'],
+    ];
+
+    /**
+     * Types only the Behat suites register (a custom type of a project shows its identifier).
+     */
+    private const TEST_TYPES = [
+        'coreshop.index.interpreters' => ['custom_relational'],
     ];
 
     /**
@@ -82,6 +104,28 @@ final class StudioTranslationContext implements Context
                     $type = str_contains((string) $type, '.') ? substr((string) $type, strpos((string) $type, '.') + 1) : (string) $type;
                     $keys[sprintf($keyFormat, $type)][] = sprintf('%s %s "%s"', $engine, substr($kind, 0, -1), $type);
                 }
+            }
+        }
+
+        $this->assertTranslated($keys, $locales);
+    }
+
+    #[Then('/^every interpreter, getter, worker and filter condition type of the indices should have a Studio translation in "([^"]+)"$/')]
+    public function everyIndexTypeShouldHaveAStudioTranslation(string $locales): void
+    {
+        $keys = [];
+
+        foreach (self::INDEX_TYPES as $parameter => [$keyFormat, $name]) {
+            if (!$this->parameterBag->has($parameter)) {
+                throw new \RuntimeException(sprintf('The container has no parameter "%s".', $parameter));
+            }
+
+            foreach (array_keys((array) $this->parameterBag->get($parameter)) as $type) {
+                if (in_array((string) $type, self::TEST_TYPES[$parameter] ?? [], true)) {
+                    continue;
+                }
+
+                $keys[sprintf($keyFormat, $type)][] = sprintf('%s "%s"', $name, $type);
             }
         }
 

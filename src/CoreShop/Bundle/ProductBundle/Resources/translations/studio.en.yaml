@@ -119,8 +119,8 @@ coreshop.product.main_variant: 'Main Variant'
 
 # Studio v2
 coreshop_categories: 'Categories'
-coreshop_product_price_rule_select: 'Select product price rule'
-coreshop_product_unit_select: 'Select product unit'
+coreshop_product_price_rule_select: 'Select a product price rule to view details.'
+coreshop_product_unit_select: 'Select a product unit to view details.'
 coreshop_translations: 'Translations'
 
 # Studio class editor (field definitions)

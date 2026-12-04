@@ -17,6 +17,8 @@ import { container } from '@pimcore/studio-ui-bundle'
 import type { FilterCondition } from '../types'
 import type { ConditionRegistry } from '../conditions/ConditionRegistry'
 import { filterTestIds, type FilterConditionKind } from '../test-ids'
+import { useTranslation } from 'react-i18next'
+import { useFilterConditionTitle } from '../../shared/type-label'
 
 interface ConditionItemProps {
   condition: FilterCondition
@@ -41,6 +43,9 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
   kind = 'condition',
   indexId
 }) => {
+  const { t } = useTranslation()
+  const conditionTitle = useFilterConditionTitle()
+
   const handleDataChange = (data: Partial<FilterCondition>) => {
     onChange({ ...condition, ...data })
   }
@@ -54,8 +59,8 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
 
   const title = (
     <Space>
-      <span style={{ fontWeight: 600 }}>
-        Filter: {condition.type}
+      <span style={{ fontWeight: 600 }} data-testid={filterTestIds.title(kind)}>
+        {conditionTitle(condition.type)}
       </span>
     </Space>
   )
@@ -109,7 +114,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
         />
       ) : (
         <div style={{ color: '#999', fontStyle: 'italic' }} data-testid={filterTestIds.unknown(kind)}>
-          Unknown condition type: {condition.type}
+          {t('coreshop_filter_unknown_condition_type', { type: condition.type, defaultValue: 'Unknown condition type: {{type}}', interpolation: { escapeValue: false } })}
         </div>
       )}
     </Card>

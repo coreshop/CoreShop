@@ -33,31 +33,34 @@ Feature: Configuring the columns of a product index in Pimcore Studio
             | IndexBrick      | color                                         |
             | IndexCollection | label                                         |
 
+    # The getters and interpreters are shown by their names (coreshop_index_getter_type_<type>,
+    # coreshop_index_interpreter_type_<type>), a type without a name by its identifier (custom_relational
+    # of the test suite); the column stores the identifier.
     Scenario: The column dialog offers the column types of the worker, the getters and the interpreters the backend registers
         When I open the CoreShop indices panel
         And I open "catalog" in the CoreShop indices panel
         And I add the class field "fields > sku" to the index columns
         Then the "columnType" field should offer exactly "Integer, Double, String, Text, Boolean, Date"
         And the "getter" field should offer exactly:
-            | brick               |
-            | classificationstore |
-            | fieldcollection     |
-            | localizedfield      |
+            | Object Brick         |
+            | Classification Store |
+            | Field Collection     |
+            | Localized Field      |
         And the "interpreter" field should offer exactly:
-            | custom_relational |
-            | soundex           |
-            | objectId          |
-            | objectIdSum       |
-            | object            |
-            | objectProperty    |
-            | quantityValue     |
-            | localeMapping     |
-            | timestamp         |
-            | expression        |
-            | nested            |
-            | nestedLocalized   |
-            | nestedRelational  |
-            | iterator          |
+            | custom_relational   |
+            | Soundex             |
+            | Object ID           |
+            | Sum of Object IDs   |
+            | Object              |
+            | Object Property     |
+            | Quantity Value      |
+            | Locale Mapping      |
+            | Timestamp           |
+            | Expression          |
+            | Nested              |
+            | Nested (Localized)  |
+            | Nested (Relational) |
+            | Iterator            |
 
     Scenario: Adding a column of every section of the class
         When I open the CoreShop indices panel
@@ -68,9 +71,9 @@ Feature: Configuring the columns of a product index in Pimcore Studio
             | fields > weight         | weight     | Double     |                                                                  |
             | fields > enabled        | enabled    | Boolean    |                                                                  |
             | systemfields > id       | objectId   | Integer    |                                                                  |
-            | localizedfields > name  | title      | String     | getter = localizedfield; interpreter = localeMapping             |
-            | IndexBrick > color      | color      | String     | getter = brick; getterConfig.brickField = attributes             |
-            | IndexCollection > label | labels     | Text       | getter = fieldcollection; getterConfig.collectionField = collection |
+            | localizedfields > name  | title      | String     | getter = Localized Field; interpreter = Locale Mapping           |
+            | IndexBrick > color      | color      | String     | getter = Object Brick; getterConfig.brickField = attributes      |
+            | IndexCollection > label | labels     | Text       | getter = Field Collection; getterConfig.collectionField = collection |
         Then the opened index should have these columns:
             | name     | columnType |
             | sku      | STRING     |
@@ -92,9 +95,9 @@ Feature: Configuring the columns of a product index in Pimcore Studio
             | title    | STRING     |
             | weight   | DOUBLE     |
         And the index column "color" should be configured with:
-            | objectKey               | color      |
-            | getter                  | brick      |
-            | getterConfig.brickField | attributes |
+            | objectKey               | color        |
+            | getter                  | Object Brick |
+            | getterConfig.brickField | attributes   |
         And the stored index "catalog" should have these columns:
             | name     | objectKey | objectType       | columnType | getter          | getterConfig                      | interpreter   | configuration                                |
             | color    | color     | objectbricks     | STRING     | brick           | {"brickField": "attributes"}      |               | {"className": "IndexBrick", "key": "color"}  |
@@ -111,61 +114,60 @@ Feature: Configuring the columns of a product index in Pimcore Studio
         And I open "catalog" in the CoreShop indices panel
         And I add these index columns:
             | field           | name             | columnType | settings                                                           |
-            | fields > sku    | skuProperty      | String     | interpreter = objectProperty; interpreterConfig.property = sku     |
-            | fields > weight | weightExpression | Double     | interpreter = expression; interpreterConfig.expression = value * 2 |
+            | fields > sku    | skuProperty      | String     | interpreter = Object Property; interpreterConfig.property = sku    |
+            | fields > weight | weightExpression | Double     | interpreter = Expression; interpreterConfig.expression = value * 2 |
         And I add the class field "fields > related" to the index columns
         And I fill in the form with:
             | name        | relatedIds |
             | columnType  | Text       |
-            | interpreter | iterator   |
-        # The choices of the schema form show the translation of an identifier when Studio has one
-        # ("object", "expression"); the others are shown as they are.
+            | interpreter | Iterator   |
+        # The nested interpreters offer the same names as the interpreter of the column.
         Then the "interpreterConfig.interpreter.type" field should offer exactly:
-            | custom_relational |
-            | soundex           |
-            | objectId          |
-            | objectIdSum       |
-            | Object            |
-            | objectProperty    |
-            | quantityValue     |
-            | localeMapping     |
-            | timestamp         |
-            | Expression        |
-            | nested            |
-            | nestedLocalized   |
-            | nestedRelational  |
-            | iterator          |
-        When I select "objectProperty" in the "interpreterConfig.interpreter.type" field
+            | custom_relational   |
+            | Soundex             |
+            | Object ID           |
+            | Sum of Object IDs   |
+            | Object              |
+            | Object Property     |
+            | Quantity Value      |
+            | Locale Mapping      |
+            | Timestamp           |
+            | Expression          |
+            | Nested              |
+            | Nested (Localized)  |
+            | Nested (Relational) |
+            | Iterator            |
+        When I select "Object Property" in the "interpreterConfig.interpreter.type" field
         And I set the "interpreterConfig.interpreter.interpreterConfig.property" field to "key"
         And I apply the column dialog
         And I add the class field "fields > sku" to the index columns
         And I fill in the form with:
             | name        | skuSoundex |
             | columnType  | String     |
-            | interpreter | nested     |
+            | interpreter | Nested     |
         And I add a row to the "interpreterConfig.interpreters" field
-        And I select "objectProperty" in the "interpreterConfig.interpreters[1].type" field
+        And I select "Object Property" in the "interpreterConfig.interpreters[1].type" field
         And I set the "interpreterConfig.interpreters[1].interpreterConfig.property" field to "sku"
         And I add a row to the "interpreterConfig.interpreters" field
-        And I select "soundex" in the "interpreterConfig.interpreters[2].type" field
+        And I select "Soundex" in the "interpreterConfig.interpreters[2].type" field
         And I apply the column dialog
         And I save the opened entry
         And I reload the opened entry
         Then the index column "skuProperty" should be configured with:
-            | interpreter                | objectProperty |
-            | interpreterConfig.property | sku            |
+            | interpreter                | Object Property |
+            | interpreterConfig.property | sku             |
         And the index column "weightExpression" should be configured with:
-            | interpreter                  | expression |
+            | interpreter                  | Expression |
             | interpreterConfig.expression | value * 2  |
         And the index column "relatedIds" should be configured with:
-            | interpreter                                            | iterator       |
-            | interpreterConfig.interpreter.type                     | objectProperty |
-            | interpreterConfig.interpreter.interpreterConfig.property | key          |
+            | interpreter                                              | Iterator        |
+            | interpreterConfig.interpreter.type                       | Object Property |
+            | interpreterConfig.interpreter.interpreterConfig.property | key             |
         And the index column "skuSoundex" should be configured with:
-            | interpreter                                               | nested         |
-            | interpreterConfig.interpreters[1].type                    | objectProperty |
-            | interpreterConfig.interpreters[1].interpreterConfig.property | sku         |
-            | interpreterConfig.interpreters[2].type                    | soundex        |
+            | interpreter                                                  | Nested          |
+            | interpreterConfig.interpreters[1].type                       | Object Property |
+            | interpreterConfig.interpreters[1].interpreterConfig.property | sku             |
+            | interpreterConfig.interpreters[2].type                       | Soundex         |
         And the stored index "catalog" should have these columns:
             | name             | interpreter    | interpreterConfig                                                                                   |
             | relatedIds       | iterator       | {"interpreter": {"type": "objectProperty", "interpreterConfig": {"property": "key"}}}                 |
@@ -233,9 +235,9 @@ Feature: Configuring the columns of a product index in Pimcore Studio
         When I open the CoreShop indices panel
         And I open "catalog" in the CoreShop indices panel
         And I add the class field "localizedfields > name" as an index column with:
-            | columnType  | String         |
-            | getter      | localizedfield |
-            | interpreter | localeMapping  |
+            | columnType  | String          |
+            | getter      | Localized Field |
+            | interpreter | Locale Mapping  |
         And I try to save the opened entry
         Then the opened entry should not have been saved
         # The form matches the submitted columns to the stored ones by name (new ones get keys of their own), so

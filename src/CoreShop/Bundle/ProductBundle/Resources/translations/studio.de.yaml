@@ -119,8 +119,8 @@ coreshop.product.main_variant: 'Hauptvariante'
 
 # Studio v2
 coreshop_categories: 'Kategorien'
-coreshop_product_price_rule_select: 'Produktpreisregel auswählen'
-coreshop_product_unit_select: 'Produkteinheit auswählen'
+coreshop_product_price_rule_select: 'Wählen Sie eine Produktpreisregel aus, um Details anzuzeigen.'
+coreshop_product_unit_select: 'Wählen Sie eine Produkteinheit aus, um Details anzuzeigen.'
 coreshop_translations: 'Übersetzungen'
 
 # Studio class editor (field definitions)
