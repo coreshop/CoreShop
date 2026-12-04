@@ -121,3 +121,42 @@ field-definition.core-shop-filter.with-prefix.convert: "$t(tree.actions.prefix.c
 
 # Labels of form fields without a label of their own (coreshop_<field name>)
 coreshop_columns: 'Columns'
+
+# Names of the types Studio offers (a type without a key shows its identifier)
+# Interpreters: coreshop_index_interpreter_type_<type>
+coreshop_index_interpreter_type_soundex: 'Soundex'
+coreshop_index_interpreter_type_objectId: 'Object ID'
+coreshop_index_interpreter_type_objectIdSum: 'Sum of Object IDs'
+coreshop_index_interpreter_type_object: 'Object'
+coreshop_index_interpreter_type_objectProperty: 'Object Property'
+coreshop_index_interpreter_type_quantityValue: 'Quantity Value'
+coreshop_index_interpreter_type_localeMapping: 'Locale Mapping'
+coreshop_index_interpreter_type_timestamp: 'Timestamp'
+coreshop_index_interpreter_type_expression: 'Expression'
+coreshop_index_interpreter_type_nested: 'Nested'
+coreshop_index_interpreter_type_nestedLocalized: 'Nested (Localized)'
+coreshop_index_interpreter_type_nestedRelational: 'Nested (Relational)'
+coreshop_index_interpreter_type_iterator: 'Iterator'
+# Getters: coreshop_index_getter_type_<type>
+coreshop_index_getter_type_brick: 'Object Brick'
+coreshop_index_getter_type_classificationstore: 'Classification Store'
+coreshop_index_getter_type_fieldcollection: 'Field Collection'
+coreshop_index_getter_type_localizedfield: 'Localized Field'
+# Workers: coreshop_index_worker_type_<type>
+coreshop_index_worker_type_mysql: 'MySQL'
+coreshop_index_worker_type_opensearch: 'OpenSearch'
+# Filter conditions and pre-conditions: coreshop_filter_condition_type_<type>
+coreshop_filter_condition_type_boolean: 'Boolean'
+coreshop_filter_condition_type_select: 'Select'
+coreshop_filter_condition_type_select_from_multiselect: 'Select from Multiselect'
+coreshop_filter_condition_type_range: 'Range'
+coreshop_filter_condition_type_multiselect: 'Multiselect'
+coreshop_filter_condition_type_multiselect_from_multiselect: 'Multiselect from Multiselect'
+coreshop_filter_condition_type_nested: 'Nested'
+coreshop_filter_condition_type_relational_select: 'Relational Select'
+coreshop_filter_condition_type_relational_multiselect: 'Relational Multiselect'
+coreshop_filter_condition_type_category_select: 'Category Select'
+coreshop_filter_condition_type_category_multiselect: 'Category Multiselect'
+coreshop_filter_condition_type_search: 'Search'
+coreshop_filter_condition_title: 'Filter: {{type}}'
+coreshop_filter_unknown_condition_type: 'Unknown condition type: {{type}}'

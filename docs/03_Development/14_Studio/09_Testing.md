@@ -1822,10 +1822,14 @@ Without a browser, the suite `domain_studio_translation` (`features/domain/studi
 `Domain\StudioTranslationContext`) checks that every condition and action type of the rule engines (the keys
 `coreshop_condition_<type>` and `coreshop_action_<type>`) and every state and transition of the CoreShop workflows
 (`coreshop_workflow_state_<workflow>_<state>`, `coreshop_workflow_transition_<workflow>_<transition>`) has a `studio`
-translation in English and German. A new type or a new place of a workflow without translations fails it:
+translation in English and German, and so does every interpreter, getter and worker of the indices and every filter
+condition type (`coreshop_index_interpreter_type_<type>`, `coreshop_index_getter_type_<type>`,
+`coreshop_index_worker_type_<type>`, `coreshop_filter_condition_type_<type>`; the interpreter `custom_relational` of
+the test suite is left out). A new type or a new place of a workflow without translations fails it:
 
 ```gherkin
 Then every condition and action type of the rule engines should have a Studio translation in "en, de"
+Then every interpreter, getter, worker and filter condition type of the indices should have a Studio translation in "en, de"
 Then every state and transition of the CoreShop workflows should have a Studio translation in "en, de"
 ```
 

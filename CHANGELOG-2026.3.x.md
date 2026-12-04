@@ -366,6 +366,32 @@ states and transitions of notification rule conditions, and states and transitio
   raw-key check of `TranslationContext` also fails for field names (`baseCountry`) and identifiers after a prefix
   (`Condition: customerGroups`).
 
+### The index and filter editors name their types
+
+The column dialog of the index editor showed the identifiers of the getters and interpreters (`brick`,
+`objectProperty`, …) while its nested interpreter selects showed some of them translated ("Object", "Expression") and the
+others not; the worker select (`mysql`) and the filter conditions ("Filter: select") showed identifiers as well. Every
+select and title of these types now shows a name from the `studio` domain; the stored values are unchanged:
+
+| Type                                   | Translation key                          |
+|----------------------------------------|------------------------------------------|
+| Interpreter                            | `coreshop_index_interpreter_type_<type>` |
+| Getter                                 | `coreshop_index_getter_type_<type>`      |
+| Worker                                 | `coreshop_index_worker_type_<type>`      |
+| Filter condition and pre-condition     | `coreshop_filter_condition_type_<type>`  |
+
+- Custom interpreters, getters, workers and filter condition types of a project show their identifier until the project
+  adds the key to its `studio` translations (e.g. `coreshop_index_interpreter_type_my_interpreter: 'My Interpreter'`).
+- New helpers `getIndexTypeName()`, `getIndexTypeTranslationKey()`, `useIndexTypeName()` and
+  `useFilterConditionTitle()` (IndexBundle `modules/shared/type-label.ts`) and the widget `TypeChoiceSelect`
+  (registered for the block prefixes `coreshop_index_worker_choice`, `coreshop_index_interpreter_choice` and
+  `coreshop_index_getter_choice`). The title of a filter condition is `coreshop_filter_condition_title`
+  (`Filter: {{type}}`) and has the test id `coreshop-rule-condition-title`.
+- Testing: the suite `domain_studio_translation` also checks that every interpreter, getter, worker and filter
+  condition type has an English and a German name (new step `every interpreter, getter, worker and filter condition
+  type of the indices should have a Studio translation in "…"`). Scenarios that select these types in Studio select
+  them by their names ("Object Property" instead of `objectProperty`).
+
 ### Saving filters with the order direction "ASC" and the save errors of Studio
 
 - Filters got the default order direction `ASC` (`Filter::$orderDirection`), while the choices of `FilterType` are
