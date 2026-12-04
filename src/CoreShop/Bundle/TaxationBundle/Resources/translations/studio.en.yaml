@@ -13,8 +13,8 @@ coreshop_permission_tax_rule_group: 'CoreShop: Tax Rule'
 coreshop_name: 'Name'
 coreshop_name_required: 'Name is required'
 coreshop_active: 'Active'
-coreshop_tax_rate_select: 'Select tax rate'
-coreshop_tax_rule_group_select: 'Select tax rule group'
+coreshop_tax_rate_select: 'Select a tax rate to view details.'
+coreshop_tax_rule_group_select: 'Select a tax rule group to view details.'
 
 # Studio class editor (field definitions)
 field-definition.core-shop-tax-rate: 'CoreShop Tax Rate'
