@@ -1218,6 +1218,7 @@ and of [form fields](#form-fields-formcontext) work on it.
 When I add the price rule "Summer" to the object field "specificPriceRules"
 When I open the price rule "Summer" of the object field "quantityPriceRules"
 When I delete the price rule "Summer" of the object field "specificPriceRules"
+When I switch the editing language of the object field "specificPriceRules" to "de"
 And I add the condition "countries"
 And I open the "ranges" tab of the form
 And I set the "ranges[1].rangeStartingFrom" field to "10"
@@ -1226,6 +1227,10 @@ Then the object field "specificPriceRules" should list no price rules
 Then it should not be possible to add a price rule without a name to the object field "specificPriceRules"
 Then the price rule "Summer" of the object field "specificPriceRules" should be shown as inactive
 ```
+
+The label of a product specific price rule is translated: `I switch the editing language of the object field …` picks
+the language of the field's language select (`coreshop-object-rule-locale`, all rules of the field follow it) and waits
+until the localized fields of the open rule show it; the `label` field is then addressed by its plain name.
 
 #### The variant generator (`VariantGeneratorContext`)
 
@@ -1372,6 +1377,7 @@ Then the field "price" of the behat-class "Definitions" should have the settings
 | `coreshop-unit-definitions` | `DynamicTypeObjectDataCoreShopProductUnitDefinitions` | Unit definitions, fields `coreshop-field-defaultUnit`, `-defaultUnitPrecision`, `-additionalUnits` (rows with `-unit`, `-conversionRate`, `-precision`, buttons `coreshop-collection-add`/`-remove`) |
 | `coreshop-specific-price-rules`, `coreshop-quantity-price-rules` | `ProductSpecificPriceRulesPanel`, `ProductQuantityPriceRulesPanel` | The price rule fields of a product |
 | `coreshop-object-rule-tab`, `coreshop-object-rule`, `coreshop-object-rule-add`, `coreshop-object-rule-add-form` | same | Tab of a rule (`data-coreshop-name`, `data-coreshop-index`, `data-coreshop-active`), its form, the "add" button and dialog |
+| `coreshop-object-rule-locale` | `ProductSpecificPriceRulesPanel` | Language select of the specific price rules field (shown while it has rules), the localized fields carry `data-coreshop-locale` |
 | `coreshop-field-ranges`, `coreshop-quantity-price-rule-ranges-copy`, `-paste`, `coreshop-collection-move-up`, `-move-down` | `RangesPanel` | Ranges of a quantity price rule (`rangeStartingFrom`, `pricingBehaviour`, `amount`, `percentage`, `pseudoPrice`, `currency`, `unitDefinition`, `highlighted`) |
 | `coreshop-relation` | `DynamicTypeObjectDataCoreShopRelation(s)` | Relation field, `data-coreshop-multiple` |
 | `coreshop-variant-generator-open` | `GenerateVariantsToolbarButton` | "Generate Variants" in the toolbar of the object editor |
