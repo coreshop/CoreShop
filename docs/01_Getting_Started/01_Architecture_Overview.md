@@ -1,7 +1,9 @@
 # Architecture
 
-CoreShop is an open-source (GPL license) eCommerce solution, maintained and financed by CoreShop GmbH. It benefits from
-a diverse community of developers and companies contributing to its development.
+CoreShop is an open code eCommerce solution under the CoreShop Commercial License (CCL), maintained and financed by
+CoreShop GmbH. The source code is public, and CoreShop is free to use up to EUR 5 million annual revenue; see the
+[licensing FAQ](https://www.coreshop.com/en/product/licensing-faq). It benefits from a diverse community of developers
+and companies contributing to its development.
 
 ## Core Values and Distinctions
 
