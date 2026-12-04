@@ -325,7 +325,24 @@ import { coreshopOrderServiceIds } from '@coreshop/order'
 // Conditions and Actions
 import { AmountCondition, VoucherCondition } from '@coreshop/order'
 import { SurchargePercentAction, SurchargeAmountAction } from '@coreshop/order'
+
+// Sale detail view (order, quote, cart): extension points
+import {
+  useSaleContext,      // sale, readonly, onReload(), openAction(), ... in a sale tab or button
+  SaleContextProvider,
+  ButtonRegistry,      // add toolbar buttons to the sale detail view
+  SaleTabRegistry,     // add tabs to the sale detail view
+  registerComponent, getComponent, hasComponent,
+  saleServiceIds,      // DI ids: saleTabRegistry, orderApi, cartApi, quoteApi
+  useTableCardStyles,  // card/table styles used by the built-in sale tabs
+} from '@coreshop/order'
+import type { SaleTab, SaleTabProps, ToolbarButton } from '@coreshop/order'
 ```
+
+Always import these from the package root `@coreshop/order`, never from deep
+paths such as `@coreshop/order/src/modules/sales/context`. The sale context is
+created once per page and shared by every plugin, so `useSaleContext()` in your
+plugin sees the `SaleContextProvider` rendered by the OrderBundle.
 
 ### @coreshop/product
 
