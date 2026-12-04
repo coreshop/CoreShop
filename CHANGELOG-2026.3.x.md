@@ -92,6 +92,13 @@ maps them with cascade persist and remove only. `EntityMerger` now always merges
 `TranslatableInterface`, so new and changed translations of entities stored through a CoreExtension data type are kept.
 In Studio, changing one setting of a specific price rule also keeps the other settings (#3315).
 
+### The label of product specific price rules can be edited in every language
+
+The product specific price rules field of the Studio object editor edited the label in English only: the panel fell
+back to `en` (and to `en`, `de` as languages), and nothing let the user choose another language. The field now has a
+language select next to its "add" button that offers the valid languages of Pimcore; the label is edited and saved in
+each of them, and the labels of the other languages are kept.
+
 ### Index column names reserved by the worker
 
 Saving an index now validates that no column uses a name the worker reserves for its own columns (#3316): for the

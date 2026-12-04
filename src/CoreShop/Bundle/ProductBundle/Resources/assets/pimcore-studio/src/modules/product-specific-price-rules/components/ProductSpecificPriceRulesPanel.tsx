@@ -11,7 +11,7 @@
  */
 
 import React from 'react'
-import { Tabs, Modal, Input, Form, Button, Typography, Space } from 'antd'
+import { Tabs, Modal, Input, Form, Button, Typography, Space, Select } from 'antd'
 import { PlusOutlined, TagOutlined } from '@ant-design/icons'
 import { container } from '@pimcore/studio-ui-bundle'
 import type { RuleConfig } from '@coreshop/rule/src/rules/types'
@@ -26,13 +26,16 @@ import { useStableKeys } from '@coreshop/studio-form'
 import type { ProductSpecificPriceRule, ProductSpecificPriceRulesData } from '../types'
 import { coreshopProductServiceIds } from '../../product-price-rules/service-ids'
 import { deepMergeDraft } from '@coreshop/resource/src/entities/components/EntityTabbedLayout'
+import { useStudioLanguages } from '@coreshop/resource/src/components/localization/useStudioLanguages'
 import { SettingsForm } from './SettingsForm'
 
 interface Props {
   value: ProductSpecificPriceRulesData
   onChange: (value: ProductSpecificPriceRulesData) => void
   disabled?: boolean
+  /** Language the localized fields (the label) are edited in first, defaults to the first valid language. */
   currentLocale?: string
+  /** Languages the label can be edited in, defaults to the valid languages of Pimcore. */
   locales?: string[]
 }
 
@@ -72,10 +75,24 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
   value,
   onChange,
   disabled = false,
-  currentLocale = 'en',
-  locales = ['en', 'de']
+  currentLocale: initialLocale,
+  locales: localesProp
 }) => {
   const { t } = useTranslation()
+  const validLanguages = useStudioLanguages()
+  const locales = localesProp !== undefined && localesProp.length > 0 ? localesProp : validLanguages
+  // The label is translated: like the entity editors, the field offers a language switch, and
+  // the forms of all rules show their localized fields in the chosen language.
+  const [currentLocale, setCurrentLocale] = React.useState<string>(
+    initialLocale !== undefined && locales.includes(initialLocale) ? initialLocale : (locales[0] ?? 'en')
+  )
+
+  React.useEffect(() => {
+    if (!locales.includes(currentLocale) && locales.length > 0) {
+      setCurrentLocale(locales[0])
+    }
+  }, [locales, currentLocale])
+
   // The tabs are addressed by position, their content by a stable key: after a rule has been
   // removed, the next rule must not take over the forms of the removed one.
   const ruleKeys = useStableKeys(value.rules)
@@ -218,15 +235,28 @@ export const ProductSpecificPriceRulesPanel: React.FC<Props> = ({
         <Typography.Text strong>
           {t('coreshop_product_specific_price_rules', { defaultValue: 'Product Specific Price Rules' })}
         </Typography.Text>
-        {!disabled && (
-          <Button
-            type="primary"
-            size="small"
-            icon={<PlusOutlined />}
-            data-testid="coreshop-object-rule-add"
-            onClick={() => setAddModalVisible(true)}
-          />
-        )}
+        <Space size={8}>
+          {value.rules.length > 0 && (
+            <Select
+              data-testid="coreshop-object-rule-locale"
+              size="small"
+              value={currentLocale}
+              options={locales.map(l => ({ value: l, label: l.toUpperCase() }))}
+              onChange={setCurrentLocale}
+              aria-label={t('coreshop_product_specific_price_rule_language', { defaultValue: 'Language of the label' })}
+              style={{ minWidth: 64 }}
+            />
+          )}
+          {!disabled && (
+            <Button
+              type="primary"
+              size="small"
+              icon={<PlusOutlined />}
+              data-testid="coreshop-object-rule-add"
+              onClick={() => setAddModalVisible(true)}
+            />
+          )}
+        </Space>
       </div>
 
       {/* Rule tabs */}

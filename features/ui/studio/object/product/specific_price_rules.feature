@@ -162,6 +162,41 @@ Feature: Managing the specific price rules of a product in the object editor of 
         And the "stopPropagation" field should be switched on
         And the "priority" field should be "6"
 
+    Scenario: Editing the label of a specific price rule in every language
+        Given adding a product specific price rule to product "Shoe" named "VIP"
+        When I open the product "Shoe" in the object editor
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        And I set the "label" field to "VIP price"
+        And I switch the editing language of the object field "specificPriceRules" to "de"
+        Then the "label" field should be empty
+        When I set the "label" field to "VIP-Preis"
+        And I switch the editing language of the object field "specificPriceRules" to "en"
+        Then the "label" field should be "VIP price"
+        When I save and publish the object
+        Then the stored product specific price rule "VIP" should have:
+            | translations[en].label | VIP price |
+            | translations[de].label | VIP-Preis |
+        When I reload the object
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        Then the "label" field should be "VIP price"
+        When I switch the editing language of the object field "specificPriceRules" to "de"
+        Then the "label" field should be "VIP-Preis"
+
+    Scenario: Changing the label of a specific price rule in one language keeps the others
+        Given adding a product specific price rule to product "Shoe" named "VIP"
+        When I open the product "Shoe" in the object editor
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        And I switch the editing language of the object field "specificPriceRules" to "de"
+        And I set the "label" field to "VIP-Preis"
+        And I save and publish the object
+        And I reload the object
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        And I set the "label" field to "VIP price"
+        And I save and publish the object
+        Then the stored product specific price rule "VIP" should have:
+            | translations[en].label | VIP price |
+            | translations[de].label | VIP-Preis |
+
     Scenario: Renaming a specific price rule
         Given adding a product specific price rule to product "Shoe" named "VIP"
         When I open the product "Shoe" in the object editor
