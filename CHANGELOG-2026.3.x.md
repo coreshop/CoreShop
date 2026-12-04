@@ -84,6 +84,14 @@ The serializer configuration of `PaymentProvider` (PaymentBundle and CoreBundle,
 `active` as a boolean (`true`/`false`) instead of a string (`"1"`/`""`). API consumers that compare the string must
 compare the boolean (#3316).
 
+### The label of product specific price rules is saved
+
+The label (and every other translation) of a product specific price rule entered in the object editor was dropped on
+save: `EntityMerger` reset the `translations` of the rule to their stored state, because `ORMTranslatableListener`
+maps them with cascade persist and remove only. `EntityMerger` now always merges the `translations` association of a
+`TranslatableInterface`, so new and changed translations of entities stored through a CoreExtension data type are kept.
+In Studio, changing one setting of a specific price rule also keeps the other settings (#3315).
+
 ### Index column names reserved by the worker
 
 Saving an index now validates that no column uses a name the worker reserves for its own columns (#3316): for the
