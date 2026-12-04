@@ -54,12 +54,12 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
 
   const ConditionComponent = conditionRegistry.get(condition.type)
   const meta = conditionRegistry.getMeta(condition.type)
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const title = (
     <Space>
-      <span style={{ fontWeight: 600 }}>
-        {formatTypeLabel('Condition', condition.type, t)}
+      <span style={{ fontWeight: 600 }} data-testid={ruleTestIds.title('condition')}>
+        {formatTypeLabel('Condition', condition.type, t, i18n)}
       </span>
       {meta?.indexable !== undefined && (
         meta.indexable
@@ -130,7 +130,7 @@ export const ConditionItem: React.FC<ConditionItemProps> = ({
         />
       ) : (
         <div style={{ color: '#999', fontStyle: 'italic' }} data-testid={ruleTestIds.unknown('condition')}>
-          Unknown condition type: {condition.type}
+          {t('coreshop_rule_unknown_condition_type', { type: condition.type, defaultValue: 'Unknown condition type: {{type}}', interpolation: { escapeValue: false } })}
         </div>
       )}
     </Card>

@@ -85,6 +85,34 @@ Top-level response:
 - collection `prototype` / `prototypes`
 - `tab` / `section` assignment
 
+### Labels
+
+`FormSchemaGenerator` sends every label already translated into the language of the user:
+
+1. A `label` of the form type is a translation key: it is looked up in the `translation_domain` of the form (or
+   `messages`), then in `studio`. A key with no translation in either domain is sent as it is.
+2. A field without a `label` gets one derived from its name: `baseCountry` becomes the key `coreshop_base_country`
+   (looked up the same way), and when that key does not exist either, the humanized name ("Base country"), as Symfony's
+   Twig forms do. `label => false` stays without a label.
+3. Choice labels follow rule 1.
+
+The generator only calls the translator for keys the catalogue has (`TranslatorBagInterface::getCatalogue()->has()`):
+Pimcore's translator creates an empty database entry for every unknown key it is asked for.
+
+Prefer an explicit `label` with a `coreshop_…` key in the form type; add the key to `studio.en.yaml` and
+`studio.de.yaml` of the bundle. The frontend (`DynamicForm`, the choice widgets) translates a label, tooltip, section
+or tab title again only when it is a key Studio knows (`translateIfExists()` / `useTranslateIfExists()` of
+`@coreshop/studio-form`): calling `t()` with a text that is no key makes Studio report it as missing and, from the
+next render on, show it as its own translation.
+
+```typescript
+import { useTranslateIfExists } from '@coreshop/studio-form'
+
+const translate = useTranslateIfExists()
+translate('coreshop_base_country') // "Base Country"
+translate('Base Country')          // "Base Country", no missing key is created
+```
+
 ### Schema Enrichers
 
 Implement `FormSchemaEnricherInterface` to post-process generated schemas.

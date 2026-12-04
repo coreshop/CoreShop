@@ -237,7 +237,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
               total={total}
               onChange={handlePaginationChange}
               showSizeChanger
-              showTotal={(total) => `${total} ${t('items', { defaultValue: 'items' })}`}
+              showTotal={(total) => `${total} ${t('coreshop_report_items', { defaultValue: 'items' })}`}
             />
           </div>
         )}

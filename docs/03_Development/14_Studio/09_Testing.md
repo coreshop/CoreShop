@@ -605,6 +605,7 @@ Then the "zone" field should offer "Europe"
 Then the "zone" field should not offer "Asia"
 Then the "name" field should show the error "Please enter Name"
 Then the "gatewayConfig.factoryName" field should be read-only
+Then the "baseCountry" field should be labelled "Base Country"
 Then there should be a "isoCode" field
 Then there should be no "isoCode" field
 Then the "worker" field should offer exactly "mysql, opensearch"
@@ -701,13 +702,17 @@ Then the opened rule should offer exactly these conditions:
 Then action 1 should offer exactly these actions:
     | discountAmount  |
     | discountPercent |
+Then condition 1 should be titled "Condition: Customer Groups"
+Then action 1 of condition 2 should be titled "Action: Discount Percent"
 ```
 
 - **Product filters** (IndexBundle) render their condition lists with the same test ids: the user conditions are
   the kind `condition`, the pre-conditions the kind `pre-condition` (tab `pre-conditions`), see
   [product filters](#product-filters).
 - **Types are addressed by their identifier**, the `type` of the service tag (`amount`, `discountPercent`,
-  `not_combinable`). The UI labels them "Condition: amount" anyway. The types of a notification rule carry the
+  `not_combinable`). The UI shows the translated name ("Condition: Customer Groups", the keys
+  `coreshop_condition_<type>` and `coreshop_action_<type>`); `… should be titled` checks that title (the element
+  `coreshop-rule-condition-title` / `coreshop-rule-action-title`). The types of a notification rule carry the
   notification type: `order.orderState`, `user.mail`.
 - **A condition or action is addressed by its position in its list**, starting at 1: `condition 2`, `action 1`. Entries
   inside another entry are addressed innermost first: `condition 1 of condition 3` is the first condition of the
@@ -869,6 +874,9 @@ Then the opened sale should be a cart
 Then the opened sale should have the states:
     | order   | new              |
     | payment | awaiting_payment |
+Then the opened sale should show the states:
+    | order   | New              |
+    | payment | Awaiting Payment |
 Then the opened sale should show:
     | total    | 72,00 € |
     | products | 2       |
@@ -1795,10 +1803,22 @@ Then the active tab should be translated to "de", except for:
 The texts are the visible text nodes, placeholders and titles of the active tab of the main area and of open dialogs,
 menus and messages (`StudioLayoutElementInterface::getVisibleTexts()`; text of inputs and textareas, SVG and styles does
 not count). A text fails when it looks like a translation key (`coreshop_…`, dotted lowercase keys such as
-`entity.tab.close`, snake_case words, `{{placeholders}}`) or when it is the English text of a key of the `studio` domain
+`entity.tab.close`, snake_case words, names of form fields such as `baseCountry`, identifiers after a prefix such as
+`Condition: customerGroups`, `{{placeholders}}`) or when it is the English text of a key of the `studio` domain
 that has a different translation in the language, or none (a text that is also the translation of some key, "Name",
 "Filter", passes). Data such as fixture names passes. Studio translates the labels of CoreShop's navigation and of the
 schema forms on the server: `MenuController` and `FormSchemaGenerator` translate into the language of the user.
+
+Without a browser, the suite `domain_studio_translation` (`features/domain/studio_translation/`,
+`Domain\StudioTranslationContext`) checks that every condition and action type of the rule engines (the keys
+`coreshop_condition_<type>` and `coreshop_action_<type>`) and every state and transition of the CoreShop workflows
+(`coreshop_workflow_state_<workflow>_<state>`, `coreshop_workflow_transition_<workflow>_<transition>`) has a `studio`
+translation in English and German. A new type or a new place of a workflow without translations fails it:
+
+```gherkin
+Then every condition and action type of the rule engines should have a Studio translation in "en, de"
+Then every state and transition of the CoreShop workflows should have a Studio translation in "en, de"
+```
 
 ### Unsaved changes and drag and drop (`EntityManagerContext`)
 

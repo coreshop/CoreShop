@@ -44,6 +44,11 @@ Feature: Listing orders, quotes and carts in Pimcore Studio
             | payment  | awaiting_payment |
             | shipping | new              |
             | invoice  | new              |
+        And the opened sale should show the states:
+            | order    | New              |
+            | payment  | Awaiting Payment |
+            | shipping | New              |
+            | invoice  | New              |
         And the opened sale should show:
             | total    | 48,00 €  |
             | products | 1        |

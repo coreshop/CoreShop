@@ -118,17 +118,19 @@ Feature: Configuring the columns of a product index in Pimcore Studio
             | name        | relatedIds |
             | columnType  | Text       |
             | interpreter | iterator   |
+        # The choices of the schema form show the translation of an identifier when Studio has one
+        # ("object", "expression"); the others are shown as they are.
         Then the "interpreterConfig.interpreter.type" field should offer exactly:
             | custom_relational |
             | soundex           |
             | objectId          |
             | objectIdSum       |
-            | object            |
+            | Object            |
             | objectProperty    |
             | quantityValue     |
             | localeMapping     |
             | timestamp         |
-            | expression        |
+            | Expression        |
             | nested            |
             | nestedLocalized   |
             | nestedRelational  |

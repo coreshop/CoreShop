@@ -23,3 +23,6 @@ field-definition.core-shop-tax-rate.with-prefix.convert: "$t(tree.actions.prefix
 field-definition.core-shop-tax-rule-group: 'CoreShop Steuerregelgruppe'
 field-definition.core-shop-tax-rule-group.with-prefix.add: "$t(tree.actions.prefix.add)$t(field-definition.core-shop-tax-rule-group)"
 field-definition.core-shop-tax-rule-group.with-prefix.convert: "$t(tree.actions.prefix.convert)$t(field-definition.core-shop-tax-rule-group)"
+
+# Labels of form fields without a label of their own (coreshop_<field name>)
+coreshop_tax_rules: 'Steuerregeln'
