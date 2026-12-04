@@ -243,3 +243,18 @@ Feature: Configuring the conditions and actions of a cart price rule in Pimcore 
             | maxAmount | 50000 |
         And action 1 of the stored cart price rule "Summer Sale" should be configured with:
             | amount | 1000 |
+        When I reload the opened entry
+        And I set the "description" field to "Saved twice"
+        And I save the opened entry
+        Then condition 1 of the stored cart price rule "Summer Sale" should be configured with:
+            | minAmount | 10000 |
+            | maxAmount | 50000 |
+        And action 1 of the stored cart price rule "Summer Sale" should be configured with:
+            | amount | 1000 |
+        When I reload the opened entry
+        Then condition 1 should be configured with:
+            | minAmount | 100 |
+            | maxAmount | 500 |
+        And action 1 should be configured with:
+            | amount   | 10   |
+            | currency | EURO |

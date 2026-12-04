@@ -796,6 +796,15 @@ map is the second argument of the service. Deeper values are addressed with a pr
 that cannot be known in advance with a regular expression (`/^\d{13}$/`). Money is stored in the smallest unit of the
 currency: `10.5` is `1050`.
 
+The setup steps of the rules (`the shipping rule has a action price of 150 in currency "EUR"`, `… a condition amount
+from "150" to "1000"`) submit the rule form outside of Studio and therefore take the decimal amount (`150` is stored as
+`15000`); the setup steps of quantity price ranges (`… with behaviour fixed of 15000 in currency "EUR"`) take the stored
+amount. Every rule engine with money fields has a scenario that saves an existing rule twice through Studio and asserts
+that the stored amount stays the same and the input still shows the decimal amount ("Saving … again does not change its
+amounts" and similar in `cart_price_rule_values.feature`, `product_price_rules.feature`, `shipping_rules.feature`,
+`payment_provider_rules.feature`, `specific_price_rules.feature` and `quantity_price_rules.feature`), so a conversion that
+is applied twice (the amount multiplied by the decimal factor on every save) fails there.
+
 ### Voucher codes (`VoucherCodeContext`)
 
 The "Voucher Codes" tab of the cart price rule that is opened:
