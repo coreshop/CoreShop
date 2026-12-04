@@ -1,5 +1,24 @@
 ## Unreleased
 
+### Studio: sale extension points, money with currency, order document PDFs and the shipment dialog
+
+Fixes found while checking the CoreShop bundles in Pimcore Studio (#3352):
+
+- `@coreshop/order` exports the extension points of the sale detail view: `useSaleContext`,
+  `SaleContextProvider`, `ButtonRegistry`, `SaleTabRegistry`, `registerComponent`/`getComponent`/`hasComponent`,
+  `saleServiceIds` and `useTableCardStyles`. Plugins import them from the package root instead of deep paths such as
+  `@coreshop/order/src/modules/sales/context`; the sale context exists once per page, so `useSaleContext()` in a
+  plugin finds the provider of the OrderBundle. See
+  [External Plugins](docs/03_Development/14_Studio/08_External_Plugins.md).
+- Data objects with a `coreShopMoneyCurrency` field show and save the value in Studio (new data adapter in the
+  CurrencyBundle).
+- Invoice and shipment PDFs get the rendered header and footer instead of the path of a temporary file, and
+  `WkhtmlOptionsEvent::getOptions()` returns `''` when no listener set options instead of failing.
+- The "Create Shipment" and "Create Invoice" dialogs keep the values entered in the item grid when the sale view
+  renders again (for example after choosing another carrier), including fields that bundles add to the items.
+- Grid collection widgets can ask for the values of their row: a widget resolver that returns `rowAware: true` also
+  passes `row` and `rowKey` to the widget (see the StudioFormBundle documentation).
+
 ### The Studio API checks the permission of every action
 
 CoreShop's Studio API now checks permissions in every action, not only where a panel happened to ask for them (#3316).
