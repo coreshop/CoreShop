@@ -366,6 +366,17 @@ states and transitions of notification rule conditions, and states and transitio
   raw-key check of `TranslationContext` also fails for field names (`baseCountry`) and identifiers after a prefix
   (`Condition: customerGroups`).
 
+### Saving filters with the order direction "ASC" and the save errors of Studio
+
+- Filters got the default order direction `ASC` (`Filter::$orderDirection`), while the choices of `FilterType` are
+  `asc` / `desc`: a filter whose direction had never been changed could not be saved in Studio ("orderDirection: The
+  selected choice is invalid."). New filters get `asc`, and `FilterType` accepts the direction in any case and stores it
+  in lower case on the next save. No migration needed; the index listing sorts the same with either case.
+- `EntityApi` (`@coreshop/resource`) now passes the message of the server on for answers with an error status (403,
+  404, 500: `message` / `detail` of the JSON body) instead of only `Save request failed: <status>`, and reads a message
+  given as a list. New helpers `createResponseError()` and `getResponseMessage()` in
+  `@coreshop/resource/src/utils/error-handling`.
+
 ### Testing kit and test services
 
 The storefront browser tests and the shared testing kit of `coreshop/test-bundle` (#3330). The old
