@@ -277,7 +277,22 @@ Studio keeps that value everywhere; only the input converts it for display:
   the shop keep sending decimal amounts. The form view tells the widget (`extra.minor_units`); a form
   that sets `minor_units: false` explicitly gets a plain number input.
 
-Use `MoneyInput` for hand-written money fields as well (the quantity price ranges and the store values do).
+Use `MoneyInput` for hand-written money fields as well (the quantity price ranges, the store values and the custom
+price of the order creation do).
+
+Never convert with a hard-coded `100`: the decimal factor is configurable
+(`core_shop_currency.money_decimal_factor`, see [Fraction Digits](../../20_Currency_Fractions/index.md)).
+
+- Components take `decimalFactor` from `useCurrencyConfig()` and convert with `minorUnitsToDecimalString()` /
+  `decimalStringToMinorUnits()`; the hook re-renders once the configuration has been loaded.
+- `formatCurrency(amount, currencyCode, locale = 'de-DE', decimalFactor?)` of `@coreshop/pimcore/src/utils` formats an
+  amount in the smallest unit. Without `decimalFactor` it divides by the configured factor: CurrencyBundle loads it
+  when Studio starts and publishes it with `setMoneyDecimalFactor()`, `getMoneyDecimalFactor()`
+  (`@coreshop/pimcore/src/utils/money`) returns it (100 until it has been loaded). The value is kept on `globalThis`
+  because every Studio bundle inlines its own copy of the PimcoreBundle utilities. Bundles that depend on
+  CurrencyBundle pass `decimalFactor` from `useCurrencyConfig()`, so the amount renders again once the factor is known.
+- Amounts sent to an action that multiplies by the decimal factor itself (the `amount` of
+  `order-payment/add-payment`) are decimal amounts.
 
 The labels of the choices of a `ChoiceType` are treated like field labels: the default `choice` widgets
 (`ChoiceSelect`, `ChoiceRadioGroup`, `ChoiceCheckboxGroup` in `schema-adapter/ChoiceWidgets.tsx`) translate them, so a
