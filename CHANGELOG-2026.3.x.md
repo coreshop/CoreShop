@@ -391,6 +391,10 @@ select and title of these types now shows a name from the `studio` domain; the s
   condition type has an English and a German name (new step `every interpreter, getter, worker and filter condition
   type of the indices should have a Studio translation in "…"`). Scenarios that select these types in Studio select
   them by their names ("Object Property" instead of `objectProperty`).
+- The empty filter panel showed "Select" (the name of the legacy "Select" condition, `coreshop_filters_select`) instead
+  of its hint; it now uses `coreshop_filters_select_hint`. The empty panels of cart price rules, product units, product
+  price rules, carriers, shipping rules, tax rates and tax rule groups showed short texts like "Select carrier"; their
+  `coreshop_<resource>_select` keys now say "Select a carrier to view details." like the other panels.
 
 ### Saving filters with the order direction "ASC" and the save errors of Studio
 
