@@ -76,6 +76,32 @@ const cloneValue = (value: unknown): unknown => {
 }
 
 /**
+ * The translations of an entity as a plain object keyed by locale. The backend serializes an
+ * entity without translations as an empty list (`[]`): kept as an array in the form store, every
+ * value set under a locale (`translations.de`) copies the array and drops the other locales, so
+ * the label of one language vanished from the form when the user switched to another language.
+ * Also returns a copy, the data of the parent is never changed.
+ */
+const toTranslationsObject = (translations: unknown): Record<string, unknown> => {
+  if (translations === null || typeof translations !== 'object') {
+    return {}
+  }
+
+  return Object.fromEntries(
+    Object.entries(translations as Record<string, unknown>).filter(([key]) => !Array.isArray(translations) || Number.isNaN(Number(key)))
+  )
+}
+
+/** The data as the form store holds it: `translations` as a plain object (see above). */
+const toFormValues = <T, >(data: T, localized: boolean): T => {
+  if (!localized || data === null || typeof data !== 'object' || !('translations' in (data as Record<string, unknown>))) {
+    return data
+  }
+
+  return { ...data, translations: toTranslationsObject((data as Record<string, unknown>).translations) }
+}
+
+/**
  * DynamicForm
  *
  * Renders a form based on FormBuilderConfig from FormBuilder.
@@ -140,7 +166,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
         // Ensure translations structure exists for current locale
         const formData: any = { ...data }
         if (hasLocalizedFields && currentLocale) {
-          formData.translations = formData.translations ?? {}
+          formData.translations = toTranslationsObject(formData.translations)
           if (!formData.translations[currentLocale]) {
             formData.translations[currentLocale] = {}
           }
@@ -154,7 +180,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
       return
     }
 
-    const previous = (lastSyncedDataRef.current ?? {}) as Record<string, unknown>
+    const previous = toFormValues((lastSyncedDataRef.current ?? {}) as Record<string, unknown>, hasLocalizedFields)
     lastSyncedDataRef.current = data
 
     if (!data) {
@@ -164,7 +190,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     const current = form.getFieldsValue(true) as Record<string, unknown>
     const updates: Record<string, unknown> = {}
 
-    for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
+    for (const [key, value] of Object.entries(toFormValues(data as Record<string, unknown>, hasLocalizedFields))) {
       if (isEqualValue(value, current[key])) {
         // the form shows it already (usually the echo of an edit)
         delete emittedValuesRef.current[key]
@@ -370,7 +396,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     <Form
       form={form}
       layout={config.layout ?? 'vertical'}
-      initialValues={data}
+      initialValues={toFormValues(data, hasLocalizedFields)}
       onValuesChange={(changedValues) => {
         const values = form.getFieldsValue(true) as Record<string, unknown>
         for (const key of Object.keys(changedValues ?? {})) {

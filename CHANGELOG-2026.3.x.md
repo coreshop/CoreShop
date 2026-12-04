@@ -99,6 +99,11 @@ back to `en` (and to `en`, `de` as languages), and nothing let the user choose a
 language select next to its "add" button that offers the valid languages of Pimcore; the label is edited and saved in
 each of them, and the labels of the other languages are kept.
 
+Schema forms (`DynamicForm`) lost the value of a localized field when the user switched to another language and back
+if the entity had no translations when it was loaded: the backend serializes them as an empty list (`[]`), and the
+form store dropped the values of the other languages from it. `DynamicForm` now keeps `translations` as an object
+keyed by locale and no longer adds the current locale to the data of its parent.
+
 ### Index column names reserved by the worker
 
 Saving an index now validates that no column uses a name the worker reserves for its own columns (#3316): for the
