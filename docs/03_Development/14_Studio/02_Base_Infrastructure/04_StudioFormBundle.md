@@ -248,6 +248,18 @@ registry.register('coreshop_pimcore_relation', (field) => ({
 
 Resolution follows Symfony semantics: widget resolvers are checked from the most specific block prefix to the least specific one.
 
+In a grid collection (block prefix `grid_collection`, one table row per entry) a cell widget only
+gets its own value. A widget whose options depend on other values of its row returns
+`rowAware: true` and then also receives `row` (the values of the row) and `rowKey` (the key of the
+entry), for example a stock item select that offers only the stock items of the row's product:
+
+```typescript
+registry.register('app_stock_item_choice', () => ({
+    component: StockItemSelect, // gets value, onChange, row, rowKey
+    rowAware: true,
+}))
+```
+
 Widgets that other bundles register for their form types (a selection):
 
 | Block prefix | Bundle | Widget |
