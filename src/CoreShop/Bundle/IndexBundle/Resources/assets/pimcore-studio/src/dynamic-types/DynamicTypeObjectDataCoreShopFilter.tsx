@@ -10,8 +10,8 @@ import {
   DynamicTypeObjectDataAbstractSelect,
   DynamicTypeFieldFilterMultiselect
 } from '@pimcore/studio-ui-bundle/modules/element'
-import { createOptionsLoader } from '@coreshop/resource'
-import { EntitySelect } from '@coreshop/resource'
+import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { filterApi } from '../modules/filters/api'
 
 // Module-level cache, invalidated when an entry is created, saved or deleted

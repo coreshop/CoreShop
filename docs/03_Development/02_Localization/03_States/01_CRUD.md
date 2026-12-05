@@ -71,7 +71,7 @@ The `StateManager` uses the `EntityTabbedManager` pattern with localization enab
 // src/CoreShop/Bundle/AddressBundle/Resources/assets/pimcore-studio/src/modules/states/StateManager.tsx
 
 import React from 'react'
-import { EntityTabbedManager } from '@coreshop/resource'
+import { EntityTabbedManager } from '@coreshop/resource/src/entities'
 import { useFormModal } from '@pimcore/studio-ui-bundle/components'
 import { stateApi } from './api'
 import { StateForm } from './StateForm'
@@ -108,7 +108,7 @@ export const StateManager: React.FC = () => {
 ```typescript
 // src/CoreShop/Bundle/AddressBundle/Resources/assets/pimcore-studio/src/modules/states/api.ts
 
-import { EntityApi } from '@coreshop/resource'
+import { EntityApi } from '@coreshop/resource/src/entities'
 
 export interface StateDetail {
   id: number

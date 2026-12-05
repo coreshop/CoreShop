@@ -13,8 +13,8 @@
 import React from 'react'
 import type { SelectProps } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { createOptionsLoader } from '@coreshop/resource'
-import { EntitySelect } from '@coreshop/resource'
+import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { paymentProviderRuleApi } from '../api'
 
 // Module-level cache (one request for all selects), invalidated when a rule is created, saved or

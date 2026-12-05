@@ -15,7 +15,7 @@ import { Spin } from 'antd'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
 import { SaleDetail } from './SaleDetail'
 import type { SaleType, Sale } from './types'
-import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
 
 interface SaleEditorTabsProps {
   element: any // Pimcore DataObject element

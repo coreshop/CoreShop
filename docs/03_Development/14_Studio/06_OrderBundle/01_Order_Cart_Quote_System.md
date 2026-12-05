@@ -58,11 +58,11 @@ a row on a double click (`openSaleWidget()`).
 Grid callbacks such as `onRowDoubleClick` get the TanStack row. Take the element id from
 `row.original.id`, never from `row.id`: while the listing loads or reloads (sorting, filtering,
 paging), Studio's grid shows placeholder rows, and their row id is the row index ("0", "1", ...),
-which would open "Order #0". `getRowElementId(row)` from `@coreshop/pimcore` returns the element id,
+which would open "Order #0". `getRowElementId(row)` (PimcoreBundle, `modules/grid/utils/row-element-id`) returns the element id,
 or `undefined` for a placeholder row, which then opens nothing:
 
 ```typescript
-import { getRowElementId } from '@coreshop/pimcore'
+import { getRowElementId } from '@coreshop/pimcore/src/modules/grid/utils/row-element-id'
 
 onRowDoubleClick: (row: any) => {
   const id = getRowElementId(row)
@@ -73,7 +73,7 @@ onRowDoubleClick: (row: any) => {
 }
 ```
 
-`createGridActionsDecorator({ listType, openHandler })` (`@coreshop/pimcore`) does the same for its
+`createGridActionsDecorator({ listType, openHandler })` (PimcoreBundle, `modules/grid/decorators/GridActionsDecorator`) does the same for its
 `openHandler`.
 
 ## Sale Tab Registry
@@ -142,8 +142,8 @@ in the `payment` tab with "Paid with voucher CODE" as provider; refunding it giv
 import React from 'react'
 import { Card, Table } from 'antd'
 import { useTranslation } from 'react-i18next'
-import type { SaleTabProps } from '@coreshop/order'
-import { useSaleContext } from '@coreshop/order'
+import type { SaleTabProps } from '@coreshop/order/src/modules/sales/registry'
+import { useSaleContext } from '@coreshop/order/src/modules/sales/context/SaleActionsContext'
 
 export const CustomTab: React.FC<SaleTabProps> = () => {
   const { t } = useTranslation()
@@ -174,8 +174,8 @@ export const CustomTab: React.FC<SaleTabProps> = () => {
 // src/CoreShop/Bundle/YourBundle/Resources/assets/pimcore-studio/src/main.ts
 
 import { IAbstractPlugin, container } from '@pimcore/studio-ui-bundle'
-import { SaleTabRegistry } from '@coreshop/order'
-import { serviceIds } from '@coreshop/order'
+import { SaleTabRegistry } from '@coreshop/order/src/modules/sales/registry'
+import { serviceIds } from '@coreshop/order/src/modules/sales/service-ids'
 import { CustomTab } from './modules/sales/tabs/CustomTab'
 
 const plugin: IAbstractPlugin = {
@@ -203,7 +203,7 @@ export default plugin
 Tabs should use the `useSaleContext()` hook to access sale data:
 
 ```typescript
-import { useSaleContext } from '@coreshop/order'
+import { useSaleContext } from '@coreshop/order/src/modules/sales/context/SaleActionsContext'
 
 const {
   sale,           // Current sale data
@@ -383,7 +383,7 @@ export interface OrderCreationStepProps {
 
 import React from 'react'
 import { Card, Form, Select } from 'antd'
-import type { OrderCreationStepProps } from '@coreshop/order'
+import type { OrderCreationStepProps } from '@coreshop/order/src/modules/order-creation/types'
 
 export const ShippingStep: React.FC<OrderCreationStepProps> = ({
   data,
@@ -419,8 +419,8 @@ export const ShippingStepConfig: OrderCreationStepConfig = {
 ### Registering the Step
 
 ```typescript
-import { OrderCreationStepRegistry } from '@coreshop/order'
-import { orderCreationServiceIds } from '@coreshop/order'
+import { OrderCreationStepRegistry } from '@coreshop/order/src/modules/order-creation/registry'
+import { orderCreationServiceIds } from '@coreshop/order/src/modules/order-creation/service-ids'
 import { ShippingStepConfig } from './modules/order-creation/steps/ShippingStep'
 
 const plugin: IAbstractPlugin = {

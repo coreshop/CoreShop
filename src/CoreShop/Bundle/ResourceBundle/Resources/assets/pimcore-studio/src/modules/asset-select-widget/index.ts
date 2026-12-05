@@ -17,7 +17,7 @@ import type { AbstractModule } from '@pimcore/studio-ui-bundle'
 import { container } from '@pimcore/studio-ui-bundle'
 import { widgetRegistryServiceId } from '@coreshop/studio-form'
 import type { WidgetRegistry } from '@coreshop/studio-form'
-import { AssetSelect } from '@coreshop/pimcore'
+import { AssetSelect } from '@coreshop/pimcore/src/components/AssetSelect'
 
 export const AssetSelectWidgetModule: AbstractModule = {
   onInit(): void {

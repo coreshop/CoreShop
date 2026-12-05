@@ -234,7 +234,7 @@ If your condition/action needs custom interactive behavior that cannot be expres
 ```typescript
 import React from 'react'
 import { Form, InputNumber } from 'antd'
-import type { ActionComponentProps } from '@coreshop/rule'
+import type { ActionComponentProps } from '@coreshop/rule/src/rules'
 
 export const CustomDiscountAction: React.FC<ActionComponentProps> = ({
   data,

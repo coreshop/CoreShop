@@ -13,7 +13,7 @@
 import { type IAbstractPlugin, container } from '@pimcore/studio-ui-bundle'
 // Deep import (bundled, not a shared remote) so the document editable registration also works
 // inside the reduced document editor iframe app.
-import { registerCoreShopDocumentEditableSelects } from '@coreshop/resource'
+import { registerCoreShopDocumentEditableSelects } from '@coreshop/resource/src/dynamic-types/DynamicTypeDocumentEditableCoreShopSelect'
 import { IndexBundleIconModule } from './modules/icon-library'
 import { ConditionRegistry, NestedCondition } from './modules/filters/conditions'
 import { serviceIds } from './modules/filters/service-ids'
