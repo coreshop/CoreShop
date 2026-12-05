@@ -130,22 +130,55 @@ class SaleElement extends Element implements SaleElementInterface
         // Sorting reloads the listing, and while it waits for the data the grid shows placeholder
         // rows. The data is held back until the placeholder has been double clicked.
         $grid = '/pimcore-studio/api/data-objects/grid/';
-        $listing = $this->getListing($panel);
+
+        // The listing has to be loaded and quiet before its data is held back: a request still on
+        // its way (e.g. the preset filter applying itself) would be answered with rows of its own,
+        // and the id column is found through the cells of the loaded rows.
+        $this->panel->waitTillLoaded($panel);
+        $index = null;
 
         // The header cells have no test ids: the column is found through the cells of the first
-        // row, see sortList().
-        $index = $this->executeOn(
-            $listing,
-            'const cell = arguments[0].querySelector(\'tr[data-testid^="row-"] [data-testid*="-key-id-"]\'); return cell ? cell.closest("td, th").cellIndex : null;',
+        // row (see sortList()), and its sorter in the header.
+        $this->waitUntil(
+            function () use ($panel, $row, &$index): bool {
+                $listing = $this->waitForVisible('css', '[data-testid$="-listing"]', $this->panel->getWidget($panel), self::TIMEOUT);
+                $index = $this->executeOn(
+                    $listing,
+                    <<<'JS'
+                        const listing = arguments[0];
+                        if (listing.querySelector('.ant-skeleton, .ant-spin-spinning')) {
+                            return null;
+                        }
+                        const rows = listing.querySelectorAll('tr[data-testid^="row-"]');
+                        const cell = rows.length >= arguments[1] ? rows[0].querySelector('[data-testid*="-key-id-"]') : null;
+                        const index = cell ? cell.closest('td, th').cellIndex : null;
+                        const header = null === index ? null : listing.querySelector('thead tr').children[index];
+                        return header && header.querySelector('.sort-button') ? index : null;
+                        JS,
+                    $row,
+                );
+
+                return is_int($index);
+            },
+            sprintf('The listing of the %s shows no row %d with an id column', $panel, $row),
+            self::TIMEOUT,
         );
-        Assert::integer($index, 'The listing has no id column');
-        $sorter = $this->waitForVisible('xpath', sprintf('(.//thead//tr)[1]/th[%d]//*[%s]', $index + 1, $this->xpathClass('sort-button')), $listing, self::TIMEOUT);
+        Assert::integer($index);
+        $sorter = sprintf('(.//thead//tr)[1]/th[%d]//*[%s]', $index + 1, $this->xpathClass('sort-button'));
 
         $this->watchRequests();
         $this->holdRequests($grid);
 
         try {
-            $sorter->click();
+            // One click: unsorted -> ascending. Clicked like clickWhenReady() would, the header
+            // may render anew in between.
+            $this->interactUntil(
+                fn () => $this->waitForVisible('xpath', $sorter, $this->getListing($panel), self::TIMEOUT)->click(),
+                fn (): bool => $this->hasVisible('xpath', sprintf('(.//tr[starts-with(@data-testid, "row-")])[1][.//*[%s]]', $this->xpathClass('ant-skeleton')), $this->panel->getWidget($panel)),
+                sprintf('The listing of the %s did not reload', $panel),
+                self::TIMEOUT,
+                5.0,
+            );
 
             $placeholder = $this->waitForVisible(
                 'xpath',
