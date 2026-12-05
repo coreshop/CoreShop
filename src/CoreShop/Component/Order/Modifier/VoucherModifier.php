@@ -26,6 +26,7 @@ use CoreShop\Component\Order\Model\OrderInterface;
 use CoreShop\Component\Order\Model\PriceRuleItemInterface;
 use CoreShop\Component\Order\Repository\CartPriceRuleVoucherCodeCustomerRepositoryInterface;
 use CoreShop\Component\Order\Repository\CartPriceRuleVoucherRepositoryInterface;
+use CoreShop\Component\Resource\Exception\ImplementedByPimcoreException;
 use Doctrine\ORM\EntityManagerInterface;
 use Pimcore\Model\DataObject\Fieldcollection;
 
@@ -42,7 +43,7 @@ class VoucherModifier implements VoucherModifierInterface
             trigger_deprecation(
                 'coreshop/order',
                 '2026.3.2',
-                'Not passing a "%s" to "%s" is deprecated and will be required in 2027.1. Without it, the discount of an order in another currency than the credit currency of a voucher code is booked unconverted.',
+                'Not passing a "%s" to "%s" is deprecated and will be required in 2027.1. Without it, the discount of an order is booked unconverted on a voucher code whose credit currency is neither the base currency nor the currency of the order.',
                 CurrencyConverterInterface::class,
                 self::class,
             );
@@ -170,9 +171,16 @@ class VoucherModifier implements VoucherModifierInterface
     }
 
     /**
-     * Returns the discount of the item as a positive amount in the credit currency of the voucher code.
-     * The discount of a price rule item is in the base currency of the order (the currency of its store),
-     * while the credit of a voucher code is kept in its credit currency.
+     * Returns the discount of the item as a positive amount in the credit currency of the voucher code,
+     * calculated from the amounts stored with the order, so that decrement() books back exactly what
+     * increment() booked:
+     *
+     * - credit currency = base currency of the order (the currency of its store): the discount of the
+     *   price rule item, which is in the base currency.
+     * - credit currency = currency of the order: the converted discount of the price rule item. Orders
+     *   placed before it was stored fall back to the conversion ratio of the order.
+     * - any other credit currency: the discount converted from the base currency with the currency
+     *   converter, at the current exchange rate (the order stores no rate into that currency).
      */
     protected function getCreditDiscount(
         OrderInterface $order,
@@ -180,14 +188,30 @@ class VoucherModifier implements VoucherModifierInterface
         CartPriceRuleVoucherCodeInterface $voucherCode,
     ): int {
         $discount = -1 * $item->getDiscount(true);
-        $baseCurrency = $order->getBaseCurrency();
         $creditCurrency = $voucherCode->getCreditCurrency();
+        $baseCurrency = $order->getBaseCurrency();
+        $orderCurrency = $order->getCurrency();
 
         if (
-            null === $this->currencyConverter ||
+            0 === $discount ||
+            !$creditCurrency instanceof CurrencyInterface ||
             !$baseCurrency instanceof CurrencyInterface ||
-            !$creditCurrency instanceof CurrencyInterface
+            $this->isSameCurrency($creditCurrency, $baseCurrency)
         ) {
+            return $discount;
+        }
+
+        if ($orderCurrency instanceof CurrencyInterface && $this->isSameCurrency($creditCurrency, $orderCurrency)) {
+            $convertedDiscount = $this->getStoredConvertedDiscount($item);
+
+            if (0 !== $convertedDiscount) {
+                return $convertedDiscount;
+            }
+
+            return $this->convertWithOrderRatio($order, $discount);
+        }
+
+        if (null === $this->currencyConverter) {
             return $discount;
         }
 
@@ -196,5 +220,40 @@ class VoucherModifier implements VoucherModifierInterface
             $baseCurrency->getIsoCode(),
             $creditCurrency->getIsoCode(),
         );
+    }
+
+    private function getStoredConvertedDiscount(PriceRuleItemInterface $item): int
+    {
+        try {
+            return -1 * $item->getConvertedDiscount(true);
+        } catch (ImplementedByPimcoreException) {
+            // the fieldcollection definition does not have the converted discount yet
+            return 0;
+        }
+    }
+
+    /**
+     * Converts an amount from the base currency into the currency of the order with the ratio of the
+     * converted to the non-converted subtotal of the order, which were converted at the rate the order was
+     * placed with. The subtotal is used rather than the total, since a credit that covers the whole order
+     * makes the total 0. Rounded half up.
+     */
+    private function convertWithOrderRatio(OrderInterface $order, int $amount): int
+    {
+        foreach ([
+            [$order->getSubtotal(true), $order->getConvertedSubtotal(true)],
+            [$order->getTotal(true), $order->getConvertedTotal(true)],
+        ] as [$value, $convertedValue]) {
+            if (0 !== $value) {
+                return (int) round($amount * $convertedValue / $value);
+            }
+        }
+
+        return $amount;
+    }
+
+    private function isSameCurrency(CurrencyInterface $currency, CurrencyInterface $otherCurrency): bool
+    {
+        return $currency->getIsoCode() === $otherCurrency->getIsoCode();
     }
 }
