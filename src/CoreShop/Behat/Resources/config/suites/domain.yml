@@ -17,6 +17,7 @@ imports:
     - domain/theme.yml
     - domain/product_quantity_price_rules.yml
     - domain/menu.yml
+    - domain/security.yml
     - domain/version.yml
     - domain/recycle_bin.yml
     - domain/optimistic_entity_lock.yml

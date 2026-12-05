@@ -7,7 +7,7 @@ imports:
 
 parameters:
     coreshop.admin.route.base: /{backend}/coreshop
-    coreshop.admin.route.backend_requirement: (admin|(pimcore-studio\/api))
+    coreshop.admin.route.backend_requirement: pimcore-studio\/api
 
 services:
     _defaults:

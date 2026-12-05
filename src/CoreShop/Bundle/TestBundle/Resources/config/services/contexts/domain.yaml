@@ -19,3 +19,9 @@ services:
   CoreShop\Bundle\TestBundle\Context\Domain\DocumentContext:
     tags:
       - { name: fob.context_service }
+
+  CoreShop\Bundle\TestBundle\Context\Domain\BackendAccessContext:
+    arguments:
+      - '@kernel'
+    tags:
+      - { name: fob.context_service }

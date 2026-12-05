@@ -1,0 +1,13 @@
+default:
+    suites:
+        domain_security:
+            contexts:
+                - coreshop.behat.context.hook.pimcore_setup
+                - coreshop.behat.context.hook.coreshop_setup
+
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - coreshop.behat.context.hook.pimcore_dao
+
+                - CoreShop\Bundle\TestBundle\Context\Domain\BackendAccessContext
+            filters:
+                tags: "@domain&&@security"
