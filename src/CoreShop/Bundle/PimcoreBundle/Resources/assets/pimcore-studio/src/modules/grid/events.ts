@@ -17,8 +17,7 @@
  * Grid system events
  *
  * Usage with broker:
- *   import { coreshopBroker } from '@coreshop/pimcore/src/modules/broker'
- *   import { GRID_EVENTS } from '@coreshop/pimcore/src/modules/grid'
+ *   import { coreshopBroker, GRID_EVENTS } from '@coreshop/pimcore'
  *
  *   // Listen for filter changes
  *   coreshopBroker.addListener(GRID_EVENTS.FILTER_CHANGED, (data) => {

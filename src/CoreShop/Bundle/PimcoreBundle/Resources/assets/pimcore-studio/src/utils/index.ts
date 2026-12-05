@@ -13,3 +13,4 @@
 export * from './date'
 export * from './money'
 export * from './authentication'
+export * from './error-handling'

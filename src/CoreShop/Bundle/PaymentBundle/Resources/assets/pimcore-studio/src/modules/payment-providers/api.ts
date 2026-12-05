@@ -1,4 +1,4 @@
-import { EntityApi } from '@coreshop/resource/src/entities/api'
+import { EntityApi } from '@coreshop/resource'
 
 export interface GatewayConfig {
   factoryName: string

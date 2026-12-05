@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { RuleApi } from '@coreshop/rule/src/rules'
+import { RuleApi } from '@coreshop/rule'
 import type { ProductPriceRule } from './types'
 
 export class ProductPriceRuleApi extends RuleApi<ProductPriceRule> {

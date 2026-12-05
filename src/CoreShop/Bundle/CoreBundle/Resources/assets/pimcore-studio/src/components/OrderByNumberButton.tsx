@@ -15,7 +15,7 @@ import i18next from 'i18next'
 import { container } from '@pimcore/studio-ui-bundle'
 import { serviceIds, store } from '@pimcore/studio-ui-bundle/app'
 import { orderService } from '../services/OrderService'
-import { getErrorMessage } from '@coreshop/resource/src/entities'
+import { getErrorMessage } from '@coreshop/resource'
 
 let modalContainer: HTMLDivElement | null = null
 let modalRoot: ReturnType<typeof createRoot> | null = null

@@ -14,13 +14,13 @@ import React from 'react'
 import { Tabs, Spin } from 'antd'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
-import type { ActionComponentProps } from '@coreshop/rule/src/rules'
-import type { RuleCondition, RuleAction } from '@coreshop/rule/src/rules/types'
+import type { ActionComponentProps } from '@coreshop/rule'
+import type { RuleCondition, RuleAction } from '@coreshop/rule'
 import { CartItemConditionsPanel } from '../cart-item/CartItemConditionsPanel'
 import { CartItemActionsPanel } from '../cart-item/CartItemActionsPanel'
 import { cartPriceRuleApi } from '../api'
-import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
-import { ruleTestIds } from '@coreshop/rule/src/rules/components/test-ids'
+import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { ruleTestIds } from '@coreshop/rule'
 
 interface CartItemConfig {
   conditions: string[]

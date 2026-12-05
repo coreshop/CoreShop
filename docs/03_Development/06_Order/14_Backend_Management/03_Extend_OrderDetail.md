@@ -20,7 +20,7 @@ Invoices, Shipments, Correspondence, Details):
 
 import React from 'react'
 import { Card } from 'antd'
-import type { EntityTabComponentProps } from '@coreshop/resource/src/entities'
+import type { EntityTabComponentProps } from '@coreshop/resource'
 
 export const CustomOrderTab: React.FC<EntityTabComponentProps> = ({ entity }) => {
   return (
@@ -38,7 +38,7 @@ Register the tab in your module's `onInit()`:
 // src/CoreShop/Bundle/YourBundle/Resources/assets/pimcore-studio/src/modules/order-tabs/index.ts
 
 import { AbstractModule, moduleSystem } from '@pimcore/studio-ui-bundle'
-import { serviceIds as resourceServiceIds } from '@coreshop/resource/src/entities'
+import { serviceIds as resourceServiceIds } from '@coreshop/resource'
 import { CustomOrderTab } from './CustomTab'
 
 export class CustomOrderTabsModule extends AbstractModule {

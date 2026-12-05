@@ -15,9 +15,9 @@ import { Card, Button, Space, Modal } from 'antd'
 import { createStyles } from 'antd-style'
 import { FolderOpenOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import { formatDateTime } from '@coreshop/pimcore/src/utils'
+import { formatDateTime } from '@coreshop/pimcore'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
-import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { getErrorMessage, renderApiError } from '@coreshop/resource'
 import { useDataObjectHelper } from "@pimcore/studio-ui-bundle/modules/data-object"
 import { useSaleContext } from '../context/SaleActionsContext'
 

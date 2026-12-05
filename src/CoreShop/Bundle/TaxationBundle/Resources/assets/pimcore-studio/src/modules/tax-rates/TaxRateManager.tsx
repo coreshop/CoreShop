@@ -11,7 +11,7 @@
  */
 
 import React from 'react'
-import { EntityTabbedManager } from '@coreshop/resource/src/entities'
+import { EntityTabbedManager } from '@coreshop/resource'
 import { useFormModal } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
 import { taxRateApi, type TaxRateDetail } from './api'

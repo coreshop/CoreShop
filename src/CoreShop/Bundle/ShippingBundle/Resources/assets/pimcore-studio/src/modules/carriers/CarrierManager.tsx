@@ -11,7 +11,7 @@
  */
 
 import React from 'react'
-import { EntityTabbedManager, getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { EntityTabbedManager, getErrorMessage, renderApiError } from '@coreshop/resource'
 import { carrierApi, type CarrierDetail, type CarrierConfig } from './api'
 import { CarrierForm } from './CarrierForm'
 import { useFormModal, useMessage } from '@pimcore/studio-ui-bundle/components'

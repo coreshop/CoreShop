@@ -17,7 +17,7 @@
 import React from 'react'
 import { Select } from 'antd'
 import type { SelectProps } from 'antd'
-import type { WidgetResolver } from '@coreshop/studio-form/src/schema-adapter/WidgetRegistry'
+import type { WidgetResolver } from '@coreshop/studio-form'
 import { useIndexTypeName, type IndexTypeKind } from './type-label'
 
 interface TypeChoiceSelectProps extends Omit<SelectProps, 'options'> {

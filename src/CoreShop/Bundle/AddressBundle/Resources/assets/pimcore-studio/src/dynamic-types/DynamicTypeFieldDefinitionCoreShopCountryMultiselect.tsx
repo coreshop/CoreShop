@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { DynamicTypeFieldDefinitionCoreShopMultiselect } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { DynamicTypeFieldDefinitionCoreShopMultiselect } from '@coreshop/resource'
 import type { ElementIcon } from '@pimcore/studio-ui-bundle/modules/widget-manager'
 
 export class DynamicTypeFieldDefinitionCoreShopCountryMultiselect extends DynamicTypeFieldDefinitionCoreShopMultiselect {

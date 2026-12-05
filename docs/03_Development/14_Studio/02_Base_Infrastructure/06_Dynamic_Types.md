@@ -80,9 +80,9 @@ default data of a new field and the type-specific settings form.
 | `DynamicTypeFieldDefinitionCoreShopRelation` / `...Relations` | ResourceBundle | `coreShopRelation` / `coreShopRelations`; extend Pimcore's many-to-one / many-to-many forms with the resource stack |
 
 Shared form items (`WidthFormItem`, `HeightFormItem`, `MinMaxFormItems`) are exported from
-`@coreshop/pimcore/src/dynamic-types/field-definitions`; `CoreShopSelectFormFields`,
+`@coreshop/pimcore`; `CoreShopSelectFormFields`,
 `CoreShopMultiselectFormFields` and `StackSelectFormItem` from
-`@coreshop/resource/src/dynamic-types/field-definitions`.
+`@coreshop/resource`.
 
 PimcoreBundle owns the abstract base because MoneyBundle, PimcoreBundle and ProductQuantityPriceRulesBundle do
 not depend on ResourceBundle (see "Bundle Independence").
@@ -90,7 +90,7 @@ not depend on ResourceBundle (see "Bundle Independence").
 ### A plain select type
 
 ```typescript
-import { DynamicTypeFieldDefinitionCoreShopSelect } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { DynamicTypeFieldDefinitionCoreShopSelect } from '@coreshop/resource'
 import type { ElementIcon } from '@pimcore/studio-ui-bundle/modules/widget-manager'
 
 export class DynamicTypeFieldDefinitionCoreShopStore extends DynamicTypeFieldDefinitionCoreShopSelect {
@@ -134,7 +134,7 @@ Register both types in the bundle's `main.ts` `onInit()`, inside the same `try/c
 object data registry (the registries are absent in the reduced document editor iframe):
 
 ```typescript
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource'
 
 objectDataRegistry.registerDynamicType(new DynamicTypeObjectDataCoreShopStore())
 

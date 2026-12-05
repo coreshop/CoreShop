@@ -13,13 +13,13 @@
 import React from 'react'
 import { container } from '@pimcore/studio-ui-bundle'
 import { EntityTabbedManager, getErrorMessage, renderApiError } from '@coreshop/resource'
-import { RuleForm, type RuleFormTab, type RuleConfig } from '@coreshop/rule/src/rules'
+import { RuleForm, type RuleFormTab, type RuleConfig } from '@coreshop/rule'
 import {
   ActionRegistry,
   ConditionRegistry,
   registerSchemaComponentsFromConfig,
   registerSchemaComponentsFromMaps
-} from '@coreshop/rule/src/rules/registry'
+} from '@coreshop/rule'
 import { useFormModal, useMessage } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
 import { cartPriceRuleApi } from './api'

@@ -35,7 +35,7 @@ import {
 } from './entities/extensions'
 import { entitySaveDecoratorsServiceId, EntitySaveDecoratorRegistry } from './entities/save-decorators'
 import { ResourceConfigProvider, coreshopResourceServiceIds } from './config'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/pimcore/src/dynamic-types/field-definitions'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/pimcore'
 import {
     DynamicTypeFieldDefinitionCoreShopRelation,
     DynamicTypeFieldDefinitionCoreShopRelations

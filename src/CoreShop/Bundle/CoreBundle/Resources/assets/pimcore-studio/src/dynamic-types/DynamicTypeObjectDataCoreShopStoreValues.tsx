@@ -13,10 +13,10 @@ import {
   DynamicTypeObjectDataAbstract
 } from '@pimcore/studio-ui-bundle/modules/element'
 import { useGlobalDataObjectContext } from '@pimcore/studio-ui-bundle/modules/data-object'
-import { type StoreDetail } from '@coreshop/store/src/modules/stores/api'
-import { useStores } from '@coreshop/store/src/components/StoreSelect'
-import { coreshopBroker, CORESHOP_EVENTS } from '@coreshop/pimcore/src/modules/broker'
-import { MoneyInput } from '@coreshop/currency/src/components/MoneyInput'
+import { type StoreDetail } from '@coreshop/store'
+import { useStores } from '@coreshop/store'
+import { coreshopBroker, CORESHOP_EVENTS } from '@coreshop/pimcore'
+import { MoneyInput } from '@coreshop/currency'
 
 const { Text } = Typography
 

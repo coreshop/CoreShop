@@ -1,8 +1,8 @@
 import React from 'react'
 import type { SelectProps } from 'antd'
-import { DroppableEntity } from '@coreshop/resource/src/entities/components/dnd/DroppableEntity'
-import { createCachedLoader, createOptionsLoader, useCachedLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
-import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
+import { DroppableEntity } from '@coreshop/resource'
+import { createCachedLoader, createOptionsLoader, useCachedLoader } from '@coreshop/resource'
+import { EntitySelect } from '@coreshop/resource'
 import { storeApi, type StoreDetail } from '../modules/stores/api'
 
 const { load: loadStores, getCache: getStoreCache, clearCache: clearStoreCache } = createOptionsLoader(async () => {

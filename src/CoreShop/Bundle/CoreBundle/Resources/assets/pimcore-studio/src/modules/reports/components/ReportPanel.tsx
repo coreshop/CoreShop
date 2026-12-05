@@ -19,8 +19,8 @@ import type { ColumnsType } from 'antd/es/table'
 import { ReportFilters } from './ReportFilters'
 import { reportsApi } from '../api'
 import type { ReportConfig, GroupBy, ReportDataItem, ReportFilterParams } from '../types'
-import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
-import { loadStores } from '@coreshop/store/src/components/StoreSelect'
+import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { loadStores } from '@coreshop/store'
 
 interface ReportPanelProps {
   config: ReportConfig

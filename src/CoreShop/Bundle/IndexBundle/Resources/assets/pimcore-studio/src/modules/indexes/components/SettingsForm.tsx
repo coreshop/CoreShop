@@ -13,7 +13,7 @@
 import React from 'react'
 import { Card } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter'
+import { SchemaForm } from '@coreshop/studio-form'
 import type { Index, IndexConfig } from '../api'
 import { mergeFormDraft } from '../mergeFormDraft'
 

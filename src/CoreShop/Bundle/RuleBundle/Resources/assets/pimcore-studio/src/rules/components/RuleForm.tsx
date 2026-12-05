@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 import type { Rule, RuleConfig } from '../types'
 import { ConditionsPanel } from './ConditionsPanel'
 import { ActionsPanel } from './ActionsPanel'
-import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { getErrorMessage, renderApiError } from '@coreshop/resource'
 import { ruleTestIds } from './test-ids'
 
 export interface RuleFormTab {

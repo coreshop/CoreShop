@@ -18,7 +18,7 @@ import dayjs, { Dayjs } from 'dayjs'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
 import weekday from 'dayjs/plugin/weekday'
 import localeData from 'dayjs/plugin/localeData'
-import { StoreSelect } from '@coreshop/store/src/components/StoreSelect'
+import { StoreSelect } from '@coreshop/store'
 import type { GroupBy, ReportConfig } from '../types'
 
 interface ReportFiltersProps {

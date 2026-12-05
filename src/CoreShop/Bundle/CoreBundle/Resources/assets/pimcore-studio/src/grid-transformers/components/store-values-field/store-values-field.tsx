@@ -8,7 +8,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Form, Input } from '@pimcore/studio-ui-bundle/components'
-import { StoreSelect } from '@coreshop/store/src/components/StoreSelect'
+import { StoreSelect } from '@coreshop/store'
 
 export const StoreValuesFieldTransformerComponent = (): React.JSX.Element => {
   const { t } = useTranslation()
