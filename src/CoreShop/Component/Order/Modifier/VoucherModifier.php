@@ -17,6 +17,8 @@ declare(strict_types=1);
 
 namespace CoreShop\Component\Order\Modifier;
 
+use CoreShop\Component\Currency\Converter\CurrencyConverterInterface;
+use CoreShop\Component\Currency\Model\CurrencyInterface;
 use CoreShop\Component\Order\Factory\CartPriceRuleVoucherCodeCustomerFactoryInterface;
 use CoreShop\Component\Order\Model\CartPriceRuleVoucherCodeCustomerInterface;
 use CoreShop\Component\Order\Model\CartPriceRuleVoucherCodeInterface;
@@ -34,7 +36,17 @@ class VoucherModifier implements VoucherModifierInterface
         protected CartPriceRuleVoucherRepositoryInterface $voucherCodeRepository,
         protected CartPriceRuleVoucherCodeCustomerRepositoryInterface $codePerUserRepository,
         protected CartPriceRuleVoucherCodeCustomerFactoryInterface $voucherCodeCustomerFactory,
+        protected ?CurrencyConverterInterface $currencyConverter = null,
     ) {
+        if (null === $currencyConverter) {
+            trigger_deprecation(
+                'coreshop/order',
+                '2026.3.2',
+                'Not passing a "%s" to "%s" is deprecated and will be required in 2027.1. Without it, the discount of an order in another currency than the credit currency of a voucher code is booked unconverted.',
+                CurrencyConverterInterface::class,
+                self::class,
+            );
+        }
     }
 
     public function increment(OrderInterface $order): void
@@ -59,7 +71,7 @@ class VoucherModifier implements VoucherModifierInterface
                 $voucherCode->setUses($voucherCode->getUses() + 1);
 
                 if ($voucherCode->isCreditCode()) {
-                    $voucherCode->setCreditUsed($voucherCode->getCreditUsed() + (-1 * $item->getDiscount(true)));
+                    $voucherCode->setCreditUsed($voucherCode->getCreditUsed() + $this->getCreditDiscount($order, $item, $voucherCode));
                 }
 
                 $this->entityManager->persist($voucherCode);
@@ -120,7 +132,7 @@ class VoucherModifier implements VoucherModifierInterface
                     $voucherCode->setUsed($voucherCode->getUses() !== 0);
 
                     if ($voucherCode->isCreditCode()) {
-                        $voucherCode->setCreditUsed(max(0, $voucherCode->getCreditUsed() - (-1 * $item->getDiscount(true))));
+                        $voucherCode->setCreditUsed(max(0, $voucherCode->getCreditUsed() - $this->getCreditDiscount($order, $item, $voucherCode)));
                     }
 
                     $this->entityManager->persist($voucherCode);
@@ -155,5 +167,34 @@ class VoucherModifier implements VoucherModifierInterface
         }
 
         $this->entityManager->flush();
+    }
+
+    /**
+     * Returns the discount of the item as a positive amount in the credit currency of the voucher code.
+     * The discount of a price rule item is in the base currency of the order (the currency of its store),
+     * while the credit of a voucher code is kept in its credit currency.
+     */
+    protected function getCreditDiscount(
+        OrderInterface $order,
+        PriceRuleItemInterface $item,
+        CartPriceRuleVoucherCodeInterface $voucherCode,
+    ): int {
+        $discount = -1 * $item->getDiscount(true);
+        $baseCurrency = $order->getBaseCurrency();
+        $creditCurrency = $voucherCode->getCreditCurrency();
+
+        if (
+            null === $this->currencyConverter ||
+            !$baseCurrency instanceof CurrencyInterface ||
+            !$creditCurrency instanceof CurrencyInterface
+        ) {
+            return $discount;
+        }
+
+        return $this->currencyConverter->convert(
+            $discount,
+            $baseCurrency->getIsoCode(),
+            $creditCurrency->getIsoCode(),
+        );
     }
 }

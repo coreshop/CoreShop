@@ -36,12 +36,15 @@ calculations remain accurate.
 A voucher code with a credit (`creditAvailable`, `creditUsed`, `creditCurrency`) of a rule with the action
 `voucherCredit` works like a gift card:
 
-- The action `voucherCredit` (`VoucherCreditActionProcessor`) discounts the cart by its remaining credit, at most the
-  total of the cart, converted from the currency of the credit into the currency of the cart. The discount is a
+- `creditAvailable` and `creditUsed` are amounts in the `creditCurrency` of the code.
+- The action `voucherCredit` (`VoucherCreditActionProcessor`) discounts the cart by its remaining credit, converted
+  from the currency of the credit into the base currency of the cart (the currency of its store, in which all
+  non-converted values of the cart are calculated), at most the total of the cart. The discount is a
   discount incl. tax (`cart_price_rule` adjustments), like the other discounts of cart price rules.
 - A code whose credit is spent does not apply ("This voucher is invalid").
-- Placing the order adds the discount to `creditUsed` of the code (`VoucherModifier`); cancelling the order gives it
-  back.
+- Placing the order adds the discount, converted from the base currency of the order into the credit currency, to
+  `creditUsed` of the code (`VoucherModifier`); cancelling the order gives it back. Both use the current exchange rate
+  of the `CurrencyConverterInterface`, the order does not store the rate it was placed with.
 - A percentage payment fee and the amount condition of payment provider rules refer by default to the total after the
   credit vouchers, or to the order total before them: setting `base`, see
   [Payment](../10_Payment/index.md#base-of-percentage-fees-and-amount-conditions).
