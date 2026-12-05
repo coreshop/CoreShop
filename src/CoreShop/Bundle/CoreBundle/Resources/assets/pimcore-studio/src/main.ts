@@ -36,7 +36,7 @@ import {
   customerCompanyAssignmentWidgetRestorer,
 } from './modules/customer-company-assignment'
 import { registerCoreStudioFormDemoTabs } from './modules/studio-form-demos/registerDemoTabs'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource'
 import {
     DynamicTypeFieldDefinitionCoreShopStoreValues
 } from './dynamic-types'

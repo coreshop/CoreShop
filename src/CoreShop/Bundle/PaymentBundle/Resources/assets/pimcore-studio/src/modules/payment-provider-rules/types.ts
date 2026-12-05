@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import type { Rule } from '@coreshop/rule/src/rules'
+import type { Rule } from '@coreshop/rule'
 
 export interface PaymentProviderRule extends Rule {
   conditions?: any[]

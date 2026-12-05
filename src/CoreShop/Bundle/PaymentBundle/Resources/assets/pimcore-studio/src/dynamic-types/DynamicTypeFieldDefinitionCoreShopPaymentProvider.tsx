@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { DynamicTypeFieldDefinitionCoreShopSelect } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { DynamicTypeFieldDefinitionCoreShopSelect } from '@coreshop/resource'
 import type { ElementIcon } from '@pimcore/studio-ui-bundle/modules/widget-manager'
 
 export class DynamicTypeFieldDefinitionCoreShopPaymentProvider extends DynamicTypeFieldDefinitionCoreShopSelect {

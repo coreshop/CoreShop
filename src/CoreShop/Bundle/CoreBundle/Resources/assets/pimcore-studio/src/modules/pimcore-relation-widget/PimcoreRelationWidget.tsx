@@ -22,9 +22,9 @@ import {
 } from '@pimcore/studio-ui-bundle/modules/element'
 import { container } from '@pimcore/studio-ui-bundle'
 import { useRelationIds } from '@coreshop/resource'
-import type { ResourceConfigProvider } from '@coreshop/resource/src/config'
-import { coreshopResourceServiceIds } from '@coreshop/resource/src/config'
-import type { ManyToManyRelationValue } from '@coreshop/resource/src/entities/types/relation'
+import type { ResourceConfigProvider } from '@coreshop/resource'
+import { coreshopResourceServiceIds } from '@coreshop/resource'
+import type { ManyToManyRelationValue } from '@coreshop/resource'
 
 interface PimcoreRelationWidgetProps {
   value?: string | number | Array<string | number>

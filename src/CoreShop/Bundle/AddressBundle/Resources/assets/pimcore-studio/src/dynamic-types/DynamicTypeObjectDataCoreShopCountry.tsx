@@ -1,4 +1,4 @@
-import { DynamicTypeObjectDataCoreShopSelect } from '@coreshop/resource/src/dynamic-types/DynamicTypeObjectDataCoreShopSelect'
+import { DynamicTypeObjectDataCoreShopSelect } from '@coreshop/resource'
 import { loadCountries, getCountryCache } from '../components/CountrySelect'
 
 export { clearCountryCache } from '../components/CountrySelect'

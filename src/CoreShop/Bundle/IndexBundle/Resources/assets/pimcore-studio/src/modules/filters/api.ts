@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { EntityApi } from '@coreshop/resource/src/entities/api'
+import { EntityApi } from '@coreshop/resource'
 import { preSeedSchemaCache } from '@coreshop/studio-form'
 import type { Filter, FilterConfig, IndexField, FieldValue } from './types'
 

@@ -11,8 +11,8 @@
  */
 
 import React, { useCallback, useMemo } from 'react'
-import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter/SchemaForm'
-import type { FormDecorator } from '@coreshop/studio-form/src/form-builder'
+import { SchemaForm } from '@coreshop/studio-form'
+import type { FormDecorator } from '@coreshop/studio-form'
 import type { ConditionProps, FilterCondition } from './types'
 import { FilterIndexContext } from './FilterIndexContext'
 import { Input } from 'antd'

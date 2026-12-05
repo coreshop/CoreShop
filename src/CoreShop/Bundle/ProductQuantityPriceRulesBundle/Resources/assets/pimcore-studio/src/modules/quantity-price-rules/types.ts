@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import type { RuleCondition } from '@coreshop/rule/src/rules/types'
+import type { RuleCondition } from '@coreshop/rule'
 
 /**
  * Pricing behaviour types

@@ -27,3 +27,10 @@ export {
   DynamicTypeDocumentEditableCoreShopSelect,
   registerCoreShopDocumentEditableSelects
 } from './dynamic-types'
+// Class-definition editor base types (re-exports the registration helpers of @coreshop/pimcore)
+export * from './dynamic-types/field-definitions'
+
+export { GroupedEntityTabbedManager, type GroupedEntityTabbedManagerProps } from './entities/components/GroupedEntityTabbedManager'
+export { deepMergeDraft } from './entities/components/EntityTabbedLayout'
+export { useStudioLanguages } from './components/localization/useStudioLanguages'
+export * from './entities/types/relation'

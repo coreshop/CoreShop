@@ -1,1 +1,5 @@
 export { loadCurrencies, getCurrencyCache, clearCurrencyCache } from './components/CurrencySelect'
+export { useCurrencyOptions } from './components/CurrencySelect'
+export * from './components'
+export * from './modules/currency-config'
+export * from './modules/currency-config/minor-units'

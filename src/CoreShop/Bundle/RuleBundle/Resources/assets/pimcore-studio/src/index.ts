@@ -12,3 +12,4 @@
 
 // Public API for external plugins
 export * from './rules'
+export * from './rules/components/test-ids'

@@ -14,7 +14,7 @@ import React from 'react'
 import { Modal, Button, Space } from 'antd'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
 import { createStyles } from 'antd-style'
-import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { getErrorMessage, renderApiError } from '@coreshop/resource'
 
 interface Transition {
   transition: string

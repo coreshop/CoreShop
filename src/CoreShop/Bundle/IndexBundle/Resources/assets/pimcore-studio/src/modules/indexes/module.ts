@@ -24,7 +24,7 @@ import { InterpreterWidget } from './widgets/InterpreterWidget'
 import { InterpreterCollectionWidget } from './widgets/InterpreterCollectionWidget'
 import { createTypeChoiceResolver } from '../shared/TypeChoiceSelect'
 
-import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
+import { createCoreShopWidget } from '@coreshop/resource'
 export const IndexesModule: AbstractModule = {
     onInit(): void {
         try {

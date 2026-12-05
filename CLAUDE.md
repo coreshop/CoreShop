@@ -44,7 +44,7 @@ bin/console pimcore:install
 
 CoreShop stores all monetary values as **integers** (cents). For example, `383.12 EUR` is stored as `38312`. The `decimal_factor` is configurable (default `100`).
 
-**Frontend formatting:** Use `formatCurrency(amount, currencyCode, locale?, decimalFactor?)` from `@coreshop/pimcore/src/utils`. It divides by the configured `decimal_factor` (published by CurrencyBundle at startup, `getMoneyDecimalFactor()` in `@coreshop/pimcore/src/utils/money`, 100 until loaded) and uses `Intl.NumberFormat` for localized output (e.g. `formatCurrency(38312, 'EUR')` → `"383,12 €"` with factor 100). Components that depend on CurrencyBundle pass `decimalFactor` from `useCurrencyConfig()`. Never hard-code `100`.
+**Frontend formatting:** Use `formatCurrency(amount, currencyCode, locale?, decimalFactor?)` from `@coreshop/pimcore`. It divides by the configured `decimal_factor` (published by CurrencyBundle at startup, `getMoneyDecimalFactor()` in `@coreshop/pimcore`, 100 until loaded) and uses `Intl.NumberFormat` for localized output (e.g. `formatCurrency(38312, 'EUR')` → `"383,12 €"` with factor 100). Components that depend on CurrencyBundle pass `decimalFactor` from `useCurrencyConfig()`. Never hard-code `100`.
 
 **Frontend conversion hook:** `useCurrencyConfig()` from `CurrencyBundle` provides `toDisplayPrice(int)` and `toIntegerPrice(display)` for form inputs.
 
@@ -166,13 +166,13 @@ export const clearCache = () => { cachedOptions = null; loadPromise = null }
 
 Use EntityApi `.listOptions()` (`…/list-options`, readable by every Studio user, identifying fields only), NOT `.list()` (needs the permission of the resource, for its own panel only) and NOT raw `fetch()`. Initialize state from cache: `useState(cachedOptions || [])`. See `docs/03_Development/14_Studio/02_Base_Infrastructure/07_Permissions.md`.
 
-Prefer `createOptionsLoader()` / `createCachedLoader()` from `@coreshop/resource/src/utils/createOptionsLoader` over a hand-written cache: it implements the pattern above and drops the cache when an entry of the resource is created, saved or deleted through the EntityApi (open `EntitySelect`s reload by themselves; hand-written components use `useCachedLoader()`). A hand-written cache must subscribe to `subscribeEntityChanges()` itself.
+Prefer `createOptionsLoader()` / `createCachedLoader()` from `@coreshop/resource` over a hand-written cache: it implements the pattern above and drops the cache when an entry of the resource is created, saved or deleted through the EntityApi (open `EntitySelect`s reload by themselves; hand-written components use `useCachedLoader()`). A hand-written cache must subscribe to `subscribeEntityChanges()` itself.
 
-Lists whose entries can be moved or removed (conditions, actions, collection rows) never use `key={index}`: use `useStableKeys(items)` from `@coreshop/studio-form`. Widgets with unsaved changes are registered with `createCoreShopWidget()` (`@coreshop/resource/src/entities/widget-state`). See `docs/03_Development/14_Studio/02_Base_Infrastructure/01_ResourceBundle.md`.
+Lists whose entries can be moved or removed (conditions, actions, collection rows) never use `key={index}`: use `useStableKeys(items)` from `@coreshop/studio-form`. Widgets with unsaved changes are registered with `createCoreShopWidget()` (`@coreshop/resource`). See `docs/03_Development/14_Studio/02_Base_Infrastructure/01_ResourceBundle.md`.
 
 ## Extension System
 
-7 extension types for customizing entities, all imported from `@coreshop/resource/src/entities`:
+7 extension types for customizing entities, all imported from `@coreshop/resource`:
 
 | Type | Service ID | Purpose |
 |------|-----------|---------|
@@ -226,7 +226,7 @@ Complex types: `coreShopMoney` (MoneyBundle), `coreShopMoneyCurrency` (CurrencyB
 
 ### Class definition editor (`DynamicTypeFieldDefinition*`)
 
-Every field type needs a **second** class for the Studio class editor, otherwise it shows "Type not supported" and is missing from the "add field" dropdown. Name it `DynamicTypeFieldDefinitionCoreShop<Name>`, put it next to the object data type and register it via `registerCoreShopFieldDefinitionTypes([...])` in the same `try/catch` as the object data registry. Base classes: `DynamicTypeFieldDefinitionCoreShopAbstract` (`@coreshop/pimcore/src/dynamic-types/field-definitions`), `...CoreShopSelect` / `...CoreShopMultiselect` (`@coreshop/resource/src/dynamic-types/field-definitions`). Form field names must match the PHP CoreExtension properties. Add `field-definition.<kebab-case id>` (+ `.with-prefix.add` / `.with-prefix.convert`) translation keys. Docs: `docs/03_Development/14_Studio/02_Base_Infrastructure/06_Dynamic_Types.md`.
+Every field type needs a **second** class for the Studio class editor, otherwise it shows "Type not supported" and is missing from the "add field" dropdown. Name it `DynamicTypeFieldDefinitionCoreShop<Name>`, put it next to the object data type and register it via `registerCoreShopFieldDefinitionTypes([...])` in the same `try/catch` as the object data registry. Base classes: `DynamicTypeFieldDefinitionCoreShopAbstract` (`@coreshop/pimcore`), `...CoreShopSelect` / `...CoreShopMultiselect` (`@coreshop/resource`). Form field names must match the PHP CoreExtension properties. Add `field-definition.<kebab-case id>` (+ `.with-prefix.add` / `.with-prefix.convert`) translation keys. Docs: `docs/03_Development/14_Studio/02_Base_Infrastructure/06_Dynamic_Types.md`.
 
 ## StudioFormBundle - Schema-Driven Form System
 
@@ -262,7 +262,7 @@ const { builder, loading } = useFormSchema('coreshop_country', [
 
 **Default widgets:** `text`->Input, `textarea`->Input.TextArea, `integer`->InputNumber, `checkbox`->Switch, `choice`->Select/Radio/Checkbox, `date`->DatePicker, `collection`->CollectionWidget, `grid_collection`->GridCollectionWidget. Custom widgets via `WidgetRegistry.register(blockPrefix, resolver)`.
 
-**Available decorators** (from `@coreshop/studio-form/src/form-builder/decorators/`):
+**Available decorators** (from `@coreshop/studio-form`):
 `addFieldDecorator`, `removeFieldDecorator`, `transformFieldDecorator`, `addSectionDecorator`, `sectionSortingDecorator`, `sectionFilterDecorator`, `hiddenFieldsDecorator`, `readonlyDecorator`, `addValidationDecorator`, `requiredFieldDecorator`, `conditionalFieldsDecorator`, `groupFieldsDecorator`
 
 ### Bundle Integration

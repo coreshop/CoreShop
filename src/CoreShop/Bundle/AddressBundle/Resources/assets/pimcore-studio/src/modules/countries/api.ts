@@ -1,4 +1,4 @@
-import { EntityApi } from '@coreshop/resource/src/entities'
+import { EntityApi } from '@coreshop/resource'
 
 export interface CountryDetail extends Record<string, any> {
   id: number

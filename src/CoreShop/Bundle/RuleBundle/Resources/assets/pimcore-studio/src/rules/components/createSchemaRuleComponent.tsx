@@ -14,7 +14,7 @@
  */
 
 import React from 'react'
-import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter/SchemaForm'
+import { SchemaForm } from '@coreshop/studio-form'
 import type { ConditionComponentProps, ActionComponentProps } from '../types'
 
 /**

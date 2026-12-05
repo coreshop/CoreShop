@@ -11,7 +11,7 @@
 import React from 'react'
 import { Modal, Spin, Alert } from 'antd'
 import { Icon, TreeElement, useMessage } from '@pimcore/studio-ui-bundle/components'
-import { renderApiError } from '@coreshop/resource/src/entities'
+import { renderApiError } from '@coreshop/resource'
 import { useTranslation } from 'react-i18next'
 import { variantGeneratorApi, type AttributeNode } from './api'
 

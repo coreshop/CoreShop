@@ -1,4 +1,4 @@
-import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { createOptionsLoader } from '@coreshop/resource'
 import { stateApi } from '../modules/states/api'
 
 const stateLoader = createOptionsLoader(async () => {

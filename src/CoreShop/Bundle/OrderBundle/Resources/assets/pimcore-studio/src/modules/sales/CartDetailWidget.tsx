@@ -12,7 +12,7 @@
 
 import React from 'react'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
-import { renderApiError } from '@coreshop/resource/src/entities'
+import { renderApiError } from '@coreshop/resource'
 import { SaleDetail } from './SaleDetail'
 import { SaleDetailSkeleton } from './SaleDetailSkeleton'
 import type { Sale } from './types'

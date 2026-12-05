@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import type { EntityListItem } from '@coreshop/resource/src/entities/types'
+import type { EntityListItem } from '@coreshop/resource'
 
 /**
  * Filter Condition Interface

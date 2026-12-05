@@ -17,20 +17,20 @@ import { DynamicTypeObjectDataRegistry } from '@pimcore/studio-ui-bundle/modules
 import { Input } from 'antd'
 import { widgetRegistryServiceId } from '@coreshop/studio-form'
 import type { WidgetRegistry as StudioFormWidgetRegistry } from '@coreshop/studio-form'
-import { EntityChoiceWidget } from '@coreshop/resource/src/components/EntityChoiceWidget'
+import { EntityChoiceWidget } from '@coreshop/resource'
 // Deep import (bundled, not a shared remote) so the document editable registration also works
 // inside the reduced document editor iframe app.
-import { registerCoreShopDocumentEditableSelects } from '@coreshop/resource/src/dynamic-types/DynamicTypeDocumentEditableCoreShopSelect'
+import { registerCoreShopDocumentEditableSelects } from '@coreshop/resource'
 import { loadPaymentProviders, getPaymentProviderCache } from './components/PaymentProviderSelect'
 import { PaymentBundleIconModule } from './modules/icon-library'
 import { PaymentProviderWidgetsModule } from './modules/payment-providers/widgets'
-import { ConditionRegistry, ActionRegistry } from '@coreshop/rule/src/rules/registry'
+import { ConditionRegistry, ActionRegistry } from '@coreshop/rule'
 import { coreshopPaymentServiceIds } from './modules/payment-provider-rules/service-ids'
 import { PaymentProviderManager } from './modules/payment-providers/PaymentProviderManager'
 import { PaymentProviderRuleManager } from './modules/payment-provider-rules/PaymentProviderRuleManager'
 import { GatewayRegistry } from './modules/payment-providers/gateways'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
-import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource'
+import { createCoreShopWidget } from '@coreshop/resource'
 import {
     DynamicTypeObjectDataCoreShopPaymentProvider,
     DynamicTypeObjectDataCoreShopPaymentProviderMultiselect,

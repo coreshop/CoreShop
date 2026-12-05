@@ -7,12 +7,12 @@
  */
 
 import { type AbstractModule, container } from '@pimcore/studio-ui-bundle'
-import type { ConditionRegistry } from '@coreshop/rule/src/rules/registry'
-import { coreshopOrderServiceIds } from '@coreshop/order/src/modules/cart-price-rules/service-ids'
-import { coreshopProductServiceIds } from '@coreshop/product/src/modules/product-price-rules/service-ids'
-import { coreshopPaymentServiceIds } from '@coreshop/payment/src/modules/payment-provider-rules/service-ids'
+import type { ConditionRegistry } from '@coreshop/rule'
+import { coreshopOrderServiceIds } from '@coreshop/order'
+import { coreshopProductServiceIds } from '@coreshop/product'
+import { coreshopPaymentServiceIds } from '@coreshop/payment'
 import { coreshopQuantityPriceRulesServiceIds } from '@coreshop/productquantitypricerules/src/modules/quantity-price-rules/service-ids'
-import { NestedCondition } from '@coreshop/rule/src/rules/conditions'
+import { NestedCondition } from '@coreshop/rule'
 
 const NESTED_CONDITION_REGISTRIES: Array<symbol | string> = [
   coreshopOrderServiceIds.cartPriceRuleConditionRegistry,

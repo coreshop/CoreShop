@@ -5,7 +5,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { DynamicTypeObjectDataCoreShopSelect } from '@coreshop/resource/src/dynamic-types/DynamicTypeObjectDataCoreShopSelect'
+import { DynamicTypeObjectDataCoreShopSelect } from '@coreshop/resource'
 import { loadTaxRuleGroups, getTaxRuleGroupCache, clearTaxRuleGroupCache } from '../components/TaxRuleGroupSelect'
 
 export { loadTaxRuleGroups, getTaxRuleGroupCache, clearTaxRuleGroupCache } from '../components/TaxRuleGroupSelect'

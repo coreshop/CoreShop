@@ -24,13 +24,13 @@ import {
     DynamicTypeObjectDataCoreShopProductUnitDefinitions,
     DynamicTypeObjectDataCoreShopProductSpecificPriceRules
 } from './dynamic-types'
-import { ConditionRegistry, ActionRegistry } from '@coreshop/rule/src/rules/registry'
+import { ConditionRegistry, ActionRegistry } from '@coreshop/rule'
 import { coreshopProductServiceIds } from './modules/product-price-rules/service-ids'
 import { NestedCondition } from './modules/product-price-rules/conditions'
 import { ProductPriceRuleManager } from './modules/product-price-rules/ProductPriceRuleManager'
 import { ProductUnitManager } from './modules/product-units/ProductUnitManager'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
-import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource'
+import { createCoreShopWidget } from '@coreshop/resource'
 import {
     DynamicTypeFieldDefinitionCoreShopProductSpecificPriceRules,
     DynamicTypeFieldDefinitionCoreShopProductUnit,

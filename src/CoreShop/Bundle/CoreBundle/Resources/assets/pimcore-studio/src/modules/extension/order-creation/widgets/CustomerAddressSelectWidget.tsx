@@ -16,7 +16,7 @@
 
 import React from 'react'
 import { Select } from 'antd'
-import type { AddressInfo } from '@coreshop/order/src/modules/order-creation/types'
+import type { AddressInfo } from '@coreshop/order'
 
 const formatAddress = (addr: AddressInfo): string => {
   const parts: string[] = []

@@ -17,7 +17,7 @@ import {
   type FieldDefinitionData
 } from '@pimcore/studio-ui-bundle/modules/field-definitions'
 import type { ElementIcon } from '@pimcore/studio-ui-bundle/modules/widget-manager'
-import { CORESHOP_FIELD_DEFINITION_GROUP } from '@coreshop/pimcore/src/dynamic-types/field-definitions'
+import { CORESHOP_FIELD_DEFINITION_GROUP } from '@coreshop/pimcore'
 import { StackSelectFormItem } from './components/StackSelectFormItem'
 
 /**

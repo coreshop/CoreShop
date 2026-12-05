@@ -45,7 +45,7 @@ On npm, the `@coreshop/*` packages carry only type declarations, versioned like 
 Two consequences:
 
 - **Import from the package root only** (`@coreshop/resource`, never
-  `@coreshop/resource/src/...`). Deep paths are not shared: at runtime they would not exist, and
+  `@coreshop/resource`). Deep paths are not shared: at runtime they would not exist, and
   with a bundled copy your plugin would register into a registry nobody reads.
 - Every CoreShop bundle whose Studio package you import must be a `require` dependency in your
   `composer.json` (and be enabled), otherwise the shared module is missing at runtime.
@@ -199,28 +199,28 @@ export const MyCustomCondition: React.FC<ConditionComponentProps<MyConditionConf
 ### Using CoreShop Select Components
 
 ```typescript
-// src/conditions/CountryBasedCondition.tsx
+// src/conditions/CarrierBasedCondition.tsx
 import React from 'react'
 import { Form } from 'antd'
-import { CountryMultiSelectField } from '@coreshop/address'
+import { CarrierSelect } from '@coreshop/shipping'
 import { StoreSelect } from '@coreshop/store'
 import type { ConditionComponentProps } from '@coreshop/rule'
 
-interface CountryConditionConfig {
-  countries: number[]
+interface CarrierConditionConfig {
+  carrier: number | null
   store: number | null
 }
 
-export const CountryBasedCondition: React.FC<ConditionComponentProps<CountryConditionConfig>> = ({
+export const CarrierBasedCondition: React.FC<ConditionComponentProps<CarrierConditionConfig>> = ({
   config,
   onChange
 }) => {
   return (
     <>
-      <Form.Item label="Countries">
-        <CountryMultiSelectField
-          value={config?.countries ?? []}
-          onChange={(countries) => onChange({ ...config, countries })}
+      <Form.Item label="Carrier">
+        <CarrierSelect
+          value={config?.carrier}
+          onChange={(carrier) => onChange({ ...config, carrier })}
         />
       </Form.Item>
       <Form.Item label="Store">
@@ -296,10 +296,6 @@ import { coreshopOrderServiceIds } from '@coreshop/order'
 // - cartItemConditionRegistry
 // - cartItemActionRegistry
 
-// Conditions and Actions
-import { AmountCondition, VoucherCondition } from '@coreshop/order'
-import { SurchargePercentAction, SurchargeAmountAction } from '@coreshop/order'
-
 // Sale detail view (order, quote, cart): extension points
 import {
   useSaleContext,      // sale, readonly, onReload(), openAction(), ... in a sale tab or button
@@ -314,7 +310,7 @@ import type { SaleTab, SaleTabProps, ToolbarButton } from '@coreshop/order'
 ```
 
 Always import these from the package root `@coreshop/order`, never from deep
-paths such as `@coreshop/order/src/modules/sales/context`. The sale context is
+paths such as `@coreshop/order/src/modules/sales`. The sale context is
 created once per page and shared by every plugin, so `useSaleContext()` in your
 plugin sees the `SaleContextProvider` rendered by the OrderBundle.
 
@@ -330,7 +326,7 @@ import { coreshopProductServiceIds } from '@coreshop/product'
 // - productSpecificPriceRuleActionRegistry
 
 // Components
-import { ProductMultiSelectField, CategoryMultiSelectField, ProductUnitSelect } from '@coreshop/product'
+import { ProductMultiSelectField, CategoryMultiSelectField } from '@coreshop/product'
 ```
 
 ### @coreshop/shipping
@@ -343,35 +339,31 @@ import { coreshopShippingServiceIds } from '@coreshop/shipping'
 // - shippingRuleActionRegistry
 
 // Components
-import { CarrierSelect, CarrierMultiSelectField, ShippingRuleSelect } from '@coreshop/shipping'
+import { CarrierSelect, ShippingRuleSelect } from '@coreshop/shipping'
 ```
 
 ### @coreshop/address
 
 ```typescript
-// Components
-import {
-  CountrySelect,
-  CountrySelectField,
-  CountryMultiSelectField,
-  StateSelect,
-  StateSelectField,
-  ZoneMultiSelectField
-} from '@coreshop/address'
+// Cached option loaders (for your own selects)
+import { loadCountries, loadStates, loadZones } from '@coreshop/address'
+
+// API and components
+import { countryApi, CountryManager, CountryForm } from '@coreshop/address'
 ```
 
 ### @coreshop/currency
 
 ```typescript
-// Components
-import { CurrencySelect, CurrencySelectField, CurrencyMultiSelectField } from '@coreshop/currency'
+// Options hook, cached loader and money input
+import { useCurrencyOptions, loadCurrencies, MoneyInput } from '@coreshop/currency'
 ```
 
 ### @coreshop/store
 
 ```typescript
 // Components
-import { StoreSelect, StoreMultiSelect, StoreMultiSelectField } from '@coreshop/store'
+import { StoreSelect } from '@coreshop/store'
 
 // API
 import { storeApi } from '@coreshop/store'
@@ -388,8 +380,8 @@ import { taxRuleGroupApi, TaxRuleGroupManager } from '@coreshop/taxation'
 ### @coreshop/customer
 
 ```typescript
-// Components
-import { CustomerMultiSelectField, CustomerGroupMultiSelectField } from '@coreshop/customer'
+// Listings
+import { CustomerList, CustomerGroupList } from '@coreshop/customer'
 ```
 
 ### @coreshop/resource
@@ -410,7 +402,7 @@ import {
 } from '@coreshop/resource'
 
 // Form Builder
-import { FormBuilder } from '@coreshop/resource'
+import { FormBuilder } from '@coreshop/studio-form'
 
 // Selects, option loaders, drag & drop, error handling
 import {

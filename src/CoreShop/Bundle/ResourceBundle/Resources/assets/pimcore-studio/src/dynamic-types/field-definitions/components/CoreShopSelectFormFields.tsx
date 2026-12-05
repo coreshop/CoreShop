@@ -14,7 +14,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Form, Switch } from '@pimcore/studio-ui-bundle/components'
 import type { FieldDefinitionAbstractFormFieldsProps } from '@pimcore/studio-ui-bundle/modules/field-definitions'
-import { WidthFormItem } from '@coreshop/pimcore/src/dynamic-types/field-definitions'
+import { WidthFormItem } from '@coreshop/pimcore'
 
 /**
  * Specific settings for CoreShop single-selects (CoreShop\Bundle\ResourceBundle\CoreExtension\Select).

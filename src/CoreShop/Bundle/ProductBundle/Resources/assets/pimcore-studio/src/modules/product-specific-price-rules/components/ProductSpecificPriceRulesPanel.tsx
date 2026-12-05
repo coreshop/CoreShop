@@ -14,19 +14,19 @@ import React from 'react'
 import { Tabs, Modal, Input, Form, Button, Typography, Space, Select } from 'antd'
 import { PlusOutlined, TagOutlined } from '@ant-design/icons'
 import { container } from '@pimcore/studio-ui-bundle'
-import type { RuleConfig } from '@coreshop/rule/src/rules/types'
-import { RuleForm } from '@coreshop/rule/src/rules/components/RuleForm'
+import type { RuleConfig } from '@coreshop/rule'
+import { RuleForm } from '@coreshop/rule'
 import {
   ActionRegistry,
   ConditionRegistry,
   registerSchemaComponentsFromMaps
-} from '@coreshop/rule/src/rules/registry'
+} from '@coreshop/rule'
 import { useTranslation } from 'react-i18next'
 import { useStableKeys } from '@coreshop/studio-form'
 import type { ProductSpecificPriceRule, ProductSpecificPriceRulesData } from '../types'
 import { coreshopProductServiceIds } from '../../product-price-rules/service-ids'
-import { deepMergeDraft } from '@coreshop/resource/src/entities/components/EntityTabbedLayout'
-import { useStudioLanguages } from '@coreshop/resource/src/components/localization/useStudioLanguages'
+import { deepMergeDraft } from '@coreshop/resource'
+import { useStudioLanguages } from '@coreshop/resource'
 import { SettingsForm } from './SettingsForm'
 
 interface Props {

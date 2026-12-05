@@ -740,7 +740,7 @@ Use `useFormSchema` with decorators to customize the schema-driven form without 
 ```typescript
 import React from 'react'
 import { useFormSchema, DynamicForm } from '@coreshop/studio-form'
-import { transformFieldDecorator } from '@coreshop/studio-form/src/form-builder'
+import { transformFieldDecorator } from '@coreshop/studio-form'
 
 interface CountryDetail {
   isoCode: string
@@ -792,7 +792,7 @@ Decorators receive the full `FormBuilderConfig` and return a modified version. T
 
 ```typescript
 import React from 'react'
-import { useFormSchema, DynamicForm, type FormDecorator } from '@coreshop/studio-form/src/form-builder'
+import { useFormSchema, DynamicForm, type FormDecorator } from '@coreshop/studio-form'
 
 // Decorator: remove a field
 const removeField = (fieldName: string): FormDecorator<any> => {
@@ -988,7 +988,7 @@ The key attributes:
 
 4. The frontend calls `registerSchemaComponentsFromConfig()` which auto-generates React components:
    ```typescript
-   import { registerSchemaComponentsFromConfig } from '@coreshop/rule/src/rules/registry'
+   import { registerSchemaComponentsFromConfig } from '@coreshop/rule'
 
    const config = await shippingRuleApi.getConfig()
    registerSchemaComponentsFromConfig(conditionRegistry, actionRegistry, config)
@@ -1103,7 +1103,7 @@ Rule systems can have many condition/action types. Without caching, each type tr
 
 ```typescript
 import { preSeedSchemaCache } from '@coreshop/studio-form'
-import { registerSchemaComponentsFromConfig } from '@coreshop/rule/src/rules/registry'
+import { registerSchemaComponentsFromConfig } from '@coreshop/rule'
 
 // Fetch config once
 const config = await cartPriceRuleApi.getConfig()

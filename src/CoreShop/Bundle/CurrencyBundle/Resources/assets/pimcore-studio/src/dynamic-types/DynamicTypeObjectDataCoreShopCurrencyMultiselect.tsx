@@ -1,4 +1,4 @@
-import { DynamicTypeObjectDataCoreShopMultiSelect } from '@coreshop/resource/src/dynamic-types/DynamicTypeObjectDataCoreShopMultiSelect'
+import { DynamicTypeObjectDataCoreShopMultiSelect } from '@coreshop/resource'
 import { loadCurrencies, getCurrencyCache } from '../components/CurrencySelect'
 
 export class DynamicTypeObjectDataCoreShopCurrencyMultiselect extends DynamicTypeObjectDataCoreShopMultiSelect {

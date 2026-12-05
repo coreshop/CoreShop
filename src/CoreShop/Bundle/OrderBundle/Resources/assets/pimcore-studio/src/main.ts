@@ -33,7 +33,7 @@ import {
 import { DynamicTypeGridCellOrderState } from './grid-cell-types/order-state/dynamic-type-grid-cell-order-state'
 import { SalesListingBuildersModule } from './modules/sales/listing-builders'
 import { CartPriceRuleManager } from './modules/cart-price-rules/CartPriceRuleManager'
-import { ConditionRegistry, ActionRegistry } from '@coreshop/rule/src/rules/registry'
+import { ConditionRegistry, ActionRegistry } from '@coreshop/rule'
 import { CartItemAction } from './modules/cart-price-rules/actions'
 import { coreshopOrderServiceIds } from './modules/cart-price-rules/service-ids'
 import {
@@ -64,8 +64,8 @@ import { OrderCreationPanel } from './modules/order-creation/components'
 import { useOrderCreationNavItem, useQuoteCreationNavItem, useCartCreationNavItem } from './modules/order-creation/components/OrderCreationButton'
 import { orderCreationWidgetRestorer } from './modules/order-creation/OrderCreationWidgetRestorer'
 import { BaseStepConfig, ProductsStepConfig, TotalsStepConfig } from './modules/order-creation/steps'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
-import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource'
+import { createCoreShopWidget } from '@coreshop/resource'
 import {
     DynamicTypeFieldDefinitionCoreShopCartPriceRule
 } from './dynamic-types'
