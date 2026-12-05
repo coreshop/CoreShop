@@ -16,15 +16,15 @@ import type { WidgetRegistry } from '@pimcore/studio-ui-bundle/modules/widget-ma
 import { DynamicTypeObjectDataRegistry } from '@pimcore/studio-ui-bundle/modules/element'
 import { widgetRegistryServiceId } from '@coreshop/studio-form'
 import type { WidgetRegistry as StudioFormWidgetRegistry } from '@coreshop/studio-form'
-import { EntityChoiceWidget } from '@coreshop/resource'
+import { EntityChoiceWidget } from '@coreshop/resource/src/components/EntityChoiceWidget'
 // Deep import (bundled, not a shared remote) so the document editable registration also works
 // inside the reduced document editor iframe app.
-import { registerCoreShopDocumentEditableSelects } from '@coreshop/resource'
+import { registerCoreShopDocumentEditableSelects } from '@coreshop/resource/src/dynamic-types/DynamicTypeDocumentEditableCoreShopSelect'
 import { StoreBundleIconModule } from './modules/icon-library'
 import { StoreManager } from './modules/stores/StoreManager'
 import { loadStores, getStoreCache } from './components/StoreSelect'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource'
-import { createCoreShopWidget } from '@coreshop/resource'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeObjectDataCoreShopStore,
     DynamicTypeObjectDataCoreShopStoreMultiselect,

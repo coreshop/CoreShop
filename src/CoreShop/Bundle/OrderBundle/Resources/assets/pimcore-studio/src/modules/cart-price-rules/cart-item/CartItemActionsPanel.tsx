@@ -15,9 +15,9 @@ import { Button, Dropdown, Space, Empty } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
 import { useTranslation } from 'react-i18next'
-import type { RuleAction } from '@coreshop/rule'
+import type { RuleAction } from '@coreshop/rule/src/rules/types'
 import { CartItemActionItem } from './CartItemActionItem'
-import { ruleTestIds } from '@coreshop/rule'
+import { ruleTestIds } from '@coreshop/rule/src/rules/components/test-ids'
 import { useStableKeys } from '@coreshop/studio-form'
 
 interface CartItemActionsPanelProps {

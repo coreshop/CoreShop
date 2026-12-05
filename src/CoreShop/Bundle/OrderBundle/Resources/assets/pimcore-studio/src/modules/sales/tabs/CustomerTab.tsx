@@ -15,7 +15,7 @@ import { Card, Tabs, Button } from 'antd'
 import { createStyles } from 'antd-style'
 import { FolderOpenOutlined, UserOutlined, EnvironmentOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import { formatDateTime } from '@coreshop/pimcore'
+import { formatDateTime } from '@coreshop/pimcore/src/utils'
 import { useDataObjectHelper } from '@pimcore/studio-ui-bundle/modules/data-object'
 import { useSaleContext } from '../context/SaleActionsContext'
 

@@ -17,10 +17,10 @@ import { useTranslation } from 'react-i18next'
 import type { QuantityRange, PricingBehaviour } from '../types'
 // Amounts of a range are in the smallest unit of the currency (8050 for 80.50), like everywhere
 // in CoreShop; the money input converts them for display.
-import { MoneyInput } from '@coreshop/currency'
-import { useCurrencyOptions } from '@coreshop/currency'
-import { useCurrencyConfig } from '@coreshop/currency'
-import { minorUnitsToDecimalString } from '@coreshop/currency'
+import { MoneyInput } from '@coreshop/currency/src/components/MoneyInput'
+import { useCurrencyOptions } from '@coreshop/currency/src/components/CurrencySelect'
+import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
+import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
 
 interface RangesPanelProps {
   ranges: QuantityRange[]

@@ -14,7 +14,7 @@
  */
 
 import React from 'react'
-import { GroupedEntityTabbedManager } from '@coreshop/resource'
+import { GroupedEntityTabbedManager } from '@coreshop/resource/src/entities/components/GroupedEntityTabbedManager'
 import { useFormModal } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
 import { stateApi, type StateDetail } from './api'

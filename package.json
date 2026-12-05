@@ -11,9 +11,7 @@
     "clean:builds": "tsx studio-clean.ts",
     "clean:workspaces": "npm run clean --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "check-types": "npm run check-types --workspaces --if-present",
-    "studio:types": "tsx packages/studio-types/build-types.ts",
-    "studio:build-package": "tsc -p packages/studio-build/tsconfig.json"
+    "check-types": "npm run check-types --workspaces --if-present"
   },
   "private": true,
   "workspaces": {

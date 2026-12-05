@@ -186,7 +186,7 @@ Gateway configurators provide custom configuration UI for payment gateways (PayP
 ```typescript
 import React from 'react'
 import { Form, Input, Switch } from 'antd'
-import type { GatewayConfiguratorProps } from '@coreshop/payment'
+import type { GatewayConfiguratorProps } from '@coreshop/payment/src/modules/payment-providers/gateways'
 
 export const StripeConfigurator: React.FC<GatewayConfiguratorProps> = ({
   config,
@@ -223,8 +223,8 @@ export const StripeConfigurator: React.FC<GatewayConfiguratorProps> = ({
 ### Registering a Gateway Configurator
 
 ```typescript
-import { GatewayRegistry } from '@coreshop/payment'
-import { coreshopPaymentServiceIds } from '@coreshop/payment'
+import { GatewayRegistry } from '@coreshop/payment/src/modules/payment-providers/gateways'
+import { coreshopPaymentServiceIds } from '@coreshop/payment/src/modules/payment-provider-rules/service-ids'
 
 const gatewayRegistry = container.get<GatewayRegistry>(
     coreshopPaymentServiceIds.gatewayConfiguratorRegistry

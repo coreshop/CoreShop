@@ -114,8 +114,8 @@ in the `payment` tab with "Paid with voucher CODE" as provider; refunding it giv
 import React from 'react'
 import { Card, Table } from 'antd'
 import { useTranslation } from 'react-i18next'
-import type { SaleTabProps } from '@coreshop/order'
-import { useSaleContext } from '@coreshop/order'
+import type { SaleTabProps } from '@coreshop/order/src/modules/sales/registry'
+import { useSaleContext } from '@coreshop/order/src/modules/sales/context/SaleActionsContext'
 
 export const CustomTab: React.FC<SaleTabProps> = () => {
   const { t } = useTranslation()
@@ -146,8 +146,8 @@ export const CustomTab: React.FC<SaleTabProps> = () => {
 // src/CoreShop/Bundle/YourBundle/Resources/assets/pimcore-studio/src/main.ts
 
 import { IAbstractPlugin, container } from '@pimcore/studio-ui-bundle'
-import { SaleTabRegistry } from '@coreshop/order'
-import { serviceIds } from '@coreshop/order'
+import { SaleTabRegistry } from '@coreshop/order/src/modules/sales/registry'
+import { serviceIds } from '@coreshop/order/src/modules/sales/service-ids'
 import { CustomTab } from './modules/sales/tabs/CustomTab'
 
 const plugin: IAbstractPlugin = {
@@ -175,7 +175,7 @@ export default plugin
 Tabs should use the `useSaleContext()` hook to access sale data:
 
 ```typescript
-import { useSaleContext } from '@coreshop/order'
+import { useSaleContext } from '@coreshop/order/src/modules/sales/context/SaleActionsContext'
 
 const {
   sale,           // Current sale data
@@ -355,7 +355,7 @@ export interface OrderCreationStepProps {
 
 import React from 'react'
 import { Card, Form, Select } from 'antd'
-import type { OrderCreationStepProps } from '@coreshop/order'
+import type { OrderCreationStepProps } from '@coreshop/order/src/modules/order-creation/types'
 
 export const ShippingStep: React.FC<OrderCreationStepProps> = ({
   data,
@@ -391,8 +391,8 @@ export const ShippingStepConfig: OrderCreationStepConfig = {
 ### Registering the Step
 
 ```typescript
-import { OrderCreationStepRegistry } from '@coreshop/order'
-import { orderCreationServiceIds } from '@coreshop/order'
+import { OrderCreationStepRegistry } from '@coreshop/order/src/modules/order-creation/registry'
+import { orderCreationServiceIds } from '@coreshop/order/src/modules/order-creation/service-ids'
 import { ShippingStepConfig } from './modules/order-creation/steps/ShippingStep'
 
 const plugin: IAbstractPlugin = {

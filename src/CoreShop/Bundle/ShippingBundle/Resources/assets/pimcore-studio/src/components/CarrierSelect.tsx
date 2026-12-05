@@ -1,7 +1,7 @@
 import React from 'react'
 import type { SelectProps } from 'antd'
-import { createOptionsLoader } from '@coreshop/resource'
-import { EntitySelect } from '@coreshop/resource'
+import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { carrierApi } from '../modules/carriers/api'
 
 const { load: loadCarriers, getCache: getCarrierCache, clearCache: clearCarrierCache } = createOptionsLoader(async () => {

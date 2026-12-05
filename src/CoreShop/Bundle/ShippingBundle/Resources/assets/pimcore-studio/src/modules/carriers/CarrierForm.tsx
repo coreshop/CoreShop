@@ -11,7 +11,7 @@
  */
 
 import React from 'react'
-import { SchemaForm, type SchemaFormProps } from '@coreshop/studio-form'
+import { SchemaForm, type SchemaFormProps } from '@coreshop/studio-form/src/schema-adapter'
 import type { CarrierDetail } from './api'
 
 export const CarrierForm: React.FC<Omit<SchemaFormProps<CarrierDetail>, 'blockPrefix'>> = (props) => {

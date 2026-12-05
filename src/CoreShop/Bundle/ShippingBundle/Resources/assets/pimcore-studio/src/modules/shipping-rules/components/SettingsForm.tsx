@@ -3,7 +3,7 @@
  */
 
 import React from 'react'
-import { SchemaForm } from '@coreshop/studio-form'
+import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter'
 import type { ShippingRuleDetail } from '../api'
 
 interface SettingsFormProps {

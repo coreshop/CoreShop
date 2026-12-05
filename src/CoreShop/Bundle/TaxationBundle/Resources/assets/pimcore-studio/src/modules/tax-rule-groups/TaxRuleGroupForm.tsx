@@ -11,7 +11,7 @@
  */
 
 import React from 'react'
-import { SchemaForm, type SchemaFormProps } from '@coreshop/studio-form'
+import { SchemaForm, type SchemaFormProps } from '@coreshop/studio-form/src/schema-adapter'
 import type { TaxRuleGroupDetail } from './api'
 
 export const TaxRuleGroupForm: React.FC<Omit<SchemaFormProps<TaxRuleGroupDetail>, 'blockPrefix'>> = (props) => {

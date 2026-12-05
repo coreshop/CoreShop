@@ -26,7 +26,7 @@ import type {
   OrderCreationStepConfig,
   OrderCreationState,
   OrderCreationStepProps
-} from '@coreshop/order'
+} from '@coreshop/order/src/modules/order-creation/types'
 
 const PaymentStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispatch, triggerPreview }) => {
   const { t } = useTranslation()

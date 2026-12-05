@@ -99,7 +99,7 @@ export default plugin
 |-----------|--------|
 | `widgetId` | Opens the widget of that name (registered by a Studio plugin) in the main area, as a singleton (the widget id is the tab id). |
 | `widgetEvent` | Dispatches a `CustomEvent` of that name on `window`, e.g. to open a dialog. |
-| `widgetButton` | Uses the `useCustomMainNavItem` of a menu button a plugin registered with `registerMenuButton({ name, useCustomMainNavItem })` (`@coreshop/menu`), e.g. `coreshopCreateOrder`, `coreshopCreateQuote`, `coreshopCreateCart`. |
+| `widgetButton` | Uses the `useCustomMainNavItem` of a menu button a plugin registered with `registerMenuButton({ name, useCustomMainNavItem })` (`@coreshop/menu/src`), e.g. `coreshopCreateOrder`, `coreshopCreateQuote`, `coreshopCreateCart`. |
 | `permission` | The entry is only sent to users who have the permission (`PimcoreGuard`: `User::isAllowed()`, so a CoreShop permission such as `coreshop_permission_country` or a Pimcore one such as `reports` for "CoreShop > Reports"). |
 
 Widgets opened through `widgetId` are restored after a reload by the MenuBundle's `MenuWidgetRestorer`: the entry

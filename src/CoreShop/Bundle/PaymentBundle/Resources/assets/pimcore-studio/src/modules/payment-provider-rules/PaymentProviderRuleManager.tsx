@@ -13,16 +13,16 @@
 import React from 'react'
 import { container } from '@pimcore/studio-ui-bundle'
 import { EntityTabbedManager } from '@coreshop/resource'
-import { RuleForm } from '@coreshop/rule'
-import type { RuleConfig } from '@coreshop/rule'
-import { ActionRegistry, ConditionRegistry, registerSchemaComponentsFromConfig } from '@coreshop/rule'
+import { RuleForm } from '@coreshop/rule/src/rules'
+import type { RuleConfig } from '@coreshop/rule/src/rules'
+import { ActionRegistry, ConditionRegistry, registerSchemaComponentsFromConfig } from '@coreshop/rule/src/rules/registry'
 import { useFormModal, useMessage } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
 import { paymentProviderRuleApi } from './api'
 import type { PaymentProviderRule } from './types'
 import { SettingsForm } from './components/SettingsForm'
 import { coreshopPaymentServiceIds } from './service-ids'
-import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
 
 export const PaymentProviderRuleManager: React.FC = () => {
   const { t } = useTranslation()

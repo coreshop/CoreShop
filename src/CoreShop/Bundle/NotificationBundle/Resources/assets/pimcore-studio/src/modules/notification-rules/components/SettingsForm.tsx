@@ -12,7 +12,7 @@
 
 import React from 'react'
 import { Form, Select } from 'antd'
-import { SchemaForm } from '@coreshop/studio-form'
+import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter'
 import { useTranslation } from 'react-i18next'
 import type { NotificationRule, NotificationRuleType } from '../types'
 

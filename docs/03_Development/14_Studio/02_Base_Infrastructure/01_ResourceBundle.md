@@ -9,7 +9,7 @@ The `EntityApi` class provides a standardized way to interact with backend REST 
 ### Configuration
 
 ```typescript
-import { EntityApi } from '@coreshop/resource'
+import { EntityApi } from '@coreshop/resource/src/entities'
 import type { CountryDetail } from './types'
 
 // Standard pattern: direct instantiation (no subclass needed)
@@ -99,7 +99,7 @@ copy of the ResourceBundle sources) and through a `BroadcastChannel` to other br
 same Studio. A resource is identified by `api.resourceKey` (the URL of its API).
 
 ```typescript
-import { subscribeEntityChanges } from '@coreshop/resource'
+import { subscribeEntityChanges } from '@coreshop/resource/src/utils/entityChanges'
 
 // something that shows zones and is not built on createOptionsLoader
 const unsubscribe = subscribeEntityChanges(zoneApi.resourceKey, (change) => {
@@ -120,7 +120,7 @@ created, saved or deleted; then the cache is dropped and every mounted select lo
 shared request) and offers the new entry without being opened again.
 
 ```typescript
-import { createOptionsLoader } from '@coreshop/resource'
+import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
 
 export const zoneLoader = createOptionsLoader(async () => {
   const rows = await zoneApi.listOptions()
@@ -152,7 +152,7 @@ The `useEntitySelect` hook simplifies entity selection in dropdowns. It automati
 
 ```typescript
 import { useEntitySelect } from '@coreshop/resource'
-import { countryApi } from '@coreshop/address'
+import { countryApi } from '@coreshop/address/src/modules/countries/api'
 
 const MyComponent = ({ data, onChange }) => {
   const selectedIds = data.countries || []
@@ -323,7 +323,7 @@ Register the widget of an entity manager (and of any other CoreShop widget that 
 changes) with `createCoreShopWidget()`:
 
 ```typescript
-import { createCoreShopWidget } from '@coreshop/resource'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 
 widgets.registerWidget(createCoreShopWidget({
   name: 'coreshop-address-countries',
@@ -442,7 +442,7 @@ interface GroupedEntityTabbedManagerProps<TDetail extends Record<string, any>> {
 ### Usage (Countries grouped by Zone)
 
 ```typescript
-import { GroupedEntityTabbedManager } from '@coreshop/resource'
+import { GroupedEntityTabbedManager } from '@coreshop/resource/src/entities/components/GroupedEntityTabbedManager'
 import { countryApi } from './api'
 import { zoneApi } from '../zones/api'
 
@@ -599,11 +599,11 @@ fails silently. The errors carry the message the server sent: the form errors of
 `{"success": false, "message": "…"}` answer (one line per field, `name: This value should not be blank.`) and, for an
 answer with an error status (403, 404, 500), the `message` / `detail` of its JSON body. Only when the body has no
 message does the error fall back to `Save request failed: <status>`. `createResponseError(response, fallback)` and
-`getResponseMessage(body)` from `@coreshop/resource` do the same for API calls of your own.
+`getResponseMessage(body)` from `@coreshop/resource/src/utils/error-handling` do the same for API calls of your own.
 
 ```typescript
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
-import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { getErrorMessage, renderApiError } from '@coreshop/resource/src/utils/error-handling'
 
 const messageApi = useMessage()
 

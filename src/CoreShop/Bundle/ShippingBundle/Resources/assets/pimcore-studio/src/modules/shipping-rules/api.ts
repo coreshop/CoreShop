@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { RuleApi, type Rule } from '@coreshop/rule'
+import { RuleApi, type Rule } from '@coreshop/rule/src/rules'
 
 export interface ShippingRuleDetail extends Rule {
   id?: number
