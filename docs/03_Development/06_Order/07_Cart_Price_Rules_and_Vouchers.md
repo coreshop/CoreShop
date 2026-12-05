@@ -31,6 +31,23 @@ This example demonstrates how the discount is proportionally divided among the p
 the total cart value. This proportional allocation ensures that the discount is fairly distributed and that tax
 calculations remain accurate.
 
+## Price Rule Items
+
+Every cart price rule applied to a cart is stored as a price rule item (fieldcollection `CoreShopPriceRuleItem`,
+`PriceRuleItemInterface`) on the cart and, for rules with item actions, on its items. Proposals use
+`CoreShopProposalCartPriceRuleItem` with the same fields.
+
+| Field | Getter | Description |
+|-------|--------|-------------|
+| `cartPriceRule` | `getCartPriceRule()` | The applied rule |
+| `voucherCode` | `getVoucherCode()` | The voucher code the rule was applied with, if any |
+| `discountNet`, `discountGross` | `getDiscount(bool $withTax)` | The discount in the base currency of the cart (the currency of its store) |
+| `convertedDiscountNet`, `convertedDiscountGross` | `getConvertedDiscount(bool $withTax)` | The discount in the currency of the cart |
+
+`CartCurrencyConversionProcessor` fills the converted discount with the same conversion as the other converted values
+and the converted adjustments of the cart. The migration `Version20261205120000` adds the two fields to existing
+installations; price rule items of orders placed before keep `0` there.
+
 ## Credit Vouchers
 
 A voucher code with a credit (`creditAvailable`, `creditUsed`, `creditCurrency`) of a rule with the action
