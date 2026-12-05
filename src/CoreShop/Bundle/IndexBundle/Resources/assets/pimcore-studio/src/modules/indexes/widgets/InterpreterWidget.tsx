@@ -11,8 +11,8 @@
 
 import React from 'react'
 import { Select, Space, Typography } from 'antd'
-import { SchemaForm } from '@coreshop/studio-form'
-import type { FormSchemaField } from '@coreshop/studio-form'
+import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter'
+import type { FormSchemaField } from '@coreshop/studio-form/src/schema-adapter/types'
 import { useInterpreterSchema } from '../InterpreterSchemaContext'
 import { mergeFormDraft } from '../mergeFormDraft'
 import { useTranslation } from 'react-i18next'

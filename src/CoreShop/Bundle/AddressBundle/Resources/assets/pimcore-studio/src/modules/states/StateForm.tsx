@@ -13,7 +13,7 @@
  */
 
 import React from 'react'
-import { SchemaForm, type SchemaFormProps } from '@coreshop/studio-form'
+import { SchemaForm, type SchemaFormProps } from '@coreshop/studio-form/src/schema-adapter'
 import type { StateDetail } from './api'
 
 export const StateForm: React.FC<Omit<SchemaFormProps<StateDetail>, 'blockPrefix'>> = (props) => {

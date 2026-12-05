@@ -21,7 +21,7 @@ import React, {
 } from 'react'
 import { container } from '@pimcore/studio-ui-bundle'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
-import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
 import type {
   OrderCreationState,
   OrderCreationAction,

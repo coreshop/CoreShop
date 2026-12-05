@@ -14,8 +14,8 @@
 
 import React from 'react'
 import type { SelectProps } from 'antd'
-import { createOptionsLoader } from '@coreshop/resource'
-import { EntitySelect } from '@coreshop/resource'
+import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
 import { paymentProviderApi } from '../modules/payment-providers/api'
 
 const { load: loadPaymentProviders, getCache: getPaymentProviderCache, clearCache: clearPaymentProviderCache } = createOptionsLoader(async () => {

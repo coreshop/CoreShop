@@ -14,8 +14,8 @@ import {
 } from '@pimcore/studio-ui-bundle/modules/element'
 import { useGlobalDataObjectContext } from '@pimcore/studio-ui-bundle/modules/data-object'
 import { productUnitApi, type ProductUnitDetail } from '../modules/product-units/api'
-import { createCachedLoader, useCachedLoader } from '@coreshop/resource'
-import { coreshopBroker, CORESHOP_EVENTS } from '@coreshop/pimcore'
+import { createCachedLoader, useCachedLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { coreshopBroker, CORESHOP_EVENTS } from '@coreshop/pimcore/src/modules/broker'
 
 const { Text } = Typography
 

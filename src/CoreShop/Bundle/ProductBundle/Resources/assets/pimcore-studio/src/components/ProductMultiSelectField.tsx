@@ -2,7 +2,7 @@ import React from 'react'
 import { Select } from 'antd'
 import type { SelectProps } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { DroppableEntity } from '@coreshop/resource'
+import { DroppableEntity } from '@coreshop/resource/src/entities/components/dnd/DroppableEntity'
 
 type Option = { value: number, label: string }
 

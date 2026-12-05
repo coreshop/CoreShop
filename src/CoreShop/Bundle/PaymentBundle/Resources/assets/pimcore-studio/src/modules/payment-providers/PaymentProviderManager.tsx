@@ -11,7 +11,7 @@
  */
 
 import React from 'react'
-import { EntityTabbedManager } from '@coreshop/resource'
+import { EntityTabbedManager } from '@coreshop/resource/src/entities'
 import { useTranslation } from 'react-i18next'
 import { paymentProviderApi, type PaymentProvider } from './api'
 import { PaymentProviderForm } from './PaymentProviderForm'

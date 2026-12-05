@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import type { Rule, RuleCondition, RuleAction } from '@coreshop/rule'
+import type { Rule, RuleCondition, RuleAction } from '@coreshop/rule/src/rules'
 
 /**
  * Notification rule types - each type has its own set of conditions and actions
