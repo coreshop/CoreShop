@@ -59,7 +59,7 @@ class VoucherModifier implements VoucherModifierInterface
                 $voucherCode->setUses($voucherCode->getUses() + 1);
 
                 if ($voucherCode->isCreditCode()) {
-                    $voucherCode->setCreditUsed(-1 * $item->getDiscount(true));
+                    $voucherCode->setCreditUsed($voucherCode->getCreditUsed() + (-1 * $item->getDiscount(true)));
                 }
 
                 $this->entityManager->persist($voucherCode);
