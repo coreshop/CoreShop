@@ -3,5 +3,5 @@ coreshop_admin_payment_provider_config:
     requirements:
         backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: 'coreshop.admin_controller.payment_provider::getConfigAction'

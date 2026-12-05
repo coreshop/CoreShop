@@ -3,7 +3,7 @@ coreshop_admin_messenger_count:
   requirements:
     backend: '%coreshop.admin.route.backend_requirement%'
   defaults:
-    backend: admin
+    backend: pimcore-studio/api
     _controller: CoreShop\Bundle\MessengerBundle\Controller\ListMessagesController::listReceiverMessageCountAction
   options:
     expose: true
@@ -13,7 +13,7 @@ coreshop_admin_messenger_list_receivers:
   requirements:
     backend: '%coreshop.admin.route.backend_requirement%'
   defaults:
-    backend: admin
+    backend: pimcore-studio/api
     _controller: CoreShop\Bundle\MessengerBundle\Controller\ListMessagesController::listListableReceiversAction
   options:
     expose: true
@@ -23,7 +23,7 @@ coreshop_admin_messenger_list_failed:
   requirements:
     backend: '%coreshop.admin.route.backend_requirement%'
   defaults:
-    backend: admin
+    backend: pimcore-studio/api
     _controller: CoreShop\Bundle\MessengerBundle\Controller\ListMessagesController::listFailedMessagesAction
   options:
     expose: true
@@ -33,7 +33,7 @@ coreshop_admin_messenger_list:
   requirements:
     backend: '%coreshop.admin.route.backend_requirement%'
   defaults:
-    backend: admin
+    backend: pimcore-studio/api
     _controller: CoreShop\Bundle\MessengerBundle\Controller\ListMessagesController::listMessagesAction
   options:
     expose: true
@@ -43,7 +43,7 @@ coreshop_admin_messenger_list_failure_receivers:
   requirements:
     backend: '%coreshop.admin.route.backend_requirement%'
   defaults:
-    backend: admin
+    backend: pimcore-studio/api
     _controller: CoreShop\Bundle\MessengerBundle\Controller\ListMessagesController::listFailureReceiversAction
   options:
     expose: true
@@ -53,7 +53,7 @@ coreshop_admin_messenger_delete:
   requirements:
     backend: '%coreshop.admin.route.backend_requirement%'
   defaults:
-    backend: admin
+    backend: pimcore-studio/api
     _controller: CoreShop\Bundle\MessengerBundle\Controller\MessageController::deleteStoredMessageAction
   methods: 'DELETE'
   options:
@@ -64,7 +64,7 @@ coreshop_admin_messenger_retry:
   requirements:
     backend: '%coreshop.admin.route.backend_requirement%'
   defaults:
-    backend: admin
+    backend: pimcore-studio/api
     _controller: CoreShop\Bundle\MessengerBundle\Controller\MessageController::retryFailedMessageAction
   methods: 'POST'
   options:

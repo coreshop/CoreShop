@@ -4,7 +4,7 @@ coreshop_pimcore_grid_get_studio_filters:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\PimcoreBundle\Controller\GridController::getStudioGridFiltersAction
     options:
         expose: true
@@ -15,7 +15,7 @@ coreshop_pimcore_grid_get_actions:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\PimcoreBundle\Controller\GridController::getGridActionsAction
     options:
         expose: true
@@ -26,7 +26,7 @@ coreshop_pimcore_grid_apply_action:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [POST]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\PimcoreBundle\Controller\GridController::applyGridAction
     options:
         expose: true
@@ -36,7 +36,7 @@ coreshop_dynamic_dropdown_options:
     requirements:
         backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\PimcoreBundle\Controller\DynamicDropdownController::optionsAction
     methods: [GET, POST]
     options:
@@ -47,7 +47,7 @@ coreshop_dynamic_dropdown_methods:
     requirements:
         backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\PimcoreBundle\Controller\DynamicDropdownController::methodsAction
     methods: [GET, POST]
     options:
