@@ -18,6 +18,8 @@ import { Card, Typography, Spin } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useFormSchema, DynamicForm, sectionFilterDecorator } from '@coreshop/studio-form'
 import { formatCurrency as formatMoney } from '@coreshop/pimcore/src/utils'
+import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
+import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
 import type { FormDecorator } from '@coreshop/studio-form'
 
 const hideSectionTitleDecorator: FormDecorator = (config) => ({
@@ -31,23 +33,23 @@ import type {
   CarrierInfo,
 } from '@coreshop/order/src/modules/order-creation/types'
 
-const formatCurrency = (value: number | undefined | null, isoCode?: string): string => {
+const formatCurrency = (value: number | undefined | null, decimalFactor: number, isoCode?: string): string => {
   if (value === undefined || value === null) return '-'
-  const amount = value / 100
   if (isoCode) {
     try {
       // The locale of every other amount of the sales UI: the browser's own locale would format the same
       // amount differently on every machine.
-      return formatMoney(value, isoCode)
+      return formatMoney(value, isoCode, undefined, decimalFactor)
     } catch {
       // Fallback
     }
   }
-  return amount.toFixed(2)
+  return minorUnitsToDecimalString(value, decimalFactor) ?? '-'
 }
 
 const ShippingStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispatch, triggerPreview }) => {
   const { t } = useTranslation()
+  const { decimalFactor } = useCurrencyConfig()
 
   const { builder, loading } = useFormSchema('coreshop_cart_creation', [
     { name: 'section-filter', decorator: sectionFilterDecorator('shipping') },
@@ -95,7 +97,7 @@ const ShippingStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
         <Typography.Text type="secondary">
           {t('coreshop_shipping_price', { defaultValue: 'Shipping Price' })}:{' '}
           <Typography.Text strong data-testid="coreshop-order-creation-shipping-price">
-            {formatCurrency(selectedCarrier.price, currencyCode)}
+            {formatCurrency(selectedCarrier.price, decimalFactor, currencyCode)}
           </Typography.Text>
         </Typography.Text>
       )}

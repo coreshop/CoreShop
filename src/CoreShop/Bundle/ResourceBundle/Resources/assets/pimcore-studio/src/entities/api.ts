@@ -1,5 +1,6 @@
 import { type EntityApiConfig, type EntityGetResponse, type EntityListItem, type EntityListResponse, type Id } from './types'
 import { notifyEntityChanged, recordEntityResource } from '../utils/entityChanges'
+import { createResponseError, getResponseMessage } from '../utils/error-handling'
 
 const buildUrl = (base: string, resource: string, route: string): string => {
   return `${base}${resource}${route}`
@@ -42,7 +43,7 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
     recordEntityResource(this.resourceKey)
     const url = buildUrl(this.cfg.basePath, this.cfg.resourcePath, this.cfg.routes.list)
     const res = await fetch(url, { credentials: 'same-origin' })
-    if (!res.ok) throw new Error(`List request failed: ${res.status}`)
+    if (!res.ok) throw await createResponseError(res, 'List request failed')
     const data = await res.json()
     return data as EntityListResponse
   }
@@ -57,7 +58,7 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
     recordEntityResource(this.resourceKey)
     const url = buildUrl(this.cfg.basePath, this.cfg.resourcePath, this.cfg.routes.listOptions ?? '/list-options')
     const res = await fetch(url, { credentials: 'same-origin' })
-    if (!res.ok) throw new Error(`List options request failed: ${res.status}`)
+    if (!res.ok) throw await createResponseError(res, 'List options request failed')
     const data = await res.json()
     return data as EntityListResponse
   }
@@ -66,7 +67,7 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
     recordEntityResource(this.resourceKey)
     const url = buildUrl(this.cfg.basePath, this.cfg.resourcePath, this.cfg.routes.get) + `?id=${encodeURIComponent(String(id))}`
     const res = await fetch(url, { credentials: 'same-origin' })
-    if (!res.ok) throw new Error(`Get request failed: ${res.status}`)
+    if (!res.ok) throw await createResponseError(res, 'Get request failed')
     return await res.json() as EntityGetResponse<TDetail>
   }
 
@@ -78,12 +79,12 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
       credentials: 'same-origin',
       body: JSON.stringify(payload)
     })
-    if (!res.ok) throw new Error(`Add request failed: ${res.status}`)
+    if (!res.ok) throw await createResponseError(res, 'Add request failed')
     const data = await res.json() as EntityGetResponse<TDetail>
 
     // Check if response indicates failure
     if ('success' in data && data.success === false) {
-      const message = (data as any).message || 'Add request failed'
+      const message = getResponseMessage(data) ?? 'Add request failed'
       throw new Error(message)
     }
 
@@ -99,12 +100,12 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
       credentials: 'same-origin',
       body: JSON.stringify(payload)
     })
-    if (!res.ok) throw new Error(`Save request failed: ${res.status}`)
+    if (!res.ok) throw await createResponseError(res, 'Save request failed')
     const data = await res.json() as EntityGetResponse<TDetail>
 
     // Check if response indicates failure
     if ('success' in data && data.success === false) {
-      const message = (data as any).message || 'Save request failed'
+      const message = getResponseMessage(data) ?? 'Save request failed'
       throw new Error(message)
     }
 
@@ -125,7 +126,7 @@ export class EntityApi<TDetail extends Record<string, any> = any> {
       credentials: 'same-origin',
       body
     })
-    if (!res.ok) throw new Error(`Delete request failed: ${res.status}`)
+    if (!res.ok) throw await createResponseError(res, 'Delete request failed')
     const data = await res.json()
     if (data?.success !== false) {
       this.notifyChanged('delete', id)

@@ -46,6 +46,16 @@ interface OrderCreationElementInterface
 
     public function setQuantity(string $product, int $quantity): void;
 
+    /**
+     * Types the decimal amount ("15", "15.5") into the custom price of the product.
+     */
+    public function setCustomPrice(string $product, string $price): void;
+
+    /**
+     * Types the percentage ("10") into the discount of the product.
+     */
+    public function setCustomDiscount(string $product, string $percentage): void;
+
     public function removeProduct(string $product): void;
 
     /**

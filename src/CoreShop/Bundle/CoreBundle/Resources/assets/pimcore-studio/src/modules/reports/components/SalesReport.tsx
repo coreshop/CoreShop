@@ -13,6 +13,8 @@
 import React from 'react'
 import { Line } from '@ant-design/plots'
 import { useTranslation } from 'react-i18next'
+import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
+import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
 import { ReportPanel } from './ReportPanel'
 import type { ReportConfig, SalesReportItem, ReportDataItem } from '../types'
 
@@ -29,14 +31,20 @@ const salesConfig: ReportConfig = {
  */
 export const SalesReport: React.FC = () => {
   const { t } = useTranslation()
+  const { decimalFactor } = useCurrencyConfig()
 
   // Render chart
   const renderChart = (data: ReportDataItem[]) => {
-    const chartData = (data as SalesReportItem[]).map(item => ({
-      date: item.datetext,
-      sales: item.sales / 100, // Convert from cents
-      salesFormatted: item.salesFormatted
-    }))
+    const chartData = (data as SalesReportItem[]).map(item => {
+      // The report delivers the amount in the smallest unit of the currency (configured decimal factor)
+      const sales = minorUnitsToDecimalString(item.sales, decimalFactor) ?? '0'
+
+      return {
+        date: item.datetext,
+        sales: Number(sales),
+        salesFormatted: item.salesFormatted ?? sales
+      }
+    })
 
     if (chartData.length === 0) {
       return null
@@ -54,7 +62,7 @@ export const SalesReport: React.FC = () => {
       tooltip: {
         formatter: (datum: any) => ({
           name: t('coreshop_sales', { defaultValue: 'Sales' }),
-          value: datum.salesFormatted ?? `${datum.sales.toFixed(2)}`
+          value: datum.salesFormatted
         })
       },
       color: '#01841c',

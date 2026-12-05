@@ -44,7 +44,7 @@ bin/console pimcore:install
 
 CoreShop stores all monetary values as **integers** (cents). For example, `383.12 EUR` is stored as `38312`. The `decimal_factor` is configurable (default `100`).
 
-**Frontend formatting:** Use `formatCurrency(amount, currencyCode)` from `@coreshop/pimcore/src/utils`. It divides by 100 and uses `Intl.NumberFormat` for localized output (e.g. `formatCurrency(38312, 'EUR')` → `"383,12 €"`).
+**Frontend formatting:** Use `formatCurrency(amount, currencyCode, locale?, decimalFactor?)` from `@coreshop/pimcore/src/utils`. It divides by the configured `decimal_factor` (published by CurrencyBundle at startup, `getMoneyDecimalFactor()` in `@coreshop/pimcore/src/utils/money`, 100 until loaded) and uses `Intl.NumberFormat` for localized output (e.g. `formatCurrency(38312, 'EUR')` → `"383,12 €"` with factor 100). Components that depend on CurrencyBundle pass `decimalFactor` from `useCurrencyConfig()`. Never hard-code `100`.
 
 **Frontend conversion hook:** `useCurrencyConfig()` from `CurrencyBundle` provides `toDisplayPrice(int)` and `toIntegerPrice(display)` for form inputs.
 

@@ -16,6 +16,7 @@ import type { FormSchemaField } from '@coreshop/studio-form/src/schema-adapter/t
 import { useInterpreterSchema } from '../InterpreterSchemaContext'
 import { mergeFormDraft } from '../mergeFormDraft'
 import { useTranslation } from 'react-i18next'
+import { useIndexTypeName } from '../../shared/type-label'
 
 interface InterpreterWidgetProps {
   value?: Record<string, any>
@@ -31,6 +32,7 @@ export const InterpreterWidget: React.FC<InterpreterWidgetProps> = ({
   field,
 }) => {
   const { t } = useTranslation()
+  const typeName = useIndexTypeName()
   const interpreterSchemaByType = useInterpreterSchema()
   const selectedType = value?.type
   const filterSelectOption = (input: string, option?: { label?: React.ReactNode; value?: string | number }) => {
@@ -41,21 +43,20 @@ export const InterpreterWidget: React.FC<InterpreterWidgetProps> = ({
     return label.includes(term) || valueText.includes(term)
   }
 
-  // Build type options from the choice field's choices
+  // Build type options from the choice field's choices: the label is the name of the type (like the
+  // interpreter select of the column dialog), the value its identifier
   const typeField = field.children?.fields?.find(f => f.name === 'type')
   const typeOptions = React.useMemo(() => {
-    if (typeField?.choices) {
-      return typeField.choices.map(c => ({
-        value: String(c.value),
-        label: String(c.label),
-      }))
-    }
-    // Fallback: derive from interpreterSchemaByType keys
-    return Object.keys(interpreterSchemaByType).map(type => ({
+    const types = typeField?.choices !== undefined
+      ? typeField.choices.map(c => String(c.value))
+      // Fallback: derive from interpreterSchemaByType keys
+      : Object.keys(interpreterSchemaByType)
+
+    return types.map(type => ({
       value: type,
-      label: type,
+      label: typeName('interpreter', type),
     }))
-  }, [typeField?.choices, interpreterSchemaByType])
+  }, [typeField?.choices, interpreterSchemaByType, typeName])
 
   const blockPrefix = selectedType ? interpreterSchemaByType[selectedType] : undefined
 

@@ -87,3 +87,6 @@ field-definition.core-shop-payment-provider-multiselect.with-prefix.add: "$t(tre
 field-definition.core-shop-payment-provider-multiselect.with-prefix.convert: "$t(tree.actions.prefix.convert)$t(field-definition.core-shop-payment-provider-multiselect)"
 coreshop_payment_provider_main_panel: 'Allgemein'
 coreshop_payment_provider_rule_select_placeholder: 'Zahlungsanbieterregel auswählen'
+
+# Labels of form fields without a label of their own (coreshop_<field name>)
+coreshop_gateway_config: 'Gateway'

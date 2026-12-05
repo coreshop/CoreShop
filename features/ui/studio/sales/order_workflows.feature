@@ -71,6 +71,14 @@ Feature: Working on an order in Pimcore Studio
             | orderState   | confirmed |
             | paymentState | paid      |
 
+    # The unpaid amount (7200 in the smallest unit) is shown as the decimal amount of the configured
+    # decimal factor, which the API converts back when the payment is created.
+    Scenario: The unpaid amount of the order is prefilled for a payment
+        When I open the CoreShop orders panel
+        And I open the sale "1" from the CoreShop orders panel
+        And I open the dialog to create a payment for the opened sale
+        Then the "amount" field should be "72"
+
     Scenario: Paying a part of an order
         When I open the CoreShop orders panel
         And I open the sale "1" from the CoreShop orders panel

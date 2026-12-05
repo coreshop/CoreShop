@@ -158,7 +158,10 @@ final class FilterContext implements Context
         $this->saveFilter($filter);
     }
 
-    #[Given('/^the (filter) is sorted by "([^"]+)" "(asc|desc)"$/')]
+    /**
+     * The direction is stored as given, "ASC" is the default of filters created by earlier versions.
+     */
+    #[Given('/^the (filter) is sorted by "([^"]+)" "(asc|desc|ASC|DESC)"$/')]
     public function theFilterIsSortedBy(FilterInterface $filter, string $orderKey, string $orderDirection): void
     {
         $filter->setOrderKey($orderKey);

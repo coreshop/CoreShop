@@ -75,7 +75,7 @@ export const FilterManager: React.FC = () => {
         if (!data) {
           return (
             <div style={{ padding: 12, color: 'var(--ant-color-text-tertiary)' }}>
-              {t('coreshop_filters_select', { defaultValue: 'Select a filter to view details.' })}
+              {t('coreshop_filters_select_hint', { defaultValue: 'Select a filter to view details.' })}
             </div>
           )
         }

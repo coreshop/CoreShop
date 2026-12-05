@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Modal } from 'antd'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
@@ -54,9 +54,17 @@ export const CreateShipmentModal: React.FC<CreateShipmentModalProps> = ({
   const [loadingItems, setLoadingItems] = useState(false)
   const [itemFields, setItemFields] = useState<CreationItemFields>([])
 
+  // The parent passes new callbacks on every render. Read them through a ref, so a re-render of
+  // the sale view does not load the items again and throw away what was entered in the dialog.
+  const latest = useRef({ onCancel, t, messageApi, currencyCode })
+  latest.current = { onCancel, t, messageApi, currencyCode }
+
   // Set default carrier and load items when modal opens
   useEffect(() => {
     if (!open) return
+
+    let cancelled = false
+    const { onCancel, t, messageApi, currencyCode } = latest.current
 
     if (carrierId) {
       setFormData((prev) => ({ ...prev, carrier: carrierId }))
@@ -67,6 +75,7 @@ export const CreateShipmentModal: React.FC<CreateShipmentModalProps> = ({
       try {
         const response = await fetch(`/pimcore-studio/api/coreshop/order-shipment/get-ship-able-items?id=${orderId}`)
         const data = await response.json()
+        if (cancelled) return
 
         if (data.success && data.items && Object.keys(data.items).length > 0) {
           setItemFields(await loadCreationItemFields(BLOCK_PREFIX))
@@ -90,15 +99,20 @@ export const CreateShipmentModal: React.FC<CreateShipmentModalProps> = ({
           onCancel()
         }
       } catch (error) {
+        if (cancelled) return
         messageApi.error(renderApiError(getErrorMessage(error, t('coreshop_shipment_load_items_error', { defaultValue: 'Failed to load items' }))))
         onCancel()
       } finally {
-        setLoadingItems(false)
+        if (!cancelled) setLoadingItems(false)
       }
     }
 
     loadItems()
-  }, [open, orderId, carrierId, onCancel, t])
+
+    return () => {
+      cancelled = true
+    }
+  }, [open, orderId, carrierId])
 
   // Handle save
   const handleSave = async () => {

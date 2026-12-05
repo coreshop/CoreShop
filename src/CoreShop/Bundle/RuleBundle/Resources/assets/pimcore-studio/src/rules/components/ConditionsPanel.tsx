@@ -38,7 +38,7 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
   currentLocale,
   locales
 }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const handleAdd = (type: string) => {
     const newCondition: RuleCondition = {
@@ -80,7 +80,7 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
     key: type,
     label: (
       <span data-testid={ruleTestIds.addType('condition', type)} data-coreshop-type={type}>
-        {formatTypeLabel('Condition', type, t)}
+        {formatTypeLabel('Condition', type, t, i18n)}
       </span>
     ),
     onClick: () => handleAdd(type)

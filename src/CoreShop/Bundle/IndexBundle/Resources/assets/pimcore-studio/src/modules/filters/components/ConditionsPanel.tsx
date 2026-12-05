@@ -19,6 +19,7 @@ import type { FilterCondition } from '../types'
 import { ConditionItem } from './ConditionItem'
 import { filterTestIds, type FilterConditionKind } from '../test-ids'
 import { useStableKeys } from '@coreshop/studio-form'
+import { useFilterConditionTitle } from '../../shared/type-label'
 
 interface ConditionsPanelProps {
   conditions: FilterCondition[]
@@ -41,6 +42,7 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
   disabled = false
 }) => {
   const { t } = useTranslation()
+  const conditionTitle = useFilterConditionTitle()
   const handleAdd = (type: string) => {
     const newCondition: FilterCondition = {
       type,
@@ -81,7 +83,7 @@ export const ConditionsPanel: React.FC<ConditionsPanelProps> = ({
     key: type,
     label: (
       <span data-testid={filterTestIds.addType(kind, type)} data-coreshop-type={type}>
-        {`Filter: ${type}`}
+        {conditionTitle(type)}
       </span>
     ),
     onClick: () => handleAdd(type)

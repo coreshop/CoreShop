@@ -38,7 +38,7 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
   currentLocale,
   locales
 }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const handleAdd = (type: string) => {
     const newAction: RuleAction = {
@@ -80,7 +80,7 @@ export const ActionsPanel: React.FC<ActionsPanelProps> = ({
     key: type,
     label: (
       <span data-testid={ruleTestIds.addType('action', type)} data-coreshop-type={type}>
-        {formatTypeLabel('Action', type, t)}
+        {formatTypeLabel('Action', type, t, i18n)}
       </span>
     ),
     onClick: () => handleAdd(type)
