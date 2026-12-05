@@ -1,5 +1,4 @@
-# Requires 2027.1 (BC break, see branch 2027.x): credit vouchers are booked as payments, not as discounts
-@domain @order @wip
+@domain @order
 Feature: A credit voucher is booked as a payment of the order
   In order to account for gift cards as a means of payment (multi-purpose vouchers)
   As a shop owner

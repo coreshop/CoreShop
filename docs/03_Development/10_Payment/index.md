@@ -36,31 +36,41 @@ $this->container->get('coreshop.repository.payment')->add($payment);
 
 ## What a payment pays
 
-`OrderInterface::getPaymentTotal()` is the total of the order in minor units of 100, the unit of
-`PaymentInterface::getTotalAmount()`. `CartPaymentProcessor` sets it before it adds the payment fee, so the payment
-total of a cart does not contain the fee (CoreShop 2027.1 includes it, see the branch `2027.x`). The order payment state compares the payments with it
+`OrderInterface::getPaymentTotal()` is the whole total of the order (payment fee included) in minor units of 100, the
+unit of `PaymentInterface::getTotalAmount()`. The order payment state compares the payments with it
 (`OrderPaymentStateResolver`: completed payments >= payment total → `paid`). A new payment of the payment provider
-(`OrderPaymentProvider::provideOrderPayment()`) is created for the payment total.
+(`OrderPaymentProvider::provideOrderPayment()`) is created for the payment total minus the completed payments of the
+order.
+
+## Payments by credit voucher
+
+A credit voucher (cart price rule action `voucherCredit`) is a means of payment: placing the order books what it pays
+as a completed payment without payment provider (details `voucher_code`, `voucher_credit_amount`,
+`voucher_credit_currency`); the payment provider collects the rest. Refunding that payment (cancelling the order, or by
+hand in Studio) gives the credit back to the code. `VoucherCreditPaymentManagerInterface::isVoucherCreditPayment()`
+tells such a payment apart. Details: [Credit Vouchers](../06_Order/07_Cart_Price_Rules_and_Vouchers.md#credit-vouchers).
 
 ## Base of percentage fees and amount conditions
 
 The payment provider rule actions `additionPercent` and `discountPercent` and the condition `amount` refer to an
 amount chosen by the setting `base` of their configuration (Studio: "Based on"):
 
-| `base` | Amount | Example: order 132.00, a credit voucher takes 30.00 off, fee 10% |
-|--------|--------|-------------------------------------------------------------------|
-| `amount_to_pay` (default) | what is paid with the payment provider: the total without the payment fee (credit vouchers are discounts, so they are taken off already), never below 0 | fee 10.20, total 112.20; an order whose total the vouchers take to 0 has no fee |
-| `order_total` | the total without the payment fee plus what credit vouchers took off | fee 13.20, total 115.20 |
+| `base` | Amount | Example: order 132.00, a credit voucher pays 30.00, fee 10% |
+|--------|--------|--------------------------------------------------------------|
+| `amount_to_pay` (default) | what is paid with the payment provider: the total without the payment fee minus what credit vouchers pay, never below 0 | fee 10.20, the provider collects 112.20; an order paid completely by vouchers has no fee |
+| `order_total` | the full total without the payment fee, whatever pays it | fee 13.20 (the voucher pays a part of it), the provider collects 115.20 |
 
-A configuration without `base` counts as `amount_to_pay`, the total the percentage was taken of before. Studio shows
+A configuration without `base` (stored before 2026.3.2) counts as `amount_to_pay`: until 2027.1 a credit voucher was a
+discount, which reduced the total and so the fee base, so such rules keep calculating as before. Studio shows
 `amount_to_pay` for new entries and stores it on save (`empty_data`). Fixed amounts (`price`, `additionAmount`,
 `discountAmount`) have no base; to charge a fixed fee only when something is left to pay, add an `amount` condition
 with a minimum based on `amount_to_pay`.
 
 `PayableAmountResolverInterface::getAmount($payable, $base)` (`CoreShop\Component\Payment\Resolver`) resolves the
 amount; `getBase($configuration)` reads the setting. CoreShop's implementation for carts and orders
-(`OrderPayableAmountResolver`, CoreBundle decorates the Payment component's default) adds the discounts of the credit
-voucher codes for `order_total` and works in the money of the store, like the rule amounts and the fee. The payment fee
+(`OrderPayableAmountResolver`, CoreBundle decorates the Payment component's default) takes the credit of the cart's
+credit voucher codes (`VoucherCreditPaymentManagerInterface::getVoucherCredit()`; for a placed order its
+`voucher_credit` adjustments) and works in the money of the store, like the rule amounts and the fee. The payment fee
 itself is never part of the base, so the fee calculated by `CartPaymentProcessor` and the providers offered by the
 payment step see the same amount. Custom actions/conditions can use the resolver the same way.
 

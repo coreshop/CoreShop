@@ -24,10 +24,10 @@
         }
     ],
     "require": {
-        "coreshop/order-bundle": "^2026.1",
-        "coreshop/payment-bundle": "^2026.1",
-        "coreshop/payum-payment-bundle": "^2026.1",
-        "coreshop/core": "^2026.1",
+        "coreshop/order-bundle": "^2027.1",
+        "coreshop/payment-bundle": "^2027.1",
+        "coreshop/payum-payment-bundle": "^2027.1",
+        "coreshop/core": "^2027.1",
         "payum/payum-bundle": "^2.6.2",
         "payum/payum": "^1.7",
         "php-http/message-factory": "^1.0",
@@ -56,7 +56,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "2026.x-dev"
+            "dev-main": "2027.x-dev"
         }
     },
     "config": {

@@ -96,6 +96,15 @@ services:
         tags:
             - { name: coreshop.cart_processor, priority: 300 }
 
+    # a credit voucher pays the order (items, shipping, payment fee): neutral voucher_credit adjustments, after
+    # CartPaymentProcessor added the fee
+    CoreShop\Component\Core\Order\Processor\CartVoucherCreditProcessor:
+        arguments:
+            - '@CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface'
+            - '@coreshop.factory.adjustment'
+        tags:
+            - { name: coreshop.cart_processor, priority: 290 }
+
     CoreShop\Component\Core\Order\Processor\CartCurrencyConversionProcessor:
         arguments:
             - '@CoreShop\Component\Currency\Converter\CurrencyConverterInterface'

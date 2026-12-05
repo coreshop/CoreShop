@@ -7,6 +7,7 @@ coreshop_wishlist_remove:
     path:       /wishlist/remove/{item}
     controller: coreshop.storage_list.controller.wishlist::removeItemAction
     requirements: { item: '\d+' }
+    methods:    [POST]
 
 coreshop_wishlist_summary_identifier:
     path:       /wishlist/{identifier}

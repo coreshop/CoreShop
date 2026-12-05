@@ -22,15 +22,11 @@ Feature: Removing from the wishlist needs the page's CSRF token
         And the wishlist should show the products ""
         And the latest stored wishlist should have the products ""
 
-    # Requires 2027.1 (BC break, see branch 2027.x): removing from the wishlist is a POST form with a CSRF token
-    @wip
     Scenario: A link to remove a product changes nothing
         When I send a GET request to the storefront route "coreshop_wishlist_remove" with "item={wishlist_item:T-Shirt}"
         Then the storefront should have answered the request with status 404
         And the latest stored wishlist should have the products "T-Shirt"
 
-    # Requires 2027.1 (BC break, see branch 2027.x): removing from the wishlist is a POST form with a CSRF token
-    @wip
     Scenario Outline: Removing a product without the token of the page changes nothing
         When I see the summary of my wishlist
         And I send a POST request to the storefront route "coreshop_wishlist_remove" with "item={wishlist_item:T-Shirt}" and the form data "<form data>"
