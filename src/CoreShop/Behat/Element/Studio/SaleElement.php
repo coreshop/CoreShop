@@ -22,6 +22,7 @@ use Behat\Mink\Session;
 use CoreShop\Bundle\TestBundle\Element\Studio\PanelElementInterface;
 use CoreShop\Bundle\TestBundle\Page\Studio\StudioInteractionTrait;
 use FriendsOfBehat\PageObjectExtension\Element\Element;
+use Webmozart\Assert\Assert;
 
 class SaleElement extends Element implements SaleElementInterface
 {
@@ -122,6 +123,61 @@ class SaleElement extends Element implements SaleElementInterface
         );
 
         $this->waitForListing($panel);
+    }
+
+    public function openFromListAtWhileReloading(string $panel, int $row): void
+    {
+        // Sorting reloads the listing, and while it waits for the data the grid shows placeholder
+        // rows. The data is held back until the placeholder has been double clicked.
+        $grid = '/pimcore-studio/api/data-objects/grid/';
+        $listing = $this->getListing($panel);
+
+        // The header cells have no test ids: the column is found through the cells of the first
+        // row, see sortList().
+        $index = $this->executeOn(
+            $listing,
+            'const cell = arguments[0].querySelector(\'tr[data-testid^="row-"] [data-testid*="-key-id-"]\'); return cell ? cell.closest("td, th").cellIndex : null;',
+        );
+        Assert::integer($index, 'The listing has no id column');
+        $sorter = $this->waitForVisible('xpath', sprintf('(.//thead//tr)[1]/th[%d]//*[%s]', $index + 1, $this->xpathClass('sort-button')), $listing, self::TIMEOUT);
+
+        $this->watchRequests();
+        $this->holdRequests($grid);
+
+        try {
+            $sorter->click();
+
+            $placeholder = $this->waitForVisible(
+                'xpath',
+                sprintf('(.//tr[starts-with(@data-testid, "row-")])[%d][.//*[%s]]', $row, $this->xpathClass('ant-skeleton')),
+                $this->panel->getWidget($panel),
+                self::TIMEOUT,
+            );
+            $placeholder->doubleClick();
+        } finally {
+            $this->releaseRequests();
+        }
+
+        // Not waitForListing(): a sale opened by the double click would cover the panel. The
+        // released request is recorded only now, once it is sent.
+        $this->waitUntil(
+            fn (): bool => $this->countRequests($grid) > 0 && $this->countRequests($grid) === $this->countRequests($grid, true),
+            sprintf('The listing of the %s did not reload', $panel),
+            self::TIMEOUT,
+        );
+    }
+
+    public function getOpenSaleTabs(): array
+    {
+        /** @var list<string> $titles */
+        $titles = (array) $this->getWebDriver()->executeScript(
+            'return Array.from(document.querySelectorAll(".flexlayout__tab_button")).map((tab) => tab.textContent.trim());',
+        );
+
+        return array_values(array_filter(
+            $titles,
+            static fn (string $title): bool => 1 === preg_match('/^(?:Order|Quote|Cart) #/', $title),
+        ));
     }
 
     public function startCreationFromList(string $panel): void

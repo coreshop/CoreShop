@@ -48,6 +48,34 @@ export const orderCreationServiceIds = {
 }
 ```
 
+## Sale Lists
+
+The panels "Orders", "Carts" and "Quotes" are copies of Studio's data object listing builder
+(`CoreShop/{Order,Cart,Quote}/Listing/Builder`, `modules/sales/listing-builders/index.ts`), restricted
+to the classes of the stack. Their `actionColumn` decorator is replaced by one that opens the sale of
+a row on a double click (`openSaleWidget()`).
+
+Grid callbacks such as `onRowDoubleClick` get the TanStack row. Take the element id from
+`row.original.id`, never from `row.id`: while the listing loads or reloads (sorting, filtering,
+paging), Studio's grid shows placeholder rows, and their row id is the row index ("0", "1", ...),
+which would open "Order #0". `getRowElementId(row)` from `@coreshop/pimcore` returns the element id,
+or `undefined` for a placeholder row, which then opens nothing:
+
+```typescript
+import { getRowElementId } from '@coreshop/pimcore'
+
+onRowDoubleClick: (row: any) => {
+  const id = getRowElementId(row)
+
+  if (id !== undefined) {
+    openSaleWidget(widgetManager, { id, type: 'order' })
+  }
+}
+```
+
+`createGridActionsDecorator({ listType, openHandler })` (`@coreshop/pimcore`) does the same for its
+`openHandler`.
+
 ## Sale Tab Registry
 
 The Sale Tab Registry allows bundles to register custom tabs that display in the sale detail view.
