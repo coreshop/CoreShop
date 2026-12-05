@@ -34,7 +34,7 @@ import {
 } from '@ant-design/icons'
 import { createStyles } from 'antd-style'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
-import { renderApiError } from '@coreshop/resource'
+import { renderApiError } from '@coreshop/resource/src/entities'
 import { useTranslation } from 'react-i18next'
 import { ColumnsType } from 'antd/es/table'
 import { useMessengerReceivers, useMessengerFailedMessages } from '../hooks/useMessenger'

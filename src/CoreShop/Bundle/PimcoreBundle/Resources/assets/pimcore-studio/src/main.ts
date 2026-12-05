@@ -15,7 +15,7 @@ import { serviceIds } from '@pimcore/studio-ui-bundle/app'
 import { DynamicTypeObjectDataRegistry } from '@pimcore/studio-ui-bundle/modules/element'
 import { PimcoreBundleIconModule } from './modules/icon-library'
 import { installLayoutRestoreGuard } from './modules/widget-manager/layout-restore-guard'
-import { registerCoreShopFieldDefinitionTypes } from './dynamic-types/field-definitions'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/pimcore/src/dynamic-types/field-definitions'
 import {
     DynamicTypeObjectDataCoreShopSerializedData,
     DynamicTypeObjectDataCoreShopDynamicDropdown,
@@ -69,6 +69,14 @@ const plugin: IAbstractPlugin = {
 
 export default plugin
 
-// main.ts is the plugin entry only. The library API (grid filters and contexts, broker, utils,
-// components, field-definition base types) is exported from the package root:
-//   import { GridFilterDropdown, PresetFilterProvider, coreshopBroker, GRID_EVENTS } from '@coreshop/pimcore'
+// Note: React components, hooks, and contexts are NOT exported from main.ts
+// to avoid Module Federation issues with React instance sharing.
+//
+// Import from sub-paths instead:
+//   import { GridFilterDropdown } from '@coreshop/pimcore/src/modules/grid/components/GridFilterDropdown'
+//   import { PresetFilterProvider, usePresetFilter } from '@coreshop/pimcore/src/modules/grid/context/PresetFilterContext'
+//   import { createPresetFilterDecorator } from '@coreshop/pimcore/src/modules/grid/decorators'
+//   import { fetchGridFilters } from '@coreshop/pimcore/src/modules/grid/api'
+//   import { GRID_EVENTS } from '@coreshop/pimcore/src/modules/grid/events'
+//   import { gridServiceIds } from '@coreshop/pimcore/src/modules/grid/service-ids'
+//   import { coreshopBroker } from '@coreshop/pimcore/src/modules/broker'

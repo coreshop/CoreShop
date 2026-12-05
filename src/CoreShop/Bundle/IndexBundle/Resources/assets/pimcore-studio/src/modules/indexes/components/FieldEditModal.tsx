@@ -13,7 +13,7 @@
 import React, { useState, useEffect } from 'react'
 import { Modal, Form, Input, Select, Button, Tabs } from 'antd'
 import { createStyles } from 'antd-style'
-import { SchemaForm } from '@coreshop/studio-form'
+import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter'
 import type { IndexColumn, IndexConfig } from '../api'
 import { InterpreterSchemaProvider } from '../InterpreterSchemaContext'
 import { mergeFormDraft } from '../mergeFormDraft'

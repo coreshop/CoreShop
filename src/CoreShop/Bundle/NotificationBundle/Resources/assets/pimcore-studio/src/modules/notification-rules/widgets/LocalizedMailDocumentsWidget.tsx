@@ -12,8 +12,8 @@
 
 import React from 'react'
 import { Tabs } from 'antd'
-import { DocumentSelect } from '@coreshop/pimcore'
-import { useStudioLanguages } from '@coreshop/resource'
+import { DocumentSelect } from '@coreshop/pimcore/src/components/DocumentSelect'
+import { useStudioLanguages } from '@coreshop/resource/src/components/localization/useStudioLanguages'
 
 interface LocalizedMailDocumentsWidgetProps {
   value?: Record<string, number | null>

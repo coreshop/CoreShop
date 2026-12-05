@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { type CountryDetail, countryApi } from './api'
 import { zoneApi } from '../zones/api'
 import { CountryForm } from './CountryForm'
-import { GroupedEntityTabbedManager } from '@coreshop/resource'
+import { GroupedEntityTabbedManager } from '@coreshop/resource/src/entities/components/GroupedEntityTabbedManager'
 
 // Tabs are managed via shared hook
 

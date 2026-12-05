@@ -17,9 +17,9 @@ import React from 'react'
 import { Card, Typography, Spin } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useFormSchema, DynamicForm, sectionFilterDecorator } from '@coreshop/studio-form'
-import { formatCurrency as formatMoney } from '@coreshop/pimcore'
-import { useCurrencyConfig } from '@coreshop/currency'
-import { minorUnitsToDecimalString } from '@coreshop/currency'
+import { formatCurrency as formatMoney } from '@coreshop/pimcore/src/utils'
+import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
+import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
 import type { FormDecorator } from '@coreshop/studio-form'
 
 const hideSectionTitleDecorator: FormDecorator = (config) => ({
@@ -31,7 +31,7 @@ import type {
   OrderCreationState,
   OrderCreationStepProps,
   CarrierInfo,
-} from '@coreshop/order'
+} from '@coreshop/order/src/modules/order-creation/types'
 
 const formatCurrency = (value: number | undefined | null, decimalFactor: number, isoCode?: string): string => {
   if (value === undefined || value === null) return '-'

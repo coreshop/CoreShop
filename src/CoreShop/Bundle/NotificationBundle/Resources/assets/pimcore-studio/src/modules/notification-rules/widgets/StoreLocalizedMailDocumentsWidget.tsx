@@ -12,9 +12,9 @@
 
 import React from 'react'
 import { Tabs, Collapse, Typography } from 'antd'
-import { DocumentSelect } from '@coreshop/pimcore'
-import { useStudioLanguages } from '@coreshop/resource'
-import { useStores } from '@coreshop/store'
+import { DocumentSelect } from '@coreshop/pimcore/src/components/DocumentSelect'
+import { useStudioLanguages } from '@coreshop/resource/src/components/localization/useStudioLanguages'
+import { useStores } from '@coreshop/store/src/components/StoreSelect'
 
 interface Store {
   id: number

@@ -1,4 +1,4 @@
-import { DynamicTypeObjectDataCoreShopMultiSelect } from '@coreshop/resource'
+import { DynamicTypeObjectDataCoreShopMultiSelect } from '@coreshop/resource/src/dynamic-types/DynamicTypeObjectDataCoreShopMultiSelect'
 import { loadCarriers, getCarrierCache } from '../components/CarrierSelect'
 
 export class DynamicTypeObjectDataCoreShopCarrierMultiselect extends DynamicTypeObjectDataCoreShopMultiSelect {
