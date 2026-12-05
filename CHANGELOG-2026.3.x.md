@@ -1,5 +1,23 @@
 ## Unreleased
 
+### Backend routes only below /pimcore-studio/api
+
+Pimcore 2026 has no firewall for `/admin` (the classic admin interface is gone), so the `/admin/...` variants of
+CoreShop's backend routes did not get the authentication of Pimcore Studio (#3361).
+
+- `coreshop.admin.route.backend_requirement` is `pimcore-studio\/api` (was `(admin|(pimcore-studio\/api))`) and every
+  backend route defaults to `backend: pimcore-studio/api`, the routes of `type: coreshop.resources` included. Nothing of
+  CoreShop answers below `/admin` any more; the Studio frontends already used `/pimcore-studio/api`.
+- Routes of your own that use `%coreshop.admin.route.base%` with `defaults: { backend: admin }` must default to
+  `backend: pimcore-studio/api`, otherwise generating their URL fails; a route of your own with a path below `/admin`
+  runs without a login and belongs below `/pimcore-studio/api` (see
+  [Custom Entities](docs/03_Bundles/Resource_Bundle/01_Custom_Entities.md)).
+- The mail log of the order's correspondence tab and the user avatars of the order history use the Studio API instead
+  of URLs of the classic admin interface.
+- `coreshop/grid/apply-action` refuses a request without objects (the permission check runs per object).
+- The menu entry "StudioForm Demos" (debug mode only) is shown to administrators only.
+- Testing kit: `BackendAccessContext` (`the backend should answer these requests without login with <status>:`).
+
 ### Studio: sale extension points, money with currency, order document PDFs and the shipment dialog
 
 Fixes found while checking the CoreShop bundles in Pimcore Studio (#3352):
