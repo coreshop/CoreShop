@@ -77,3 +77,8 @@ supervisord.pid
 # directories live next to the build.
 src/CoreShop/Bundle/*/Resources/public/studio/*
 src/CoreShop/Bundle/*/Resources/public/.studio*
+
+# Studio npm packages (packages/studio-types, packages/studio-build), built by
+# .github/workflows/studio-npm-publish.yml
+/dist/
+/packages/studio-build/dist/

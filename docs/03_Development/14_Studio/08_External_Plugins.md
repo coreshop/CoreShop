@@ -30,125 +30,99 @@ my-coreshop-plugin/
 └── composer.json
 ```
 
-### 2. Configure package.json
+### 2. How CoreShop gets into your plugin
+
+Your plugin does **not** bundle any CoreShop code. The CoreShop Studio plugins provide
+`@coreshop/*` at runtime through the Module Federation share scope, and your plugin consumes them
+with `import: false` — the same model Pimcore uses for `@pimcore/studio-ui-bundle`. Your plugin
+therefore always runs against the CoreShop version that is installed, registries and contexts are
+the same instances CoreShop itself uses, and the build needs no CoreShop sources (no `vendor/`, no
+`composer install`).
+
+On npm, the `@coreshop/*` packages carry only type declarations, versioned like CoreShop
+(`2026.3.x`). `@coreshop/studio-build` contains the Rsbuild configuration.
+
+Two consequences:
+
+- **Import from the package root only** (`@coreshop/resource`, never
+  `@coreshop/resource/src/...`). Deep paths are not shared: at runtime they would not exist, and
+  with a bundled copy your plugin would register into a registry nobody reads.
+- Every CoreShop bundle whose Studio package you import must be a `require` dependency in your
+  `composer.json` (and be enabled), otherwise the shared module is missing at runtime.
+
+### 3. Configure package.json
 
 ```json
 {
   "name": "@my-company/coreshop-plugin",
   "version": "1.0.0",
-  "main": "src/main.ts",
+  "private": true,
   "scripts": {
-    "build": "rsbuild build",
-    "dev": "rsbuild dev"
+    "build": "rsbuild build && studio-package-build --build-dir ../../public/studio --out-dir ../../build-dist",
+    "dev": "NODE_ENV=dev-server rsbuild dev",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@pimcore/studio-ui-bundle": "1.0.0-canary.20251119-143005-1b35b01",
-    "antd": "^5.12.0",
-    "react": "18.3.x",
-    "react-dom": "18.3.x"
+    "@coreshop/order": "2026.3.2",
+    "@coreshop/resource": "2026.3.2",
+    "@coreshop/rule": "2026.3.2"
   },
   "devDependencies": {
-    "@rsbuild/core": "^1.0.0",
-    "@rsbuild/plugin-react": "^1.0.0",
-    "@module-federation/rsbuild-plugin": "^0.8.0",
-    "typescript": "^5.3.0"
+    "@coreshop/studio-build": "2026.3.2",
+    "@module-federation/rsbuild-plugin": "^2.9.0",
+    "@pimcore/studio-ui-bundle": "2026.2.5",
+    "@rsbuild/core": "^1.3.16",
+    "@rsbuild/plugin-react": "^1.3.1",
+    "@rsbuild/plugin-svgr": "^1.2.2",
+    "antd": "^5.12.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "^5.3.3"
   }
 }
 ```
 
-### 3. Configure rsbuild.config.ts
+Commit `package-lock.json` and install with `npm ci`.
+
+### 4. Configure rsbuild.config.ts
 
 ```typescript
-import { defineConfig } from '@rsbuild/core'
-import { pluginReact } from '@rsbuild/plugin-react'
-import { pluginModuleFederation } from '@module-federation/rsbuild-plugin'
-import path from 'path'
+import { createCoreShopPluginConfig } from '@coreshop/studio-build'
 
-// Resolve CoreShop vendor path - adjust based on your project structure
-const coreshopPath = path.resolve(__dirname, '../../../../vendor/coreshop/core-shop/src/CoreShop/Bundle')
-
-export default defineConfig({
-  resolve: {
-    alias: {
-      // CoreShop bundle aliases
-      '@coreshop/rule': path.join(coreshopPath, 'RuleBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/rule/src': path.join(coreshopPath, 'RuleBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/resource': path.join(coreshopPath, 'ResourceBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/resource/src': path.join(coreshopPath, 'ResourceBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/order': path.join(coreshopPath, 'OrderBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/order/src': path.join(coreshopPath, 'OrderBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/product': path.join(coreshopPath, 'ProductBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/product/src': path.join(coreshopPath, 'ProductBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/shipping': path.join(coreshopPath, 'ShippingBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/shipping/src': path.join(coreshopPath, 'ShippingBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/address': path.join(coreshopPath, 'AddressBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/address/src': path.join(coreshopPath, 'AddressBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/currency': path.join(coreshopPath, 'CurrencyBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/currency/src': path.join(coreshopPath, 'CurrencyBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/taxation': path.join(coreshopPath, 'TaxationBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/taxation/src': path.join(coreshopPath, 'TaxationBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/store': path.join(coreshopPath, 'StoreBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/store/src': path.join(coreshopPath, 'StoreBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/customer': path.join(coreshopPath, 'CustomerBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/customer/src': path.join(coreshopPath, 'CustomerBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/payment': path.join(coreshopPath, 'PaymentBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/payment/src': path.join(coreshopPath, 'PaymentBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/core': path.join(coreshopPath, 'CoreBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/core/src': path.join(coreshopPath, 'CoreBundle/Resources/assets/pimcore-studio/src'),
-    }
-  },
-  plugins: [
-    pluginReact(),
-    pluginModuleFederation({
-      name: 'my_coreshop_plugin',
-      filename: 'static/js/remoteEntry.js',
-      exposes: {
-        '.': './src/main.ts'
-      },
-      shared: {
-        // CoreShop bundles must be shared as singletons
-        '@coreshop/rule': { singleton: true, eager: false },
-        '@coreshop/resource': { singleton: true, eager: false },
-        '@coreshop/order': { singleton: true, eager: false },
-        '@coreshop/product': { singleton: true, eager: false },
-        '@coreshop/shipping': { singleton: true, eager: false },
-        '@coreshop/address': { singleton: true, eager: false },
-        '@coreshop/currency': { singleton: true, eager: false },
-        '@coreshop/taxation': { singleton: true, eager: false },
-        '@coreshop/store': { singleton: true, eager: false },
-        '@coreshop/customer': { singleton: true, eager: false },
-        '@coreshop/payment': { singleton: true, eager: false },
-        '@coreshop/core': { singleton: true, eager: false },
-        // Standard shared modules
-        react: { singleton: true, eager: false },
-        'react-dom': { singleton: true, eager: false },
-        'react/jsx-runtime': { singleton: true, eager: false },
-        antd: { singleton: true, eager: false },
-      },
-      remotes: {
-        '@pimcore/studio-ui-bundle': `promise new Promise(resolve => {
-          const studioUIBundleRemoteUrl = window.StudioUIBundleRemoteUrl
-          const script = document.createElement('script')
-          script.src = studioUIBundleRemoteUrl
-          script.onload = () => {
-            resolve({
-              get: (request) => window['pimcore_studio_ui_bundle'].get(request),
-              init: (...arg) => {
-                try {
-                  return window['pimcore_studio_ui_bundle'].init(...arg)
-                } catch(e) {
-                  console.log('remote container already initialized')
-                }
-              }
-            })
-          }
-          document.head.appendChild(script);
-        })`
-      }
-    })
-  ]
+export default createCoreShopPluginConfig({
+  name: 'myplugin',             // container name; public dir defaults to `coreshop<name>`
+  bundlePrefix: 'mycompanymyplugin', // public dir of your Symfony bundle (MyCompanyMyPluginBundle)
+  root: __dirname
 })
 ```
+
+`createCoreShopPluginConfig` sets up:
+
+- the `@pimcore/studio-ui-bundle` remote,
+- the shared modules: every `@coreshop/*` package with `import: false`, React, antd, i18next,
+  emotion, dayjs, Redux and zustand as singletons of the host,
+- the **build id**, a hash of the plugin's npm project (sources, `package.json`,
+  `package-lock.json`, `rsbuild.config.ts`, `tsconfig.json`); `PIMCORE_BUILD_ID` overrides it,
+  the dev server uses `dev`,
+- the output `<Resources>/public/studio/<id>` with `.build-id` and the asset prefix
+  `/bundles/<bundlePrefix>/studio/<id>`.
+
+Options: `entry` (default `./src/main.ts`), `resourcesDir` (default two levels above `root`),
+`aliases`, `shared` (added to / overriding the defaults), `buildIdInputs`, `devPort`.
+
+### 5. Ship the build
+
+`npm run build` writes the build and packs it with Pimcore's `studio-package-build` into
+`Resources/build-dist/build-<id>.zip`. Commit only the archive; gitignore the expanded build:
+
+```gitignore
+src/Resources/public/studio/*
+src/Resources/public/.studio*
+```
+
+Pimcore's `BuildArchiveExtractor` unpacks the archive into `Resources/public/studio` at cache
+warmup. Since the id only changes with the sources, an unchanged plugin never produces a new
+archive.
 
 ## Usage Examples
 
@@ -437,6 +411,49 @@ import {
 
 // Form Builder
 import { FormBuilder } from '@coreshop/resource'
+
+// Selects, option loaders, drag & drop, error handling
+import {
+  EntitySelect,
+  EntityChoiceWidget,
+  createOptionsLoader,
+  DroppableEntity,
+  getErrorMessage,
+  renderApiError
+} from '@coreshop/resource'
+
+// Resource configuration delivered by the backend
+import { coreshopResourceServiceIds, ResourceConfigProvider } from '@coreshop/resource'
+
+// Dynamic types to extend
+import {
+  DynamicTypeObjectDataCoreShopSelect,
+  DynamicTypeObjectDataCoreShopMultiSelect
+} from '@coreshop/resource'
+```
+
+### @coreshop/pimcore
+
+`main.ts` is the plugin entry Pimcore Studio loads; the package root (`src/index.ts`) is the
+library API.
+
+```typescript
+// Formatting
+import { formatCurrency, getCurrencyCode, formatDateTime } from '@coreshop/pimcore'
+
+// Element selects
+import { DocumentSelect, AssetSelect } from '@coreshop/pimcore'
+
+// Event broker, grid filters, class-definition editor base types
+import { coreshopBroker, CORESHOP_EVENTS } from '@coreshop/pimcore'
+import { PresetFilterProvider, usePresetFilter } from '@coreshop/pimcore'
+import { DynamicTypeFieldDefinitionCoreShopAbstract, registerCoreShopFieldDefinitionTypes } from '@coreshop/pimcore'
+```
+
+### @coreshop/menu
+
+```typescript
+import { registerMenuButton, type CustomNavItem } from '@coreshop/menu'
 ```
 
 ## PHP Backend Integration
@@ -476,12 +493,10 @@ services:
 
 ## Important Notes
 
-1. **Singleton Pattern**: All CoreShop bundles MUST be configured as singletons in Module Federation to ensure registries are shared properly.
+1. **Shared, not bundled**: `@coreshop/*` is consumed from the share scope (`import: false`). Import from package roots only; a symbol you need that is not exported from a package root is a missing export in CoreShop, not a reason for a deep import.
 
-2. **TypeScript Types**: CoreShop provides full TypeScript type definitions. Use `import type` for type-only imports.
+2. **TypeScript Types**: The `@coreshop/*` npm packages contain the declarations. Use `import type` for type-only imports.
 
 3. **Translation Keys**: Register your translation keys in your bundle's translation files.
 
-4. **Build Order**: Ensure CoreShop bundles are built before your plugin during development.
-
-5. **Version Compatibility**: Keep your `@pimcore/studio-ui-bundle` version aligned with CoreShop's version.
+4. **Version Compatibility**: Keep the `@coreshop/*` type packages on the CoreShop version your bundle requires, and `@pimcore/studio-ui-bundle` aligned with CoreShop's version.
