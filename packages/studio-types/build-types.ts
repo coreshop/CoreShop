@@ -207,6 +207,8 @@ function main (): void {
     console.log(`${studioPackage.name}@${version} -> ${path.relative(repoRoot, target)}`)
   }
 
+  problems.push(...findShareCycles(packages))
+
   if (problems.length > 0) {
     console.error(problems.map((problem) => `  ${problem}`).join('\n'))
     throw new Error(`${problems.length} problem(s) building the Studio type packages`)
@@ -215,6 +217,68 @@ function main (): void {
   if (check) {
     checkConsumer(packages)
   }
+}
+
+function collectSources (dir: string, files: string[] = []): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      collectSources(full, files)
+    } else if (/\.tsx?$/.test(entry.name) && !entry.name.endsWith('.d.ts')) {
+      files.push(full)
+    }
+  }
+
+  return files
+}
+
+/**
+ * Every package is provided to the share scope by its owner, and a shared module is only ready once
+ * the shared modules it imports are. Two packages importing each other therefore wait for each
+ * other forever at runtime and Studio never starts. The check reads the sources (not the
+ * declarations, which can drop value-only imports); main.ts is the plugin entry and not part of the
+ * shared module.
+ */
+function findShareCycles (packages: StudioPackage[]): string[] {
+  const names = new Set(packages.map((p) => p.name))
+  const edges = new Map<string, Set<string>>()
+
+  for (const studioPackage of packages) {
+    const targets = new Set<string>()
+    for (const file of collectSources(path.join(studioPackage.dir, 'src'))) {
+      if (path.basename(file) === 'main.ts') {
+        continue
+      }
+      for (const match of fs.readFileSync(file, 'utf8').matchAll(importPattern)) {
+        const name = packageOf(match[1])
+        if (name !== studioPackage.name && names.has(name)) {
+          targets.add(name)
+        }
+      }
+    }
+    edges.set(studioPackage.name, targets)
+  }
+
+  const cycles = new Set<string>()
+  const visit = (node: string, trail: string[]): void => {
+    for (const next of edges.get(node) ?? []) {
+      const index = trail.indexOf(next)
+      if (index >= 0) {
+        const cycle = [...trail.slice(index), next]
+        const key = [...new Set(cycle)].sort().join(',')
+        if (![...cycles].some((c) => c.startsWith(`${key}|`))) {
+          cycles.add(`${key}|${cycle.join(' -> ')}`)
+        }
+      } else {
+        visit(next, [...trail, next])
+      }
+    }
+  }
+  for (const name of edges.keys()) {
+    visit(name, [name])
+  }
+
+  return [...cycles].map((c) => `import cycle between shared packages (deadlocks at runtime): ${c.split('|')[1]}`)
 }
 
 /**
