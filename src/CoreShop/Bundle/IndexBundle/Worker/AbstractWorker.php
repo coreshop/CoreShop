@@ -105,103 +105,103 @@ abstract class AbstractWorker implements WorkerInterface
         $hidePublishedMemory = AbstractObject::doHideUnpublished();
         AbstractObject::setHideUnpublished(false);
 
-        $extensions = $this->getExtensions($index);
+        try {
+            $extensions = $this->getExtensions($index);
 
-        $virtualObjectId = $object->getId();
-        $virtualObjectActive = $object->getIndexableEnabled($index);
+            $virtualObjectId = $object->getId();
+            $virtualObjectActive = $object->getIndexableEnabled($index);
 
-        if ($object->getType() === Concrete::OBJECT_TYPE_VARIANT) {
-            /**
-             * @var Concrete $parent
-             */
-            $parent = $object->getParent();
+            if ($object->getType() === Concrete::OBJECT_TYPE_VARIANT) {
+                /**
+                 * @var Concrete $parent
+                 */
+                $parent = $object->getParent();
 
-            while ($parent->getType() === Concrete::OBJECT_TYPE_VARIANT && $parent instanceof $object) {
-                $parent = $parent->getParent();
-            }
-
-            $virtualObjectId = $parent->getId();
-            $virtualObjectActive = $parent instanceof IndexableInterface ? $parent->getIndexableEnabled($index) : false;
-        }
-
-        $data = [
-            'o_id' => $object->getId(),
-            'o_key' => $object->getKey(),
-            'o_classId' => $object->getClassId(),
-            'o_className' => $object->getClassName(),
-            'o_virtualObjectId' => $virtualObjectId,
-            'o_virtualObjectActive' => $virtualObjectActive,
-            'o_type' => $object->getType(),
-        ];
-
-        foreach ($extensions as $extension) {
-            if ($extension instanceof IndexColumnsExtensionInterface) {
-                $data = [...$data, ...$extension->getIndexColumns($object)];
-            }
-        }
-
-        $data['active'] = $object->getIndexableEnabled($index);
-
-        $localizedData = [
-            'oo_id' => $object->getId(),
-            'values' => [],
-        ];
-
-        foreach (Tool::getValidLanguages() as $language) {
-            $localizedData['values'][$language]['name'] = $object->getIndexableName($index, $language);
-        }
-
-        $relationData = [];
-        $columnConfig = $index->getColumns();
-
-        foreach ($columnConfig as $column) {
-            Assert::isInstanceOf($column, IndexColumnInterface::class);
-
-            try {
-                $value = null;
-                if ($column->hasGetter()) {
-                    $value = $this->processGetter($column, $object);
-                } else {
-                    $getter = 'get' . ucfirst($column->getObjectKey());
-                    if (method_exists($object, $getter)) {
-                        $value = $object->$getter();
-                    }
+                while ($parent->getType() === Concrete::OBJECT_TYPE_VARIANT && $parent instanceof $object) {
+                    $parent = $parent->getParent();
                 }
 
-                [$columnLocalizedData, $columnRelationData, $value, $isLocalizedValue] = $this->processInterpreter($column, $object, $value, $virtualObjectId);
+                $virtualObjectId = $parent->getId();
+                $virtualObjectActive = $parent instanceof IndexableInterface ? $parent->getIndexableEnabled($index) : false;
+            }
 
-                $relationData = array_merge_recursive($relationData, $columnRelationData);
-                $localizedData = array_merge_recursive($localizedData, $columnLocalizedData);
+            $data = [
+                'o_id' => $object->getId(),
+                'o_key' => $object->getKey(),
+                'o_classId' => $object->getClassId(),
+                'o_className' => $object->getClassName(),
+                'o_virtualObjectId' => $virtualObjectId,
+                'o_virtualObjectActive' => $virtualObjectActive,
+                'o_type' => $object->getType(),
+            ];
 
-                if (!$isLocalizedValue) {
-                    if (is_array($value)) {
-                        $value = $this->handleArrayValues($index, $value);
+            foreach ($extensions as $extension) {
+                if ($extension instanceof IndexColumnsExtensionInterface) {
+                    $data = [...$data, ...$extension->getIndexColumns($object)];
+                }
+            }
+
+            $data['active'] = $object->getIndexableEnabled($index);
+
+            $localizedData = [
+                'oo_id' => $object->getId(),
+                'values' => [],
+            ];
+
+            foreach (Tool::getValidLanguages() as $language) {
+                $localizedData['values'][$language]['name'] = $object->getIndexableName($index, $language);
+            }
+
+            $relationData = [];
+            $columnConfig = $index->getColumns();
+
+            foreach ($columnConfig as $column) {
+                Assert::isInstanceOf($column, IndexColumnInterface::class);
+
+                try {
+                    $value = null;
+                    if ($column->hasGetter()) {
+                        $value = $this->processGetter($column, $object);
+                    } else {
+                        $getter = 'get' . ucfirst($column->getObjectKey());
+                        if (method_exists($object, $getter)) {
+                            $value = $object->$getter();
+                        }
                     }
 
-                    $value = $this->typeCastValues($column, $value);
+                    [$columnLocalizedData, $columnRelationData, $value, $isLocalizedValue] = $this->processInterpreter($column, $object, $value, $virtualObjectId);
 
-                    $data[$column->getName()] = $value;
+                    $relationData = array_merge_recursive($relationData, $columnRelationData);
+                    $localizedData = array_merge_recursive($localizedData, $columnLocalizedData);
+
+                    if (!$isLocalizedValue) {
+                        if (is_array($value)) {
+                            $value = $this->handleArrayValues($index, $value);
+                        }
+
+                        $value = $this->typeCastValues($column, $value);
+
+                        $data[$column->getName()] = $value;
+                    }
+                } catch (\Exception $e) {
+                    $this->logger->error('Exception in CoreShopIndexService: ' . $e->getMessage(), [$e]);
+
+                    throw $e;
                 }
-            } catch (\Exception $e) {
-                $this->logger->error('Exception in CoreShopIndexService: ' . $e->getMessage(), [$e]);
-
-                throw $e;
             }
+
+            return [
+                'data' => $data,
+                'relation' => $relationData,
+                'localizedData' => $localizedData,
+            ];
+        } finally {
+            if ($inAdmin) {
+                \Pimcore::setAdminMode();
+            }
+
+            AbstractObject::setHideUnpublished($hidePublishedMemory);
         }
-
-        $result = [
-            'data' => $data,
-            'relation' => $relationData,
-            'localizedData' => $localizedData,
-        ];
-
-        if ($inAdmin) {
-            \Pimcore::setAdminMode();
-        }
-
-        AbstractObject::setHideUnpublished($hidePublishedMemory);
-
-        return $result;
     }
 
     abstract protected function typeCastValues(IndexColumnInterface $column, $value);
