@@ -13,8 +13,17 @@
 // Export all entities components and types
 export * from './entities'
 
+export { DroppableEntity, type DroppableEntityProps } from './entities/components/dnd/DroppableEntity'
+
+// Resource configuration (per-resource Studio config delivered by the backend)
+export * from './config'
+
 // Export reusable CoreShop dynamic types (object data + document editables)
 export {
+  DynamicTypeObjectDataCoreShopRelation,
+  DynamicTypeObjectDataCoreShopRelations,
+  DynamicTypeObjectDataCoreShopSelect,
+  DynamicTypeObjectDataCoreShopMultiSelect,
   DynamicTypeDocumentEditableCoreShopSelect,
   registerCoreShopDocumentEditableSelects
 } from './dynamic-types'

@@ -22,7 +22,7 @@ import {
 import { Input } from 'antd'
 import { widgetRegistryServiceId } from '@coreshop/studio-form'
 import type { WidgetRegistry as StudioFormWidgetRegistry } from '@coreshop/studio-form'
-import { registerMenuButton } from '@coreshop/menu/src'
+import { registerMenuButton } from '@coreshop/menu'
 import i18n from 'i18next'
 import { OrderBundleIconModule } from './modules/icon-library'
 import { DynamicTypeObjectDataCoreShopCartPriceRule } from './dynamic-types'

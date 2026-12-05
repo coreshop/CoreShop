@@ -19,7 +19,7 @@ import { SelectionType } from '@pimcore/studio-ui-bundle/modules/element'
 import type { ResourceConfigProvider } from '@coreshop/resource/src/config'
 import { coreshopResourceServiceIds } from '@coreshop/resource/src/config'
 import { getErrorMessage } from '@coreshop/resource/src/entities'
-import type { CustomNavItem } from '@coreshop/menu/src'
+import type { CustomNavItem } from '@coreshop/menu'
 import { customerCompanyApi } from '../modules/customer-company-assignment'
 
 const loadAllowedClasses = async (resource: string, fallback: string): Promise<string[]> => {
