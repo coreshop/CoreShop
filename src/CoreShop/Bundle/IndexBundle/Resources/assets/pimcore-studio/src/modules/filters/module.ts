@@ -25,8 +25,8 @@ import { Input } from 'antd'
 import { DynamicTypeObjectDataCoreShopFilter } from '../../dynamic-types'
 import { FilterFieldSelect, FilterFieldsMultiSelect, FilterValueSelect, FilterValueMultiSelect } from './widgets'
 import { FilterManager } from './FilterManager'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource'
-import { createCoreShopWidget } from '@coreshop/resource'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeFieldDefinitionCoreShopFilter
 } from '../../dynamic-types'

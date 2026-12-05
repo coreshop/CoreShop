@@ -16,7 +16,7 @@
       "@coreshop/resource/src/*": ["src/CoreShop/Bundle/ResourceBundle/Resources/assets/pimcore-studio/src/*"],
       "@coreshop/resource": ["src/CoreShop/Bundle/ResourceBundle/Resources/assets/pimcore-studio/src/index.ts"],
       "@coreshop/pimcore/src/*": ["src/CoreShop/Bundle/PimcoreBundle/Resources/assets/pimcore-studio/src/*"],
-      "@coreshop/pimcore": ["src/CoreShop/Bundle/PimcoreBundle/Resources/assets/pimcore-studio/src/index.ts"],
+      "@coreshop/pimcore": ["src/CoreShop/Bundle/PimcoreBundle/Resources/assets/pimcore-studio/src/main.ts"],
       "@coreshop/currency/src/*": ["src/CoreShop/Bundle/CurrencyBundle/Resources/assets/pimcore-studio/src/*"],
       "@coreshop/currency": ["src/CoreShop/Bundle/CurrencyBundle/Resources/assets/pimcore-studio/src/index.ts"],
       "@coreshop/rule/src/*": ["src/CoreShop/Bundle/RuleBundle/Resources/assets/pimcore-studio/src/*"],
@@ -41,8 +41,6 @@
       "@coreshop/core": ["src/CoreShop/Bundle/CoreBundle/Resources/assets/pimcore-studio/src/index.ts"],
       "@coreshop/studio-form/src/*": ["src/CoreShop/Bundle/StudioFormBundle/Resources/assets/pimcore-studio/src/*"],
       "@coreshop/studio-form": ["src/CoreShop/Bundle/StudioFormBundle/Resources/assets/pimcore-studio/src/index.ts"],
-      "@coreshop/menu/src/*": ["src/CoreShop/Bundle/MenuBundle/Resources/assets/pimcore-studio/src/*"],
-      "@coreshop/menu": ["src/CoreShop/Bundle/MenuBundle/Resources/assets/pimcore-studio/src/index.ts"],
       "*": ["src/CoreShop/Bundle/*/Resources/assets/pimcore-studio/@mf-types/*"]
     }
   },

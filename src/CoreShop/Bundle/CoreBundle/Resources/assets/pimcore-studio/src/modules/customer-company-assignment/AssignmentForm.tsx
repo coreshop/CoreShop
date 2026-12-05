@@ -9,8 +9,8 @@ import React from 'react'
 import { Input, Table, Alert, Form } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { createStyles } from 'antd-style'
-import { SchemaForm } from '@coreshop/studio-form'
-import { removeFieldDecorator } from '@coreshop/studio-form'
+import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter'
+import { removeFieldDecorator } from '@coreshop/studio-form/src/form-builder/decorators'
 
 const useStyles = createStyles(({ css }) => ({
   form: css`

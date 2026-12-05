@@ -71,7 +71,7 @@ The `ZoneManager` uses the basic `EntityTabbedManager` pattern.
 // src/CoreShop/Bundle/AddressBundle/Resources/assets/pimcore-studio/src/modules/zones/ZoneManager.tsx
 
 import React from 'react'
-import { EntityTabbedManager } from '@coreshop/resource'
+import { EntityTabbedManager } from '@coreshop/resource/src/entities'
 import { useFormModal } from '@pimcore/studio-ui-bundle/components'
 import { zoneApi } from './api'
 import { ZoneForm } from './ZoneForm'
@@ -108,7 +108,7 @@ export const ZoneManager: React.FC = () => {
 ```typescript
 // src/CoreShop/Bundle/AddressBundle/Resources/assets/pimcore-studio/src/modules/zones/api.ts
 
-import { EntityApi } from '@coreshop/resource'
+import { EntityApi } from '@coreshop/resource/src/entities'
 
 export interface ZoneDetail {
   id: number

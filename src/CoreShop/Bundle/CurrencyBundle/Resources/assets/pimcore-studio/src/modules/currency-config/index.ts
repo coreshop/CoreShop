@@ -9,7 +9,7 @@
  */
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { setMoneyDecimalFactor } from '@coreshop/pimcore'
+import { setMoneyDecimalFactor } from '@coreshop/pimcore/src/utils/money'
 
 export interface CurrencyConfig {
   decimalPrecision: number

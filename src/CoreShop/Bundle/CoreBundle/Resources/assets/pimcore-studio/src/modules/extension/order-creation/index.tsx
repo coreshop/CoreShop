@@ -11,8 +11,8 @@
  */
 
 import { type AbstractModule, container } from '@pimcore/studio-ui-bundle'
-import type { OrderCreationStepRegistry } from '@coreshop/order'
-import { orderCreationServiceIds } from '@coreshop/order'
+import type { OrderCreationStepRegistry } from '@coreshop/order/src/modules/order-creation/registry'
+import { orderCreationServiceIds } from '@coreshop/order/src/modules/order-creation/service-ids'
 import { AddressStepConfig, ShippingStepConfig, PaymentStepConfig } from './steps'
 
 /**

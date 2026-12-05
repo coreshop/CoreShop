@@ -15,9 +15,9 @@ import { ShippingBundleIconModule } from './modules/icon-library'
 import { CarrierWidgetsModule } from './modules/carriers/widgets'
 import { CarrierManager } from './modules/carriers/CarrierManager'
 import { ShippingRuleManager } from './modules/shipping-rules/ShippingRuleManager'
-import { ConditionRegistry, ActionRegistry } from '@coreshop/rule'
+import { ConditionRegistry, ActionRegistry } from '@coreshop/rule/src/rules/registry'
 import { coreshopShippingServiceIds } from './modules/shipping-rules/service-ids'
-import { NestedCondition } from '@coreshop/rule'
+import { NestedCondition } from '@coreshop/rule/src/rules/conditions'
 import type {WidgetRegistry} from "@pimcore/studio-ui-bundle/modules/widget-manager";
 import {serviceIds} from "@pimcore/studio-ui-bundle/app";
 import { DynamicTypeObjectDataRegistry } from '@pimcore/studio-ui-bundle/modules/element'
@@ -25,12 +25,12 @@ import { Input } from 'antd'
 import { widgetRegistryServiceId } from '@coreshop/studio-form'
 import type { WidgetRegistry as StudioFormWidgetRegistry } from '@coreshop/studio-form'
 import { CarrierSelect, loadCarriers, getCarrierCache } from './components/CarrierSelect'
-import { EntityChoiceWidget } from '@coreshop/resource'
+import { EntityChoiceWidget } from '@coreshop/resource/src/components/EntityChoiceWidget'
 // Deep import (bundled, not a shared remote) so the document editable registration also works
 // inside the reduced document editor iframe app.
-import { registerCoreShopDocumentEditableSelects } from '@coreshop/resource'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource'
-import { createCoreShopWidget } from '@coreshop/resource'
+import { registerCoreShopDocumentEditableSelects } from '@coreshop/resource/src/dynamic-types/DynamicTypeDocumentEditableCoreShopSelect'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 import {
     DynamicTypeObjectDataCoreShopCarrier,
     DynamicTypeObjectDataCoreShopCarrierMultiselect,

@@ -18,15 +18,15 @@ import { Card, Button, Spin, Space, Typography } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
-import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
 import { useFormSchema, DynamicForm, sectionFilterDecorator } from '@coreshop/studio-form'
 import type { FormDecorator } from '@coreshop/studio-form'
-import { orderCreationApi } from '@coreshop/order'
+import { orderCreationApi } from '@coreshop/order/src/modules/order-creation/api'
 import type {
   OrderCreationStepConfig,
   OrderCreationState,
   OrderCreationStepProps,
-} from '@coreshop/order'
+} from '@coreshop/order/src/modules/order-creation/types'
 import { AddressCreationModal } from './AddressCreationModal'
 
 const hideSectionTitleDecorator: FormDecorator = (config) => ({

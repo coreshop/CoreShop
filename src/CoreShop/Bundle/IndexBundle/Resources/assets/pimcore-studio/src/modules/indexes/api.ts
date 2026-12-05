@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { EntityApi } from '@coreshop/resource'
+import { EntityApi } from '@coreshop/resource/src/entities/api'
 import { preSeedSchemaCache } from '@coreshop/studio-form'
 
 /**

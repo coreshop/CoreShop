@@ -40,7 +40,7 @@ The `RuleApi` class extends `EntityApi` and adds rule-specific functionality.
 ### Basic Usage
 
 ```typescript
-import { RuleApi } from '@coreshop/rule'
+import { RuleApi } from '@coreshop/rule/src/rules'
 import type { CartPriceRule } from './types'
 
 export class CartPriceRuleApi extends RuleApi<CartPriceRule> {}
@@ -81,7 +81,7 @@ The Registry Pattern allows bundles to register their rule conditions and action
 ### ConditionRegistry
 
 ```typescript
-import { ConditionRegistry } from '@coreshop/rule'
+import { ConditionRegistry } from '@coreshop/rule/src/rules/registry'
 import { container } from '@pimcore/studio-ui-bundle'
 
 // Bind registry as singleton
@@ -103,7 +103,7 @@ conditionRegistry.register('nested', NestedCondition)
 ### ActionRegistry
 
 ```typescript
-import { ActionRegistry } from '@coreshop/rule'
+import { ActionRegistry } from '@coreshop/rule/src/rules/registry'
 
 // Bind registry as singleton
 container.bind(serviceIds.actionRegistry)
@@ -141,7 +141,7 @@ const cartConditionRegistry = container.get<ConditionRegistry>(
 Auto-registers schema-driven components from a `RuleConfig` response:
 
 ```typescript
-import { registerSchemaComponentsFromConfig } from '@coreshop/rule'
+import { registerSchemaComponentsFromConfig } from '@coreshop/rule/src/rules/registry'
 
 const config = await ruleApi.getConfig()
 registerSchemaComponentsFromConfig(conditionRegistry, actionRegistry, config)
@@ -154,7 +154,7 @@ This iterates over `conditionSchemaByType` and `actionSchemaByType`, creating `S
 Lower-level function if you need direct control:
 
 ```typescript
-import { registerSchemaComponentsFromMaps } from '@coreshop/rule'
+import { registerSchemaComponentsFromMaps } from '@coreshop/rule/src/rules/registry'
 
 registerSchemaComponentsFromMaps(
   conditionRegistry,
@@ -171,7 +171,7 @@ registerSchemaComponentsFromMaps(
 Factory functions that create a React component wrapping `SchemaForm`:
 
 ```typescript
-import { createSchemaCondition, createSchemaAction } from '@coreshop/rule'
+import { createSchemaCondition, createSchemaAction } from '@coreshop/rule/src/rules/components'
 
 // Manual registration (usually not needed — registerSchemaComponentsFromConfig does this)
 conditionRegistry.register('amount', createSchemaCondition('coreshop_cart_price_rule_condition_amount'))
@@ -200,8 +200,8 @@ In practice, most rule managers use `EntityTabbedManager` from ResourceBundle (f
 
 ```typescript
 import { EntityTabbedManager } from '@coreshop/resource'
-import { RuleForm, registerSchemaComponentsFromConfig } from '@coreshop/rule'
-import type { RuleConfig } from '@coreshop/rule'
+import { RuleForm, registerSchemaComponentsFromConfig } from '@coreshop/rule/src/rules'
+import type { RuleConfig } from '@coreshop/rule/src/rules'
 
 export const ShippingRuleManager: React.FC = () => {
   const { t } = useTranslation()
@@ -305,7 +305,7 @@ interface RuleFormTab {
 ### ConditionsPanel / ActionsPanel
 
 ```typescript
-import { ConditionsPanel, ActionsPanel } from '@coreshop/rule'
+import { ConditionsPanel, ActionsPanel } from '@coreshop/rule/src/rules/components'
 
 <ConditionsPanel
   conditions={rule.conditions}
@@ -394,7 +394,7 @@ coreshop_condition_minimumWeight: 'Minimum Weight'
 
 Without the key the editor shows the identifier ("Condition: minimumWeight"), and the Behat suite
 `domain_studio_translation` fails for the types of CoreShop. Custom components get the same title with
-`useTypeLabel()` / `formatTypeLabel(kind, type, t, i18n)` from `@coreshop/rule`
+`useTypeLabel()` / `formatTypeLabel(kind, type, t, i18n)` from `@coreshop/rule/src/rules/components`
 (`getTypeTranslationKey()` returns the key, `getTypeName()` only the name). The title carries the test id
 `coreshop-rule-condition-title` / `coreshop-rule-action-title` (`ruleTestIds.title(kind)`).
 

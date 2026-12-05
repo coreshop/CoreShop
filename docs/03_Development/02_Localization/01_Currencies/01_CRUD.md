@@ -77,7 +77,7 @@ The `CurrencyManager` uses the `EntityTabbedManager` pattern.
 // src/CoreShop/Bundle/CurrencyBundle/Resources/assets/pimcore-studio/src/modules/currencies/CurrencyManager.tsx
 
 import React from 'react'
-import { EntityTabbedManager } from '@coreshop/resource'
+import { EntityTabbedManager } from '@coreshop/resource/src/entities'
 import { useFormModal } from '@pimcore/studio-ui-bundle/components'
 import { currencyApi } from './api'
 import { CurrencyForm } from './CurrencyForm'
@@ -116,7 +116,7 @@ export const CurrencyManager: React.FC = () => {
 ```typescript
 // src/CoreShop/Bundle/CurrencyBundle/Resources/assets/pimcore-studio/src/modules/currencies/api.ts
 
-import { EntityApi } from '@coreshop/resource'
+import { EntityApi } from '@coreshop/resource/src/entities'
 
 export interface CurrencyDetail {
   id: number

@@ -18,4 +18,4 @@ export * from './components'
 export {
   registerCoreShopFieldDefinitionGroup,
   registerCoreShopFieldDefinitionTypes
-} from '@coreshop/pimcore'
+} from '@coreshop/pimcore/src/dynamic-types/field-definitions'
