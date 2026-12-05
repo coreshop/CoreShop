@@ -165,6 +165,18 @@ class SaleElement extends Element implements SaleElementInterface
         return $states;
     }
 
+    public function getStateLabels(): array
+    {
+        $labels = [];
+
+        foreach ($this->getOpenedSale()->findAll('css', $this->testId('coreshop-sale-state')) as $card) {
+            $value = $card->find('css', $this->testId('coreshop-sale-state-value'));
+            $labels[(string) $card->getAttribute('data-coreshop-state-type')] = trim((string) $value?->getText());
+        }
+
+        return $labels;
+    }
+
     public function getMetric(string $metric): string
     {
         $card = $this->waitForVisible(

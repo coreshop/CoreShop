@@ -17,7 +17,7 @@ import { Form, Collapse, Row, Col, Tag, Tabs } from 'antd'
 import { GlobalOutlined } from '@ant-design/icons'
 import type { FormInstance } from 'antd/es/form'
 import type { FormBuilderConfig, FieldDefinition, SectionDefinition } from '../types'
-import { useTranslation } from 'react-i18next'
+import { useTranslateIfExists } from '../../utils/translateIfExists'
 
 export interface DynamicFormProps<T = any> {
   /** Form configuration from builder */
@@ -76,6 +76,32 @@ const cloneValue = (value: unknown): unknown => {
 }
 
 /**
+ * The translations of an entity as a plain object keyed by locale. The backend serializes an
+ * entity without translations as an empty list (`[]`): kept as an array in the form store, every
+ * value set under a locale (`translations.de`) copies the array and drops the other locales, so
+ * the label of one language vanished from the form when the user switched to another language.
+ * Also returns a copy, the data of the parent is never changed.
+ */
+const toTranslationsObject = (translations: unknown): Record<string, unknown> => {
+  if (translations === null || typeof translations !== 'object') {
+    return {}
+  }
+
+  return Object.fromEntries(
+    Object.entries(translations as Record<string, unknown>).filter(([key]) => !Array.isArray(translations) || Number.isNaN(Number(key)))
+  )
+}
+
+/** The data as the form store holds it: `translations` as a plain object (see above). */
+const toFormValues = <T, >(data: T, localized: boolean): T => {
+  if (!localized || data === null || typeof data !== 'object' || !('translations' in (data as Record<string, unknown>))) {
+    return data
+  }
+
+  return { ...data, translations: toTranslationsObject((data as Record<string, unknown>).translations) }
+}
+
+/**
  * DynamicForm
  *
  * Renders a form based on FormBuilderConfig from FormBuilder.
@@ -100,7 +126,8 @@ export const DynamicForm = <T extends Record<string, any> = any>({
 }: DynamicFormProps<T>): React.JSX.Element => {
   const [internalForm] = Form.useForm()
   const form = externalForm ?? internalForm
-  const { t } = useTranslation()
+  // labels arrive translated from the backend or as keys of hand-written forms
+  const translate = useTranslateIfExists()
 
   // The entity and locale the form was last reset for, and the data it was last synced with.
   const initializedRef = React.useRef(false)
@@ -139,7 +166,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
         // Ensure translations structure exists for current locale
         const formData: any = { ...data }
         if (hasLocalizedFields && currentLocale) {
-          formData.translations = formData.translations ?? {}
+          formData.translations = toTranslationsObject(formData.translations)
           if (!formData.translations[currentLocale]) {
             formData.translations[currentLocale] = {}
           }
@@ -153,7 +180,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
       return
     }
 
-    const previous = (lastSyncedDataRef.current ?? {}) as Record<string, unknown>
+    const previous = toFormValues((lastSyncedDataRef.current ?? {}) as Record<string, unknown>, hasLocalizedFields)
     lastSyncedDataRef.current = data
 
     if (!data) {
@@ -163,7 +190,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     const current = form.getFieldsValue(true) as Record<string, unknown>
     const updates: Record<string, unknown> = {}
 
-    for (const [key, value] of Object.entries(data as Record<string, unknown>)) {
+    for (const [key, value] of Object.entries(toFormValues(data as Record<string, unknown>, hasLocalizedFields))) {
       if (isEqualValue(value, current[key])) {
         // the form shows it already (usually the echo of an edit)
         delete emittedValuesRef.current[key]
@@ -215,7 +242,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     const FieldComponent = field.component
 
     // Translate label if it's a translation key
-    let label = field.label ? t(field.label, { defaultValue: field.label }) : undefined
+    let label = field.label ? translate(field.label) : undefined
 
     // For localized fields, show a visual indicator and the locale
     let localizedLabel: React.ReactNode = label
@@ -232,7 +259,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     }
 
     // Translate tooltip if provided
-    const tooltip = field.tooltip ? t(field.tooltip, { defaultValue: field.tooltip }) : undefined
+    const tooltip = field.tooltip ? translate(field.tooltip) : undefined
 
     // For localized fields, use translations[currentLocale][fieldName] path
     const fieldName = field.localized && currentLocale
@@ -317,8 +344,8 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     if (!content) return null
 
     // Translate section title and description
-    const title = t(section.title, { defaultValue: section.title })
-    const description = section.description ? t(section.description, { defaultValue: section.description }) : undefined
+    const title = translate(section.title)
+    const description = section.description ? translate(section.description) : undefined
 
     if (section.collapsible) {
       return (
@@ -369,7 +396,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
     <Form
       form={form}
       layout={config.layout ?? 'vertical'}
-      initialValues={data}
+      initialValues={toFormValues(data, hasLocalizedFields)}
       onValuesChange={(changedValues) => {
         const values = form.getFieldsValue(true) as Record<string, unknown>
         for (const key of Object.keys(changedValues ?? {})) {
@@ -386,7 +413,7 @@ export const DynamicForm = <T extends Record<string, any> = any>({
           items={sortedTabs.map((tab) => ({
             key: tab.key,
             // Stable hook for UI tests, tabs are addressed by their key: `coreshop-form-tab-rules`.
-            label: <span data-testid={`coreshop-form-tab-${tab.key}`}>{t(tab.title, { defaultValue: tab.title })}</span>,
+            label: <span data-testid={`coreshop-form-tab-${tab.key}`}>{translate(tab.title)}</span>,
             children: (
               <>
                 {sortedSections.map(section => renderSection(section, tab.key))}

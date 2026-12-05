@@ -43,6 +43,14 @@ Feature: Every condition and action of a cart price rule in Pimcore Studio
             | discountPercent  |
             | surchargePercent |
 
+    Scenario: The rule editor names the conditions and actions instead of showing their identifiers
+        When I add the condition "customerGroups"
+        And I add the condition "not_combinable"
+        And I add the action "discountPercent"
+        Then condition 1 should be titled "Condition: Customer Groups"
+        And condition 2 should be titled "Condition: Not combinable with"
+        And action 1 should be titled "Action: Discount Percent"
+
     Scenario: A nested condition offers the conditions of the rule
         When I add the condition "nested"
         Then condition 1 should offer exactly these conditions:

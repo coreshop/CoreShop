@@ -35,7 +35,7 @@ export const NestedCondition: React.FC<ConditionComponentProps> = ({
   onChange,
   registryId
 }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const conditionData = data as NestedConditionData
   const operator = conditionData.operator || 'and'
   const conditions = conditionData.conditions || []
@@ -112,7 +112,7 @@ export const NestedCondition: React.FC<ConditionComponentProps> = ({
     key: type,
     label: (
       <span data-testid={ruleTestIds.addType('condition', type)} data-coreshop-type={type}>
-        {formatTypeLabel('Condition', type, t)}
+        {formatTypeLabel('Condition', type, t, i18n)}
       </span>
     ),
     onClick: () => handleAdd(type)

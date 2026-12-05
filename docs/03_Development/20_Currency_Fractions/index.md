@@ -15,6 +15,10 @@ Pimcore Studio keeps money in the smallest unit everywhere (as stored) and conve
 the configured `money_decimal_factor` (`useCurrencyConfig()`, `MoneyInput`): with a factor of 10000, `12500` is shown as
 `1.2500`. The `coreshop_money` form type (`MoneyType`) takes the smallest unit for requests to the Studio API and the
 decimal amount everywhere else (option `minor_units`), see the StudioFormBundle documentation.
+Amounts Studio only displays (sales, order creation, payments, reports) are formatted with the same factor:
+`formatCurrency()` of the PimcoreBundle divides by the configured factor, which CurrencyBundle loads from
+`/pimcore-studio/api/coreshop/currencies/get-config` when Studio starts. The custom price of an item in the order
+creation is entered as the decimal amount, its discount as a percentage.
 
 > *WARNING*: If you change these settings in an existing installation with orders, products, etc., you also need to
 > create a migration to change all the values from a precision of 2 to your new setting.

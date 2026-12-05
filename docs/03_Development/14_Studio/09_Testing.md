@@ -382,7 +382,7 @@ Elements are located by `data-testid` wherever possible. Pimcore Studio ships ma
 | `coreshop-order-creation-reset`, `-refresh`, `-create-cart`, `-create-quote`, `-create-order`, `-cart-name`, `-cart-name-confirm`, `-error` | `OrderCreationPanel` | Toolbar (a create button per sale type the user may create), name dialog of a cart, error alerts |
 | `coreshop-order-creation-success` (`data-coreshop-sale-type`, `data-coreshop-sale-id`), `-open`, `-create-another`, `-close` | `OrderCreationPanel` | Dialog after creating a sale |
 | `coreshop-order-creation-customer-name`, `-customer-email`, `-change-customer` | `CustomerInfoCard` | Customer of the new sale |
-| `coreshop-order-creation-add-products`, `coreshop-order-creation-item` (`data-coreshop-product-id`), `-item-quantity`, `-item-remove`, `-item-remove-confirm` | `ProductsStep` | Products of the new sale |
+| `coreshop-order-creation-add-products`, `coreshop-order-creation-item` (`data-coreshop-product-id`), `-item-quantity`, `-item-custom-price`, `-item-custom-discount`, `-item-remove`, `-item-remove-confirm` | `ProductsStep` | Products of the new sale |
 | `coreshop-order-creation-shipping-price` | `ShippingStep` | Price of the chosen carrier |
 | `coreshop-company-assignment` (`data-coreshop-assignment` `new`/`existing`, `data-coreshop-step` `loading`/`form`/`success`/`error`), `-submit`, `-duplicates` | `AssignToNewCompanyPanel`, `AssignToExistingCompanyPanel`, `AssignmentForm` | Panels that assign a customer to a company |
 | `coreshop-form-tab-settings`, `-fields` | `IndexDetail` | Tabs of an opened index |
@@ -605,6 +605,7 @@ Then the "zone" field should offer "Europe"
 Then the "zone" field should not offer "Asia"
 Then the "name" field should show the error "Please enter Name"
 Then the "gatewayConfig.factoryName" field should be read-only
+Then the "baseCountry" field should be labelled "Base Country"
 Then there should be a "isoCode" field
 Then there should be no "isoCode" field
 Then the "worker" field should offer exactly "mysql, opensearch"
@@ -701,13 +702,17 @@ Then the opened rule should offer exactly these conditions:
 Then action 1 should offer exactly these actions:
     | discountAmount  |
     | discountPercent |
+Then condition 1 should be titled "Condition: Customer Groups"
+Then action 1 of condition 2 should be titled "Action: Discount Percent"
 ```
 
 - **Product filters** (IndexBundle) render their condition lists with the same test ids: the user conditions are
   the kind `condition`, the pre-conditions the kind `pre-condition` (tab `pre-conditions`), see
   [product filters](#product-filters).
 - **Types are addressed by their identifier**, the `type` of the service tag (`amount`, `discountPercent`,
-  `not_combinable`). The UI labels them "Condition: amount" anyway. The types of a notification rule carry the
+  `not_combinable`). The UI shows the translated name ("Condition: Customer Groups", the keys
+  `coreshop_condition_<type>` and `coreshop_action_<type>`); `… should be titled` checks that title (the element
+  `coreshop-rule-condition-title` / `coreshop-rule-action-title`). The types of a notification rule carry the
   notification type: `order.orderState`, `user.mail`.
 - **A condition or action is addressed by its position in its list**, starting at 1: `condition 2`, `action 1`. Entries
   inside another entry are addressed innermost first: `condition 1 of condition 3` is the first condition of the
@@ -791,6 +796,15 @@ map is the second argument of the service. Deeper values are addressed with a pr
 that cannot be known in advance with a regular expression (`/^\d{13}$/`). Money is stored in the smallest unit of the
 currency: `10.5` is `1050`.
 
+The setup steps of the rules (`the shipping rule has a action price of 150 in currency "EUR"`, `… a condition amount
+from "150" to "1000"`) submit the rule form outside of Studio and therefore take the decimal amount (`150` is stored as
+`15000`); the setup steps of quantity price ranges (`… with behaviour fixed of 15000 in currency "EUR"`) take the stored
+amount. Every rule engine with money fields has a scenario that saves an existing rule twice through Studio and asserts
+that the stored amount stays the same and the input still shows the decimal amount ("Saving … again does not change its
+amounts" and similar in `cart_price_rule_values.feature`, `product_price_rules.feature`, `shipping_rules.feature`,
+`payment_provider_rules.feature`, `specific_price_rules.feature` and `quantity_price_rules.feature`), so a conversion that
+is applied twice (the amount multiplied by the decimal factor on every save) fails there.
+
 ### Voucher codes (`VoucherCodeContext`)
 
 The "Voucher Codes" tab of the cart price rule that is opened:
@@ -869,6 +883,9 @@ Then the opened sale should be a cart
 Then the opened sale should have the states:
     | order   | new              |
     | payment | awaiting_payment |
+Then the opened sale should show the states:
+    | order   | New              |
+    | payment | Awaiting Payment |
 Then the opened sale should show:
     | total    | 72,00 € |
     | products | 2       |
@@ -960,6 +977,8 @@ Then the "address" step of the new sale should be disabled
 Then the "shipping" step of the new sale should be enabled
 When I add the products "/t-shirt, /hat" to the new sale
 When I change the quantity of "T-Shirt" in the new sale to 2
+When I change the custom price of "T-Shirt" in the new sale to "15.50"
+When I give "T-Shirt" in the new sale a discount of 10%
 When I remove "Hat" from the new sale
 Then the new sale should list these products:
     | productName | quantity | price   | total   |
@@ -976,6 +995,10 @@ Then Studio should confirm that an order has been created
 Then Studio should confirm that a cart has been created
 When I open the created sale
 ```
+
+The custom price is typed as the decimal amount (the input converts it with the configured decimal factor), the
+discount as a percentage. The rows of `the new sale should list these products:` can also check the inputs
+`customItemPrice` (`15.50`) and `customItemDiscount` (`10.00`).
 
 The products are picked by their full path, so create them with a fixed key (`the site has a product "T-Shirt" with
 key "t-shirt"` and `the product is priced at 2000 for store "Austria"`). Customers created by the setup steps have the
@@ -1195,6 +1218,7 @@ and of [form fields](#form-fields-formcontext) work on it.
 When I add the price rule "Summer" to the object field "specificPriceRules"
 When I open the price rule "Summer" of the object field "quantityPriceRules"
 When I delete the price rule "Summer" of the object field "specificPriceRules"
+When I switch the editing language of the object field "specificPriceRules" to "de"
 And I add the condition "countries"
 And I open the "ranges" tab of the form
 And I set the "ranges[1].rangeStartingFrom" field to "10"
@@ -1203,6 +1227,10 @@ Then the object field "specificPriceRules" should list no price rules
 Then it should not be possible to add a price rule without a name to the object field "specificPriceRules"
 Then the price rule "Summer" of the object field "specificPriceRules" should be shown as inactive
 ```
+
+The label of a product specific price rule is translated: `I switch the editing language of the object field …` picks
+the language of the field's language select (`coreshop-object-rule-locale`, all rules of the field follow it) and waits
+until the localized fields of the open rule show it; the `label` field is then addressed by its plain name.
 
 #### The variant generator (`VariantGeneratorContext`)
 
@@ -1349,6 +1377,7 @@ Then the field "price" of the behat-class "Definitions" should have the settings
 | `coreshop-unit-definitions` | `DynamicTypeObjectDataCoreShopProductUnitDefinitions` | Unit definitions, fields `coreshop-field-defaultUnit`, `-defaultUnitPrecision`, `-additionalUnits` (rows with `-unit`, `-conversionRate`, `-precision`, buttons `coreshop-collection-add`/`-remove`) |
 | `coreshop-specific-price-rules`, `coreshop-quantity-price-rules` | `ProductSpecificPriceRulesPanel`, `ProductQuantityPriceRulesPanel` | The price rule fields of a product |
 | `coreshop-object-rule-tab`, `coreshop-object-rule`, `coreshop-object-rule-add`, `coreshop-object-rule-add-form` | same | Tab of a rule (`data-coreshop-name`, `data-coreshop-index`, `data-coreshop-active`), its form, the "add" button and dialog |
+| `coreshop-object-rule-locale` | `ProductSpecificPriceRulesPanel` | Language select of the specific price rules field (shown while it has rules), the localized fields carry `data-coreshop-locale` |
 | `coreshop-field-ranges`, `coreshop-quantity-price-rule-ranges-copy`, `-paste`, `coreshop-collection-move-up`, `-move-down` | `RangesPanel` | Ranges of a quantity price rule (`rangeStartingFrom`, `pricingBehaviour`, `amount`, `percentage`, `pseudoPrice`, `currency`, `unitDefinition`, `highlighted`) |
 | `coreshop-relation` | `DynamicTypeObjectDataCoreShopRelation(s)` | Relation field, `data-coreshop-multiple` |
 | `coreshop-variant-generator-open` | `GenerateVariantsToolbarButton` | "Generate Variants" in the toolbar of the object editor |
@@ -1795,10 +1824,26 @@ Then the active tab should be translated to "de", except for:
 The texts are the visible text nodes, placeholders and titles of the active tab of the main area and of open dialogs,
 menus and messages (`StudioLayoutElementInterface::getVisibleTexts()`; text of inputs and textareas, SVG and styles does
 not count). A text fails when it looks like a translation key (`coreshop_…`, dotted lowercase keys such as
-`entity.tab.close`, snake_case words, `{{placeholders}}`) or when it is the English text of a key of the `studio` domain
+`entity.tab.close`, snake_case words, names of form fields such as `baseCountry`, identifiers after a prefix such as
+`Condition: customerGroups`, `{{placeholders}}`) or when it is the English text of a key of the `studio` domain
 that has a different translation in the language, or none (a text that is also the translation of some key, "Name",
 "Filter", passes). Data such as fixture names passes. Studio translates the labels of CoreShop's navigation and of the
 schema forms on the server: `MenuController` and `FormSchemaGenerator` translate into the language of the user.
+
+Without a browser, the suite `domain_studio_translation` (`features/domain/studio_translation/`,
+`Domain\StudioTranslationContext`) checks that every condition and action type of the rule engines (the keys
+`coreshop_condition_<type>` and `coreshop_action_<type>`) and every state and transition of the CoreShop workflows
+(`coreshop_workflow_state_<workflow>_<state>`, `coreshop_workflow_transition_<workflow>_<transition>`) has a `studio`
+translation in English and German, and so does every interpreter, getter and worker of the indices and every filter
+condition type (`coreshop_index_interpreter_type_<type>`, `coreshop_index_getter_type_<type>`,
+`coreshop_index_worker_type_<type>`, `coreshop_filter_condition_type_<type>`; the interpreter `custom_relational` of
+the test suite is left out). A new type or a new place of a workflow without translations fails it:
+
+```gherkin
+Then every condition and action type of the rule engines should have a Studio translation in "en, de"
+Then every interpreter, getter, worker and filter condition type of the indices should have a Studio translation in "en, de"
+Then every state and transition of the CoreShop workflows should have a Studio translation in "en, de"
+```
 
 ### Unsaved changes and drag and drop (`EntityManagerContext`)
 

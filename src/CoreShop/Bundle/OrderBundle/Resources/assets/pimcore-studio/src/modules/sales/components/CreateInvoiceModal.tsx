@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Modal } from 'antd'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
@@ -52,15 +52,24 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({
   const [loadingItems, setLoadingItems] = useState(false)
   const [itemFields, setItemFields] = useState<CreationItemFields>([])
 
+  // The parent passes new callbacks on every render. Read them through a ref, so a re-render of
+  // the sale view does not load the items again and throw away what was entered in the dialog.
+  const latest = useRef({ onCancel, t, messageApi, currencyCode })
+  latest.current = { onCancel, t, messageApi, currencyCode }
+
   // Load invoiceable items and populate formData
   useEffect(() => {
     if (!open) return
+
+    let cancelled = false
+    const { onCancel, t, messageApi, currencyCode } = latest.current
 
     const loadItems = async () => {
       setLoadingItems(true)
       try {
         const response = await fetch(`/pimcore-studio/api/coreshop/order-invoice/get-invoice-able-items?id=${orderId}`)
         const data = await response.json()
+        if (cancelled) return
 
         if (data.success && data.items && Object.keys(data.items).length > 0) {
           setItemFields(await loadCreationItemFields(BLOCK_PREFIX))
@@ -84,15 +93,20 @@ export const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({
           onCancel()
         }
       } catch (error) {
+        if (cancelled) return
         messageApi.error(renderApiError(getErrorMessage(error, t('coreshop_invoice_load_items_error', { defaultValue: 'Failed to load invoiceable items' }))))
         onCancel()
       } finally {
-        setLoadingItems(false)
+        if (!cancelled) setLoadingItems(false)
       }
     }
 
     loadItems()
-  }, [open, orderId, onCancel, t])
+
+    return () => {
+      cancelled = true
+    }
+  }, [open, orderId])
 
   // Handle save
   const handleSave = async () => {

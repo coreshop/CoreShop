@@ -89,6 +89,14 @@ interface SaleElementInterface
     public function getStates(): array;
 
     /**
+     * The states of the header as shown: `order`, `payment`, `shipping`, `invoice` => label
+     * ("Awaiting Payment").
+     *
+     * @return array<string, string>
+     */
+    public function getStateLabels(): array;
+
+    /**
      * A value of the header: `date`, `total`, `products`, `store`.
      */
     public function getMetric(string $metric): string;

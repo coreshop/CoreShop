@@ -12,13 +12,28 @@
 
 import React from 'react'
 import { useTranslation } from 'react-i18next'
+import { translateIfExists } from '@coreshop/studio-form'
 import { createStyles } from 'antd-style'
 import { formatDateTime, formatCurrency, getCurrencyCode } from '@coreshop/pimcore/src/utils'
 import type { State } from '../types'
 import { useSaleContext } from '../context/SaleActionsContext'
 
+// The workflow of each state the header shows
+const STATE_WORKFLOWS: Record<string, string> = {
+  order: 'coreshop_order',
+  payment: 'coreshop_order_payment',
+  shipping: 'coreshop_order_shipment',
+  invoice: 'coreshop_order_invoice',
+  quote: 'coreshop_quote'
+}
+
 export const HeaderTab: React.FC = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const translate = (key: string, fallback: string): string => {
+    const translated = translateIfExists(t, i18n, key)
+
+    return translated === key ? fallback : translated
+  }
   const { sale, saleType } = useSaleContext()
   const { styles } = useHeaderTabStyles()
 
@@ -29,7 +44,12 @@ export const HeaderTab: React.FC = () => {
   // Render state pill badge
   const renderStateBadge = (key: string, label: string, state?: string | State) => {
     const stateKey = typeof state === 'object' ? state.state : state || ''
-    const stateLabel = typeof state === 'object' ? state.label || state.state : state || 'N/A'
+    // The backend sends the translated state; a bare identifier ("awaiting_payment") is named by
+    // the translation of its workflow state, coreshop_workflow_state_<workflow>_<state>.
+    const stateName = typeof state === 'object' ? state.label || state.state : state
+    const stateLabel = stateName !== undefined && stateName !== '' && stateName === stateKey
+      ? translate(`coreshop_workflow_state_${STATE_WORKFLOWS[key] ?? key}_${stateKey}`, stateKey)
+      : stateName || 'N/A'
     const stateColor = typeof state === 'object' ? state.color : '#999'
 
     return (

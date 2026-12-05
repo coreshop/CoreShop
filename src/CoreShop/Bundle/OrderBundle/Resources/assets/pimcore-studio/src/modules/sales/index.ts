@@ -32,3 +32,13 @@ export * from './types'
 
 // Hooks
 export * from './hooks'
+
+// Extension API for external plugins (deposit, ticketing, voucher credit, ...).
+// Plugins must import these from '@coreshop/order' (the shared module-federation
+// singleton) instead of deep paths like '@coreshop/order/src/modules/sales/context':
+// a deep import bundles a private copy of the module, so its React context never
+// sees the SaleContextProvider rendered by this bundle.
+export { SaleContextProvider, useSaleContext, ButtonRegistry, type ToolbarButton } from './context'
+export { SaleTabRegistry, registerComponent, getComponent, hasComponent, type SaleTab, type SaleTabProps } from './registry'
+export { serviceIds as saleServiceIds } from './service-ids'
+export { useTableCardStyles } from './styles/useTableCardStyles'

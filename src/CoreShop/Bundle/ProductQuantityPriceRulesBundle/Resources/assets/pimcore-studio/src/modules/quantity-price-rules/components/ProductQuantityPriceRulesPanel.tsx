@@ -68,7 +68,7 @@ const generateTabLabel = (rule: QuantityPriceRule, t: (key: string, opts?: any) 
           backgroundColor: '#ff4d4f',
           borderRadius: '50%',
           marginLeft: 4
-        }} title={t('inactive', { defaultValue: 'Inactive' })} />
+        }} title={t('coreshop_inactive', { defaultValue: 'Inactive' })} />
       )}
     </Space>
   )
@@ -210,7 +210,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
         label: (
           <Space size={4} data-testid="coreshop-form-tab-settings">
             <SettingOutlined />
-            {t('settings', { defaultValue: 'Settings' })}
+            {t('coreshop_settings', { defaultValue: 'Settings' })}
           </Space>
         ),
         children: (
@@ -259,7 +259,7 @@ export const ProductQuantityPriceRulesPanel: React.FC<Props> = ({
                 </tr>
                 <tr>
                   <td style={{ textAlign: 'right', paddingRight: 8, whiteSpace: 'nowrap' }}>
-                    {t('active', { defaultValue: 'Active' })}:
+                    {t('coreshop_active', { defaultValue: 'Active' })}:
                   </td>
                   <td data-testid="coreshop-field-active">
                     <Switch

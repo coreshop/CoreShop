@@ -62,6 +62,22 @@ final class OrderCreationContext implements Context
         $this->orderCreation->setQuantity($this->unquote($product), (int) $quantity);
     }
 
+    /**
+     * The price is the decimal amount as typed ("15.50"), the input converts it with the configured
+     * decimal factor.
+     */
+    #[When('/^I change the custom price of ("[^"]+") in the new sale to ("[^"]+")$/')]
+    public function iChangeTheCustomPrice(string $product, string $price): void
+    {
+        $this->orderCreation->setCustomPrice($this->unquote($product), $this->unquote($price));
+    }
+
+    #[When('/^I give ("[^"]+") in the new sale a discount of (\d+(?:\.\d+)?)%$/')]
+    public function iGiveADiscount(string $product, string $percentage): void
+    {
+        $this->orderCreation->setCustomDiscount($this->unquote($product), $percentage);
+    }
+
     #[When('/^I remove ("[^"]+") from the new sale$/')]
     public function iRemoveTheProduct(string $product): void
     {
