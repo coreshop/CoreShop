@@ -109,7 +109,7 @@ class GridController extends UserAwareController
         foreach ($requestedIds as $requestedId) {
             $object = is_scalar($requestedId) ? DataObject::getById((int) $requestedId) : null;
 
-            if (null === $user || !$object instanceof DataObject\AbstractObject || !$object->isAllowed('save', $user)) {
+            if (!$object instanceof DataObject\AbstractObject || !$object->isAllowed('save', $user)) {
                 throw $this->createAccessDeniedHttpException();
             }
         }
