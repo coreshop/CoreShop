@@ -13,8 +13,8 @@
 import React from 'react'
 import { Line } from '@ant-design/plots'
 import { useTranslation } from 'react-i18next'
-import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
-import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
+import { useCurrencyConfig } from '@coreshop/currency'
+import { minorUnitsToDecimalString } from '@coreshop/currency'
 import { ReportPanel } from './ReportPanel'
 import type { ReportConfig, SalesReportItem, ReportDataItem } from '../types'
 

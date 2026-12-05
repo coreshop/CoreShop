@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { EntityApi } from '@coreshop/resource/src/entities'
+import { EntityApi } from '@coreshop/resource'
 
 export interface ProductPriceRule {
   id: number

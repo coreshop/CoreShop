@@ -17,9 +17,9 @@ import { Modal } from 'antd'
 import { useMessage, toDayJs, fromDayJs } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
 import { SchemaForm } from '@coreshop/studio-form'
-import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
-import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
-import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
+import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { useCurrencyConfig } from '@coreshop/currency'
+import { minorUnitsToDecimalString } from '@coreshop/currency'
 
 export interface CreatePaymentModalProps {
   open: boolean

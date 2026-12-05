@@ -1,4 +1,4 @@
-import { createOptionsLoader, useCachedLoader, type SelectOption } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { createOptionsLoader, useCachedLoader, type SelectOption } from '@coreshop/resource'
 import { currencyApi } from '../modules/currencies/api'
 
 // Module-level cache of the currency options, invalidated when a currency is created, saved or deleted

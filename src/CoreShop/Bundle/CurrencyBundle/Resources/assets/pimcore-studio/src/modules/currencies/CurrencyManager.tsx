@@ -1,5 +1,5 @@
 import React from 'react'
-import { EntityTabbedManager } from '@coreshop/resource/src/entities'
+import { EntityTabbedManager } from '@coreshop/resource'
 import type { CurrencyDetail } from './api'
 import { currencyApi } from './api'
 import { useFormModal } from '@pimcore/studio-ui-bundle/components'

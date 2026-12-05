@@ -1,0 +1,143 @@
+name: Publish Studio npm packages
+
+# Publishes the npm packages plugins of other bundles build against:
+#
+#   * @coreshop/<package> for every Studio package with a library entry (src/index.ts): type
+#     declarations only. The code is provided at runtime by the CoreShop Studio plugins through
+#     the Module Federation share scope (plugins consume it with `import: false`), the same model
+#     as @pimcore/studio-ui-bundle on npm.
+#   * @coreshop/studio-build: the Rsbuild configuration for such plugins
+#     (createCoreShopPluginConfig).
+#
+# All packages get the version of the release tag (2026.3.2 -> 2026.3.2), so a bundle pins the
+# types of the CoreShop version it requires. See docs/03_Development/14_Studio/08_External_Plugins.md.
+#
+# The workflow is inert until the repository variable STUDIO_NPM_PUBLISH is `true` and the
+# secret NPM_TOKEN (a token allowed to publish to the @coreshop scope) is set: a tag pushed before
+# that only builds and checks the packages. A manual run builds and checks for any version and
+# publishes only with `dry_run: false`.
+
+on:
+  push:
+    tags:
+      - '[0-9][0-9][0-9][0-9].[0-9]*.[0-9]*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, e.g. 2026.3.2 or 2026.3.2-rc.1'
+        required: true
+      dry_run:
+        description: 'Build and check only, publish nothing'
+        type: boolean
+        default: true
+
+concurrency:
+  group: studio-npm-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm provenance
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Resolve the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN_INPUT: ${{ inputs.dry_run }}
+          PUBLISH_ENABLED: ${{ vars.STUDIO_NPM_PUBLISH }}
+        run: |
+          if [ "$EVENT_NAME" = 'workflow_dispatch' ]; then
+            VERSION="$INPUT_VERSION"
+            DRY_RUN="$DRY_RUN_INPUT"
+          else
+            VERSION="$REF_NAME"
+            DRY_RUN='false'
+          fi
+
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::'$VERSION' is not a valid package version."
+            exit 1
+          fi
+
+          if [ "$PUBLISH_ENABLED" != 'true' ]; then
+            echo "::notice::STUDIO_NPM_PUBLISH is not enabled; building and checking only."
+            DRY_RUN='true'
+          fi
+
+          # Pre-releases go to the `next` dist-tag so they never become `latest`.
+          case "$VERSION" in
+            *-*) DIST_TAG='next' ;;
+            *) DIST_TAG='latest' ;;
+          esac
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
+          {
+            echo "Version: \`$VERSION\` (dist-tag \`$DIST_TAG\`)"
+            echo "Dry run: \`$DRY_RUN\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build the type packages
+        env:
+          STUDIO_PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: npm run studio:types -- --check
+
+      - name: Build @coreshop/studio-build
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm run studio:build-package
+          cp LICENSE.md packages/studio-build/LICENSE.md
+          (cd packages/studio-build && npm version "$VERSION" --no-git-tag-version --allow-same-version)
+
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY_RUN: ${{ steps.version.outputs.dry_run }}
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ "$DRY_RUN" != 'true' ] && [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::NPM_TOKEN is not set."
+            exit 1
+          fi
+
+          for dir in dist/studio-types/packages/* packages/studio-build; do
+            NAME="$(node -p "require('./$dir/package.json').name")"
+
+            # A re-run of the workflow for a tag must not fail on what the first run published.
+            if npm view "${NAME}@${VERSION}" version >/dev/null 2>&1; then
+              echo "${NAME}@${VERSION} is already published, skipping."
+              continue
+            fi
+
+            if [ "$DRY_RUN" = 'true' ]; then
+              (cd "$dir" && npm publish --dry-run --access public --tag "$DIST_TAG")
+            else
+              (cd "$dir" && npm publish --access public --provenance --tag "$DIST_TAG")
+            fi
+            echo "- \`${NAME}@${VERSION}\`" >> "$GITHUB_STEP_SUMMARY"
+          done

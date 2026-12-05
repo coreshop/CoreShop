@@ -18,7 +18,7 @@ import { ClassDefinitionTree } from './ClassDefinitionTree'
 import { SelectedFieldsTree } from './SelectedFieldsTree'
 import { FieldEditModal } from './FieldEditModal'
 import { getUniqueColumnName } from '../columnNames'
-import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { getErrorMessage, renderApiError } from '@coreshop/resource'
 import { useTranslation } from 'react-i18next'
 
 interface ColumnsPanelProps {

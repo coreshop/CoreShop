@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { createStyles } from 'antd-style'
 import { AssignmentForm, type AssignmentFormValues } from './AssignmentForm'
 import { customerCompanyApi, type EntityDetails, type ValidationData, type DuplicateCompany } from './api'
-import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { getErrorMessage, renderApiError } from '@coreshop/resource'
 
 const useStyles = createStyles(({ css }) => ({
   container: css`

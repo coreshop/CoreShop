@@ -16,9 +16,9 @@ import { createStyles } from 'antd-style'
 import { PlusOutlined, DeleteOutlined, MailOutlined, UserOutlined } from '@ant-design/icons'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
-import { formatDateTime } from '@coreshop/pimcore/src/utils'
+import { formatDateTime } from '@coreshop/pimcore'
 import { useSaleContext } from '../context/SaleActionsContext'
-import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { getErrorMessage, renderApiError } from '@coreshop/resource'
 
 const { TextArea } = Input
 

@@ -15,7 +15,7 @@ import { serviceIds } from '@pimcore/studio-ui-bundle/app'
 import { type WidgetRegistry } from '@pimcore/studio-ui-bundle/modules/widget-manager'
 import { NotificationBundleIconModule } from './modules/icon-library'
 import { Input } from 'antd'
-import { ConditionRegistry, ActionRegistry } from '@coreshop/rule/src/rules/registry'
+import { ConditionRegistry, ActionRegistry } from '@coreshop/rule'
 import { widgetRegistryServiceId } from '@coreshop/studio-form'
 import type { WidgetRegistry as StudioFormWidgetRegistry } from '@coreshop/studio-form'
 import { coreshopNotificationServiceIds } from './modules/notification-rules/service-ids'
@@ -23,7 +23,7 @@ import { NotificationRuleManager } from './modules/notification-rules/Notificati
 import { LocalizedMailDocumentsWidget } from './modules/notification-rules/widgets/LocalizedMailDocumentsWidget'
 import { StoreLocalizedMailDocumentsWidget } from './modules/notification-rules/widgets/StoreLocalizedMailDocumentsWidget'
 
-import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
+import { createCoreShopWidget } from '@coreshop/resource'
 const plugin: IAbstractPlugin = {
   name: 'coreshop-notification',
 

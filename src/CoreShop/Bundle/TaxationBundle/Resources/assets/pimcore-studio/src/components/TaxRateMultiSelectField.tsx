@@ -1,7 +1,7 @@
 import React from 'react'
 import type { SelectProps } from 'antd'
-import { EntityMultiSelect } from '@coreshop/resource/src/components/EntitySelect'
-import { DroppableEntity } from '@coreshop/resource/src/entities/components/dnd/DroppableEntity'
+import { EntityMultiSelect } from '@coreshop/resource'
+import { DroppableEntity } from '@coreshop/resource'
 import { loadTaxRates, getTaxRateCache } from './TaxRateSelect'
 
 export { clearTaxRateCache } from './TaxRateSelect'

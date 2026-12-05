@@ -83,7 +83,7 @@ If your action needs custom interactive behavior that cannot be expressed as a S
 
 import React from 'react'
 import { Form, InputNumber } from 'antd'
-import type { ActionComponentProps } from '@coreshop/rule/src/rules'
+import type { ActionComponentProps } from '@coreshop/rule'
 
 interface CustomActionData {
   some_value?: number
@@ -124,8 +124,8 @@ Register the hand-written action in your bundle's main plugin file. Hand-written
 // src/CoreShop/Bundle/YourBundle/Resources/assets/pimcore-studio/src/main.ts
 
 import { IAbstractPlugin, container } from '@pimcore/studio-ui-bundle'
-import type { ActionRegistry } from '@coreshop/rule/src/rules/registry'
-import { coreshopProductServiceIds } from '@coreshop/product/src/modules/product-price-rules/service-ids'
+import type { ActionRegistry } from '@coreshop/rule'
+import { coreshopProductServiceIds } from '@coreshop/product'
 import { CustomAction } from './modules/product-price-rules/actions/CustomAction'
 
 const plugin: IAbstractPlugin = {

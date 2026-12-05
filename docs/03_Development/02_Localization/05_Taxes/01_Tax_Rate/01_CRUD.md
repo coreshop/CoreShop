@@ -71,7 +71,7 @@ The `TaxRateManager` uses the `EntityTabbedManager` pattern with localization en
 // src/CoreShop/Bundle/TaxationBundle/Resources/assets/pimcore-studio/src/modules/tax-rates/TaxRateManager.tsx
 
 import React from 'react'
-import { EntityTabbedManager } from '@coreshop/resource/src/entities'
+import { EntityTabbedManager } from '@coreshop/resource'
 import { useFormModal } from '@pimcore/studio-ui-bundle/components'
 import { taxRateApi } from './api'
 import { TaxRateForm } from './TaxRateForm'
@@ -115,7 +115,7 @@ export const TaxRateManager: React.FC = () => {
 ```typescript
 // src/CoreShop/Bundle/TaxationBundle/Resources/assets/pimcore-studio/src/modules/tax-rates/api.ts
 
-import { EntityApi } from '@coreshop/resource/src/entities'
+import { EntityApi } from '@coreshop/resource'
 
 export interface TaxRateTranslation {
   locale: string

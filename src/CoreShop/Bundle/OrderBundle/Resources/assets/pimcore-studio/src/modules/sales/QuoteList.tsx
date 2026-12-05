@@ -17,9 +17,9 @@ import { useTranslation } from 'react-i18next'
 import { container } from '@pimcore/studio-ui-bundle'
 import { BaseListing, DataObjectProvider, listingDefaultProps, type ObjectListingBuilder } from '@pimcore/studio-ui-bundle/modules/data-object'
 import { createStyles } from 'antd-style'
-import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
-import { GridToolbar } from '@coreshop/pimcore/src/modules/grid/components/GridToolbar'
-import { PresetFilterProvider, usePresetFilter } from '@coreshop/pimcore/src/modules/grid/context/PresetFilterContext'
+import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { GridToolbar } from '@coreshop/pimcore'
+import { PresetFilterProvider, usePresetFilter } from '@coreshop/pimcore'
 
 const useStyles = createStyles(({ css }) => ({
   container: css`

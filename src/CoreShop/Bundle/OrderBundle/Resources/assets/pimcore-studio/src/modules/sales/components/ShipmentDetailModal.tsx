@@ -13,7 +13,7 @@
 import React from 'react'
 import { Modal, Button, Table } from 'antd'
 import { createStyles } from 'antd-style'
-import { formatDateTime } from '@coreshop/pimcore/src/utils'
+import { formatDateTime } from '@coreshop/pimcore'
 import { useDataObjectHelper } from '@pimcore/studio-ui-bundle/modules/data-object'
 
 interface ShipmentItem {

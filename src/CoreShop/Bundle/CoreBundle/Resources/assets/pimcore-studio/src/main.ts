@@ -17,7 +17,7 @@ import type { WidgetRegistry } from '@pimcore/studio-ui-bundle/modules/widget-ma
 import { DynamicTypeObjectDataRegistry, type DynamicTypePipelineRegistry } from '@pimcore/studio-ui-bundle/modules/element'
 import { widgetRegistryServiceId } from '@coreshop/studio-form'
 import type { WidgetRegistry as StudioFormWidgetRegistry } from '@coreshop/studio-form'
-import { registerMenuButton } from '@coreshop/menu/src'
+import { registerMenuButton } from '@coreshop/menu'
 import { CoreBundleIconModule } from './modules/icon-library'
 import { DynamicTypeObjectDataCoreShopStoreValues } from './dynamic-types'
 import { DynamicTypePipelineGridTransformersStoreValuesField } from './grid-transformers'
@@ -36,7 +36,7 @@ import {
   customerCompanyAssignmentWidgetRestorer,
 } from './modules/customer-company-assignment'
 import { registerCoreStudioFormDemoTabs } from './modules/studio-form-demos/registerDemoTabs'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource/src/dynamic-types/field-definitions'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/resource'
 import {
     DynamicTypeFieldDefinitionCoreShopStoreValues
 } from './dynamic-types'

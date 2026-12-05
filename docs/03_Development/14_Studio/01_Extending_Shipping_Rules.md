@@ -191,7 +191,7 @@ container.bind(coreshopShippingServiceIds.shippingRuleActionRegistry)
 In rare cases where the configuration UI cannot be expressed as a standard Symfony FormType (e.g., recursive nesting, drag-and-drop, complex multi-step wizards), you can still write a hand-written React component:
 
 ```typescript
-import type { ConditionComponentProps } from '@coreshop/rule/src/rules/types'
+import type { ConditionComponentProps } from '@coreshop/rule'
 
 export const MySpecialCondition: React.FC<ConditionComponentProps> = ({ data, onChange }) => {
   // Custom interactive UI that can't be expressed as a FormType

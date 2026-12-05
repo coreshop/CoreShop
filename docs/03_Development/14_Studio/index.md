@@ -45,9 +45,9 @@ CoreShop uses Module Federation to share code across bundles:
 
 ```typescript
 // Importing from other bundles
-import { countryApi } from '@coreshop/address/src/modules/countries/api'
+import { countryApi } from '@coreshop/address'
 import { useEntitySelect } from '@coreshop/resource'
-import { ConditionRegistry } from '@coreshop/rule/src/rules/registry'
+import { ConditionRegistry } from '@coreshop/rule'
 ```
 
 **Key Bundles:**
@@ -65,7 +65,7 @@ Services are managed through InversifyJS container:
 
 ```typescript
 import { container } from '@pimcore/studio-ui-bundle'
-import type { ConditionRegistry } from '@coreshop/rule/src/rules/registry'
+import type { ConditionRegistry } from '@coreshop/rule'
 
 // Bind a service
 container.bind(serviceIds.myRegistry).to(ConditionRegistry).inSingletonScope()
@@ -153,7 +153,7 @@ registerSchemaComponentsFromConfig(conditionRegistry, actionRegistry, config)
 
 ### 3. Extension System
 
-CoreShop provides 7 extension types for customizing entities without modifying core code. All imported from `@coreshop/resource/src/entities`:
+CoreShop provides 7 extension types for customizing entities without modifying core code. All imported from `@coreshop/resource`:
 
 | Type | Service ID | Purpose |
 |------|-----------|---------|
@@ -174,7 +174,7 @@ Register extensions in AbstractModule's `onInit()`, then register module in bund
 All entities use the **EntityApi** base class:
 
 ```typescript
-import { EntityApi } from '@coreshop/resource/src/entities'
+import { EntityApi } from '@coreshop/resource'
 
 export const countryApi = new EntityApi<CountryDetail>({
   basePath: '/pimcore-studio/api',
@@ -194,7 +194,7 @@ export const countryApi = new EntityApi<CountryDetail>({
 **useEntitySelect** - For entity selection dropdowns:
 ```typescript
 import { useEntitySelect } from '@coreshop/resource'
-import { countryApi } from '@coreshop/address/src/modules/countries/api'
+import { countryApi } from '@coreshop/address'
 
 const [options, value, handleChange, loading] = useEntitySelect(
   countryApi,
@@ -223,7 +223,7 @@ Individual bundles (ProductBundle, OrderBundle, etc.) MUST NOT import from CoreB
 import { SomeComponent } from '@coreshop/core/...'
 
 // CORRECT - Import from appropriate bundle
-import { SomeComponent } from '@coreshop/rule/src/rules'
+import { SomeComponent } from '@coreshop/rule'
 ```
 
 ## Project Structure

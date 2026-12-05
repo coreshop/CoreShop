@@ -20,3 +20,7 @@ export * from './modules/cart-price-rules/actions'
 
 // Sales
 export * from './modules/sales'
+
+// Order creation
+export * from './modules/order-creation'
+export type { OrderCreationStepProps, OrderCreationStepConfig, OrderCreationState, CarrierInfo, AddressInfo } from './modules/order-creation/types'

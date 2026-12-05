@@ -71,7 +71,7 @@ The `CountryManager` uses the `GroupedEntityTabbedManager` pattern, allowing cou
 // src/CoreShop/Bundle/AddressBundle/Resources/assets/pimcore-studio/src/modules/countries/CountryManager.tsx
 
 import React from 'react'
-import { GroupedEntityTabbedManager } from '@coreshop/resource/src/entities/components/GroupedEntityTabbedManager'
+import { GroupedEntityTabbedManager } from '@coreshop/resource'
 import { countryApi } from './api'
 import { zoneApi } from '../zones/api'
 import { CountryForm } from './CountryForm'
@@ -109,7 +109,7 @@ export const CountryManager: React.FC = () => {
 ```typescript
 // src/CoreShop/Bundle/AddressBundle/Resources/assets/pimcore-studio/src/modules/countries/api.ts
 
-import { EntityApi } from '@coreshop/resource/src/entities'
+import { EntityApi } from '@coreshop/resource'
 
 export interface CountryDetail {
   id: number
@@ -143,7 +143,7 @@ export const countryApi = new EntityApi<CountryDetail>({
 
 import React from 'react'
 import { Form, Input, Select, Switch } from 'antd'
-import { DroppableEntity } from '@coreshop/resource/src/entities/components/dnd/DroppableEntity'
+import { DroppableEntity } from '@coreshop/resource'
 import type { CountryDetail } from './api'
 
 export const CountryForm: React.FC<{

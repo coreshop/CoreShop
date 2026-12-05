@@ -1,5 +1,5 @@
-import { DynamicTypeObjectDataCoreShopSelect } from '@coreshop/resource/src/dynamic-types/DynamicTypeObjectDataCoreShopSelect'
-import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { DynamicTypeObjectDataCoreShopSelect } from '@coreshop/resource'
+import { createOptionsLoader } from '@coreshop/resource'
 import { addressIdentifierApi } from '../modules/address-identifiers/api'
 
 const { load: loadAddressIdentifiers, getCache, clearCache: clearAddressIdentifierCache } = createOptionsLoader(async () => {

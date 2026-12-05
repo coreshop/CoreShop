@@ -11,7 +11,7 @@
 import React from 'react'
 import { Button, Card, Space, Tag, Typography } from 'antd'
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
-import type { FormSchemaField } from '@coreshop/studio-form/src/schema-adapter/types'
+import type { FormSchemaField } from '@coreshop/studio-form'
 import { InterpreterWidget } from './InterpreterWidget'
 import { useTranslation } from 'react-i18next'
 import { useIndexTypeName } from '../../shared/type-label'

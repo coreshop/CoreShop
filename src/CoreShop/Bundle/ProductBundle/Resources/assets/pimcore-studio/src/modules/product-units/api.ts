@@ -1,4 +1,4 @@
-import { EntityApi } from '@coreshop/resource/src/entities'
+import { EntityApi } from '@coreshop/resource'
 
 export interface ProductUnitTranslation {
   locale: string

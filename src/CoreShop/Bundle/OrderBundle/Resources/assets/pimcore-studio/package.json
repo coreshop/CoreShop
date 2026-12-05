@@ -19,7 +19,8 @@
     "@coreshop/pimcore": "file:../../../../PimcoreBundle/Resources/assets/pimcore-studio",
     "@coreshop/resource": "file:../../../../ResourceBundle/Resources/assets/pimcore-studio",
     "@coreshop/rule": "file:../../../../RuleBundle/Resources/assets/pimcore-studio",
-    "@coreshop/studio-form": "*"
+    "@coreshop/studio-form": "*",
+    "@coreshop/menu": "file:../../../../MenuBundle/Resources/assets/pimcore-studio"
   },
   "peerDependencies": {
     "@pimcore/studio-ui-bundle": "2026.2.5",

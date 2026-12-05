@@ -15,8 +15,8 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { fetchFormSchema } from '@coreshop/studio-form/src/schema-adapter/api'
-import type { FormSchemaField } from '@coreshop/studio-form/src/schema-adapter/types'
+import { fetchFormSchema } from '@coreshop/studio-form'
+import type { FormSchemaField } from '@coreshop/studio-form'
 
 /**
  * The per-item fields of a document creation form, as declared by the

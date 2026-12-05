@@ -5,7 +5,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { DynamicTypeObjectDataCoreShopMultiSelect } from '@coreshop/resource/src/dynamic-types/DynamicTypeObjectDataCoreShopMultiSelect'
+import { DynamicTypeObjectDataCoreShopMultiSelect } from '@coreshop/resource'
 import { loadPaymentProviders, getPaymentProviderCache } from '../components/PaymentProviderSelect'
 
 export class DynamicTypeObjectDataCoreShopPaymentProviderMultiselect extends DynamicTypeObjectDataCoreShopMultiSelect {

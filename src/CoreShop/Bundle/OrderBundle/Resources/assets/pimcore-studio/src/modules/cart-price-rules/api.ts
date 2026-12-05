@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { RuleApi } from '@coreshop/rule/src/rules'
+import { RuleApi } from '@coreshop/rule'
 import type { CartPriceRule, VoucherCode, VoucherCodeGenerateParams } from './types'
 
 export class CartPriceRuleApi extends RuleApi<CartPriceRule> {

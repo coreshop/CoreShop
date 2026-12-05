@@ -1,8 +1,8 @@
 import React from 'react'
 import type { SelectProps } from 'antd'
-import { DroppableEntity } from '@coreshop/resource/src/entities/components/dnd/DroppableEntity'
-import { createOptionsLoader } from '@coreshop/resource/src/utils/createOptionsLoader'
-import { EntitySelect } from '@coreshop/resource/src/components/EntitySelect'
+import { DroppableEntity } from '@coreshop/resource'
+import { createOptionsLoader } from '@coreshop/resource'
+import { EntitySelect } from '@coreshop/resource'
 import { taxRuleGroupApi } from '../modules/tax-rule-groups/api'
 
 const { load: loadTaxRuleGroups, getCache: getTaxRuleGroupCache, clearCache: clearTaxRuleGroupCache } = createOptionsLoader(async () => {

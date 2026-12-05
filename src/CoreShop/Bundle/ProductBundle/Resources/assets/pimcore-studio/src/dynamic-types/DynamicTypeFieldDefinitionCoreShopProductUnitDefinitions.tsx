@@ -13,7 +13,7 @@
 import React from 'react'
 import type { FieldDefinitionContext } from '@pimcore/studio-ui-bundle/modules/field-definitions'
 import type { ElementIcon } from '@pimcore/studio-ui-bundle/modules/widget-manager'
-import { DynamicTypeFieldDefinitionCoreShopAbstract, WidthFormItem } from '@coreshop/pimcore/src/dynamic-types/field-definitions'
+import { DynamicTypeFieldDefinitionCoreShopAbstract, WidthFormItem } from '@coreshop/pimcore'
 
 export class DynamicTypeFieldDefinitionCoreShopProductUnitDefinitions extends DynamicTypeFieldDefinitionCoreShopAbstract {
   id: string = 'coreShopProductUnitDefinitions'

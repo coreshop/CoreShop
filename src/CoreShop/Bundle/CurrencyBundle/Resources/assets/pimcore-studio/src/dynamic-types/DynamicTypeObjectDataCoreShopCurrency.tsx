@@ -1,5 +1,5 @@
-import { DynamicTypeObjectDataCoreShopSelect } from '@coreshop/resource/src/dynamic-types/DynamicTypeObjectDataCoreShopSelect'
-import type { SelectOption } from '@coreshop/resource/src/utils/createOptionsLoader'
+import { DynamicTypeObjectDataCoreShopSelect } from '@coreshop/resource'
+import type { SelectOption } from '@coreshop/resource'
 import { loadCurrencies, getCurrencyCache, clearCurrencyCache } from '../components/CurrencySelect'
 
 export { loadCurrencies, clearCurrencyCache } from '../components/CurrencySelect'

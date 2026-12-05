@@ -14,9 +14,9 @@ import React from 'react'
 import { Card, Typography, Space, theme } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { createStyles } from 'antd-style'
-import { formatCurrency as formatMoney } from '@coreshop/pimcore/src/utils'
-import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
-import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
+import { formatCurrency as formatMoney } from '@coreshop/pimcore'
+import { useCurrencyConfig } from '@coreshop/currency'
+import { minorUnitsToDecimalString } from '@coreshop/currency'
 import type { OrderCreationStepConfig, OrderCreationStepProps } from '../types'
 
 /**

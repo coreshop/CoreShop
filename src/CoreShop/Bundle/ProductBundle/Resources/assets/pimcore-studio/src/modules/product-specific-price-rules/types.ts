@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import type { ConditionMeta, Rule } from '@coreshop/rule/src/rules'
+import type { ConditionMeta, Rule } from '@coreshop/rule'
 
 export interface ProductSpecificPriceRuleTranslation {
   label?: string

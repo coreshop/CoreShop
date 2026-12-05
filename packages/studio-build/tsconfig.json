@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node10",
+    "target": "es2020",
+    "lib": ["es2020"],
+    "types": ["node"],
+    "declaration": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "baseUrl": ".",
+    "paths": {
+      "@pimcore/studio-ui-bundle/rsbuild/plugins": ["../../node_modules/@pimcore/studio-ui-bundle/dist/types/entrypoints.d.ts"]
+    }
+  },
+  "include": ["src/**/*"]
+}

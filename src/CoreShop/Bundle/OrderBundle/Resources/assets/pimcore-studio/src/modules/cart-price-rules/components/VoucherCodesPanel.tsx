@@ -15,7 +15,7 @@ import { Button, Table, Space, Popconfirm, Modal, Form, Input, InputNumber, Sele
 import { PlusOutlined, DeleteOutlined, DownloadOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
-import { renderApiError } from '@coreshop/resource/src/entities'
+import { renderApiError } from '@coreshop/resource'
 import type { CartPriceRule, VoucherCode } from '../types'
 import { cartPriceRuleApi } from '../api'
 
