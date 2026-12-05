@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace CoreShop\Bundle\ResourceBundle\Doctrine\ORM;
 
 use CoreShop\Component\Resource\Model\ResourceInterface;
+use CoreShop\Component\Resource\Model\TranslatableInterface;
 use CoreShop\Component\Resource\Model\TranslationInterface;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -291,6 +292,16 @@ class EntityMerger
     }
 
     /**
+     * The translations of a translatable resource are part of it: ORMTranslatableListener maps them
+     * with cascade persist and remove only, so without this they would be reset to the stored state
+     * and new or changed translations (e.g. the label of a price rule) would get lost.
+     */
+    private function isTranslationsAssociation(object $entity, AssociationMapping $assoc): bool
+    {
+        return $entity instanceof TranslatableInterface && $assoc->fieldName === 'translations';
+    }
+
+    /**
      * @param mixed $entity
      */
     private function cascadeMerge($entity, array &$visited): void
@@ -300,6 +311,10 @@ class EntityMerger
         $associationMappings = array_filter(
             $class->associationMappings,
             function ($assoc) use ($entity) {
+                if ($this->isTranslationsAssociation($entity, $assoc)) {
+                    return true;
+                }
+
                 if (array_key_exists($entity::class, $this->cascadeMergeAssociations)) {
                     return in_array($assoc->fieldName, $this->cascadeMergeAssociations[$entity::class]['associations'], true);
                 }
@@ -319,6 +334,10 @@ class EntityMerger
         $noMergeAssociationMappings = array_filter(
             $class->associationMappings,
             function ($assoc) use ($entity) {
+                if ($this->isTranslationsAssociation($entity, $assoc)) {
+                    return false;
+                }
+
                 if (array_key_exists($entity::class, $this->cascadeMergeAssociations)) {
                     return !in_array($assoc->fieldName, $this->cascadeMergeAssociations[$entity::class]['associations'], true);
                 }

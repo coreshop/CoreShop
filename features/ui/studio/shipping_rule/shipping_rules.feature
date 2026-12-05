@@ -226,6 +226,48 @@ Feature: Managing shipping rules in Pimcore Studio
             | price    | 5    |
             | currency | EURO |
 
+    Scenario: Saving a shipping rule again does not change its amounts
+        Given adding a shipping rule named "Parcel"
+        And the shipping rule has a condition amount from "150" to "1000"
+        And the shipping rule has a action price of 150 in currency "EUR"
+        Then condition 1 of the stored shipping rule "Parcel" should be configured with:
+            | minAmount | 15000  |
+            | maxAmount | 100000 |
+        And action 1 of the stored shipping rule "Parcel" should be configured with:
+            | price | 15000 |
+        When I open the CoreShop shipping rules panel
+        And I open "Parcel" in the CoreShop shipping rules panel
+        Then condition 1 should be configured with:
+            | minAmount | 150  |
+            | maxAmount | 1000 |
+        And action 1 should be configured with:
+            | price    | 150  |
+            | currency | EURO |
+        When I open the "settings" tab of the form
+        And I set the "name" field to "Big Parcel"
+        And I save the opened entry
+        Then condition 1 of the stored shipping rule "Big Parcel" should be configured with:
+            | minAmount | 15000  |
+            | maxAmount | 100000 |
+        And action 1 of the stored shipping rule "Big Parcel" should be configured with:
+            | price    | 15000 |
+            | currency | EURO  |
+        When I reload the opened entry
+        And I open the "settings" tab of the form
+        And I set the "name" field to "Huge Parcel"
+        And I save the opened entry
+        Then condition 1 of the stored shipping rule "Huge Parcel" should be configured with:
+            | minAmount | 15000  |
+            | maxAmount | 100000 |
+        And action 1 of the stored shipping rule "Huge Parcel" should be configured with:
+            | price | 15000 |
+        When I reload the opened entry
+        Then condition 1 should be configured with:
+            | minAmount | 150  |
+            | maxAmount | 1000 |
+        And action 1 should be configured with:
+            | price | 150 |
+
     Scenario: Deleting a shipping rule
         Given adding a shipping rule named "Parcel"
         When I open the CoreShop shipping rules panel

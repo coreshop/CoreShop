@@ -39,7 +39,9 @@ final class GatewayConfigType extends AbstractResourceType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('factoryName', TextType::class)
+            ->add('factoryName', TextType::class, [
+                'label' => 'coreshop_payment_provider_factory',
+            ])
             ->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event): void {
                 $gatewayConfig = $event->getData();
 

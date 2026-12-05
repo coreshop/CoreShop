@@ -10,6 +10,7 @@
  *   `coreshop-rule-condition-add-{type}` and carry the type in `data-coreshop-type`
  * - `coreshop-rule-condition-list`: the list, its direct children are the entries
  * - `coreshop-rule-condition`: one entry, with `data-coreshop-type` and `data-coreshop-index`
+ * - `coreshop-rule-condition-title`: the name of the type in the title of an entry
  * - `coreshop-rule-condition-remove`, `-move-up`, `-move-down`: the buttons of an entry
  * - `coreshop-rule-condition-unknown`: shown instead of the form when no component is registered
  *   for the type
@@ -31,6 +32,7 @@ export const filterTestIds = {
   addType: (kind: FilterConditionKind, type: string): string => `coreshop-rule-${kind}-add-${type}`,
   list: (kind: FilterConditionKind): string => `coreshop-rule-${kind}-list`,
   item: (kind: FilterConditionKind): string => `coreshop-rule-${kind}`,
+  title: (kind: FilterConditionKind): string => `coreshop-rule-${kind}-title`,
   remove: (kind: FilterConditionKind): string => `coreshop-rule-${kind}-remove`,
   moveUp: (kind: FilterConditionKind): string => `coreshop-rule-${kind}-move-up`,
   moveDown: (kind: FilterConditionKind): string => `coreshop-rule-${kind}-move-down`,

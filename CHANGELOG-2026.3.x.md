@@ -1,5 +1,24 @@
 ## Unreleased
 
+### Studio: sale extension points, money with currency, order document PDFs and the shipment dialog
+
+Fixes found while checking the CoreShop bundles in Pimcore Studio (#3352):
+
+- `@coreshop/order` exports the extension points of the sale detail view: `useSaleContext`,
+  `SaleContextProvider`, `ButtonRegistry`, `SaleTabRegistry`, `registerComponent`/`getComponent`/`hasComponent`,
+  `saleServiceIds` and `useTableCardStyles`. Plugins import them from the package root instead of deep paths such as
+  `@coreshop/order/src/modules/sales/context`; the sale context exists once per page, so `useSaleContext()` in a
+  plugin finds the provider of the OrderBundle. See
+  [External Plugins](docs/03_Development/14_Studio/08_External_Plugins.md).
+- Data objects with a `coreShopMoneyCurrency` field show and save the value in Studio (new data adapter in the
+  CurrencyBundle).
+- Invoice and shipment PDFs get the rendered header and footer instead of the path of a temporary file, and
+  `WkhtmlOptionsEvent::getOptions()` returns `''` when no listener set options instead of failing.
+- The "Create Shipment" and "Create Invoice" dialogs keep the values entered in the item grid when the sale view
+  renders again (for example after choosing another carrier), including fields that bundles add to the items.
+- Grid collection widgets can ask for the values of their row: a widget resolver that returns `rowAware: true` also
+  passes `row` and `rowKey` to the widget (see the StudioFormBundle documentation).
+
 ### The Studio API checks the permission of every action
 
 CoreShop's Studio API now checks permissions in every action, not only where a panel happened to ask for them (#3316).
@@ -83,6 +102,26 @@ new names (#3316):
 The serializer configuration of `PaymentProvider` (PaymentBundle and CoreBundle, groups `List` and `Detailed`) exposes
 `active` as a boolean (`true`/`false`) instead of a string (`"1"`/`""`). API consumers that compare the string must
 compare the boolean (#3316).
+
+### The label of product specific price rules is saved
+
+The label (and every other translation) of a product specific price rule entered in the object editor was dropped on
+save: `EntityMerger` reset the `translations` of the rule to their stored state, because `ORMTranslatableListener`
+maps them with cascade persist and remove only. `EntityMerger` now always merges the `translations` association of a
+`TranslatableInterface`, so new and changed translations of entities stored through a CoreExtension data type are kept.
+In Studio, changing one setting of a specific price rule also keeps the other settings (#3315).
+
+### The label of product specific price rules can be edited in every language
+
+The product specific price rules field of the Studio object editor edited the label in English only: the panel fell
+back to `en` (and to `en`, `de` as languages), and nothing let the user choose another language. The field now has a
+language select next to its "add" button that offers the valid languages of Pimcore; the label is edited and saved in
+each of them, and the labels of the other languages are kept.
+
+Schema forms (`DynamicForm`) lost the value of a localized field when the user switched to another language and back
+if the entity had no translations when it was loaded: the backend serializes them as an empty list (`[]`), and the
+form store dropped the values of the other languages from it. `DynamicForm` now keeps `translations` as an object
+keyed by locale and no longer adds the current locale to the data of its parent.
 
 ### Index column names reserved by the worker
 
@@ -327,6 +366,97 @@ vouchers (default) — or `order_total` — the total without the payment fee pl
   `StudioDefaultValueExtension`): the value a Studio schema form shows for a field without a value. New Studio
   translations `coreshop_payment_rule_base`, `coreshop_payment_rule_base_amount_to_pay`,
   `coreshop_payment_rule_base_order_total`.
+
+### Studio shows labels instead of identifiers and translation keys
+
+Studio showed identifiers and raw keys in several places: the titles of rule conditions and actions ("Condition:
+customerGroups"), form fields without a label (`gatewayConfig`, `shippingRules`, the filter settings), the workflow
+states and transitions of notification rule conditions, and states and transitions that had no translation.
+
+- The rule editor names conditions and actions with `coreshop_condition_<type>` / `coreshop_action_<type>` ("Condition:
+  Customer Groups"); the scope of notification rule types is no longer shown. New helpers `formatTypeLabel()`,
+  `getTypeName()`, `getTypeTranslationKey()` and `useTypeLabel()` in `@coreshop/rule/src/rules/components`. The keys
+  `coreshop_rule_condition_type_scoped` and `coreshop_rule_action_type_scoped` were removed. Custom condition and action
+  types add `coreshop_condition_<type>` / `coreshop_action_<type>` to their `studio` translations.
+- `FormSchemaGenerator` translates labels only when the key exists (form domain, then `studio`) and gives fields
+  without a `label` one derived from their name (`coreshop_<snake_case name>`, otherwise the humanized name). Before,
+  Studio showed the field name, and Pimcore created an empty translation for every unknown text it was asked for. The
+  frontend (`DynamicForm`, choice widgets) translates only known keys: new `translateIfExists()` /
+  `useTranslateIfExists()` in `@coreshop/studio-form`.
+- The state and transition choices of notification rule conditions (`AbstractWorkflowPlaceConfigurationType`,
+  `AbstractStateTransitionConfigurationType`) now have the labels `coreshop_workflow_state_<workflow>_<place>` /
+  `coreshop_workflow_transition_<workflow>_<transition>`; the stored values are unchanged. Subclasses that override
+  the choices are not affected.
+- `WorkflowStateInfoManager` reads the Studio labels from the `studio` domain first, then `admin`. The sale detail
+  header translates the states. 23 missing transition translations (payment, shipment, invoice, quote, sales type,
+  `coreshop_order_confirm`) were added in English and German.
+- Testing: new domain suite `domain_studio_translation` (every rule type and workflow state/transition has an English
+  and a German `studio` translation). `RuleEditorElementInterface::getTitle()` and `FormElementInterface::getLabel()` (testing kit) and
+  `SaleElementInterface::getStateLabels()` (core Behat) are new methods; other implementations must add them. New steps
+  `… should be titled "…"`, `the "…" field should be labelled "…"`, `the opened sale should show the states:`. The
+  raw-key check of `TranslationContext` also fails for field names (`baseCountry`) and identifiers after a prefix
+  (`Condition: customerGroups`).
+
+### The index and filter editors name their types
+
+The column dialog of the index editor showed the identifiers of the getters and interpreters (`brick`,
+`objectProperty`, …) while its nested interpreter selects showed some of them translated ("Object", "Expression") and the
+others not; the worker select (`mysql`) and the filter conditions ("Filter: select") showed identifiers as well. Every
+select and title of these types now shows a name from the `studio` domain; the stored values are unchanged:
+
+| Type                                   | Translation key                          |
+|----------------------------------------|------------------------------------------|
+| Interpreter                            | `coreshop_index_interpreter_type_<type>` |
+| Getter                                 | `coreshop_index_getter_type_<type>`      |
+| Worker                                 | `coreshop_index_worker_type_<type>`      |
+| Filter condition and pre-condition     | `coreshop_filter_condition_type_<type>`  |
+
+- Custom interpreters, getters, workers and filter condition types of a project show their identifier until the project
+  adds the key to its `studio` translations (e.g. `coreshop_index_interpreter_type_my_interpreter: 'My Interpreter'`).
+- New helpers `getIndexTypeName()`, `getIndexTypeTranslationKey()`, `useIndexTypeName()` and
+  `useFilterConditionTitle()` (IndexBundle `modules/shared/type-label.ts`) and the widget `TypeChoiceSelect`
+  (registered for the block prefixes `coreshop_index_worker_choice`, `coreshop_index_interpreter_choice` and
+  `coreshop_index_getter_choice`). The title of a filter condition is `coreshop_filter_condition_title`
+  (`Filter: {{type}}`) and has the test id `coreshop-rule-condition-title`.
+- Testing: the suite `domain_studio_translation` also checks that every interpreter, getter, worker and filter
+  condition type has an English and a German name (new step `every interpreter, getter, worker and filter condition
+  type of the indices should have a Studio translation in "…"`). Scenarios that select these types in Studio select
+  them by their names ("Object Property" instead of `objectProperty`).
+- The empty filter panel showed "Select" (the name of the legacy "Select" condition, `coreshop_filters_select`) instead
+  of its hint; it now uses `coreshop_filters_select_hint`. The empty panels of cart price rules, product units, product
+  price rules, carriers, shipping rules, tax rates and tax rule groups showed short texts like "Select carrier"; their
+  `coreshop_<resource>_select` keys now say "Select a carrier to view details." like the other panels.
+
+### Saving filters with the order direction "ASC" and the save errors of Studio
+
+- Filters got the default order direction `ASC` (`Filter::$orderDirection`), while the choices of `FilterType` are
+  `asc` / `desc`: a filter whose direction had never been changed could not be saved in Studio ("orderDirection: The
+  selected choice is invalid."). New filters get `asc`, and `FilterType` accepts the direction in any case and stores it
+  in lower case on the next save. No migration needed; the index listing sorts the same with either case.
+- `EntityApi` (`@coreshop/resource`) now passes the message of the server on for answers with an error status (403,
+  404, 500: `message` / `detail` of the JSON body) instead of only `Save request failed: <status>`, and reads a message
+  given as a list. New helpers `createResponseError()` and `getResponseMessage()` in
+  `@coreshop/resource/src/utils/error-handling`.
+
+### Studio converts amounts with the configured decimal factor
+
+Several Studio components converted money with a hard-coded factor of 100 instead of
+`core_shop_currency.money_decimal_factor`, which shows wrong amounts (and stores wrong custom prices) with a factor such
+as 1000 or 10000:
+
+- `formatCurrency()` of `@coreshop/pimcore/src/utils` (all amounts of the sale detail: items, totals, payments,
+  invoices, shipments) divides by the configured factor. It takes an optional fourth argument `decimalFactor`; without it
+  the factor CurrencyBundle loads when Studio starts is used (`getMoneyDecimalFactor()` / `setMoneyDecimalFactor()` in
+  `@coreshop/pimcore/src/utils/money`, 100 until it has been loaded). The signature stays compatible.
+- Order creation: the prices of the products, the shipping price and the totals are formatted with the configured
+  factor; the custom price of an item is a `MoneyInput`. The discount of an item is a percentage (as
+  `CartItemsProcessor` applies it) and is no longer multiplied by 100: a discount of 10 was sent as 1000 %.
+- The "Add Payment" dialog prefills the unpaid amount as the decimal amount of the configured factor (the
+  `order-payment/add-payment` action multiplies it by the factor).
+- The chart of the sales report converts the amounts with the configured factor.
+
+The Studio package `@coreshop/order` now depends on `@coreshop/currency` (the OrderBundle already required
+`coreshop/currency-bundle`).
 
 ### Testing kit and test services
 

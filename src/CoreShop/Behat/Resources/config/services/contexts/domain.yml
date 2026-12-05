@@ -326,6 +326,24 @@ services:
         tags:
             - { name: fob.context_service }
 
+    coreshop.behat.context.domain.studio_translation:
+        class: CoreShop\Behat\Context\Domain\StudioTranslationContext
+        arguments:
+            - '@parameter_bag'
+            - '@translator'
+            # the CoreShop workflows (parameter coreshop.state_machines); the suite fails for one that is missing here
+            - - '@state_machine.coreshop_order'
+              - '@state_machine.coreshop_order_payment'
+              - '@state_machine.coreshop_order_shipment'
+              - '@state_machine.coreshop_order_invoice'
+              - '@state_machine.coreshop_order_sales_type'
+              - '@state_machine.coreshop_quote'
+              - '@state_machine.coreshop_payment'
+              - '@state_machine.coreshop_shipment'
+              - '@state_machine.coreshop_invoice'
+        tags:
+            - { name: fob.context_service }
+
     coreshop.behat.context.domain.messenger:
         class: CoreShop\Behat\Context\Domain\MessengerContext
         arguments:

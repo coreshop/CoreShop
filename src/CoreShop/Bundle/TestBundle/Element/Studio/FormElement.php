@@ -107,6 +107,13 @@ class FormElement extends Element implements FormElementInterface
         return trim($control->getText());
     }
 
+    public function getLabel(string $field, ?NodeElement $scope = null): string
+    {
+        $label = $this->getField($field, $scope)->find('css', '.ant-form-item-label label');
+
+        return null === $label ? '' : trim($label->getText());
+    }
+
     public function waitForValue(string $field, string $expected, ?NodeElement $scope = null): bool
     {
         try {

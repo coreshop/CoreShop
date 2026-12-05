@@ -38,10 +38,10 @@ coreshop_shipping_tax_strategy_cartItems: 'based on cart items'
 
 # Studio v2
 coreshop_carrier_shipping_rules: 'Shipping Rules'
-coreshop_carrier_select: 'Select carrier'
+coreshop_carrier_select: 'Select a carrier to view details.'
 coreshop_identifier_required: 'Identifier is required'
 coreshop_loading_configuration: 'Loading configuration...'
-coreshop_shipping_rule_select: 'Select shipping rule'
+coreshop_shipping_rule_select: 'Select a shipping rule to view details.'
 
 # Studio class editor (field definitions)
 field-definition.core-shop-carrier: 'CoreShop Carrier'
@@ -51,3 +51,6 @@ field-definition.core-shop-carrier-multiselect: 'CoreShop Carrier Multiselect'
 field-definition.core-shop-carrier-multiselect.with-prefix.add: "$t(tree.actions.prefix.add)$t(field-definition.core-shop-carrier-multiselect)"
 field-definition.core-shop-carrier-multiselect.with-prefix.convert: "$t(tree.actions.prefix.convert)$t(field-definition.core-shop-carrier-multiselect)"
 coreshop_shipping_rule_select_placeholder: 'Select a shipping rule'
+
+# Labels of form fields without a label of their own (coreshop_<field name>)
+coreshop_shipping_rules: 'Shipping Rules'

@@ -229,6 +229,32 @@ Feature: Managing product price rules in Pimcore Studio
             | price    | 20   |
             | currency | EURO |
 
+    Scenario: Saving a product price rule again does not change its prices
+        Given adding a product price rule named "Member Prices"
+        And the price rule has a action price of 150 in currency "EUR"
+        Then action 1 of the stored product price rule "Member Prices" should be configured with:
+            | price | 15000 |
+        When I open the CoreShop product price rules panel
+        And I open "Member Prices" in the CoreShop product price rules panel
+        Then action 1 should be configured with:
+            | price    | 150  |
+            | currency | EURO |
+        When I open the "settings" tab of the form
+        And I set the "priority" field to "2"
+        And I save the opened entry
+        Then action 1 of the stored product price rule "Member Prices" should be configured with:
+            | price    | 15000 |
+            | currency | EURO  |
+        When I reload the opened entry
+        And I open the "settings" tab of the form
+        And I set the "priority" field to "3"
+        And I save the opened entry
+        Then action 1 of the stored product price rule "Member Prices" should be configured with:
+            | price | 15000 |
+        When I reload the opened entry
+        Then action 1 should be configured with:
+            | price | 150 |
+
     Scenario: Deleting a product price rule
         Given adding a product price rule named "Member Prices"
         When I open the CoreShop product price rules panel

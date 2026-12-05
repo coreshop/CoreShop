@@ -146,6 +146,24 @@ final class SaleContext implements Context
         }
     }
 
+    /**
+     * The states as the header names them, in the language of the user ("Awaiting Payment").
+     */
+    #[Then('/^the opened sale should show the states:$/')]
+    public function theOpenedSaleShouldShowTheStates(TableNode $table): void
+    {
+        $expected = $table->getRowsHash();
+        $labels = $this->waitFor(
+            fn (): array => $this->sale->getStateLabels(),
+            static fn (array $labels): bool => array_intersect_key($labels, $expected) == $expected,
+            20,
+        );
+
+        foreach ($expected as $type => $label) {
+            Assert::same($labels[$type] ?? null, $label, sprintf('The opened sale shows the %s state as "%s", expected "%s".', $type, $labels[$type] ?? '', $label));
+        }
+    }
+
     #[Then('/^the opened sale should show:$/')]
     public function theOpenedSaleShouldShow(TableNode $table): void
     {

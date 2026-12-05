@@ -24,6 +24,9 @@ import { coreshopResourceServiceIds } from '@coreshop/resource/src/config'
 import { useTableCardStyles } from '../../sales/styles/useTableCardStyles'
 import { withColumnTestIds } from '../../sales/utils/testIds'
 import { formatCurrency as formatMoney } from '@coreshop/pimcore/src/utils'
+import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
+import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
+import { MoneyInput } from '@coreshop/currency/src/components/MoneyInput'
 import type {
   OrderCreationStepConfig,
   OrderCreationState,
@@ -45,20 +48,19 @@ const useStyles = createStyles(({ css, token }) => ({
 }))
 
 /**
- * Format currency value (cents to display)
+ * Format an amount in the smallest unit of the currency with the configured decimal factor
  */
-const formatCurrency = (value: number, isoCode?: string): string => {
-  const amount = value / 100
+const formatCurrency = (value: number, decimalFactor: number, isoCode?: string): string => {
   if (isoCode) {
     try {
       // The locale of every other amount of the sales UI: the browser's own locale would format the same
       // amount differently on every machine.
-      return formatMoney(value, isoCode)
+      return formatMoney(value, isoCode, undefined, decimalFactor)
     } catch {
       // Fallback if currency code is invalid
     }
   }
-  return amount.toFixed(2)
+  return minorUnitsToDecimalString(value, decimalFactor) ?? '-'
 }
 
 const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispatch, triggerPreview }) => {
@@ -66,6 +68,7 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
   const { styles } = useStyles()
   const { styles: tableStyles } = useTableCardStyles()
   const messageApi = useMessage()
+  const { decimalFactor } = useCurrencyConfig()
   const [allowedClasses, setAllowedClasses] = useState<string[]>([])
 
   const configProvider = useMemo(
@@ -146,16 +149,16 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
 
   const handleCustomPriceChange = (index: number, value: number | null): void => {
     const newItems = [...state.formData.items]
-    // Convert from display value to cents
-    newItems[index] = { ...newItems[index], customItemPrice: (value ?? 0) * 100 }
+    // MoneyInput reports the amount in the smallest unit already (configured decimal factor)
+    newItems[index] = { ...newItems[index], customItemPrice: value ?? 0 }
     dispatch({ type: 'UPDATE_FORM_DATA', payload: { items: newItems } })
     triggerPreview()
   }
 
   const handleCustomDiscountChange = (index: number, value: number | null): void => {
     const newItems = [...state.formData.items]
-    // Convert from display value to cents
-    newItems[index] = { ...newItems[index], customItemDiscount: (value ?? 0) * 100 }
+    // A percentage of the item price (CartItemsProcessor), not an amount: no conversion
+    newItems[index] = { ...newItems[index], customItemDiscount: value ?? 0 }
     dispatch({ type: 'UPDATE_FORM_DATA', payload: { items: newItems } })
     triggerPreview()
   }
@@ -204,14 +207,12 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
       dataIndex: 'customItemPrice',
       width: 120,
       render: (value: number | undefined, _: OrderCreationItem, index: number) => (
-        <InputNumber
+        <MoneyInput
           min={0}
-          value={(value ?? 0) / 100}
+          data-testid="coreshop-order-creation-item-custom-price"
+          value={value ?? 0}
           onChange={(val) => handleCustomPriceChange(index, val)}
           size="small"
-          style={{ width: '100%' }}
-          precision={2}
-          step={0.01}
         />
       )
     },
@@ -222,12 +223,15 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
       render: (value: number | undefined, _: OrderCreationItem, index: number) => (
         <InputNumber
           min={0}
-          value={(value ?? 0) / 100}
+          max={100}
+          data-testid="coreshop-order-creation-item-custom-discount"
+          value={value ?? 0}
           onChange={(val) => handleCustomDiscountChange(index, val)}
           size="small"
           style={{ width: '100%' }}
           precision={2}
-          step={0.01}
+          step={1}
+          addonAfter="%"
         />
       )
     },
@@ -239,7 +243,7 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
       render: (_: unknown, __: OrderCreationItem, index: number) => {
         const previewItem = previewItems[index] as PreviewItem | undefined
         if (!previewItem) return '-'
-        return formatCurrency(previewItem.price, currencyCode)
+        return formatCurrency(previewItem.price, decimalFactor, currencyCode)
       }
     },
     {
@@ -252,7 +256,7 @@ const ProductsStepComponent: React.FC<OrderCreationStepProps> = ({ state, dispat
         if (!previewItem) return '-'
         return (
           <Typography.Text strong>
-            {formatCurrency(previewItem.total, currencyCode)}
+            {formatCurrency(previewItem.total, decimalFactor, currencyCode)}
           </Typography.Text>
         )
       }

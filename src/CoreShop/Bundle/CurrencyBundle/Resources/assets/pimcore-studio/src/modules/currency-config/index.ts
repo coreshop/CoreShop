@@ -9,6 +9,7 @@
  */
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { setMoneyDecimalFactor } from '@coreshop/pimcore/src/utils/money'
 
 export interface CurrencyConfig {
   decimalPrecision: number
@@ -49,6 +50,9 @@ const loadConfig = async (): Promise<CurrencyConfig> => {
         decimalPrecision: data.decimal_precision ?? DEFAULT_CONFIG.decimalPrecision,
         decimalFactor: data.decimal_factor ?? DEFAULT_CONFIG.decimalFactor
       }
+      // Helpers without a hook (formatCurrency() of PimcoreBundle) and bundles that do not depend on
+      // this one convert with the configured factor as well.
+      setMoneyDecimalFactor(cachedConfig.decimalFactor)
       return cachedConfig
     } catch (error) {
       console.warn('[CoreShop] Error loading currency config:', error)
