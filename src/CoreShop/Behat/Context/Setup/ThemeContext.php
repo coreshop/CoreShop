@@ -29,11 +29,14 @@ use Webmozart\Assert\Assert;
 /**
  * Themes of a scenario, through the test source of the Sylius theme bundle (enabled in the test environment): the
  * repository finds them like the themes of a project.
+ *
+ * The test source is optional: the test apps of other bundles import the Behat services of CoreShop without enabling
+ * it. The context is then still built, only its steps fail.
  */
 final class ThemeContext implements Context
 {
     public function __construct(
-        private TestThemeConfigurationManagerInterface $testThemeConfigurationManager,
+        private ?TestThemeConfigurationManagerInterface $testThemeConfigurationManager,
         private ThemeRepositoryInterface $themeRepository,
         private SettableThemeContext $settableThemeContext,
     ) {
@@ -43,13 +46,13 @@ final class ThemeContext implements Context
     #[AfterScenario]
     public function clearThemes(): void
     {
-        $this->testThemeConfigurationManager->clear();
+        $this->testThemeConfigurationManager?->clear();
     }
 
     #[Given('/^the site has a theme "([^"]+)"$/')]
     public function theSiteHasATheme(string $name): void
     {
-        $this->testThemeConfigurationManager->add(['name' => $name]);
+        $this->getTestThemeConfigurationManager()->add(['name' => $name]);
     }
 
     #[Given('/^the theme "([^"]+)" is the current theme$/')]
@@ -60,5 +63,16 @@ final class ThemeContext implements Context
         Assert::notNull($theme, sprintf('There is no theme "%s".', $name));
 
         $this->settableThemeContext->setTheme($theme);
+    }
+
+    private function getTestThemeConfigurationManager(): TestThemeConfigurationManagerInterface
+    {
+        if (null === $this->testThemeConfigurationManager) {
+            throw new \LogicException(
+                'The theme steps need the test source of the Sylius theme bundle: enable it in the test environment with "sylius_theme: { sources: { test: ~ } }".',
+            );
+        }
+
+        return $this->testThemeConfigurationManager;
     }
 }
