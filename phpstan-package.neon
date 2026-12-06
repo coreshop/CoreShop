@@ -10,9 +10,6 @@ parameters:
         - '**/ProcessManager/IndexProcess.php'
         - '**/DataHub/*.php'
         - 'vendor/***'
-        # PHPUnit tests; phpunit/phpunit is a dev dependency of the monorepo only
-        - '**/Tests/*'
-        - '**/Tests/**/*.php'
         # Optional studio bundles
         - '**/Studio/*.php'
         - '**/Studio/**/*.php'
