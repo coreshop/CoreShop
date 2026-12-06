@@ -33,3 +33,9 @@ Feature: In order to allow better menu structures
     And the menu "coreshop.main" should have a child with ID "coreshop_stores"
     And the menu "coreshop.main" should have a child with ID "coreshop_about"
 
+
+  # The menu guard shows an entry without a permission to every user of Pimcore Studio.
+  Scenario: Every entry of the CoreShop menu requires a permission
+    Then every entry of the menu "coreshop.main" should require a permission except:
+      | id               |
+      | coreshop_about   |

@@ -123,7 +123,7 @@ final class ResourceLoader extends Loader
     {
         $defaults = [
             '_controller' => $metadata->getServiceId('admin_controller') . sprintf('::%sAction', $actionName),
-            'backend' => 'admin',
+            'backend' => 'pimcore-studio/api',
         ];
 
         $requirements = [

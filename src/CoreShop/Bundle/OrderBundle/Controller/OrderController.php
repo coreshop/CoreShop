@@ -723,7 +723,7 @@ class OrderController extends PimcoreController
 
         foreach ($history as $note) {
             $user = $note->getUser() ? User::getById($note->getUser()) : null;
-            $avatar = $user ? sprintf('/admin/user/get-image?id=%d', $user->getId()) : null;
+            $avatar = $user ? sprintf('/pimcore-studio/api/user/image/%d', $user->getId()) : null;
             $date = Carbon::createFromTimestamp($note->getDate());
             $statesHistory[] = [
                 'icon' => 'coreshop_icon_orderstates',

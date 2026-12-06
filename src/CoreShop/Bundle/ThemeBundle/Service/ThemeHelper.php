@@ -37,12 +37,12 @@ final class ThemeHelper implements ThemeHelperInterface
             $this->themeContext->setTheme($theme);
         }
 
-        $result = $function();
-
-        if ($backupTheme) {
-            $this->themeContext->setTheme($backupTheme);
+        try {
+            return $function();
+        } finally {
+            if ($backupTheme) {
+                $this->themeContext->setTheme($backupTheme);
+            }
         }
-
-        return $result;
     }
 }

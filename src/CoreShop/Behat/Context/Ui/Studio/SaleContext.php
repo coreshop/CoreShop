@@ -95,6 +95,20 @@ final class SaleContext implements Context
         $this->sale->openFromListAt($panel, (int) $row);
     }
 
+    #[When('/^I double-click sale (\d+) of the (CoreShop (?:orders|quotes|carts) panel) while it reloads$/')]
+    public function iDoubleClickTheSaleInRowWhileItReloads(string $row, string $panel): void
+    {
+        $this->sale->openFromListAtWhileReloading($panel, (int) $row);
+    }
+
+    #[Then('/^no sale should have been opened$/')]
+    public function noSaleShouldHaveBeenOpened(): void
+    {
+        $tabs = $this->sale->getOpenSaleTabs();
+
+        Assert::isEmpty($tabs, sprintf('Expected no sale to be opened, but these sales are open: "%s".', implode('", "', $tabs)));
+    }
+
     #[When('/^I filter the (CoreShop (?:orders|quotes|carts) panel) by ("[^"]+")$/')]
     public function iFilterThePanel(string $panel, string $filter): void
     {

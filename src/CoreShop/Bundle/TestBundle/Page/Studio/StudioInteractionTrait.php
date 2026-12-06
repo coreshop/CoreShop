@@ -695,6 +695,46 @@ trait StudioInteractionTrait
     }
 
     /**
+     * Holds back the `fetch()` requests of the page whose address contains the given part until
+     * {@see releaseRequests()}: they are only sent on release. This keeps a component in its
+     * loading state for as long as a step needs to act on it.
+     */
+    protected function holdRequests(string $urlPart): void
+    {
+        $this->getWebDriver()->executeScript(<<<'JS'
+            if (!window.__coreshopHeldRequests) {
+                const held = window.__coreshopHeldRequests = { parts: [], waiting: [] };
+                const originalFetch = window.fetch;
+                window.fetch = function (input) {
+                    const url = String(input && input.url ? input.url : input);
+                    if (!held.parts.some((part) => url.includes(part))) {
+                        return originalFetch.apply(this, arguments);
+                    }
+                    const self = this;
+                    const args = arguments;
+                    return new Promise((resolve) => held.waiting.push(resolve))
+                        .then(() => originalFetch.apply(self, args));
+                };
+            }
+            window.__coreshopHeldRequests.parts.push(arguments[0]);
+            JS, [$urlPart]);
+    }
+
+    /**
+     * Sends the requests held back by {@see holdRequests()} and lets every further one through.
+     */
+    protected function releaseRequests(): void
+    {
+        $this->getWebDriver()->executeScript(<<<'JS'
+            const held = window.__coreshopHeldRequests;
+            if (held) {
+                held.parts = [];
+                held.waiting.splice(0).forEach((resolve) => resolve());
+            }
+            JS);
+    }
+
+    /**
      * XPath predicate that matches an element having the given CSS class.
      */
     protected function xpathClass(string $class): string

@@ -3,7 +3,7 @@ coreshop_admin_variant_attributes:
     requirements:
         backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\VariantBundle\Controller\VariantController::getAttributesAction
     options:
         expose: true
@@ -13,7 +13,7 @@ coreshop_admin_variant_generator:
     requirements:
         backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\VariantBundle\Controller\VariantController::generateVariantsAction
     methods: [POST]
     options:

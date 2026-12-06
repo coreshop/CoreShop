@@ -33,6 +33,9 @@ const rootConfigFiles = [
   'studio-build.ts'
 ]
 
+/** `@coreshop/<package>` in an import or export statement, a dynamic import or a require. */
+const coreshopImportPattern = /(?:from\s+|import\s*\(\s*|import\s+|require\s*\(\s*)['"](@coreshop\/[a-z0-9-]+)(?:\/[^'"]*)?['"]/g
+
 /**
  * Build a map of bundle -> the bundles it depends on, resolved from its package.json: `file:` entries
  * ("file:../../ResourceBundle/Resources/assets/pimcore-studio") and entries naming the package of another
@@ -79,7 +82,28 @@ function buildBundleDepsMap(plugins: Plugin[]): Map<string, string[]> {
         fileDeps.add(workspaceBundle)
       }
     }
-    bundleDeps.set(bundleName, [...fileDeps])
+
+    // The aliases in rsbuild.template.config.ts make every @coreshop/* package importable whether or
+    // not the bundle's package.json declares it, and whatever it imports is compiled into its build
+    // (the fallback of the shared module). So the imports in the sources count, not only package.json:
+    // MenuBundle imports @coreshop/pimcore without declaring it, its build kept the id it had before a
+    // change of @coreshop/pimcore and was never rebuilt (Studio hung on the stale build, #3369).
+    const plugin = plugins.find(p => p.name === bundleName)
+    if (plugin) {
+      for (const file of collectSourceFiles(path.resolve(__dirname, plugin.path, 'src'))) {
+        if (!/\.(ts|tsx|js|jsx)$/.test(file)) {
+          continue
+        }
+        for (const match of fs.readFileSync(file, 'utf8').matchAll(coreshopImportPattern)) {
+          const importedBundle = bundleByPackageName.get(match[1])
+          if (importedBundle && importedBundle !== bundleName) {
+            fileDeps.add(importedBundle)
+          }
+        }
+      }
+    }
+
+    bundleDeps.set(bundleName, [...fileDeps].sort())
   }
 
   return bundleDeps

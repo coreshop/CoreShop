@@ -31,9 +31,11 @@ use CoreShop\Component\Core\Model\OrderItemInterface;
 use CoreShop\Component\Core\Model\ProductInterface;
 use CoreShop\Component\Currency\Model\CurrencyInterface;
 use CoreShop\Component\Order\Context\CartContextInterface;
+use CoreShop\Component\Order\Context\FixedCartContext;
 use CoreShop\Component\Order\Factory\OrderItemFactoryInterface;
 use CoreShop\Component\Order\Manager\CartManagerInterface;
 use CoreShop\Component\Payment\Model\PaymentProviderInterface;
+use CoreShop\Component\Resource\Factory\FactoryInterface;
 use CoreShop\Component\StorageList\StorageListItemQuantityModifierInterface;
 use CoreShop\Component\StorageList\StorageListModifierInterface;
 use CoreShop\Component\Store\Model\StoreInterface;
@@ -51,7 +53,30 @@ final class CartContext implements Context
         private AddToCartFactoryInterface $addToCartFactory,
         private OrderItemFactoryInterface $factory,
         private FormFactoryInterface $formFactory,
+        private ?FixedCartContext $fixedCartContext = null,
+        private ?FactoryInterface $cartFactory = null,
     ) {
+    }
+
+    /**
+     * Once an order was created from it, "my cart" is that order. Starts an empty cart in the same store, currency
+     * and locale, which "my cart" refers to from then on, to place another order.
+     */
+    #[Given('/^I start a new cart$/')]
+    public function iStartANewCart(): void
+    {
+        Assert::notNull($this->fixedCartContext);
+        Assert::notNull($this->cartFactory);
+
+        $previousCart = $this->cartContext->getCart();
+
+        /** @var OrderInterface $cart */
+        $cart = $this->cartFactory->createNew();
+        $cart->setStore($previousCart->getStore());
+        $cart->setCurrency($previousCart->getCurrency());
+        $cart->setLocaleCode($previousCart->getLocaleCode());
+
+        $this->fixedCartContext->setCart($cart);
     }
 
     #[Given('/^I add the (product "[^"]+") to my cart$/')]

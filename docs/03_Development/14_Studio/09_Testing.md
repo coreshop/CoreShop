@@ -298,6 +298,7 @@ animated. Nothing can be expected to be there right after a click. All page obje
 | `visibleErrors()` | Texts of the error dialogs, messages and notifications Studio shows |
 | `webElement($node)` / `executeOn($node, $script)` | The WebDriver element behind a Mink node / a script that gets it as `arguments[0]` |
 | `watchRequests()` / `countRequests($urlPart, $answered)` | Records the `fetch()` requests of the page (once per document) / counts the recorded requests to an address (all, or the answered ones): wait for the request an interaction sends instead of for a spinner that may come and go between two polls |
+| `holdRequests($urlPart)` / `releaseRequests()` | Holds back the `fetch()` requests to an address (they are sent on release only), to keep a component in its loading state while a step acts on it, e.g. the placeholder rows of a listing |
 
 Things worth knowing before writing new interactions:
 
@@ -876,6 +877,9 @@ When I sort the CoreShop orders panel by "id" descending
 When I filter the CoreShop orders panel by "Created Today"
 When I open the sale "1" from the CoreShop orders panel
 When I open sale 1 of the CoreShop carts panel
+# double click on a row while the listing reloads: a placeholder row must not open a sale (holdRequests())
+When I double-click sale 1 of the CoreShop orders panel while it reloads
+Then no sale should have been opened
 When I start creating a sale from the CoreShop orders panel
 Then the opened sale should be the order "1"
 Then the opened sale should be the quote "1"
