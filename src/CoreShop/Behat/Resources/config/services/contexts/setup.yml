@@ -27,6 +27,15 @@ services:
         tags:
             - { name: fob.context_service }
 
+    coreshop.behat.context.setup.theme:
+        class: CoreShop\Behat\Context\Setup\ThemeContext
+        arguments:
+            - '@Sylius\Bundle\ThemeBundle\Configuration\Test\TestThemeConfigurationManagerInterface'
+            - '@Sylius\Bundle\ThemeBundle\Repository\ThemeRepositoryInterface'
+            - '@Sylius\Bundle\ThemeBundle\Context\SettableThemeContext'
+        tags:
+            - { name: fob.context_service }
+
     coreshop.behat.context.setup.store:
         class: CoreShop\Behat\Context\Setup\StoreContext
         arguments:

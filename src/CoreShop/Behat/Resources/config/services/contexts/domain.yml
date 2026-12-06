@@ -125,6 +125,13 @@ services:
         tags:
             - { name: fob.context_service }
 
+    coreshop.behat.context.domain.index_worker:
+        class: CoreShop\Behat\Context\Domain\IndexWorkerContext
+        arguments:
+            - '@coreshop.registry.index.worker'
+        tags:
+            - { name: fob.context_service }
+
     coreshop.behat.context.domain.index_data:
         class: CoreShop\Behat\Context\Domain\IndexDataContext
         arguments:
@@ -243,6 +250,8 @@ services:
         class: CoreShop\Behat\Context\Domain\ThemeContext
         arguments:
             - '@CoreShop\Bundle\ThemeBundle\Service\ThemeResolverInterface'
+            - '@CoreShop\Bundle\ThemeBundle\Service\ThemeHelperInterface'
+            - '@Sylius\Bundle\ThemeBundle\Context\ThemeContextInterface'
         tags:
             - { name: fob.context_service }
 

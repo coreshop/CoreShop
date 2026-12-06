@@ -12,6 +12,10 @@ services:
     tags:
       - { name: fob.context_service }
 
+  CoreShop\Bundle\TestBundle\Context\Domain\PimcoreStateHelperContext:
+    tags:
+      - { name: fob.context_service }
+
   CoreShop\Bundle\TestBundle\Context\Domain\SiteContext:
     tags:
       - { name: fob.context_service }

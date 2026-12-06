@@ -27,6 +27,9 @@ export * from './context'
 // Decorators
 export * from './decorators'
 
+// Utils
+export * from './utils'
+
 // Events
 export * from './events'
 
