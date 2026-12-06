@@ -1,4 +1,4 @@
-import { DynamicTypeObjectDataCoreShopSelect } from '@coreshop/resource'
+import { DynamicTypeObjectDataCoreShopSelect } from '@coreshop/resource/src/dynamic-types/DynamicTypeObjectDataCoreShopSelect'
 import { loadStates, getStateCache, clearStateCache } from '../components/StateSelect'
 
 export { loadStates, clearStateCache } from '../components/StateSelect'

@@ -16,7 +16,7 @@ import {
 } from '@pimcore/studio-ui-bundle/modules/element'
 import { MoneyBundleIconModule } from './modules/icon-library'
 import { DynamicTypeObjectDataCoreShopMoney } from './dynamic-types/DynamicTypeObjectDataCoreShopMoney'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/pimcore'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/pimcore/src/dynamic-types/field-definitions'
 import {
     DynamicTypeFieldDefinitionCoreShopMoney
 } from './dynamic-types'

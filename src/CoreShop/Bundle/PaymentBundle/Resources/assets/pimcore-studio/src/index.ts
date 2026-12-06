@@ -12,5 +12,3 @@
 
 export * from './components'
 export * from './modules/payment-providers'
-export { coreshopPaymentServiceIds } from './modules/payment-provider-rules/service-ids'
-export * from './modules/payment-providers/gateways'

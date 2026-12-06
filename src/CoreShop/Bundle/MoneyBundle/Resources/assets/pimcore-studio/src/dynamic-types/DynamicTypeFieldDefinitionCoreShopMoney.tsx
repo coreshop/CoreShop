@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { Form, InputNumber, Switch } from '@pimcore/studio-ui-bundle/components'
 import type { FieldDefinitionContext, FieldDefinitionData } from '@pimcore/studio-ui-bundle/modules/field-definitions'
 import type { ElementIcon } from '@pimcore/studio-ui-bundle/modules/widget-manager'
-import { DynamicTypeFieldDefinitionCoreShopAbstract, MinMaxFormItems, WidthFormItem } from '@coreshop/pimcore'
+import { DynamicTypeFieldDefinitionCoreShopAbstract, MinMaxFormItems, WidthFormItem } from '@coreshop/pimcore/src/dynamic-types/field-definitions'
 
 const MoneyFormFields = (): React.JSX.Element => {
   const { t } = useTranslation()

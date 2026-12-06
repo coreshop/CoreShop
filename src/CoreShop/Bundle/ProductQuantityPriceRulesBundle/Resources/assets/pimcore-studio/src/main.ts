@@ -17,10 +17,10 @@ import { Input } from 'antd'
 import { widgetRegistryServiceId } from '@coreshop/studio-form'
 import type { WidgetRegistry as StudioFormWidgetRegistry } from '@coreshop/studio-form'
 import { ProductQuantityPriceRulesBundleIconModule } from './modules/icon-library'
-import { ConditionRegistry } from '@coreshop/rule'
+import { ConditionRegistry } from '@coreshop/rule/src/rules/registry'
 import { coreshopQuantityPriceRulesServiceIds } from './modules/quantity-price-rules'
 import { DynamicTypeObjectDataCoreShopProductQuantityPriceRules } from './dynamic-types'
-import { registerCoreShopFieldDefinitionTypes } from '@coreshop/pimcore'
+import { registerCoreShopFieldDefinitionTypes } from '@coreshop/pimcore/src/dynamic-types/field-definitions'
 import {
     DynamicTypeFieldDefinitionCoreShopProductQuantityPriceRules
 } from './dynamic-types'

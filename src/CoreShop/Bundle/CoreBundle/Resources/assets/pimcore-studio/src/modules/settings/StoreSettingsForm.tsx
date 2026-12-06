@@ -11,7 +11,7 @@
  */
 
 import React from 'react'
-import { SchemaForm } from '@coreshop/studio-form'
+import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter'
 
 interface StoreSettingsFormProps {
   storeId: string

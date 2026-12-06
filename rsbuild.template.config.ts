@@ -55,46 +55,6 @@ const entryFile = './src/main.ts'
 // Load bundle-specific dependencies for module federation
 const dependencies = loadBundleDependencies(resolvedBundleDir)
 
-/**
- * The bundle's own library package (`@coreshop/order` for OrderBundle), if it has one.
- *
- * Plugins of other bundles consume @coreshop/* from the share scope with `import: false`
- * (@coreshop/studio-build), so every library package has to be provided by the bundle that owns
- * it — whether or not any CoreShop plugin imports it by its package name. A shared module with a
- * bare request is only provided when the compilation happens to resolve that request; with the
- * absolute path of the library entry as `import`, Module Federation provides it unconditionally.
- */
-const OWNER_SHARE_VERSION = '2026.0.0'
-
-function ownLibraryShare(): Record<string, any> {
-  const packagePath = path.resolve(bundleDir, 'package.json')
-  const entry = path.resolve(bundleDir, 'src/index.ts')
-  if (!fs.existsSync(packagePath) || !fs.existsSync(entry)) {
-    return {}
-  }
-
-  const name = JSON.parse(fs.readFileSync(packagePath, 'utf8')).name
-  if (typeof name !== 'string' || !name.startsWith('@coreshop/')) {
-    return {}
-  }
-
-  return {
-    [name]: {
-      import: entry,
-      shareKey: name,
-      // Without a package.json next to the import path the provided version would be "0". A
-      // singleton resolves to the highest provided version, so the owner's instance has to rank
-      // above the copies other plugins bundled before they consumed @coreshop/* with
-      // `import: false` (all at the workspace version 1.0.0).
-      version: OWNER_SHARE_VERSION,
-      singleton: true,
-      eager: false,
-      requiredVersion: false,
-      strictVersion: false
-    }
-  }
-}
-
 // Clean old build directories before creating the new one. This also drops the marker file
 // Pimcore's BuildArchiveExtractor leaves next to a build it extracted from the committed
 // archive: without the marker the extractor treats the local build as a manual one and never
@@ -281,12 +241,6 @@ const moduleFederationOptions: Record<string, any> = {
       requiredVersion: false,
       strictVersion: false
     },
-    '@coreshop/menu': {
-      singleton: true,
-      eager: false,
-      requiredVersion: false,
-      strictVersion: false
-    },
     // must resolve to the host's instances, otherwise CoreShop components render outside
     // Pimcore's ConfigProvider/antd-style theme and fall back to antd's default tokens
     antd: {
@@ -372,9 +326,7 @@ const moduleFederationOptions: Record<string, any> = {
       eager: false,
       requiredVersion: false,
       strictVersion: false
-    },
-    // Provide the bundle's own library package (see ownLibraryShare)
-    ...ownLibraryShare()
+    }
   }
 }
 
@@ -430,10 +382,9 @@ export default defineConfig({
       '@coreshop/customer/src': path.resolve(__dirname, 'src/CoreShop/Bundle/CustomerBundle/Resources/assets/pimcore-studio/src'),
       '@coreshop/core/src': path.resolve(__dirname, 'src/CoreShop/Bundle/CoreBundle/Resources/assets/pimcore-studio/src'),
       '@coreshop/studio-form/src': path.resolve(__dirname, 'src/CoreShop/Bundle/StudioFormBundle/Resources/assets/pimcore-studio/src'),
-      '@coreshop/menu/src': path.resolve(__dirname, 'src/CoreShop/Bundle/MenuBundle/Resources/assets/pimcore-studio/src'),
       // Main entry aliases - use index.ts for library exports (matches package.json "main")
       // main.ts is for Pimcore plugin entry, index.ts is for library exports
-      '@coreshop/pimcore': path.resolve(__dirname, 'src/CoreShop/Bundle/PimcoreBundle/Resources/assets/pimcore-studio/src/index.ts'),
+      '@coreshop/pimcore': path.resolve(__dirname, 'src/CoreShop/Bundle/PimcoreBundle/Resources/assets/pimcore-studio/src/main.ts'),
       '@coreshop/resource': path.resolve(__dirname, 'src/CoreShop/Bundle/ResourceBundle/Resources/assets/pimcore-studio/src/index.ts'),
       '@coreshop/currency': path.resolve(__dirname, 'src/CoreShop/Bundle/CurrencyBundle/Resources/assets/pimcore-studio/src/index.ts'),
       '@coreshop/rule': path.resolve(__dirname, 'src/CoreShop/Bundle/RuleBundle/Resources/assets/pimcore-studio/src/index.ts'),
@@ -446,8 +397,7 @@ export default defineConfig({
       '@coreshop/store': path.resolve(__dirname, 'src/CoreShop/Bundle/StoreBundle/Resources/assets/pimcore-studio/src/index.ts'),
       '@coreshop/customer': path.resolve(__dirname, 'src/CoreShop/Bundle/CustomerBundle/Resources/assets/pimcore-studio/src/index.ts'),
       '@coreshop/core': path.resolve(__dirname, 'src/CoreShop/Bundle/CoreBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/studio-form': path.resolve(__dirname, 'src/CoreShop/Bundle/StudioFormBundle/Resources/assets/pimcore-studio/src/index.ts'),
-      '@coreshop/menu': path.resolve(__dirname, 'src/CoreShop/Bundle/MenuBundle/Resources/assets/pimcore-studio/src/index.ts')
+      '@coreshop/studio-form': path.resolve(__dirname, 'src/CoreShop/Bundle/StudioFormBundle/Resources/assets/pimcore-studio/src/index.ts')
     }
   },
   output: {

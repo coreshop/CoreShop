@@ -13,10 +13,10 @@
 import React from 'react'
 import { Modal, Form, Input, Select, Tabs, Collapse } from 'antd'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
-import { SchemaForm } from '@coreshop/studio-form'
+import { SchemaForm } from '@coreshop/studio-form/src/schema-adapter'
 import type { IndexColumn, IndexConfig } from '../api'
 import { InterpreterSchemaProvider } from '../InterpreterSchemaContext'
-import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
 import { mergeFormDraft } from '../mergeFormDraft'
 import { useIndexTypeName } from '../../shared/type-label'
 

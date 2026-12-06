@@ -12,7 +12,7 @@
 
 import React from 'react'
 import type { FieldDefinitionContext, FieldDefinitionData } from '@pimcore/studio-ui-bundle/modules/field-definitions'
-import { DynamicTypeFieldDefinitionCoreShopAbstract } from '@coreshop/pimcore'
+import { DynamicTypeFieldDefinitionCoreShopAbstract } from '@coreshop/pimcore/src/dynamic-types/field-definitions'
 import { CoreShopMultiselectFormFields } from './components/CoreShopMultiselectFormFields'
 
 /**

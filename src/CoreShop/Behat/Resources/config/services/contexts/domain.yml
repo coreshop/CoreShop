@@ -235,6 +235,7 @@ services:
             - '@coreshop.behat.shared_storage'
             - '@coreshop.repository.cart_price_rule_voucher_code'
             - '@doctrine.orm.default_entity_manager'
+            - '@CoreShop\Component\Order\Cart\Rule\CartPriceRuleProcessorInterface'
         tags:
             - { name: fob.context_service }
 

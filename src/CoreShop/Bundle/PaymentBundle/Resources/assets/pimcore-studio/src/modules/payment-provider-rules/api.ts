@@ -10,7 +10,7 @@
  * @license    CoreShop Commercial License (CCL)
  */
 
-import { RuleApi } from '@coreshop/rule'
+import { RuleApi } from '@coreshop/rule/src/rules'
 import type { PaymentProviderRule } from './types'
 
 export class PaymentProviderRuleApi extends RuleApi<PaymentProviderRule> {

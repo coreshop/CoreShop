@@ -15,10 +15,10 @@ import { Tabs, Card, Spin, Empty, Button } from 'antd'
 import { SaveOutlined } from '@ant-design/icons'
 import { useMessage } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
-import { storeApi } from '@coreshop/store'
+import { storeApi } from '@coreshop/store/src/modules/stores/api'
 import { settingsApi, type ConfigurationData } from './api'
 import { StoreSettingsForm, normalizeStoreSettings } from './StoreSettingsForm'
-import { getErrorMessage, renderApiError } from '@coreshop/resource'
+import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
 
 interface StoreInfo {
   id: number

@@ -14,7 +14,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { translateIfExists } from '@coreshop/studio-form'
 import { createStyles } from 'antd-style'
-import { formatDateTime, formatCurrency, getCurrencyCode } from '@coreshop/pimcore'
+import { formatDateTime, formatCurrency, getCurrencyCode } from '@coreshop/pimcore/src/utils'
 import type { State } from '../types'
 import { useSaleContext } from '../context/SaleActionsContext'
 

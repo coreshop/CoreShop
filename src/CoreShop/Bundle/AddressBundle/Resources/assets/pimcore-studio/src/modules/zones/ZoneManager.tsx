@@ -1,5 +1,5 @@
 import React from 'react'
-import { EntityTabbedManager } from '@coreshop/resource'
+import { EntityTabbedManager } from '@coreshop/resource/src/entities'
 import { useFormModal } from '@pimcore/studio-ui-bundle/components'
 import { useTranslation } from 'react-i18next'
 import { zoneApi, type ZoneDetail } from './api'

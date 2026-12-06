@@ -15,9 +15,9 @@ import { Button, Dropdown, Space, Empty } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
 import { useTranslation } from 'react-i18next'
-import type { RuleCondition } from '@coreshop/rule'
+import type { RuleCondition } from '@coreshop/rule/src/rules/types'
 import { CartItemConditionItem } from './CartItemConditionItem'
-import { ruleTestIds } from '@coreshop/rule'
+import { ruleTestIds } from '@coreshop/rule/src/rules/components/test-ids'
 import { useStableKeys } from '@coreshop/studio-form'
 
 interface CartItemConditionsPanelProps {

@@ -14,10 +14,10 @@ import React, { useMemo } from 'react'
 import { Card, Button, Space } from 'antd'
 import { ArrowUpOutlined, ArrowDownOutlined, DeleteOutlined } from '@ant-design/icons'
 import { container } from '@pimcore/studio-ui-bundle'
-import type { RuleAction } from '@coreshop/rule'
-import type { ActionRegistry } from '@coreshop/rule'
+import type { RuleAction } from '@coreshop/rule/src/rules/types'
+import type { ActionRegistry } from '@coreshop/rule/src/rules/registry'
 import { coreshopOrderServiceIds } from '../service-ids'
-import { ruleItemAttributes, ruleTestIds } from '@coreshop/rule'
+import { ruleItemAttributes, ruleTestIds } from '@coreshop/rule/src/rules/components/test-ids'
 
 interface CartItemActionItemProps {
   action: RuleAction

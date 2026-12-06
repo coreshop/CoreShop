@@ -80,7 +80,7 @@ If your condition needs custom interactive behavior that cannot be expressed as 
 
 import React from 'react'
 import { Form, InputNumber } from 'antd'
-import type { ConditionComponentProps } from '@coreshop/rule'
+import type { ConditionComponentProps } from '@coreshop/rule/src/rules'
 
 interface CustomConditionData {
   some_value?: number
@@ -121,8 +121,8 @@ Register the hand-written condition in your bundle's main plugin file. Hand-writ
 // src/CoreShop/Bundle/YourBundle/Resources/assets/pimcore-studio/src/main.ts
 
 import { IAbstractPlugin, container } from '@pimcore/studio-ui-bundle'
-import type { ConditionRegistry } from '@coreshop/rule'
-import { coreshopProductServiceIds } from '@coreshop/product'
+import type { ConditionRegistry } from '@coreshop/rule/src/rules/registry'
+import { coreshopProductServiceIds } from '@coreshop/product/src/modules/product-price-rules/service-ids'
 import { CustomCondition } from './modules/product-price-rules/conditions/CustomCondition'
 
 const plugin: IAbstractPlugin = {

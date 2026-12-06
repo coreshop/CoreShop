@@ -150,7 +150,7 @@ This collects the `form-type` attribute from those tagged services and adds them
 Main exports:
 
 ```typescript
-import { FormBuilder, DynamicForm } from '@coreshop/studio-form'
+import { FormBuilder, DynamicForm } from '@coreshop/studio-form/src/form-builder'
 import { SchemaForm, useFormSchema, preSeedSchemaCache } from '@coreshop/studio-form'
 import { widgetRegistryServiceId, type WidgetRegistry } from '@coreshop/studio-form'
 ```
@@ -213,7 +213,7 @@ If you need custom decorator control:
 
 ```typescript
 import { useFormSchema } from '@coreshop/studio-form'
-import { transformFieldDecorator } from '@coreshop/studio-form'
+import { transformFieldDecorator } from '@coreshop/studio-form/src/form-builder'
 
 const { builder, loading, error } = useFormSchema<MyEntity>('coreshop_country', [
     { name: 'readonly-code', decorator: transformFieldDecorator('isoCode', (f) => ({ ...f, disabled: true })) },
@@ -276,7 +276,7 @@ the default decimal factor of 100), and the API delivers it like that, also in t
 rule conditions and actions, the ranges of quantity price rules and the store values of products.
 Studio keeps that value everywhere; only the input converts it for display:
 
-- `MoneyInput` (`@coreshop/currency`) takes and reports the amount in the
+- `MoneyInput` (`@coreshop/currency/src/components/MoneyInput`) takes and reports the amount in the
   smallest unit and shows the decimal amount with as many decimals as the decimal factor has
   (`useCurrencyConfig()`). The conversion works on the digits of the string
   (`modules/currency-config/minor-units.ts`: `minorUnitsToDecimalString()`,
@@ -297,10 +297,10 @@ Never convert with a hard-coded `100`: the decimal factor is configurable
 
 - Components take `decimalFactor` from `useCurrencyConfig()` and convert with `minorUnitsToDecimalString()` /
   `decimalStringToMinorUnits()`; the hook re-renders once the configuration has been loaded.
-- `formatCurrency(amount, currencyCode, locale = 'de-DE', decimalFactor?)` of `@coreshop/pimcore` formats an
+- `formatCurrency(amount, currencyCode, locale = 'de-DE', decimalFactor?)` of `@coreshop/pimcore/src/utils` formats an
   amount in the smallest unit. Without `decimalFactor` it divides by the configured factor: CurrencyBundle loads it
   when Studio starts and publishes it with `setMoneyDecimalFactor()`, `getMoneyDecimalFactor()`
-  (`@coreshop/pimcore`) returns it (100 until it has been loaded). The value is kept on `globalThis`
+  (`@coreshop/pimcore/src/utils/money`) returns it (100 until it has been loaded). The value is kept on `globalThis`
   because every Studio bundle inlines its own copy of the PimcoreBundle utilities. Bundles that depend on
   CurrencyBundle pass `decimalFactor` from `useCurrencyConfig()`, so the amount renders again once the factor is known.
 - Amounts sent to an action that multiplies by the decimal factor itself (the `amount` of
@@ -359,7 +359,7 @@ See [FormBuilder Pattern](03_FormBuilder.md) for detailed manual-builder usage.
 
 If you are migrating older Studio code:
 
-1. Replace legacy `@coreshop/resource` FormBuilder imports with `@coreshop/studio-form`.
+1. Replace legacy `@coreshop/resource` FormBuilder imports with `@coreshop/studio-form/src/form-builder`.
 2. Replace alias-based schema lookups with block-prefix lookups.
 3. Prefer `SchemaForm` for CRUD forms that already have a Symfony `FormType`.
 4. Keep decorators for frontend-only concerns (visual grouping, minor UI overrides).
