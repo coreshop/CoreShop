@@ -20,6 +20,7 @@ namespace CoreShop\Component\Core\Order\Processor;
 use CoreShop\Component\Currency\Converter\CurrencyConverterInterface;
 use CoreShop\Component\Currency\Model\CurrencyInterface;
 use CoreShop\Component\Order\Model\OrderInterface;
+use CoreShop\Component\Order\Model\PriceRuleItemInterface;
 use CoreShop\Component\Order\Processor\CartProcessorInterface;
 use CoreShop\Component\Taxation\Model\TaxItemInterface;
 use Pimcore\Model\DataObject\Fieldcollection;
@@ -94,7 +95,11 @@ final class CartCurrencyConversionProcessor implements CartProcessorInterface
             }
 
             $item->setConvertedTaxes($convertedItemTaxesFieldCollection);
+
+            $this->convertPriceRuleItems($item->getPriceRuleItems(), $cart);
         }
+
+        $this->convertPriceRuleItems($cart->getPriceRuleItems(), $cart);
 
         foreach ($cart->getAdjustments() as $adjustment) {
             $convertedAdjustment = clone $adjustment;
@@ -123,6 +128,23 @@ final class CartCurrencyConversionProcessor implements CartProcessorInterface
         }
 
         $cart->setConvertedTaxes($convertedTaxesFieldCollection);
+    }
+
+    private function convertPriceRuleItems(mixed $priceRuleItems, OrderInterface $cart): void
+    {
+        if (!$priceRuleItems instanceof Fieldcollection) {
+            return;
+        }
+
+        foreach ($priceRuleItems->getItems() as $priceRuleItem) {
+            if (!$priceRuleItem instanceof PriceRuleItemInterface) {
+                continue;
+            }
+
+            foreach ([true, false] as $withTax) {
+                $priceRuleItem->setConvertedDiscount($this->convert($priceRuleItem->getDiscount($withTax), $cart), $withTax);
+            }
+        }
     }
 
     private function convert(?int $value, OrderInterface $cart): int

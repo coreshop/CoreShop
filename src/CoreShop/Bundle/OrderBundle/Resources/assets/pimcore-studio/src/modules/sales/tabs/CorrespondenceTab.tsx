@@ -41,6 +41,25 @@ export const CorrespondenceTab: React.FC = () => {
   const styles = { ...sharedStyles, ...localStyles }
   const [emailLogModal, setEmailLogModal] = React.useState<number | null>(null)
   const [iframeKey, setIframeKey] = React.useState(0)
+  const [emailLogHtml, setEmailLogHtml] = React.useState<string | null>(null)
+
+  // The HTML of a mail log entry comes from the Studio API (JSON `{ data: html }`), the iframe shows it.
+  React.useEffect(() => {
+    setEmailLogHtml(null)
+
+    if (emailLogModal === null) {
+      return
+    }
+
+    let cancelled = false
+
+    fetch(`/pimcore-studio/api/emails/${emailLogModal}/html`)
+      .then(async response => response.ok ? await response.json() : { data: '' })
+      .then(json => { if (!cancelled) setEmailLogHtml(typeof json?.data === 'string' ? json.data : '') })
+      .catch(() => { if (!cancelled) setEmailLogHtml('') })
+
+    return () => { cancelled = true }
+  }, [emailLogModal, iframeKey])
 
   if (!sale) return null
 
@@ -189,10 +208,10 @@ export const CorrespondenceTab: React.FC = () => {
           <div className={styles.iframeContainer}>
             <iframe
               key={iframeKey}
-              src={`/admin/email/show-email-log?id=${emailLogModal}&type=html`}
+              srcDoc={emailLogHtml ?? ''}
               className={styles.iframe}
               title={t('coreshop_mail_correspondence_mail_log', { defaultValue: 'Mail Log' })}
-              sandbox="allow-same-origin allow-scripts"
+              sandbox="allow-popups allow-popups-to-escape-sandbox"
             />
           </div>
         </Modal>
