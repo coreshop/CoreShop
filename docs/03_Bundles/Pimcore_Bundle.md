@@ -315,6 +315,11 @@ $allProducts = UnpublishedHelper::hideUnpublished(function() use($object) {
 
 ```
 
+All of these helpers (and `LocaleFallbackHelper::useFallbackValues()` / `LocalizedFallbackHelper::useFallback()` for
+the localized field fallback) switch a global Pimcore flag only while the closure runs. They restore the previous
+value afterwards, also when the closure throws an exception, so a failing closure does not leak the changed flag into
+the rest of the process (e.g. a long-running messenger worker).
+
 ### Expression Language Features
 
 CoreShop adds some features to the Symfony Expression language like:
