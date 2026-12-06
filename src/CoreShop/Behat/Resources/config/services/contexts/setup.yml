@@ -117,6 +117,8 @@ services:
         arguments:
             - '@doctrine.orm.entity_manager'
             - '@coreshop.factory.exchange_rate'
+            - '@coreshop.repository.exchange_rate'
+            - '@CoreShop\Component\Currency\Converter\CurrencyConverterInterface'
         tags:
             - { name: fob.context_service }
 
