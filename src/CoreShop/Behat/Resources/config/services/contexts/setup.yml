@@ -150,6 +150,8 @@ services:
             - '@CoreShop\Bundle\OrderBundle\Factory\AddToCartFactoryInterface'
             - '@coreshop.factory.order_item'
             - '@form.factory'
+            - '@CoreShop\Component\Order\Context\FixedCartContext'
+            - '@coreshop.factory.order'
         tags:
             - { name: fob.context_service }
 
