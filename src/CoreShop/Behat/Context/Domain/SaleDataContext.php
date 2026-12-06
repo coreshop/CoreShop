@@ -163,8 +163,9 @@ final class SaleDataContext implements Context
 
     /**
      * The cart price rules applied to the sale. Columns (any subset): `rule` (name), `voucherCode`
-     * ("" for automatic rules), `discount`, `discountNet` (minor units, negative for discounts). An
-     * empty table (header only) asserts no rules.
+     * ("" for automatic rules), `discount`, `discountNet` (minor units of the base currency, negative
+     * for discounts), `convertedDiscount`, `convertedDiscountNet` (the same in the currency of the
+     * sale). An empty table (header only) asserts no rules.
      */
     #[Then('/^the ' . self::SALE . ' of ("[^"]+") should have the price rules:$/')]
     public function theStoredSaleShouldHaveThePriceRules(string $sale, string $email, TableNode $table): void
@@ -227,6 +228,8 @@ final class SaleDataContext implements Context
                     'voucherCode' => (string) $item->getVoucherCode(),
                     'discount' => (string) $item->getDiscount(),
                     'discountNet' => (string) $item->getDiscount(false),
+                    'convertedDiscount' => (string) $item->getConvertedDiscount(),
+                    'convertedDiscountNet' => (string) $item->getConvertedDiscount(false),
                 ];
             }
         }

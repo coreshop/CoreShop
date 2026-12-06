@@ -56,6 +56,21 @@ final class CartPriceRuleVoucherCodeContext implements Context
         Assert::same((string) $voucherCode->getCreditUsed(), $creditUsed, sprintf('The voucher code "%s" has used the credit %s, expected %s.', $code, (string) $voucherCode->getCreditUsed(), $creditUsed));
     }
 
+    #[Then('/^the voucher code "([^"]+)" should have been used (\d+) times?$/')]
+    public function theVoucherCodeShouldHaveBeenUsedTimes(string $code, int $uses): void
+    {
+        Assert::notNull($this->voucherCodeRepository);
+
+        $voucherCode = $this->voucherCodeRepository->findByCode($code);
+
+        Assert::isInstanceOf($voucherCode, CartPriceRuleVoucherCodeInterface::class, sprintf('There is no voucher code "%s".', $code));
+
+        $this->entityManager?->refresh($voucherCode);
+
+        Assert::same((int) $voucherCode->getUses(), $uses, sprintf('The voucher code "%s" has been used %d times, expected %d.', $code, (int) $voucherCode->getUses(), $uses));
+        Assert::same((bool) $voucherCode->getUsed(), $uses > 0, sprintf('The voucher code "%s" should %s marked as used.', $code, $uses > 0 ? 'be' : 'not be'));
+    }
+
     /**
      * A voucher code that does not apply leaves the cart unchanged, e.g. a credit voucher code whose credit is spent.
      */
