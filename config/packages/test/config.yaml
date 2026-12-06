@@ -55,6 +55,12 @@ monolog:
         console:
             channels: ['!event', '!doctrine', '!console', '!cache']
 
+# The theme scenarios create their themes at runtime (Behat: Setup\ThemeContext) through the test source of the
+# Sylius theme bundle.
+sylius_theme:
+    sources:
+        test: ~
+
 core_shop_resource:
     translation:
         locale_column_length: 8
