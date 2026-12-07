@@ -74,6 +74,16 @@ final class Configuration implements ConfigurationInterface
         $rootNode
             ->children()
                 ->booleanNode('allow_order_edit')->defaultFalse()->end()
+                ->integerNode('order_token_lifetime')
+                    ->info('Seconds after the order date during which the thank-you page, the revise page and the payment routes of an order answer. 0: no limit.')
+                    ->min(0)
+                    ->defaultValue(0)
+                    ->treatNullLike(0)
+                ->end()
+                ->booleanNode('allow_payment_of_settled_orders')
+                    ->info('Whether the payment routes start another payment for an order that is paid, authorized, refunded or cancelled.')
+                    ->defaultFalse()
+                ->end()
                 ->scalarNode('autoconfigure_with_attributes')->defaultFalse()->end()
             ->end()
         ;

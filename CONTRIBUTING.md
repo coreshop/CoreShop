@@ -22,6 +22,40 @@ your PR (if one is not already open), and your approach to solving it (not neces
 * [Fork us!](https://help.github.com/articles/fork-a-repo/) Code! Follow the coding standards PSR-1 and PSR-2
 * [Send a pull request](https://help.github.com/articles/using-pull-requests/) from your fork’s branch to our `master` branch.
 
+## Continuous Integration for Pull Requests
+Pimcore cannot boot without its product registration secrets, so the workflows that install Pimcore (Behat,
+Behat UI, Behat UI Studio, Static Tests) run on `pull_request_target`, which gives them the secrets of this
+repository also for pull requests from forks. To keep those secrets away from code nobody has looked at, every
+job that runs the code of a pull request is gated by the `Authorize` job
+(`.github/workflows/authorize-pr.yml`), which picks one of two GitHub environments:
+
+* `ci` (no protection rules): the job starts right away. Used for pushes, releases, the weekly schedule and pull
+  requests whose author **and** triggering user have write access to this repository (or whose author is a
+  member of the CoreShop organisation).
+* `ci-external` (required reviewers: `coreshop-core-team`): the job waits until a maintainer approved the run.
+  Used for every other pull request, and whenever the permission lookup fails.
+
+The other checks (License Check, Packages Bundles, Packages Components) do not need the secrets; they run on
+`pull_request` without them and start right away for everybody.
+
+If you contribute from a fork without write access, your pull request shows the checks as waiting until a
+maintainer approved them. This is expected.
+
+### For maintainers: approving an external run
+1. **Read the diff first.** Approving runs the pull request's code with the repository secrets. Look in
+   particular at `composer.json` (scripts, plugins, repositories, new packages), `features/` and the Behat
+   contexts, root `*.php` files, `bin/`, `config/`, the PHPStan/Psalm configuration and anything under
+   `.github/` (workflow changes do not apply to `pull_request_target` runs, but scripts like
+   `.github/bin/behat-shard.php` are executed from the pull request).
+2. Open the waiting run (Actions tab, or "Details" next to a waiting check) and click **Review deployments**,
+   select `ci-external` and approve. Each workflow (Behat, Behat UI, Behat UI Studio, Static Tests) has its own
+   run and needs its own approval.
+3. Every new push starts new runs that need a new approval, so re-read what changed since the last approval.
+   The runs check out the pushed head commit, an approval never covers code pushed afterwards.
+
+Runs on `pull_request_target` only restore the Composer cache and never save it: their caches would land in the
+scope of the default branch, where every other workflow reads them.
+
 ## Set up local development environment
 This guide outlines the steps to set up CoreShop for development on your local machine.
 ### Prerequisites:

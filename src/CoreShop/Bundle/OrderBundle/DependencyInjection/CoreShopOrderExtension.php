@@ -74,6 +74,8 @@ final class CoreShopOrderExtension extends AbstractModelExtension implements Pre
         $loader->load('services.yml');
 
         $container->setParameter('coreshop.order.allow_edit', $configs['allow_order_edit']);
+        $container->setParameter('coreshop.order.token_lifetime', $configs['order_token_lifetime']);
+        $container->setParameter('coreshop.order.allow_payment_of_settled_orders', $configs['allow_payment_of_settled_orders']);
 
         $this->registerResources('coreshop', CoreShopResourceBundle::DRIVER_DOCTRINE_ORM, $configs['resources'], $container);
         $this->registerPimcoreModels('coreshop', $configs['pimcore'], $container);

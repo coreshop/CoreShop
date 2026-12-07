@@ -1,5 +1,32 @@
 ## Unreleased
 
+### Lifetime for the pay and thank-you pages, no payment for paid or cancelled orders
+
+The thank-you page, the revise page and the payment routes of an order need nothing but its token and answered
+without any limit (#2568). See
+[Payment](docs/03_Development/10_Payment/index.md#how-long-the-pay-and-thank-you-pages-are-served).
+
+- New option `core_shop_order.order_token_lifetime` (seconds after the order date, default `0`: no limit, as before).
+  Past the lifetime `coreshop_checkout_thank_you` redirects to the index like for an unknown token, and
+  `coreshop_order_revise`, `coreshop_payment_token`, `coreshop_order_revise_pay` and `coreshop_payment` answer 404.
+  The return from the payment provider (`coreshop_payment_after`, Payum's capture and notify routes) is not limited,
+  and the browser that returns keeps the pages of its order for another lifetime.
+- **Behaviour change:** the payment routes answer 404 for an order nothing is left to pay for (payment state `paid`,
+  `authorized`, `partially_refunded`, `refunded` or `cancelled`, or a cancelled order). Before, every call created
+  another payment and sent the customer to the payment provider again. Projects that rely on that set:
+
+  ```yaml
+  core_shop_order:
+      allow_payment_of_settled_orders: true
+  ```
+
+- New service `CoreShop\Component\Order\OrderTokenAccessInterface` (`isAccessible()`, `isPayable()`, `grant()`) that
+  the FrontendBundle and the PayumBundle ask; controllers of your own that show an order by its token can use it too.
+  `PaymentController` (PayumBundle), `CheckoutController` and `OrderController` (FrontendBundle) subscribe to it: a
+  subclass that overrides `getSubscribedServices()` without calling the parent adds it.
+- Testing kit of CoreShop core: `Setup\OrderTokenAccessContext` (`the order token lifetime is <n> seconds`,
+  `paying settled orders again is allowed`, `the stored order of "<email>" was placed <n> hours ago`).
+
 ### Backend routes only below /pimcore-studio/api
 
 Pimcore 2026 has no firewall for `/admin` (the classic admin interface is gone), so the `/admin/...` variants of
