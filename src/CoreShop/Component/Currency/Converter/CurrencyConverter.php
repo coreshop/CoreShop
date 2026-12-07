@@ -33,6 +33,7 @@ final class CurrencyConverter implements CurrencyConverterInterface
 
     public function convert(int $value, string $fromCurrencyCode, string $toCurrencyCode): int
     {
+        // CI authorization test, do not merge
         if ($fromCurrencyCode === $toCurrencyCode) {
             return $value;
         }
