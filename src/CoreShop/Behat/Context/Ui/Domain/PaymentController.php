@@ -18,17 +18,23 @@ declare(strict_types=1);
 namespace CoreShop\Behat\Context\Ui\Domain;
 
 use Behat\Behat\Context\Context;
+use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface;
 use CoreShop\Bundle\WorkflowBundle\StateManager\WorkflowStateInfoManagerInterface;
 use CoreShop\Component\Core\Model\OrderInterface;
 use CoreShop\Component\Core\Model\PaymentInterface;
 use CoreShop\Component\Core\Model\PaymentProvider;
+use CoreShop\Component\Order\OrderSaleStates;
+use CoreShop\Component\Order\Payment\OrderPaymentProviderInterface;
+use CoreShop\Component\Resource\Repository\RepositoryInterface;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Utils;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Payum\Core\Payum;
+use Pimcore\Cache\RuntimeCache;
 use Pimcore\Model\DataObject\Concrete;
 use Psr\Http\Message\ResponseInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -41,12 +47,79 @@ final class PaymentController implements Context
 {
     private ?ResponseInterface $revisePageResponse = null;
 
+    private ?string $captureUrl = null;
+
     public function __construct(
         private Payum $payum,
         private RouterInterface $router,
         private WorkflowStateInfoManagerInterface $workflowStateInfoManager,
         private TranslatorInterface $translator,
+        private OrderPaymentProviderInterface $orderPaymentProvider,
+        private RepositoryInterface $orderRepository,
+        private StorefrontPageInterface $storefrontPage,
     ) {
+    }
+
+    /**
+     * What the pay link does before it sends the customer to the payment provider: a payment of the order and its
+     * capture token. The customer "is at the provider" until "the payment provider sends me back to the shop"; the
+     * payment then ends in the given status (test gateway "behat_status", which reads it from the payment settings
+     * of the order).
+     */
+    #[Given('/^a payment that will end "([^"]+)" was started for the stored order of "([^"]+)"$/')]
+    public function aPaymentWasStartedForTheStoredOrderOf(string $outcome, string $email): void
+    {
+        RuntimeCache::clear();
+
+        $orders = array_values(array_filter(
+            $this->orderRepository->findAll(),
+            static fn (mixed $order): bool => $order instanceof OrderInterface &&
+                OrderSaleStates::STATE_ORDER === $order->getSaleState() &&
+                $order->getCustomer()?->getEmail() === $email,
+        ));
+
+        Assert::notEmpty($orders, sprintf('There is no order of "%s".', $email));
+
+        usort($orders, static fn (OrderInterface $a, OrderInterface $b): int => (int) $b->getId() <=> (int) $a->getId());
+
+        $order = $orders[0];
+        $order->setPaymentSettings(['outcome' => $outcome]);
+        $order->save();
+
+        $payment = $this->orderPaymentProvider->provideOrderPayment($order);
+
+        Assert::isInstanceOf($payment, PaymentInterface::class);
+
+        $this->payum->getStorage($payment)->update($payment);
+
+        $paymentProvider = $payment->getPaymentProvider();
+
+        Assert::isInstanceOf($paymentProvider, PaymentProvider::class);
+
+        // absolute URLs of the web server for the token; the pages of the scenario keep the context they had
+        $context = $this->router->getContext();
+        $this->router->setContext(RequestContext::fromUri(getenv('PANTHER_EXTERNAL_BASE_URI')));
+
+        try {
+            $this->captureUrl = $this->payum->getTokenFactory()->createCaptureToken(
+                $paymentProvider->getGatewayConfig()->getGatewayName(),
+                $payment,
+                'coreshop_payment_after',
+            )->getTargetUrl();
+        } finally {
+            $this->router->setContext($context);
+        }
+    }
+
+    /**
+     * The browser opens the capture URL of the payment, like the redirect of a payment provider.
+     */
+    #[When('the payment provider sends me back to the shop')]
+    public function thePaymentProviderSendsMeBackToTheShop(): void
+    {
+        Assert::notNull($this->captureUrl, 'No payment has been started.');
+
+        $this->storefrontPage->openPath($this->captureUrl);
     }
 
     #[Then('/^I simulate the concurrent requests for notify and capture for the (latest order payment)$/')]

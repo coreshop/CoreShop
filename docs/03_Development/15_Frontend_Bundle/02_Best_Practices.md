@@ -62,6 +62,10 @@ and the forms of the account (personal information, password) are Symfony forms 
 
 The deprecated pay route `/pay/{order}` with the numeric id pays only orders of the logged-in customer; links for
 guests and mails use `/pay/{token}` (`coreshop_payment_token`), the thank-you and revise pages the order token.
+`core_shop_order.order_token_lifetime` limits how long these pages answer after the order date, and the payment
+routes start no payment for a paid or cancelled order (see
+[Payment](../10_Payment/index.md#how-long-the-pay-and-thank-you-pages-are-served)). Controllers of your own that
+show an order by its token ask `OrderTokenAccessInterface::isAccessible()` as well.
 
 Logging out: templates use `logout_path()`. Symfony adds `_csrf_token` to the link when the firewall's logout has
 `enable_csrf: true`; a project can turn that on (then `/logout` without the token answers 403).

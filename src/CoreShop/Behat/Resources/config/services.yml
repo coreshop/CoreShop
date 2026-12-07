@@ -88,6 +88,16 @@ services:
         arguments:
             - '@.inner'
 
+    # core_shop_order.order_token_lifetime and allow_payment_of_settled_orders set by a scenario
+    # (Setup\OrderTokenAccessContext), for the web server too
+    CoreShop\Behat\Service\Order\OrderTokenAccessSwitch:
+        decorates: CoreShop\Component\Order\OrderTokenAccessInterface
+        arguments:
+            - '@.inner'
+            - '%coreshop.order.token_lifetime%'
+            - '%coreshop.order.allow_payment_of_settled_orders%'
+            - '@CoreShop\Component\Order\OrderTokenAccessGrantStorageInterface'
+
     CoreShop\Behat\Service\CheckoutEventRecorder:
         arguments:
             - '%kernel.cache_dir%/behat_checkout_events'
