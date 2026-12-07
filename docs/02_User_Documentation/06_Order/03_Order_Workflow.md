@@ -54,6 +54,15 @@ frontend payment gateway.
 
 Create a shipment using the green button in the top-right corner, provided there are enough shippable items.
 
+### Carrier of a Shipment
+
+When creating a shipment you choose its carrier. That carrier belongs to the shipment only: choosing a different one
+than the order has does not change the order. The carrier of the order stays the one that was selected when the order
+was placed, which is the carrier the shipping costs were calculated with.
+
+> **Note**: For tracking links and anything else that depends on how a parcel was actually sent, read the carrier of
+> the shipment, not the carrier of the order. An order with several shipments can have a different carrier on each.
+
 ### Workflow Rules
 
 - Shipments enter the `ready` state after creation.
