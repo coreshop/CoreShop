@@ -35,7 +35,7 @@ comment above it) are skipped by both profiles.
 | `ui_cart_rules` | `@cart_rules` | `cart_rules/` | Every cart price rule condition and action as the customer sees it (outline with completeness check), vouchers, the totals block (taxes, rounding, shipping, payment fee), the shipping estimate |
 | `ui_multi_cart` | `@multi_cart` | `multi_cart/` | Named carts: create, list, select, delete, foreign carts, CSRF |
 | `ui_checkout` | `@checkout` | `checkout/` | Every checkout step and branch: progress bar and step guards, customer step (login, guest, terms, registered email), address step (address book, other shipping address, adding addresses, address formats per country), shipping step (carriers, comment, no carrier, digital products) with every shipping rule condition and action, payment step with every payment provider rule condition and action (fee), summary (items, gifts, price rules, terms, quote, CSRF of placing the order), credit vouchers and zero-total orders, the stored order (items, taxes per rate, adjustments, addresses, carrier, provider, states, payments) |
-| `ui_payment` | `@payment` | `payment/` | Where a payment leads per status (test gateway `behat_status`), payment settings of a gateway, revise (pay again, cancel and restore the cart, CSRF), the pay routes (ownership of `/pay/{order}`) |
+| `ui_payment` | `@payment` | `payment/` | Where a payment leads per status (test gateway `behat_status`), payment settings of a gateway, revise (pay again, cancel and restore the cart, CSRF), the pay routes (ownership of `/pay/{order}`), the lifetime of the order token and the pay link of paid or cancelled orders (`order_token_lifetime.feature`) |
 | `ui_domain_payment` | `@ui_domain` | `payment/` | Concurrent notify and capture (`concurrency.feature`), the revise page as plain HTTP |
 | `ui_wishlist` | `@wishlist` | `wishlist/` | Wishlist: product page, tiles, removing (CSRF), share link in another browser session, read-only shared view, the wishlist across the login |
 | `ui_login` | `@account_login`, `@account_logout` | `account/` | Login, logout |
@@ -822,6 +822,14 @@ When I choose the carrier "DHL"
 Then the payment step should offer the payment providers "Bankwire, Card"
 When I choose the payment provider "Card"
 Then the page should show the payment settings "outcome"
+# lifetime of the order token and paying settled orders (Setup\OrderTokenAccessContext: core_shop_order.order_token_lifetime
+# and allow_payment_of_settled_orders for the scenario, in the web server too; reset after it)
+Given the order token lifetime is 3600 seconds
+Given paying settled orders again is allowed
+Given the stored order of "john@example.com" was placed 2 hours ago
+# the return from the payment provider in the browser (test gateway "behat_status")
+Given a payment that will end "captured" was started for the stored order of "john@example.com"
+When the payment provider sends me back to the shop
 # summary, thank-you, revise, order detail
 Then the page should show the order totals:
   | subtotal | €175.00 |
