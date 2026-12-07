@@ -28,12 +28,7 @@ env:
   PIMCORE_INSTALL_MYSQL_DATABASE: "coreshop_test"
   PIMCORE_INSTALL_MYSQL_PORT: "3306"
   PIMCORE_KERNEL_CLASS: 'Kernel'
-  PIMCORE_SECRET: "${{ secrets.PIMCORE_SECRET }}"
-  PIMCORE_INSTALL_ENCRYPTION_SECRET: "${{ secrets.PIMCORE_SECRET }}"
-  PIMCORE_INSTANCE_IDENTIFIER: "${{ secrets.PIMCORE_INSTANCE_IDENTIFIER }}"
-  PIMCORE_INSTALL_INSTANCE_IDENTIFIER: "${{ secrets.PIMCORE_INSTANCE_IDENTIFIER }}"
-  PIMCORE_INSTALL_PRODUCT_KEY: "${{ secrets.PIMCORE_PRODUCT_KEY }}"
-  PIMCORE_PRODUCT_KEY: "${{ secrets.PIMCORE_PRODUCT_KEY }}"
+  # The Pimcore secrets are not set here: only the jobs gated by `authorize` get them.
 
 permissions:
   contents: read
@@ -83,12 +78,32 @@ jobs:
             echo 'No relevant files changed — the tests are skipped.' >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  # Decides whether the job below may start right away (`ci`) or only after a reviewer approved
+  # the run (`ci-external`). See authorize-pr.yml.
+  authorize:
+    name: "Authorize"
+    uses: ./.github/workflows/authorize-pr.yml
+
   behat:
     # `release` and `schedule` always run the workflow file from the default branch, so this job
     # also fires for releases of the other lines. Only tags of this line are checked here; the
     # other lines have their own copy of this workflow.
     if: ${{ needs.changes.outputs.relevant == 'true' && (github.event_name != 'release' || startsWith(github.event.release.tag_name, '5.1.')) }}
-    needs: changes
+    needs: [ changes, authorize ]
+    # This job runs the code of the pull request, with the Pimcore secrets. For pull requests that
+    # `authorize` does not trust, `ci-external` holds the job back until a reviewer approved the
+    # run; an empty output falls back to `ci-external` as well. `deployment: false` keeps the
+    # protection rules but creates no deployment record per job.
+    environment:
+      name: ${{ needs.authorize.outputs.environment || 'ci-external' }}
+      deployment: false
+    env:
+      PIMCORE_SECRET: "${{ secrets.PIMCORE_SECRET }}"
+      PIMCORE_INSTALL_ENCRYPTION_SECRET: "${{ secrets.PIMCORE_SECRET }}"
+      PIMCORE_INSTANCE_IDENTIFIER: "${{ secrets.PIMCORE_INSTANCE_IDENTIFIER }}"
+      PIMCORE_INSTALL_INSTANCE_IDENTIFIER: "${{ secrets.PIMCORE_INSTANCE_IDENTIFIER }}"
+      PIMCORE_INSTALL_PRODUCT_KEY: "${{ secrets.PIMCORE_PRODUCT_KEY }}"
+      PIMCORE_PRODUCT_KEY: "${{ secrets.PIMCORE_PRODUCT_KEY }}"
     runs-on: ubuntu-latest
     continue-on-error: ${{ matrix.allow-failure }}
 
@@ -134,7 +149,11 @@ jobs:
           # (the tag) and pushes keep `github.sha`, pull requests their head commit.
           ref: ${{ github.event.pull_request.head.sha || (github.event_name == 'schedule' && '5.1') || github.sha }}
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          # Checking out the pull request in a `pull_request_target` run is only safe because this
+          # job is gated by `authorize`. The pinned head commit ties an approval to the reviewed
+          # code: a new push starts a new run that needs a new approval.
           allow-unsafe-pr-checkout: true
+          persist-credentials: false
 
       - name: Install PHP
         uses: shivammathur/setup-php@v2
@@ -154,8 +173,12 @@ jobs:
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
 
-      - name: Cache composer dependencies
-        uses: actions/cache@v5
+      # Caches written by a `pull_request_target` run land in the scope of the default branch,
+      # where every other workflow reads them. Pull request runs only restore; the cache is saved
+      # by push, release and schedule runs (see the save step after the installation).
+      - name: Restore composer dependencies
+        id: composer-cache-restore
+        uses: actions/cache/restore@v5
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.json') }}
@@ -171,6 +194,13 @@ jobs:
       - if: matrix.dependencies == 'lowest'
         name: Install dependencies lowest
         run: composer update --no-progress --prefer-dist --optimize-autoloader --prefer-lowest
+
+      - name: Save composer dependencies
+        if: ${{ github.event_name != 'pull_request_target' && steps.composer-cache-restore.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ steps.composer-cache-restore.outputs.cache-primary-key }}
 
       - name: Cache clear
         run: bin/console cache:clear
@@ -214,7 +244,7 @@ jobs:
   # a skipped required check counts as passed.
   required:
     name: "Behat"
-    needs: [ changes, behat ]
+    needs: [ changes, authorize, behat ]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:

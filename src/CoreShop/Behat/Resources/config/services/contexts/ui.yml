@@ -143,6 +143,9 @@ services:
             - '@router'
             - '@CoreShop\Bundle\WorkflowBundle\StateManager\WorkflowStateInfoManagerInterface'
             - '@translator'
+            - '@CoreShop\Component\Order\Payment\OrderPaymentProviderInterface'
+            - '@coreshop.repository.order'
+            - '@CoreShop\Bundle\TestBundle\Page\Frontend\StorefrontPageInterface'
         tags:
             - { name: fob.context_service }
 
