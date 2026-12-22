@@ -695,19 +695,6 @@ trait StudioInteractionTrait
     }
 
     /**
-     * Waits until every recorded request has been answered. Requests are recorded from the call
-     * of {@see watchRequests()} on.
-     */
-    protected function waitUntilRequestsAnswered(?int $timeout = null): void
-    {
-        $this->waitUntil(
-            fn (): bool => $this->countRequests('') === $this->countRequests('', true),
-            'Studio still waits for the answer to a request',
-            $timeout,
-        );
-    }
-
-    /**
      * Holds back the `fetch()` requests of the page whose address contains the given part until
      * {@see releaseRequests()}: they are only sent on release. This keeps a component in its
      * loading state for as long as a step needs to act on it.
