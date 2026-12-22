@@ -17,6 +17,9 @@ on:
     - cron: "0 1 * * 1"
 
 env:
+  # every 12.3.x version of Pimcore that is freely available is flagged with security advisories,
+  # the fixed ones are not published there
+  COMPOSER_NO_SECURITY_BLOCKING: "1"
   APP_ENV: "test"
   CORESHOP_SKIP_DB_SETUP: "1"
   PIMCORE_TEST_DB_DSN: "mysql://root:root@127.0.0.1:3306/coreshop_test"
