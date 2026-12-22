@@ -144,6 +144,7 @@ class ObjectEditorElement extends Element implements ObjectEditorElementInterfac
         }
 
         $this->waitTillLoaded();
+        $this->watchRequests();
     }
 
     public function openThroughTree(string $path, int $id): void
@@ -494,6 +495,11 @@ class ObjectEditorElement extends Element implements ObjectEditorElementInterfac
             'document.querySelectorAll("[data-testid=\'" + arguments[0] + "\'] form.ant-form").forEach((form) => form.setAttribute("data-behat-stale", "true"));',
             [self::EDITOR_PREFIX . $this->getObjectId()],
         );
+
+        // Studio 2026.4.0 drops the answer of the reload when another request is under way at that
+        // moment, and then shows the loading indicator forever.
+        $this->watchRequests();
+        $this->waitUntilRequestsAnswered(self::TIMEOUT);
 
         $this->clickWhenReady($this->waitForVisible('css', $this->testId('data-object-editor-reload-button'), $this->getToolbar(), self::TIMEOUT));
 
