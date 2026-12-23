@@ -29,6 +29,9 @@ permissions:
   contents: read
 
 env:
+  # every 12.3.x version of Pimcore that is freely available is flagged with security advisories,
+  # the fixed ones are not published there
+  COMPOSER_NO_SECURITY_BLOCKING: "1"
   APP_ENV: "test"
   PIMCORE_TEST_DB_DSN: "mysql://root:root@127.0.0.1:3306/coreshop_test"
   PIMCORE_SECRET: "${{ secrets.PIMCORE_SECRET }}"
