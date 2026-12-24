@@ -26,6 +26,7 @@ use CoreShop\Component\Order\Context\CartContextInterface;
 use CoreShop\Component\Order\Factory\OrderItemFactoryInterface;
 use CoreShop\Component\Order\Manager\CartManagerInterface;
 use CoreShop\Component\Order\Model\PurchasableInterface;
+use CoreShop\Component\Order\OrderTokenAccessInterface;
 use CoreShop\Component\Order\OrderTransitions;
 use CoreShop\Component\Order\Repository\OrderRepositoryInterface;
 use CoreShop\Component\Payment\Model\PaymentInterface;
@@ -47,6 +48,12 @@ class OrderController extends FrontendController
         $order = $this->getOrderRepository()->findOneBy(['token' => $token]);
 
         if (!$order instanceof OrderInterface) {
+            throw $this->createNotFoundException();
+        }
+
+        // past the lifetime of the order token (core_shop_order.order_token_lifetime) the page is gone, as for an
+        // unknown token
+        if (!$this->container->get(OrderTokenAccessInterface::class)->isAccessible($order)) {
             throw $this->createNotFoundException();
         }
 
@@ -168,6 +175,7 @@ class OrderController extends FrontendController
                 StateMachineManagerInterface::class => StateMachineManagerInterface::class,
                 CartModifierInterface::class => CartModifierInterface::class,
                 CartManagerInterface::class => CartManagerInterface::class,
+                OrderTokenAccessInterface::class => OrderTokenAccessInterface::class,
                 new SubscribedService('coreshop.factory.order_item', OrderItemFactoryInterface::class, attributes: new Autowire(service: 'coreshop.factory.order_item')),
             ],
         );

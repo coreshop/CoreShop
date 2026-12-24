@@ -58,6 +58,7 @@ default:
                 - coreshop.behat.context.setup.cart
                 - coreshop.behat.context.setup.order
                 - coreshop.behat.context.setup.sale
+                - coreshop.behat.context.setup.order_token_access
 
                 - coreshop.behat.context.ui.checkout
                 - coreshop.behat.context.ui.cart

@@ -30,6 +30,7 @@ use CoreShop\Component\Order\Event\CheckoutEvent;
 use CoreShop\Component\Order\OrderPaymentTransitions;
 use CoreShop\Component\Order\OrderSaleStates;
 use CoreShop\Component\Order\OrderSaleTransitions;
+use CoreShop\Component\Order\OrderTokenAccessInterface;
 use CoreShop\Component\Order\OrderTransitions;
 use CoreShop\Component\Order\Repository\OrderRepositoryInterface;
 use CoreShop\Component\Tracking\Tracker\TrackerInterface;
@@ -284,6 +285,12 @@ class CheckoutController extends FrontendController
             return $this->redirectToRoute('coreshop_index');
         }
 
+        // past the lifetime of the order token (core_shop_order.order_token_lifetime) the page is gone, as for an
+        // unknown token
+        if (!$this->container->get(OrderTokenAccessInterface::class)->isAccessible($order)) {
+            return $this->redirectToRoute('coreshop_index');
+        }
+
         $this->container->get(TrackerInterface::class)->trackCheckoutComplete($order);
 
         return $this->render($this->getTemplateConfigurator()->findTemplate('Checkout/thank-you.html'), [
@@ -301,6 +308,7 @@ class CheckoutController extends FrontendController
                 'event_dispatcher' => EventDispatcherInterface::class,
                 TrackerInterface::class => TrackerInterface::class,
                 StateMachineManagerInterface::class,
+                OrderTokenAccessInterface::class => OrderTokenAccessInterface::class,
             ],
         );
     }

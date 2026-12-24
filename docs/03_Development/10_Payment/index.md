@@ -79,6 +79,45 @@ authorized or processing (pending), and to the revise page of the order otherwis
 payment can be started again with the same or another payment provider or the order can be cancelled (its items go
 back into the cart).
 
+## How long the pay and thank-you pages are served
+
+The thank-you page (`coreshop_checkout_thank_you`), the revise page (`coreshop_order_revise`) and the payment routes
+(`coreshop_payment_token`, `coreshop_order_revise_pay`, the deprecated `coreshop_payment`) need nothing but the token
+of the order. Two options of the OrderBundle limit them:
+
+```yaml
+core_shop_order:
+    # Seconds after the order date during which these pages answer. 0 (default): no limit.
+    order_token_lifetime: 86400
+
+    # Whether the payment routes start another payment for an order that is paid, authorized, refunded or
+    # cancelled. Default: false.
+    allow_payment_of_settled_orders: false
+```
+
+| Option | Default | Effect |
+|--------|---------|--------|
+| `order_token_lifetime` | `0` (no limit) | Past the lifetime the pages answer as for an unknown token: the thank-you page redirects to the shop's index, the revise page and the payment routes answer 404. The age is counted from the order date (`orderDate`; the creation date for a sale without one). |
+| `allow_payment_of_settled_orders` | `false` | With `false` the payment routes answer 404 for an order nothing is left to pay for: payment state `paid`, `authorized`, `partially_refunded`, `refunded` or `cancelled`, or order state `cancelled`. Orders that still await (part of) their payment are paid as before. `true` restores the behaviour before CoreShop 2026.3.x, where every call of a payment route created a payment. |
+
+The return from the payment provider is not limited: `coreshop_payment_after` and Payum's `notify` and `capture` routes
+are identified by the Payum token of the payment, so a payment the customer started in time is processed however long
+they stayed at the provider. The browser that returns keeps access to the pages of that order for another lifetime
+(kept in the session), so the customer sees the thank-you page, or the revise page to pay again, even when the order
+token has expired in the meantime. Any other visitor with the link gets the answer of an unknown token.
+
+Both decisions are made by one service, `CoreShop\Component\Order\OrderTokenAccessInterface` (OrderBundle), which
+the controllers of the FrontendBundle and the PayumBundle ask:
+
+| Method | Used by |
+|--------|---------|
+| `isAccessible($order)` | `CheckoutController::thankYouAction()`, `OrderController::reviseAction()` |
+| `isPayable($order)` | `PaymentController::prepareCaptureAction()` (all payment routes) |
+| `grant($order)` | `PaymentController::afterCaptureAction()`: the returning visitor keeps the pages of the order (`OrderTokenAccessGrantStorageInterface`, in the session) |
+
+Decorate the service for other rules (a lifetime per store, pages that stay open for logged-in customers, …), and call
+`isAccessible()` in controllers of your own that show an order by its token.
+
 ## Additional Resources
 
 For more information on payment integration and management in CoreShop:

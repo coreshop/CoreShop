@@ -15,12 +15,9 @@ on:
   schedule:
     - cron: "0 1 * * 1"
 env:
-  PIMCORE_SECRET: ${{ secrets.PIMCORE_SECRET }}
-  PIMCORE_INSTALL_ENCRYPTION_SECRET: ${{ secrets.PIMCORE_SECRET }}
-  PIMCORE_INSTANCE_IDENTIFIER: ${{ secrets.PIMCORE_INSTANCE_IDENTIFIER }}
-  PIMCORE_INSTALL_INSTANCE_IDENTIFIER: ${{ secrets.PIMCORE_INSTANCE_IDENTIFIER }}
-  PIMCORE_INSTALL_PRODUCT_KEY: ${{ secrets.PIMCORE_PRODUCT_KEY }}
-  PIMCORE_PRODUCT_KEY: ${{ secrets.PIMCORE_PRODUCT_KEY }}
+  # every 12.3.x version of Pimcore that is freely available is flagged with security advisories,
+  # the fixed ones are not published there
+  COMPOSER_NO_SECURITY_BLOCKING: "1"
 
 permissions:
   contents: read

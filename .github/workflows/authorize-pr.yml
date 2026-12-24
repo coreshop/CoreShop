@@ -1,0 +1,138 @@
+name: Authorize pull request
+
+# Decides which environment the jobs that run pull request code (and hold the Pimcore secrets) use.
+#
+# The test workflows run on `pull_request_target`, so that pull requests from forks get the
+# Pimcore product registration secrets — Pimcore cannot boot without them. That also means the
+# code of any fork runs with those secrets. Every job that checks out the pull request names the
+# environment this workflow returns:
+#
+# - `ci`: no protection rules, the job starts right away.
+# - `ci-external`: required reviewers. The job does not start, and gets no secrets, until a
+#   reviewer approved the run ("Review deployments" on the run page). See CONTRIBUTING.md.
+#
+# `ci` is returned for:
+# - push, release, schedule and workflow_dispatch: the code is already on a branch or tag of this
+#   repository.
+# - `pull_request_target` when both the author of the pull request and the user who triggered the
+#   run (opened, pushed, re-ran) are trusted. A user is trusted when they have write, maintain or
+#   admin permission on this repository. The author is also trusted when GitHub reports them as
+#   OWNER or MEMBER of the organisation.
+#
+# Everything else gets `ci-external`, any error included: this workflow fails closed, never open.
+#
+# Called as a local reusable workflow (`uses: ./.github/workflows/authorize-pr.yml`). On
+# `pull_request_target` the caller runs from the default branch, and a local reusable workflow is
+# read from the same commit as its caller — a pull request cannot change this file for its own
+# run.
+
+on:
+  workflow_call:
+    outputs:
+      environment:
+        description: "The environment for the jobs that run pull request code: `ci` or `ci-external`."
+        value: ${{ jobs.authorize.outputs.environment }}
+
+permissions: {}
+
+jobs:
+  authorize:
+    name: "Authorize"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # No checkout, no secrets. The token is only used to read collaborator permissions.
+    permissions: {}
+    outputs:
+      environment: ${{ steps.decide.outputs.environment }}
+    steps:
+      - name: Decide the environment
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          ACTOR: ${{ github.triggering_actor }}
+        run: |
+          set -uo pipefail
+
+          decide() {
+            echo "environment=$1" >> "$GITHUB_OUTPUT"
+            echo "Environment \`$1\`: $2" >> "$GITHUB_STEP_SUMMARY"
+            echo "Environment $1: $2"
+            exit 0
+          }
+
+          # Prints the permission of a user on this repository (admin, write, read, none). Fails
+          # for anything that is not a plain GitHub login, and when the API call fails.
+          #
+          # It is not documented whether the GITHUB_TOKEN may read this endpoint (it should only
+          # need metadata access, which every GITHUB_TOKEN has). If it may not, every lookup fails
+          # and every run that is not covered by the author association below lands in
+          # `ci-external` — safe, just more approvals. `maintain` is reported as `write` by the
+          # API, it is listed anyway.
+          permission_of() {
+            local login="$1"
+
+            if ! [[ "$login" =~ ^[A-Za-z0-9-]+$ ]]; then
+              return 1
+            fi
+
+            gh api "repos/${GITHUB_REPOSITORY}/collaborators/${login}/permission" --jq '.permission'
+          }
+
+          has_write() {
+            local permission
+
+            if ! permission="$(permission_of "$1")"; then
+              echo "::warning::Could not read the repository permission of '$1', treating them as untrusted."
+              return 1
+            fi
+
+            echo "Permission of $1: $permission"
+
+            case "$permission" in
+              admin|maintain|write) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+
+          case "$EVENT_NAME" in
+            push|release|schedule|workflow_dispatch)
+              decide ci "\`$EVENT_NAME\` runs code that is already in this repository."
+              ;;
+            pull_request_target)
+              ;;
+            *)
+              decide ci-external "unexpected event \`$EVENT_NAME\`."
+              ;;
+          esac
+
+          if [ -z "$AUTHOR" ] || [ -z "$ACTOR" ]; then
+            decide ci-external "the pull request author or the triggering user is unknown."
+          fi
+
+          author_trusted=false
+
+          case "$AUTHOR_ASSOCIATION" in
+            OWNER|MEMBER)
+              author_trusted=true
+              ;;
+            *)
+              if has_write "$AUTHOR"; then
+                author_trusted=true
+              fi
+              ;;
+          esac
+
+          if [ "$author_trusted" != true ]; then
+            decide ci-external "the pull request author \`$AUTHOR\` (association $AUTHOR_ASSOCIATION) has no write access."
+          fi
+
+          # The same person needs no second lookup: their trust was established above, possibly
+          # through the association only.
+          if [ "$ACTOR" != "$AUTHOR" ] && ! has_write "$ACTOR"; then
+            decide ci-external "the run was triggered by \`$ACTOR\`, who has no write access."
+          fi
+
+          decide ci "the pull request author \`$AUTHOR\` and the triggering user \`$ACTOR\` are trusted."
