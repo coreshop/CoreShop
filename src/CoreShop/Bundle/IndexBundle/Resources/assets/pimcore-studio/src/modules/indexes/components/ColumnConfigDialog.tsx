@@ -18,6 +18,7 @@ import type { IndexColumn, IndexConfig } from '../api'
 import { InterpreterSchemaProvider } from '../InterpreterSchemaContext'
 import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
 import { mergeFormDraft } from '../mergeFormDraft'
+import { useIndexTypeName } from '../../shared/type-label'
 
 interface ColumnConfigDialogProps {
   column: IndexColumn | null
@@ -37,6 +38,7 @@ export const ColumnConfigDialog: React.FC<ColumnConfigDialogProps> = ({
   onCancel
 }) => {
   const [form] = Form.useForm()
+  const typeName = useIndexTypeName()
   const messageApi = useMessage()
   const [selectedGetter, setSelectedGetter] = React.useState<string | undefined>(undefined)
   const [selectedInterpreter, setSelectedInterpreter] = React.useState<string | undefined>(undefined)
@@ -131,13 +133,13 @@ export const ColumnConfigDialog: React.FC<ColumnConfigDialogProps> = ({
 
   // Getter options
   const getterOptions = config.getters.map(g => ({
-    label: g.name,
+    label: typeName('getter', g.type),
     value: g.type
   }))
 
   // Interpreter options
   const interpreterOptions = config.interpreters.map(i => ({
-    label: i.name,
+    label: typeName('interpreter', i.type),
     value: i.type
   }))
 

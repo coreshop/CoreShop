@@ -34,6 +34,49 @@ export const getErrorMessage = (error: unknown, fallback = 'An error occurred'):
 }
 
 /**
+ * The message of a JSON error body: CoreShop's resource actions answer `{ success: false, message }`
+ * (the form errors, one per line), Pimcore Studio's API `{ message }` or `{ detail }`, Symfony's
+ * error pages `{ title, detail }`. Lists of messages are joined line by line.
+ */
+export const getResponseMessage = (body: unknown): string | undefined => {
+  if (typeof body === 'string') {
+    return body.trim() !== '' ? body : undefined
+  }
+  if (Array.isArray(body)) {
+    const lines = body.map(getResponseMessage).filter((line): line is string => line !== undefined)
+    return lines.length > 0 ? lines.join('\n') : undefined
+  }
+  if (body !== null && typeof body === 'object') {
+    const obj = body as Record<string, unknown>
+    for (const key of ['message', 'errors', 'detail', 'error', 'title']) {
+      const message = getResponseMessage(obj[key])
+      if (message !== undefined) return message
+    }
+  }
+  return undefined
+}
+
+/**
+ * The error of a failed request (`!response.ok`) with the message the server sent, so validation
+ * and permission errors reach the user instead of only the status code.
+ */
+export const createResponseError = async (response: Response, fallback: string): Promise<Error> => {
+  let message: string | undefined
+  try {
+    const text = await response.text()
+    try {
+      message = getResponseMessage(JSON.parse(text))
+    } catch {
+      // Not JSON: an HTML error page is no message for the user
+      message = undefined
+    }
+  } catch {
+    message = undefined
+  }
+  return new Error(message ?? `${fallback}: ${response.status}`)
+}
+
+/**
  * Track an error using Pimcore Studio's error tracking system.
  * This displays an error modal to the user.
  * Use this for critical errors that need user attention.

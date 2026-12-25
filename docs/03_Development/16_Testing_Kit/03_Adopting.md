@@ -80,6 +80,15 @@ core_shop_store:
     debug: true
 ```
 
+A suite with the theme steps of CoreShop (`coreshop.behat.context.setup.theme`: `the site has a theme "…"`) needs the
+test source of the Sylius theme bundle in addition; without it the steps fail with a hint, everything else works:
+
+```yaml
+sylius_theme:
+    sources:
+        test: ~
+```
+
 ## 4. `behat.yml.dist`
 
 ```yaml

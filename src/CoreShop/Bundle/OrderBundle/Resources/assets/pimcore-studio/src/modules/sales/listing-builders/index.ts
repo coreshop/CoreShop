@@ -24,6 +24,7 @@ import { ResourceConfigProvider } from '@coreshop/resource/src/config/ConfigProv
 import { useWidgetManager } from '@pimcore/studio-ui-bundle/modules/widget-manager'
 import { type AbstractDecorator, type AbstractDecoratorProps } from '@pimcore/studio-ui-bundle/modules/element'
 import { createPresetFilterDecorator } from '@coreshop/pimcore/src/modules/grid/decorators/PresetFilterDecorator'
+import { getRowElementId } from '@coreshop/pimcore/src/modules/grid/utils/row-element-id'
 import { waitForAuthentication } from '@coreshop/pimcore/src/utils'
 import { openSaleWidget } from '../hooks'
 import type { SaleType } from '../types'
@@ -48,7 +49,14 @@ const createRowDoubleClickDecorator = (saleType: SaleType): AbstractDecorator =>
           return {
             ...baseGridProps,
             onRowDoubleClick: (row: any) => {
-              openSaleWidget(widgetManager, { id: row.id, type: saleType })
+              // Open the sale by the element id of the row, not by row.id: while the listing
+              // loads or refetches, the grid shows placeholder rows whose row id is their index,
+              // which would open "Order #0". Placeholder rows open nothing.
+              const id = getRowElementId(row)
+
+              if (id !== undefined) {
+                openSaleWidget(widgetManager, { id, type: saleType })
+              }
             }
           }
         }

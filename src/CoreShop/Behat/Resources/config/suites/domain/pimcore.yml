@@ -16,6 +16,7 @@ default:
 
                 - CoreShop\Bundle\TestBundle\Context\Domain\ClassContext
                 - CoreShop\Bundle\TestBundle\Context\Domain\PimcoreContext
+                - CoreShop\Bundle\TestBundle\Context\Domain\PimcoreStateHelperContext
                 - coreshop.behat.context.domain.resource
                 - coreshop.behat.context.domain.pimcore_asset_form
             filters:

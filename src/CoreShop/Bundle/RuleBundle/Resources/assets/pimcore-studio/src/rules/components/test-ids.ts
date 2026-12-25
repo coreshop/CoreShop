@@ -8,6 +8,7 @@
  *   `coreshop-rule-condition-add-{type}` and carry the type in `data-coreshop-type`
  * - `coreshop-rule-condition-list`: the list, its direct children are the entries
  * - `coreshop-rule-condition`: one entry, with `data-coreshop-type` and `data-coreshop-index`
+ * - `coreshop-rule-condition-title`: the name of the type of an entry ("Condition: Customer Groups")
  * - `coreshop-rule-condition-remove`, `-move-up`, `-move-down`: the buttons of an entry
  * - `coreshop-rule-condition-unknown`: shown instead of the form when no component is registered
  *   for the type
@@ -20,6 +21,7 @@ export const ruleTestIds = {
   addType: (kind: RuleItemKind, type: string): string => `coreshop-rule-${kind}-add-${type}`,
   list: (kind: RuleItemKind): string => `coreshop-rule-${kind}-list`,
   item: (kind: RuleItemKind): string => `coreshop-rule-${kind}`,
+  title: (kind: RuleItemKind): string => `coreshop-rule-${kind}-title`,
   remove: (kind: RuleItemKind): string => `coreshop-rule-${kind}-remove`,
   moveUp: (kind: RuleItemKind): string => `coreshop-rule-${kind}-move-up`,
   moveDown: (kind: RuleItemKind): string => `coreshop-rule-${kind}-move-down`,

@@ -20,5 +20,6 @@ default:
                 - CoreShop\Bundle\TestBundle\Context\Setup\ClassContext
 
                 - coreshop.behat.context.domain.index
+                - coreshop.behat.context.domain.index_worker
             filters:
                 tags: "@domain&&@index"

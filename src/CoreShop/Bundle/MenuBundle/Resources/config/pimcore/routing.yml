@@ -3,5 +3,5 @@ coreshop_menu_api:
     requirements:
         backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\MenuBundle\Controller\MenuController::jsonAction

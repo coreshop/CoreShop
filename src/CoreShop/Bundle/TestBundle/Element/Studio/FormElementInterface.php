@@ -71,6 +71,12 @@ interface FormElementInterface
     public function getValue(string $field, ?NodeElement $scope = null): string;
 
     /**
+     * The label the form shows for a field (without the marker of a required field), empty for a
+     * field without a label.
+     */
+    public function getLabel(string $field, ?NodeElement $scope = null): string;
+
+    /**
      * Waits for the field to show the value, returns false when it does not get there.
      */
     public function waitForValue(string $field, string $expected, ?NodeElement $scope = null): bool;

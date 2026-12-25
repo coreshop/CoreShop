@@ -27,21 +27,21 @@ Feature: Managing product indices in Pimcore Studio
     Scenario: The settings offer the workers and the indexable classes the backend registers
         When I open the CoreShop indices panel
         And I create "products" in the CoreShop indices panel
-        Then the "worker" field should offer exactly "mysql, opensearch"
+        Then the "worker" field should offer exactly "MySQL, OpenSearch"
         And the "class" field should offer exactly "Product"
 
     Scenario: Configuring a MySQL index
         When I open the CoreShop indices panel
         And I create "products" in the CoreShop indices panel
         And I fill in the form with:
-            | worker           | mysql   |
+            | worker           | MySQL   |
             | class            | Product |
             | indexLastVersion | on      |
         And I save the opened entry
         And I reload the opened entry
         Then the form should show:
             | name             | products |
-            | worker           | mysql    |
+            | worker           | MySQL    |
             | class            | Product  |
             | indexLastVersion | on       |
         And the stored index "products" should have:
@@ -82,7 +82,7 @@ Feature: Managing product indices in Pimcore Studio
         When I open the CoreShop indices panel
         And I create "osproducts" in the CoreShop indices panel
         And I fill in the form with:
-            | worker | opensearch |
+            | worker | OpenSearch |
             | class  | Product    |
         Then the "client" field should offer exactly "default, elasticsearch_default"
         When I fill in the form with:
@@ -92,7 +92,7 @@ Feature: Managing product indices in Pimcore Studio
         And I save the opened entry
         And I reload the opened entry
         Then the form should show:
-            | worker           | opensearch |
+            | worker           | OpenSearch |
             | client           | default    |
             | numberOfShards   | 2          |
             | numberOfReplicas | 0          |

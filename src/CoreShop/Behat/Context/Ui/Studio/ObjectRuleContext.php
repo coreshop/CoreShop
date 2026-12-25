@@ -76,6 +76,12 @@ final class ObjectRuleContext implements Context
         $this->objectRules->deleteRule($this->unquote($field), $this->unquote($name));
     }
 
+    #[When('/^I switch the editing language of the object field ("[^"]+") to "([A-Za-z_]+)"$/')]
+    public function iSwitchTheEditingLanguageOfTheObjectField(string $field, string $locale): void
+    {
+        $this->objectRules->switchLocale($this->unquote($field), $locale);
+    }
+
     #[Then('/^the object field ("[^"]+") should list the price rules ("[^"]+")$/')]
     public function theObjectFieldShouldListThePriceRules(string $field, string $names): void
     {

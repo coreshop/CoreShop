@@ -191,6 +191,21 @@ final class RuleEditorContext implements Context
         }
     }
 
+    /**
+     * The name the editor shows for the type of an entry, in the language of the user.
+     */
+    #[Then('/^' . self::ENTRY . ' should be titled ("[^"]+")$/')]
+    public function theEntryShouldBeTitled(string $entry, string $expected): void
+    {
+        $expected = $this->unquote($expected);
+        $title = $this->waitFor(
+            fn (): string => $this->ruleEditor->getTitle($entry),
+            static fn (string $title): bool => $title === $expected,
+        );
+
+        Assert::same($title, $expected, sprintf('%s should be titled "%s", it is titled "%s".', ucfirst($entry), $expected, $title));
+    }
+
     #[Then('/^the ("[^"]+") field of ' . self::ENTRY . ' should be ("[^"]*")$/')]
     public function theFieldOfTheEntryShouldBe(string $field, string $entry, string $expected): void
     {

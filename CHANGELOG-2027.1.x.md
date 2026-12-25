@@ -130,8 +130,8 @@ the taxable amount and the VAT of the order, and it paid neither the shipping no
 - New cart processor `CoreShop\Component\Core\Order\Processor\CartVoucherCreditProcessor` (priority 290, after
   `CartPaymentProcessor`): the credit pays the open gross total (items, shipping, payment fee) up to the remaining
   credit, as a **neutral adjustment** of the new type `AdjustmentInterface::VOUCHER_CREDIT` (`voucher_credit`, label =
-  voucher code, negative amount). The credit is converted from its currency into the currency of the store (before:
-  into the currency of the cart, which is not the currency of the cart amounts).
+  voucher code, negative amount). The credit is converted from its currency into the currency of the store (before
+  2026.3.2: into the currency of the cart, which is not the currency of the cart amounts).
 - **Placing the order books it as a payment** (`coreshop_payment`, no payment provider, state `completed`, details
   `voucher_code`, `voucher_credit_amount`, `voucher_credit_currency`) and adds the amount to `creditUsed` of the code:
   new service `CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface`, workflow callbacks
@@ -144,7 +144,7 @@ the taxable amount and the VAT of the order, and it paid neither the shipping no
   `PaymentRepositoryInterface $paymentRepository` and subtracts the completed payments of the order).
 - Cancelling the order (also "Cancel" on the revise page) or refunding the voucher payment in Studio refunds it and
   gives the credit back. `VoucherModifier` changes `creditUsed` only for price rule items with a discount (orders booked
-  as a discount before 2027.1, custom actions).
+  as a discount before 2027.1, custom actions), in the currency of the credit as since 2026.3.2.
 - The storefront shows "Paid with voucher CODE" and "Amount to pay" below the total (new template
   `Common/Order/_voucher_payments.html.twig`, included by `Cart/Summary/_summary.html.twig` and
   `Checkout/steps/summary/_summary.html.twig`; new translations `coreshop.ui.paid_with_voucher`,

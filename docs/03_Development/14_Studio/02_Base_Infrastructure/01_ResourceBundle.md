@@ -595,7 +595,11 @@ export class CarrierApi extends EntityApi<CarrierDetail> {
 
 Always wrap API calls in try-catch and show the server's message with Studio's message API
 (`useMessage()`); `add()`/`save()` throw on `{"success": false}` as well, an unhandled rejection
-fails silently:
+fails silently. The errors carry the message the server sent: the form errors of a
+`{"success": false, "message": "…"}` answer (one line per field, `name: This value should not be blank.`) and, for an
+answer with an error status (403, 404, 500), the `message` / `detail` of its JSON body. Only when the body has no
+message does the error fall back to `Save request failed: <status>`. `createResponseError(response, fallback)` and
+`getResponseMessage(body)` from `@coreshop/resource/src/utils/error-handling` do the same for API calls of your own.
 
 ```typescript
 import { useMessage } from '@pimcore/studio-ui-bundle/components'

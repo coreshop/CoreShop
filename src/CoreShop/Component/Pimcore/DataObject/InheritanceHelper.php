@@ -30,10 +30,10 @@ class InheritanceHelper
         $backup = DataObject\AbstractObject::getGetInheritedValues();
         DataObject\AbstractObject::setGetInheritedValues($inheritValues);
 
-        $result = $function();
-
-        DataObject\AbstractObject::setGetInheritedValues($backup);
-
-        return $result;
+        try {
+            return $function();
+        } finally {
+            DataObject\AbstractObject::setGetInheritedValues($backup);
+        }
     }
 }

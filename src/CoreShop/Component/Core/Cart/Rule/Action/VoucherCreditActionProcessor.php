@@ -19,6 +19,7 @@ namespace CoreShop\Component\Core\Cart\Rule\Action;
 
 use CoreShop\Component\Core\Cart\Rule\Applier\CartRuleApplierInterface;
 use CoreShop\Component\Currency\Converter\CurrencyConverterInterface;
+use CoreShop\Component\Currency\Model\CurrencyInterface;
 use CoreShop\Component\Order\Cart\Rule\Action\CartPriceRuleActionProcessorInterface;
 use CoreShop\Component\Order\Model\CartPriceRuleVoucherCodeInterface;
 use CoreShop\Component\Order\Model\OrderInterface;
@@ -75,10 +76,25 @@ class VoucherCreditActionProcessor implements CartPriceRuleActionProcessorInterf
     }
 
     /**
+     * Returns the discount in the base currency of the cart, the currency all non-converted values of the
+     * cart are in. The remaining credit of the code is in its credit currency and is converted first.
+     *
      * @deprecated since 2027.1: the credit is no discount any more, `CartVoucherCreditProcessor` computes what it pays
      */
     protected function getDiscount(OrderInterface $cart, CartPriceRuleVoucherCodeInterface $voucherCode): int
     {
-        return min($cart->getTotal(), $voucherCode->getCreditAvailable() - $voucherCode->getCreditUsed());
+        $creditRemaining = $voucherCode->getCreditAvailable() - $voucherCode->getCreditUsed();
+        $baseCurrency = $cart->getBaseCurrency() ?? $cart->getStore()?->getCurrency();
+        $creditCurrency = $voucherCode->getCreditCurrency();
+
+        if ($baseCurrency instanceof CurrencyInterface && $creditCurrency instanceof CurrencyInterface) {
+            $creditRemaining = $this->moneyConverter->convert(
+                $creditRemaining,
+                $creditCurrency->getIsoCode(),
+                $baseCurrency->getIsoCode(),
+            );
+        }
+
+        return min($cart->getTotal(), $creditRemaining);
     }
 }

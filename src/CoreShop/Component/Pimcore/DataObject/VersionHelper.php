@@ -39,15 +39,15 @@ class VersionHelper
             Version::disable();
         }
 
-        $result = $function();
-
-        if ($backup) {
-            Version::disable();
-        } else {
-            Version::enable();
+        try {
+            return $function();
+        } finally {
+            if ($backup) {
+                Version::disable();
+            } else {
+                Version::enable();
+            }
         }
-
-        return $result;
     }
 
     public static function getLatestVersion(Concrete $object): Concrete

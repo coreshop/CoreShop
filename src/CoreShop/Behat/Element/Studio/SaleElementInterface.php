@@ -50,6 +50,20 @@ interface SaleElementInterface
     public function openFromListAt(string $panel, int $row): void;
 
     /**
+     * Double clicks the given row of the listing (starting at 1) while the listing reloads, i.e.
+     * while the grid shows placeholder rows instead of sales: clicks the sorter of the id column
+     * once (unsorted -> ascending) and holds back the data until the double click is done.
+     */
+    public function openFromListAtWhileReloading(string $panel, int $row): void;
+
+    /**
+     * Titles of the open tabs of sale detail views ("Order #42").
+     *
+     * @return list<string>
+     */
+    public function getOpenSaleTabs(): array;
+
+    /**
      * Picks a preset filter of the listing by its label ("Created Today", "No Filter").
      */
     public function filterList(string $panel, string $filter): void;
@@ -87,6 +101,14 @@ interface SaleElementInterface
      * @return array<string, string>
      */
     public function getStates(): array;
+
+    /**
+     * The states of the header as shown: `order`, `payment`, `shipping`, `invoice` => label
+     * ("Awaiting Payment").
+     *
+     * @return array<string, string>
+     */
+    public function getStateLabels(): array;
 
     /**
      * A value of the header: `date`, `total`, `products`, `store`.

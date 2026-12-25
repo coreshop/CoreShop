@@ -18,6 +18,8 @@ import { useMessage, toDayJs, fromDayJs } from '@pimcore/studio-ui-bundle/compon
 import { useTranslation } from 'react-i18next'
 import { SchemaForm } from '@coreshop/studio-form'
 import { getErrorMessage, renderApiError } from '@coreshop/resource/src/entities'
+import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
+import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
 
 export interface CreatePaymentModalProps {
   open: boolean
@@ -43,16 +45,19 @@ export const CreatePaymentModal: React.FC<CreatePaymentModalProps> = ({
   const messageApi = useMessage()
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState<Record<string, unknown>>({})
+  const { decimalFactor, loading: currencyConfigLoading } = useCurrencyConfig()
 
-  // Set default values when modal opens
+  // Set default values when modal opens. The amount is the decimal amount (the API multiplies it by the
+  // configured decimal factor), unpaidAmount the amount in the smallest unit.
   useEffect(() => {
-    if (open) {
+    if (open && !currencyConfigLoading) {
+      const amount = unpaidAmount ? minorUnitsToDecimalString(unpaidAmount, decimalFactor) : null
       setFormData({
         date: toDayJs(new Date().toISOString()),
-        amount: unpaidAmount ? unpaidAmount / 100 : undefined
+        amount: amount !== null ? Number(amount) : undefined
       })
     }
-  }, [open, unpaidAmount])
+  }, [open, unpaidAmount, decimalFactor, currencyConfigLoading])
 
   // Handle save
   const handleSave = async () => {

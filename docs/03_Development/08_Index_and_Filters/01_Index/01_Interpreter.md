@@ -75,5 +75,8 @@ App\CoreShop\Index\Interpreter\MyInterpreter:
     - { name: coreshop.index.interpreter, type: my_interpreter, form-type: App\CoreShop\Form\Type\MyInterpreterType }
 ```
 
+Studio shows the interpreter by the translation of `coreshop_index_interpreter_type_my_interpreter` in the `studio`
+domain (e.g. `translations/studio.en.yaml`), or by its identifier when there is none.
+
 With these steps, you can enhance the indexing process in CoreShop with custom logic, tailored to your specific
 requirements.

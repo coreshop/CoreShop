@@ -30,6 +30,11 @@ export interface WidgetResolverResult {
   valuePropName?: string
   /** Extra field definition properties */
   extra?: Partial<FieldDefinition<any>>
+  /**
+   * Collection grids pass the values of the cell's row as `row` (and its key
+   * as `rowKey`), for widgets whose options depend on the row.
+   */
+  rowAware?: boolean
 }
 
 /**

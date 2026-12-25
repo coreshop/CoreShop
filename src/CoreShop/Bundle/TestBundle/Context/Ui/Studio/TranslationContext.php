@@ -29,7 +29,8 @@ use Symfony\Component\Translation\TranslatorBagInterface;
  * `studio` translations (the domain Studio loads), and two kinds of texts fail:
  *
  * - raw translation keys: `coreshop_…`, dotted lowercase keys (`entity.tab.close`), snake_case
- *   words (`order_state`) and placeholders left over from interpolation (`{{count}}`);
+ *   words (`order_state`), names of form fields (`baseCountry`), identifiers after a prefix
+ *   (`Condition: customerGroups`) and placeholders left over from interpolation (`{{count}}`);
  * - English leftovers: the English translation of a key that has a different translation in the
  *   language of the user, or none at all (a text that is also the translation of a key in the
  *   language of the user, "Name", "Filter", never counts).
@@ -49,6 +50,10 @@ final class TranslationContext implements Context
         '/^[a-z][a-z0-9-]*(\.[a-z0-9_-]+)+$/',
         '/^[a-z]+(_[a-z0-9]+)+$/',
         '/\{\{\s*[\w.]+\s*\}\}/',
+        // the name of a form field instead of its label ("baseCountry")
+        '/^[a-z]+(?:[A-Z][a-z0-9]*)+$/',
+        // an identifier after a translated prefix ("Condition: customerGroups")
+        '/^[^:]+:\s+[a-z]+(?:[A-Z_][a-z0-9]+)+$/',
     ];
 
     /**

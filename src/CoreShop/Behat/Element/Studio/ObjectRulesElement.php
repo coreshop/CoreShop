@@ -165,6 +165,31 @@ class ObjectRulesElement extends Element implements ObjectRulesElementInterface
         return 'true' === $this->getTabLabel($field, $name)->getAttribute('data-coreshop-active');
     }
 
+    public function switchLocale(string $field, string $locale): void
+    {
+        $select = $this->waitForVisible('css', $this->testId(self::PREFIX . '-locale'), $this->objectEditor->getField($field), self::TIMEOUT);
+
+        if ([strtoupper($locale)] !== $this->getSelectedOptions($select)) {
+            $this->chooseSelectOption($select, strtoupper($locale));
+        }
+
+        $this->waitUntil(
+            function () use ($field, $locale): bool {
+                $fields = $this->getOpenRule($field)->findAll('css', '[data-coreshop-locale]');
+
+                foreach ($fields as $localized) {
+                    if ($locale !== $localized->getAttribute('data-coreshop-locale')) {
+                        return false;
+                    }
+                }
+
+                return [] !== $fields;
+            },
+            sprintf('The localized fields of the object field "%s" did not switch to "%s"', $field, $locale),
+            self::TIMEOUT,
+        );
+    }
+
     private function openAddDialog(string $field, string $name): void
     {
         $this->clickWhenReady($this->waitForVisible('css', $this->testId(self::PREFIX . '-add'), $this->objectEditor->getField($field), self::TIMEOUT));

@@ -6,7 +6,7 @@ coreshop_admin_payment_provider_config:
     requirements:
         backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: 'coreshop.admin_controller.payment_provider::getConfigAction'
     options:
         expose: true
@@ -16,7 +16,7 @@ coreshop_admin_configuration_save_all:
     requirements:
         backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: 'coreshop.admin_controller.configuration::saveAllAction'
     options:
         expose: true
@@ -26,7 +26,7 @@ coreshop_admin_configuration_get_all:
     requirements:
         backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: 'coreshop.admin_controller.configuration::getAllAction'
     options:
         expose: true
@@ -37,7 +37,7 @@ coreshop_admin_settings_get_settings:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\SettingsController::getSettingsAction
     options:
         expose: true
@@ -48,7 +48,7 @@ coreshop_admin_report_get_data:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\ReportsController::getReportDataAction
     options:
         expose: true
@@ -59,7 +59,7 @@ coreshop_admin_report_export:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\ReportsController::exportReportCsvAction
     options:
         expose: true
@@ -70,7 +70,7 @@ coreshop_admin_portlet_get_data:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\PortletsController::getPortletDataAction
     options:
         expose: true
@@ -81,7 +81,7 @@ coreshop_admin_report_portlet:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\PortletsController::exportPortletCsvAction
     options:
         expose: true
@@ -92,7 +92,7 @@ coreshop_admin_purchasable_validate_unit_definitions:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\ProductValidationController::validateUnitDefinitionDeletionAction
     options:
         expose: true
@@ -103,7 +103,7 @@ coreshop_admin_purchsable_variant_unit_solidifier_check:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\ProductVariantUnitSolidifierController::checkStatusAction
     options:
         expose: true
@@ -114,7 +114,7 @@ coreshop_admin_purchsable_variant_unit_solidifier_apply:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [PUT]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\ProductVariantUnitSolidifierController::applyAction
     options:
         expose: true
@@ -138,7 +138,7 @@ coreshop_admin_customer_company_modifier_get_entity_details:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\CustomerTransformerController::getEntityDetailsAction
     options:
         expose: true
@@ -149,7 +149,7 @@ coreshop_admin_customer_company_modifier_validate_assignment:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         companyId: null
         _controller: CoreShop\Bundle\CoreBundle\Controller\CustomerTransformerController::validateAssignmentAction
     options:
@@ -161,7 +161,7 @@ coreshop_admin_customer_company_modifier_dispatch_existing_assignment:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [POST]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\CustomerTransformerController::dispatchExistingAssignmentAction
     options:
         expose: true
@@ -172,7 +172,7 @@ coreshop_admin_customer_company_modifier_dispatch_new_assignment:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [POST]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\CustomerTransformerController::dispatchNewAssignmentAction
     options:
         expose: true
@@ -183,7 +183,7 @@ coreshop_admin_customer_company_name_duplication_check:
         backend: '%coreshop.admin.route.backend_requirement%'
     methods: [GET]
     defaults:
-        backend: admin
+        backend: pimcore-studio/api
         _controller: CoreShop\Bundle\CoreBundle\Controller\CustomerTransformerController::checkForNameDuplicatesAction
     options:
         expose: true

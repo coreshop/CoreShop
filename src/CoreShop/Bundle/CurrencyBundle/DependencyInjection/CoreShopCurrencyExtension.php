@@ -46,6 +46,9 @@ final class CoreShopCurrencyExtension extends AbstractModelExtension implements 
                     'CoreShop\\Bundle\\ResourceBundle\\StudioBackend\\DataAdapter\\CoreShopMultiSelectAdapter' => [
                         'coreShopCurrencyMultiselect',
                     ],
+                    'CoreShop\\Bundle\\CurrencyBundle\\StudioBackend\\DataAdapter\\CoreShopMoneyCurrencyAdapter' => [
+                        'coreShopMoneyCurrency',
+                    ],
                 ],
             ]);
         }

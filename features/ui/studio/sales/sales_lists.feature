@@ -44,11 +44,28 @@ Feature: Listing orders, quotes and carts in Pimcore Studio
             | payment  | awaiting_payment |
             | shipping | new              |
             | invoice  | new              |
+        And the opened sale should show the states:
+            | order    | New              |
+            | payment  | Awaiting Payment |
+            | shipping | New              |
+            | invoice  | New              |
         And the opened sale should show:
             | total    | 48,00 €  |
             | products | 1        |
             | store    | Austria  |
             | date     | /^\d{2}\.\d{2}\.\d{4}, \d{2}:\d{2}$/ |
+
+    Scenario: A double click on a row of the orders panel opens the order of that row
+        # While the listing reloads, its rows are placeholders whose row id is their index: a
+        # double click on one of them must not open "Order #0".
+        Given there is an order of customer "john@example.com" with the product "T-Shirt" x 2
+        And there is an order of customer "jane@example.com" with the product "Hat"
+        When I open the CoreShop orders panel
+        And I double-click sale 1 of the CoreShop orders panel while it reloads
+        Then no sale should have been opened
+        And the CoreShop orders panel should list the sales "1, 2"
+        When I open sale 2 of the CoreShop orders panel
+        Then the opened sale should be the order "2"
 
     Scenario: The quotes panel lists the quotes
         Given there is a quote of customer "john@example.com" with the product "T-Shirt"

@@ -35,6 +35,8 @@ Feature: Managing payment providers in Pimcore Studio
         And the "stores" field should be "Outlet"
         And the "gatewayConfig.factoryName" field should be "offline"
         And the "gatewayConfig.factoryName" field should be read-only
+        And the "gatewayConfig.factoryName" field should be labelled "Type"
+        And the "stores" field should be labelled "Stores"
 
     Scenario: Configuring the gateway of a payment provider
         Given the site has a payment provider "Paypal" using factory "paypal_express_checkout"

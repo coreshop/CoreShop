@@ -27,10 +27,10 @@ class LocalizedFallbackHelper
 
         Localizedfield::setGetFallbackValues($use);
 
-        $result = $function();
-
-        Localizedfield::setGetFallbackValues($backup);
-
-        return $result;
+        try {
+            return $function();
+        } finally {
+            Localizedfield::setGetFallbackValues($backup);
+        }
     }
 }

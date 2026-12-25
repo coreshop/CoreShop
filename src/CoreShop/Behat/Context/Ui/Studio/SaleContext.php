@@ -95,6 +95,20 @@ final class SaleContext implements Context
         $this->sale->openFromListAt($panel, (int) $row);
     }
 
+    #[When('/^I double-click sale (\d+) of the (CoreShop (?:orders|quotes|carts) panel) while it reloads$/')]
+    public function iDoubleClickTheSaleInRowWhileItReloads(string $row, string $panel): void
+    {
+        $this->sale->openFromListAtWhileReloading($panel, (int) $row);
+    }
+
+    #[Then('/^no sale should have been opened$/')]
+    public function noSaleShouldHaveBeenOpened(): void
+    {
+        $tabs = $this->sale->getOpenSaleTabs();
+
+        Assert::isEmpty($tabs, sprintf('Expected no sale to be opened, but these sales are open: "%s".', implode('", "', $tabs)));
+    }
+
     #[When('/^I filter the (CoreShop (?:orders|quotes|carts) panel) by ("[^"]+")$/')]
     public function iFilterThePanel(string $panel, string $filter): void
     {
@@ -143,6 +157,24 @@ final class SaleContext implements Context
 
         foreach ($expected as $type => $state) {
             Assert::same($states[$type] ?? null, $state, sprintf('The %s state of the opened sale is "%s", expected "%s".', $type, $states[$type] ?? '', $state));
+        }
+    }
+
+    /**
+     * The states as the header names them, in the language of the user ("Awaiting Payment").
+     */
+    #[Then('/^the opened sale should show the states:$/')]
+    public function theOpenedSaleShouldShowTheStates(TableNode $table): void
+    {
+        $expected = $table->getRowsHash();
+        $labels = $this->waitFor(
+            fn (): array => $this->sale->getStateLabels(),
+            static fn (array $labels): bool => array_intersect_key($labels, $expected) == $expected,
+            20,
+        );
+
+        foreach ($expected as $type => $label) {
+            Assert::same($labels[$type] ?? null, $label, sprintf('The opened sale shows the %s state as "%s", expected "%s".', $type, $labels[$type] ?? '', $label));
         }
     }
 

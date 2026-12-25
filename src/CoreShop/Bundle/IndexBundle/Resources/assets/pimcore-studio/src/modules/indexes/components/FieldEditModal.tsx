@@ -19,6 +19,7 @@ import { InterpreterSchemaProvider } from '../InterpreterSchemaContext'
 import { mergeFormDraft } from '../mergeFormDraft'
 import { isColumnNameTaken } from '../columnNames'
 import { useTranslation } from 'react-i18next'
+import { useIndexTypeName } from '../../shared/type-label'
 
 const { TabPane } = Tabs
 
@@ -47,6 +48,7 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
   onSave
 }) => {
   const { t } = useTranslation()
+  const typeName = useIndexTypeName()
   const { styles } = useModalStyles()
   const [form] = Form.useForm()
   const [selectedGetter, setSelectedGetter] = useState<string | undefined>()
@@ -130,14 +132,14 @@ export const FieldEditModal: React.FC<FieldEditModalProps> = ({
     name: field.name || field.objectKey || '?'
   })
 
-  // Get getter and interpreter options from config
+  // Getter and interpreter options from config: the label is the name of the type, the value its identifier
   const getterOptions = config?.getters?.map(g => ({
-    label: g.name,
+    label: typeName('getter', g.type),
     value: g.type
   })) || []
 
   const interpreterOptions = config?.interpreters?.map(i => ({
-    label: i.name,
+    label: typeName('interpreter', i.type),
     value: i.type
   })) || []
 

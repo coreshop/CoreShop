@@ -23,3 +23,4 @@ export { widgetRegistryServiceId } from './services'
 
 // Utilities for list editors
 export { useStableKeys } from './utils/useStableKeys'
+export { translateIfExists, useTranslateIfExists } from './utils/translateIfExists'

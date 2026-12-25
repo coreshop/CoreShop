@@ -180,6 +180,64 @@ Feature: Managing the quantity price rules of a product in the object editor of 
         And I open the "ranges" tab of the form
         Then the "ranges[1].amount" field should be "80.50"
 
+    Scenario: Saving a quantity price rule again does not change the new price of its ranges
+        When I open the product "Shoe" in the object editor
+        And I add the price rule "Fixed" to the object field "quantityPriceRules"
+        And I open the "ranges" tab of the form
+        And I set the "ranges[1].rangeStartingFrom" field to "10"
+        And I select "New Price" in the "ranges[1].pricingBehaviour" field
+        And I set the "ranges[1].amount" field to "150"
+        And I select "EURO" in the "ranges[1].currency" field
+        And I set the "ranges[1].pseudoPrice" field to "180"
+        And I save and publish the object
+        Then the stored product quantity price rule "Fixed" should have:
+            | ranges[0].amount      | 15000 |
+            | ranges[0].pseudoPrice | 18000 |
+        When I reload the object
+        And I open the price rule "Fixed" of the object field "quantityPriceRules"
+        And I set the "priority" field to "2"
+        And I save and publish the object
+        Then the stored product quantity price rule "Fixed" should have:
+            | priority              | 2     |
+            | ranges[0].amount      | 15000 |
+            | ranges[0].pseudoPrice | 18000 |
+        When I reload the object
+        And I open the price rule "Fixed" of the object field "quantityPriceRules"
+        And I set the "priority" field to "3"
+        And I save and publish the object
+        Then the stored product quantity price rule "Fixed" should have:
+            | priority              | 3     |
+            | ranges[0].amount      | 15000 |
+            | ranges[0].pseudoPrice | 18000 |
+        When I reload the object
+        And I open the price rule "Fixed" of the object field "quantityPriceRules"
+        And I open the "ranges" tab of the form
+        Then the "ranges[1].amount" field should be "150.00"
+        And the "ranges[1].pseudoPrice" field should be "180.00"
+
+    Scenario: Saving an existing quantity price rule does not change the amounts of its ranges
+        Given adding a quantity price rule to product "Shoe" named "Fixed" and with calculation-behaviour "volume"
+        And the quantity price rule has a range starting from 10 with behaviour fixed of 15000 in currency "EUR"
+        And the quantity price rule has a range starting from 20 with behaviour amount-decrease of 500 in currency "EUR"
+        When I open the product "Shoe" in the object editor
+        And I open the price rule "Fixed" of the object field "quantityPriceRules"
+        And I set the "priority" field to "2"
+        And I open the "ranges" tab of the form
+        Then the "ranges[1].amount" field should be "150.00"
+        And the "ranges[2].amount" field should be "5.00"
+        When I save and publish the object
+        Then the stored product quantity price rule "Fixed" should have:
+            | priority                   | 2               |
+            | ranges[0].pricingBehaviour | fixed           |
+            | ranges[0].amount           | 15000           |
+            | ranges[1].pricingBehaviour | amount_decrease |
+            | ranges[1].amount           | 500             |
+        When I reload the object
+        And I open the price rule "Fixed" of the object field "quantityPriceRules"
+        And I open the "ranges" tab of the form
+        Then the "ranges[1].amount" field should be "150.00"
+        And the "ranges[2].amount" field should be "5.00"
+
     Scenario: The fields of a range depend on its behaviour
         When I open the product "Shoe" in the object editor
         And I add the price rule "Bulk" to the object field "quantityPriceRules"

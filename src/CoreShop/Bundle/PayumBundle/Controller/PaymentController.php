@@ -25,6 +25,7 @@ use CoreShop\Component\Core\Model\PaymentProviderInterface;
 use CoreShop\Component\Customer\Context\CustomerContextInterface;
 use CoreShop\Component\Customer\Context\CustomerNotFoundException;
 use CoreShop\Component\Order\Model\OrderInterface;
+use CoreShop\Component\Order\OrderTokenAccessInterface;
 use CoreShop\Component\Order\Payment\OrderPaymentProviderInterface;
 use CoreShop\Component\Order\Repository\OrderRepositoryInterface;
 use Payum\Core\Model\GatewayConfigInterface;
@@ -73,6 +74,18 @@ class PaymentController extends AbstractController
             throw new NotFoundHttpException(sprintf('Order with %s "%s" does not exist.', $property, $identifier));
         }
 
+        /*
+         * The payment routes answer as for an unknown order once the lifetime of the order token has passed
+         * (core_shop_order.order_token_lifetime) and for an order nothing is left to pay for: opening the pay link
+         * of a paid or cancelled order again must not start another payment
+         * (core_shop_order.allow_payment_of_settled_orders). The return from the payment provider
+         * (afterCaptureAction, the notify route of Payum) is identified by the Payum token of the payment and is
+         * not limited by this.
+         */
+        if (!$this->container->get(OrderTokenAccessInterface::class)->isPayable($order)) {
+            throw new NotFoundHttpException(sprintf('Order with %s "%s" does not exist.', $property, $identifier));
+        }
+
         /**
          * @var PaymentInterface $payment
          */
@@ -100,6 +113,18 @@ class PaymentController extends AbstractController
         $resolveNextRoute = $this->getResolveNextRouteFactory()->createNewWithModel($status->getFirstModel());
         $this->getPayum()->getGateway($token->getGatewayName())->execute($resolveNextRoute);
         $this->getPayum()->getHttpRequestVerifier()->invalidate($token);
+
+        /*
+         * The customer comes back from the payment provider with the Payum token of their payment. The pages this
+         * leads to (thank-you, revise) are opened with the order token, whose lifetime may have passed while the
+         * customer was paying: this visitor keeps access to them (core_shop_order.order_token_lifetime).
+         */
+        $payment = $status->getFirstModel();
+        $order = $payment instanceof PaymentInterface ? $payment->getOrder() : null;
+
+        if ($order instanceof OrderInterface) {
+            $this->container->get(OrderTokenAccessInterface::class)->grant($order);
+        }
 
         return $this->redirectToRoute($resolveNextRoute->getRouteName(), $resolveNextRoute->getRouteParameters());
     }
@@ -159,6 +184,7 @@ class PaymentController extends AbstractController
                 ConfirmOrderFactoryInterface::class => ConfirmOrderFactoryInterface::class,
                 new SubscribedService('payum', Payum::class),
                 CustomerContextInterface::class => CustomerContextInterface::class,
+                OrderTokenAccessInterface::class => OrderTokenAccessInterface::class,
             ],
         );
     }

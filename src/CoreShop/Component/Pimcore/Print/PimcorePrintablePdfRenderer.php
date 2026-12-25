@@ -17,7 +17,6 @@ declare(strict_types=1);
 
 namespace CoreShop\Component\Pimcore\Print;
 
-use Pimcore\File;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
 use Symfony\Component\HttpKernel\Fragment\FragmentRendererInterface;
@@ -48,22 +47,11 @@ class PimcorePrintablePdfRenderer implements PrintablePdfRendererInterface
         $contentFooter = $this->fragmentRenderer->render($referenceFooter, $request)->getContent();
         $content = $this->fragmentRenderer->render($referenceContent, $request)->getContent();
 
-        /**
-         * @psalm-suppress InternalMethod
-         */
-        $contentHeaderFile = File::getLocalTempFilePath('html');
-
-        /**
-         * @psalm-suppress InternalMethod
-         */
-        $contentFooterFile = File::getLocalTempFilePath('html');
-
-        file_put_contents($contentHeaderFile, $contentHeader ?: '');
-        file_put_contents($contentFooterFile, $contentFooter ?: '');
-
         $params = array_merge($params['printerOptions'] ?? [], [
-            'headerTemplate' => $contentHeaderFile,
-            'footerTemplate' => $contentFooterFile,
+            // The processor expects the rendered HTML and writes its own temp files;
+            // passing file paths here rendered the paths as header/footer text.
+            'headerTemplate' => $contentHeader ?: null,
+            'footerTemplate' => $contentFooter ?: null,
             'marginTop' => 1,
             'document' => $printable,
         ]);

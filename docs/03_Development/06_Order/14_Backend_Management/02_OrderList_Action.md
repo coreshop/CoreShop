@@ -88,7 +88,7 @@ class DemoAction implements GridActionInterface
         }
 
         if (count($shipmentIds) > 0) {
-            $packingListUrl = '/admin/your-packing-list-generator-url?ids=' . join(',', $shipmentIds);
+            $packingListUrl = '/pimcore-studio/api/your-packing-list-generator-url?ids=' . join(',', $shipmentIds);
             $message .= sprintf('<br><a href="%s" target="_blank">%s</a><br>', $packingListUrl, 'packing list');
         }
 

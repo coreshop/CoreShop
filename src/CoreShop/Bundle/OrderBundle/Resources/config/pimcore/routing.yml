@@ -51,7 +51,7 @@ coreshop_admin_order_get_folder_configuration:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order::getFolderConfigurationAction'
     options:
         expose: true
@@ -61,7 +61,7 @@ coreshop_admin_order_get_states:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order::getStatesAction'
     options:
         expose: true
@@ -71,7 +71,7 @@ coreshop_admin_order_update_order_state:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order::updateOrderStateAction'
     options:
         expose: true
@@ -81,7 +81,7 @@ coreshop_admin_order_get_order:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order::detailAction'
     options:
         expose: true
@@ -91,7 +91,7 @@ coreshop_admin_order_update:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order::updateAction'
     methods: POST
     options:
@@ -102,7 +102,7 @@ coreshop_admin_order_find:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order::findOrderAction'
     options:
         expose: true
@@ -167,7 +167,7 @@ coreshop_admin_order_payment_add:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_payment::addPaymentAction'
     options:
         expose: true
@@ -177,7 +177,7 @@ coreshop_admin_order_payment_update_state:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_payment::updateStateAction'
     options:
         expose: true
@@ -188,7 +188,7 @@ coreshop_admin_order_invoice_get_processable_items:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_invoice::getInvoiceAbleItemsAction'
     options:
         expose: true
@@ -198,7 +198,7 @@ coreshop_admin_order_invoice_create:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_invoice::createInvoiceAction'
     options:
         expose: true
@@ -208,7 +208,7 @@ coreshop_admin_order_invoice_update_state:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_invoice::updateStateAction'
     options:
         expose: true
@@ -218,7 +218,7 @@ coreshop_admin_order_invoice_render:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_invoice::renderAction'
     options:
         expose: true
@@ -229,7 +229,7 @@ coreshop_admin_order_comments_list:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_comment::listAction'
     options:
         expose: true
@@ -239,7 +239,7 @@ coreshop_admin_order_comments_add:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_comment::addAction'
     options:
         expose: true
@@ -249,7 +249,7 @@ coreshop_admin_order_comments_delete:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_comment::deleteAction'
     options:
         expose: true
@@ -260,7 +260,7 @@ coreshop_admin_order_shipment_get_processable_items:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_shipment::getShipAbleItemsAction'
     options:
         expose: true
@@ -270,7 +270,7 @@ coreshop_admin_order_shipment_create:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_shipment::createShipmentAction'
     options:
         expose: true
@@ -280,7 +280,7 @@ coreshop_admin_order_shipment_update_state:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_shipment::updateStateAction'
     options:
         expose: true
@@ -290,7 +290,7 @@ coreshop_admin_order_shipment_render:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_shipment::renderAction'
     options:
         expose: true
@@ -301,7 +301,7 @@ coreshop_admin_order_get_customer_details:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_creation::getCustomerDetailsAction'
     options:
         expose: true
@@ -311,7 +311,7 @@ coreshop_admin_order_preview:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_creation::salePreviewAction'
     options:
         expose: true
@@ -321,7 +321,7 @@ coreshop_admin_order_create:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_creation::saleCreationAction'
     options:
         expose: true
@@ -332,7 +332,7 @@ coreshop_admin_order_edit:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_edit::editItemsAction'
     options:
         expose: true
@@ -342,7 +342,7 @@ coreshop_admin_order_add:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_edit::addItemsAction'
     options:
         expose: true
@@ -352,7 +352,7 @@ coreshop_admin_order_remove:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_edit::removeItemAction'
     options:
         expose: true
@@ -363,7 +363,7 @@ coreshop_admin_order_customer_creation:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_customer_creation::createCustomerAction'
     options:
         expose: true
@@ -373,7 +373,7 @@ coreshop_admin_order_address_creation:
     requirements:
       backend: '%coreshop.admin.route.backend_requirement%'
     defaults:
-      backend: admin
+      backend: pimcore-studio/api
       _controller: 'coreshop.pimcore_controller.order_address_creation::createAddressAction'
     options:
         expose: true

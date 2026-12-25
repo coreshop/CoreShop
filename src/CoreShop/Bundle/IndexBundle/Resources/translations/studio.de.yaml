@@ -73,6 +73,7 @@ coreshop_filters_order_key: 'Sortierfeld'
 coreshop_filters_preselect: 'Vorauswahl'
 coreshop_filters_results_per_page: 'Ergebnisse pro Seite'
 coreshop_filters_select_index_first: 'Bitte wählen Sie zuerst einen Index aus'
+coreshop_filters_select_hint: 'Wählen Sie einen Filter aus, um Details anzuzeigen.'
 coreshop_filters_user_conditions: 'Benutzer-Bedingungen'
 coreshop_loading_configuration: 'Konfiguration wird geladen...'
 coreshop_condition_not_implemented: 'Bedingung nicht implementiert'
@@ -118,3 +119,45 @@ coreshop_add: 'Hinzufügen'
 field-definition.core-shop-filter: 'CoreShop Filter'
 field-definition.core-shop-filter.with-prefix.add: "$t(tree.actions.prefix.add)$t(field-definition.core-shop-filter)"
 field-definition.core-shop-filter.with-prefix.convert: "$t(tree.actions.prefix.convert)$t(field-definition.core-shop-filter)"
+
+# Labels of form fields without a label of their own (coreshop_<field name>)
+coreshop_columns: 'Spalten'
+
+# Names of the types Studio offers (a type without a key shows its identifier)
+# Interpreters: coreshop_index_interpreter_type_<type>
+coreshop_index_interpreter_type_soundex: 'Soundex'
+coreshop_index_interpreter_type_objectId: 'Objekt-ID'
+coreshop_index_interpreter_type_objectIdSum: 'Summe der Objekt-IDs'
+coreshop_index_interpreter_type_object: 'Objekt'
+coreshop_index_interpreter_type_objectProperty: 'Objekteigenschaft'
+coreshop_index_interpreter_type_quantityValue: 'Mengenwert'
+coreshop_index_interpreter_type_localeMapping: 'Sprachzuordnung'
+coreshop_index_interpreter_type_timestamp: 'Zeitstempel'
+coreshop_index_interpreter_type_expression: 'Ausdruck'
+coreshop_index_interpreter_type_nested: 'Verschachtelt'
+coreshop_index_interpreter_type_nestedLocalized: 'Verschachtelt (lokalisiert)'
+coreshop_index_interpreter_type_nestedRelational: 'Verschachtelt (relational)'
+coreshop_index_interpreter_type_iterator: 'Iterator'
+# Getters: coreshop_index_getter_type_<type>
+coreshop_index_getter_type_brick: 'Object Brick'
+coreshop_index_getter_type_classificationstore: 'Classification Store'
+coreshop_index_getter_type_fieldcollection: 'Field Collection'
+coreshop_index_getter_type_localizedfield: 'Lokalisiertes Feld'
+# Workers: coreshop_index_worker_type_<type>
+coreshop_index_worker_type_mysql: 'MySQL'
+coreshop_index_worker_type_opensearch: 'OpenSearch'
+# Filter conditions and pre-conditions: coreshop_filter_condition_type_<type>
+coreshop_filter_condition_type_boolean: 'Boolean'
+coreshop_filter_condition_type_select: 'Auswahl'
+coreshop_filter_condition_type_select_from_multiselect: 'Auswahl aus Mehrfachauswahl'
+coreshop_filter_condition_type_range: 'Spanne'
+coreshop_filter_condition_type_multiselect: 'Mehrfachauswahl'
+coreshop_filter_condition_type_multiselect_from_multiselect: 'Mehrfachauswahl aus Mehrfachauswahl'
+coreshop_filter_condition_type_nested: 'Verschachtelt'
+coreshop_filter_condition_type_relational_select: 'Relationale Auswahl'
+coreshop_filter_condition_type_relational_multiselect: 'Relationale Mehrfachauswahl'
+coreshop_filter_condition_type_category_select: 'Kategorieauswahl'
+coreshop_filter_condition_type_category_multiselect: 'Kategorie-Mehrfachauswahl'
+coreshop_filter_condition_type_search: 'Suche'
+coreshop_filter_condition_title: 'Filter: {{type}}'
+coreshop_filter_unknown_condition_type: 'Unbekannter Bedingungstyp: {{type}}'

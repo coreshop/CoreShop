@@ -37,12 +37,14 @@ final class QuantityConfigurationType extends AbstractType
     {
         $builder
             ->add('minQuantity', IntegerType::class, [
+                'label' => 'coreshop_condition_quantity_minQuantity',
                 'constraints' => [
                     new NotBlank(groups: $this->validationGroups),
                     new Type(type: 'numeric', groups: $this->validationGroups),
                 ],
             ])
             ->add('maxQuantity', IntegerType::class, [
+                'label' => 'coreshop_condition_quantity_maxQuantity',
                 'constraints' => [
                     new NotBlank(groups: $this->validationGroups),
                     new Type(type: 'numeric', groups: $this->validationGroups),

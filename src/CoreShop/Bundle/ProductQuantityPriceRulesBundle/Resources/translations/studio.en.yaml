@@ -40,3 +40,6 @@ coreshop_product_quantity_price_rules_unit_definition: 'Unit'
 field-definition.core-shop-product-quantity-price-rules: 'CoreShop Product Quantity Price Rules'
 field-definition.core-shop-product-quantity-price-rules.with-prefix.add: "$t(tree.actions.prefix.add)$t(field-definition.core-shop-product-quantity-price-rules)"
 field-definition.core-shop-product-quantity-price-rules.with-prefix.convert: "$t(tree.actions.prefix.convert)$t(field-definition.core-shop-product-quantity-price-rules)"
+coreshop_active: 'Active'
+coreshop_inactive: 'Inactive'
+coreshop_settings: 'Settings'

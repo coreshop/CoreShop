@@ -84,6 +84,33 @@ Feature: Creating orders and carts in Pimcore Studio
             | total    | 72,00 € |
             | products | 2       |
 
+    # The custom price is the decimal amount (converted with the configured decimal factor), the discount
+    # a percentage of it: 15.50 net is 18.60 gross; 10 % off is 13.95 net, 16.74 gross.
+    Scenario: Creating an order with a custom price and a discount
+        When I open "CoreShop > Order > Create Order" in the main navigation
+        And I pick "/john-example.com" in the element selector
+        And I select "Austria" in the "store" field
+        And I select "EURO" in the "currency" field
+        And I select "en" in the "localeCode" field
+        And I add the products "/t-shirt" to the new sale
+        And I change the custom price of "T-Shirt" in the new sale to "15.50"
+        Then the new sale should list these products:
+            | productName | quantity | customItemPrice | price   | total   |
+            | T-Shirt     | 1        | 15.50           | 18,60 € | 18,60 € |
+        When I give "T-Shirt" in the new sale a discount of 10%
+        Then the new sale should list these products:
+            | productName | quantity | customItemPrice | customItemDiscount | price   | total   |
+            | T-Shirt     | 1        | 15.50           | 10.00              | 16,74 € | 16,74 € |
+        When I select "Freiung 9-11/N3, 4600 Wels" in the "shippingAddress" field
+        And I select "Freiung 9-11/N3, 4600 Wels" in the "invoiceAddress" field
+        And I select "Post" in the "carrier" field
+        And I select "Bankwire" in the "paymentProvider" field
+        And I create the new sale as an order
+        Then Studio should confirm that an order has been created
+        And the stored order of "john@example.com" should have the items:
+            | product | quantity | total |
+            | T-Shirt | 1        | 1674  |
+
     Scenario: Creating a cart for a customer from the carts panel
         Given the site has a customer "jane@example.com"
         And there is a cart of customer "jane@example.com" with the product "T-Shirt"

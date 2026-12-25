@@ -125,6 +125,13 @@ services:
         tags:
             - { name: fob.context_service }
 
+    coreshop.behat.context.domain.index_worker:
+        class: CoreShop\Behat\Context\Domain\IndexWorkerContext
+        arguments:
+            - '@coreshop.registry.index.worker'
+        tags:
+            - { name: fob.context_service }
+
     coreshop.behat.context.domain.index_data:
         class: CoreShop\Behat\Context\Domain\IndexDataContext
         arguments:
@@ -236,6 +243,7 @@ services:
             - '@coreshop.behat.shared_storage'
             - '@coreshop.repository.cart_price_rule_voucher_code'
             - '@doctrine.orm.default_entity_manager'
+            - '@CoreShop\Component\Order\Cart\Rule\CartPriceRuleProcessorInterface'
         tags:
             - { name: fob.context_service }
 
@@ -243,6 +251,8 @@ services:
         class: CoreShop\Behat\Context\Domain\ThemeContext
         arguments:
             - '@CoreShop\Bundle\ThemeBundle\Service\ThemeResolverInterface'
+            - '@CoreShop\Bundle\ThemeBundle\Service\ThemeHelperInterface'
+            - '@Sylius\Bundle\ThemeBundle\Context\ThemeContextInterface'
         tags:
             - { name: fob.context_service }
 
@@ -324,6 +334,24 @@ services:
         arguments:
             - '@coreshop.repository.configuration'
             - '@CoreShop\Component\Core\Configuration\ConfigurationServiceInterface'
+        tags:
+            - { name: fob.context_service }
+
+    coreshop.behat.context.domain.studio_translation:
+        class: CoreShop\Behat\Context\Domain\StudioTranslationContext
+        arguments:
+            - '@parameter_bag'
+            - '@translator'
+            # the CoreShop workflows (parameter coreshop.state_machines); the suite fails for one that is missing here
+            - - '@state_machine.coreshop_order'
+              - '@state_machine.coreshop_order_payment'
+              - '@state_machine.coreshop_order_shipment'
+              - '@state_machine.coreshop_order_invoice'
+              - '@state_machine.coreshop_order_sales_type'
+              - '@state_machine.coreshop_quote'
+              - '@state_machine.coreshop_payment'
+              - '@state_machine.coreshop_shipment'
+              - '@state_machine.coreshop_invoice'
         tags:
             - { name: fob.context_service }
 

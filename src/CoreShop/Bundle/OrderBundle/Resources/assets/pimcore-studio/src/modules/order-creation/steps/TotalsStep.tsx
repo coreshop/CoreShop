@@ -15,23 +15,24 @@ import { Card, Typography, Space, theme } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { createStyles } from 'antd-style'
 import { formatCurrency as formatMoney } from '@coreshop/pimcore/src/utils'
+import { useCurrencyConfig } from '@coreshop/currency/src/modules/currency-config'
+import { minorUnitsToDecimalString } from '@coreshop/currency/src/modules/currency-config/minor-units'
 import type { OrderCreationStepConfig, OrderCreationStepProps } from '../types'
 
 /**
- * Format currency value (cents to display)
+ * Format an amount in the smallest unit of the currency with the configured decimal factor
  */
-const formatCurrency = (value: number, isoCode?: string): string => {
-  const amount = value / 100
+const formatCurrency = (value: number, decimalFactor: number, isoCode?: string): string => {
   if (isoCode) {
     try {
       // The locale of every other amount of the sales UI: the browser's own locale would format the same
       // amount differently on every machine.
-      return formatMoney(value, isoCode)
+      return formatMoney(value, isoCode, undefined, decimalFactor)
     } catch {
       // Fallback if currency code is invalid
     }
   }
-  return amount.toFixed(2)
+  return minorUnitsToDecimalString(value, decimalFactor) ?? '-'
 }
 
 /**
@@ -92,6 +93,7 @@ const useTotalsStyles = createStyles(({ css, token }) => ({
 
 const TotalsStepComponent: React.FC<OrderCreationStepProps> = ({ state }) => {
   const { t } = useTranslation()
+  const { decimalFactor } = useCurrencyConfig()
   const { styles } = useTotalsStyles()
   const { token } = theme.useToken()
 
@@ -159,11 +161,11 @@ const TotalsStepComponent: React.FC<OrderCreationStepProps> = ({ state }) => {
                   style={isTotal ? { fontWeight: 700, fontSize: 15 } : undefined}
                   data-testid="coreshop-sale-summary-value"
                 >
-                  {formatCurrency(item.value, currencyCode)}
+                  {formatCurrency(item.value, decimalFactor, currencyCode)}
                 </span>
                 {showConverted && (
                   <span className={styles.summaryValue} style={isTotal ? { fontWeight: 700, fontSize: 15 } : undefined}>
-                    {formatCurrency(item.convertedValue ?? item.value, convertedCurrencyCode)}
+                    {formatCurrency(item.convertedValue ?? item.value, decimalFactor, convertedCurrencyCode)}
                   </span>
                 )}
               </div>

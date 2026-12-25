@@ -748,6 +748,11 @@ const builder = new FormBuilder<Country>({
 />
 ```
 
+A localized field is stored under `translations[<locale>].<name>`. `DynamicForm` keeps `translations` in its store as an
+object keyed by locale: an entity without translations arrives from the backend as an empty list (`[]`) and is turned
+into `{}`, otherwise values set under one locale would drop the others when the user switches the language.
+`DynamicForm` never changes the `data` it gets.
+
 ## Best Practices
 
 ### 1. Use Factory Functions

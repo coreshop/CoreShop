@@ -21,6 +21,7 @@ import type { ConditionRegistry } from './ConditionRegistry'
 import { ConditionItem } from '../components/ConditionItem'
 import { filterTestIds } from '../test-ids'
 import { useStableKeys } from '@coreshop/studio-form'
+import { useFilterConditionTitle } from '../../shared/type-label'
 
 /**
  * Nested Condition - Contains other filter conditions (recursive)
@@ -33,6 +34,7 @@ export const NestedCondition: React.FC<ConditionProps> = ({
   kind = 'condition'
 }) => {
   const { t } = useTranslation()
+  const conditionTitle = useFilterConditionTitle()
   const conditions = (data.configuration?.conditions as FilterCondition[]) || []
 
   const conditionRegistry = useMemo(
@@ -102,7 +104,7 @@ export const NestedCondition: React.FC<ConditionProps> = ({
     key: type,
     label: (
       <span data-testid={filterTestIds.addType(kind, type)} data-coreshop-type={type}>
-        {`Filter: ${type}`}
+        {conditionTitle(type)}
       </span>
     ),
     onClick: () => handleAdd(type)

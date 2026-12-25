@@ -37,6 +37,16 @@ abstract class PriceRuleItem extends AbstractPimcoreFieldcollection implements P
         $withTax ? $this->setDiscountGross($discount) : $this->setDiscountNet($discount);
     }
 
+    public function getConvertedDiscount(bool $withTax = true): int
+    {
+        return $withTax ? $this->getConvertedDiscountGross() : $this->getConvertedDiscountNet();
+    }
+
+    public function setConvertedDiscount(int $convertedDiscount, bool $withTax = true)
+    {
+        $withTax ? $this->setConvertedDiscountGross($convertedDiscount) : $this->setConvertedDiscountNet($convertedDiscount);
+    }
+
     public function getDiscountNet(): int
     {
         throw new ImplementedByPimcoreException(__CLASS__, __METHOD__);
@@ -53,6 +63,26 @@ abstract class PriceRuleItem extends AbstractPimcoreFieldcollection implements P
     }
 
     public function setDiscountGross(int $discountGross)
+    {
+        throw new ImplementedByPimcoreException(__CLASS__, __METHOD__);
+    }
+
+    public function getConvertedDiscountNet(): int
+    {
+        throw new ImplementedByPimcoreException(__CLASS__, __METHOD__);
+    }
+
+    public function setConvertedDiscountNet(int $convertedDiscountNet)
+    {
+        throw new ImplementedByPimcoreException(__CLASS__, __METHOD__);
+    }
+
+    public function getConvertedDiscountGross(): int
+    {
+        throw new ImplementedByPimcoreException(__CLASS__, __METHOD__);
+    }
+
+    public function setConvertedDiscountGross(int $convertedDiscountGross)
     {
         throw new ImplementedByPimcoreException(__CLASS__, __METHOD__);
     }

@@ -66,4 +66,10 @@ interface ObjectRulesElementInterface
      * Whether the tab of a rule shows it as active (inactive rules are marked).
      */
     public function isRuleActive(string $field, string $name): bool;
+
+    /**
+     * Chooses the language the localized fields of the rules (the label) are edited in and
+     * waits until the form of the open rule shows them in it.
+     */
+    public function switchLocale(string $field, string $locale): void;
 }

@@ -128,7 +128,11 @@ jobs:
           # these assets on the next push to a release branch, so the merged branch regenerates
           # them from the merged sources anyway.
           git rm -rq --force --ignore-unmatch -- "$ARTIFACTS"
-          git checkout HEAD -- "$ARTIFACTS"
+          # A target without a Studio build (5.0) has nothing to restore, and git fails on a
+          # pathspec that matches no file.
+          if [ -n "$(git ls-files --with-tree=HEAD -- "$ARTIFACTS")" ]; then
+            git checkout HEAD -- "$ARTIFACTS"
+          fi
 
           # Post-conditions. Both must hold before anything is committed.
           if [ -n "$(git diff --name-only --diff-filter=U)" ]; then

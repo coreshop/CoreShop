@@ -43,7 +43,7 @@ final class WorkflowStateInfoManager implements WorkflowStateInfoManagerInterfac
         $color = $this->stateColors[$workflowName]['place_colors'][$value] ?? '#f6f1de';
 
         return [
-            'label' => $this->translator->trans($transValue, [], $forFrontend ? null : 'admin', $locale),
+            'label' => $this->translateLabel($transValue, $forFrontend, $locale),
             'state' => $value,
             'color' => $color,
         ];
@@ -72,10 +72,30 @@ final class WorkflowStateInfoManager implements WorkflowStateInfoManagerInterfac
         $color = $this->stateColors[$workflowName]['transition_colors'][$transition] ?? '#999999';
 
         return [
-            'label' => $this->translator->trans($transValue, [], $forFrontend ? null : 'admin', $locale),
+            'label' => $this->translateLabel($transValue, $forFrontend, $locale),
             'transition' => $transition,
             'color' => $color,
         ];
+    }
+
+    /**
+     * The storefront translates in the "messages" domain. Studio translates in "studio", the domain
+     * the rest of Studio uses, and falls back to "admin", the domain of the former admin UI that
+     * projects may still have translations in.
+     */
+    private function translateLabel(string $key, bool $forFrontend, ?string $locale): string
+    {
+        if ($forFrontend) {
+            return $this->translator->trans($key, [], null, $locale);
+        }
+
+        $translated = $this->translator->trans($key, [], 'studio', $locale);
+
+        if ('' !== $translated && $translated !== $key) {
+            return $translated;
+        }
+
+        return $this->translator->trans($key, [], 'admin', $locale);
     }
 
     public function getStateHistory(Concrete $object): array

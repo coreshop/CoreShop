@@ -81,6 +81,13 @@ interface Filter {
   conditions?: FilterCondition[]
 }
 
+```
+
+`orderDirection` is stored in lower case (`asc` / `desc`, labelled `ASC` / `DESC` in the form). Filters created by
+earlier versions may still hold `ASC` / `DESC`: `FilterType` accepts the direction in any case and stores it in lower
+case on the next save.
+
+```typescript
 interface FilterCondition {
   id?: number
   type: string
@@ -239,6 +246,17 @@ services:
             - { name: coreshop.filter.condition_type, type: custom, form-type: App\Form\Type\Filter\Condition\CustomConditionType }
 ```
 
+### Naming a Condition Type
+
+The menus and the titles of the conditions show the name of a type ("Filter: Select"), the
+translation of `coreshop_filter_condition_type_<type>` in the `studio` domain (pre-conditions and
+conditions share the key). A type without a translation shows its identifier:
+
+```yaml
+# translations/studio.en.yaml
+coreshop_filter_condition_type_custom: 'Custom'
+```
+
 ### Hand-Written (When Needed)
 
 For conditions needing custom UI (rare):
@@ -313,7 +331,8 @@ The condition lists use the test ids of the rule editor (`filters/test-ids.ts`):
 `coreshop-rule-conditions` / `coreshop-rule-pre-conditions`, its "add" button and menu entries
 (`coreshop-rule-condition-add`, `coreshop-rule-condition-add-{type}` with `data-coreshop-type`), the
 list (`coreshop-rule-condition-list`) and its entries (`coreshop-rule-condition` with
-`data-coreshop-type` and `data-coreshop-index`, buttons `-remove`, `-move-up`, `-move-down`). Nested
+`data-coreshop-type` and `data-coreshop-index`, the name of the type in `coreshop-rule-condition-title`,
+buttons `-remove`, `-move-up`, `-move-down`). Nested
 conditions use the kind of the list they are in. The tabs are `coreshop-form-tab-settings`,
 `-pre-conditions` and `-conditions`. See [Testing](../09_Testing.md#product-filters).
 

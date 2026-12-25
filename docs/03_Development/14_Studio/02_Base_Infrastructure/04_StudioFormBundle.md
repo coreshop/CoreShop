@@ -85,6 +85,34 @@ Top-level response:
 - collection `prototype` / `prototypes`
 - `tab` / `section` assignment
 
+### Labels
+
+`FormSchemaGenerator` sends every label already translated into the language of the user:
+
+1. A `label` of the form type is a translation key: it is looked up in the `translation_domain` of the form (or
+   `messages`), then in `studio`. A key with no translation in either domain is sent as it is.
+2. A field without a `label` gets one derived from its name: `baseCountry` becomes the key `coreshop_base_country`
+   (looked up the same way), and when that key does not exist either, the humanized name ("Base country"), as Symfony's
+   Twig forms do. `label => false` stays without a label.
+3. Choice labels follow rule 1.
+
+The generator only calls the translator for keys the catalogue has (`TranslatorBagInterface::getCatalogue()->has()`):
+Pimcore's translator creates an empty database entry for every unknown key it is asked for.
+
+Prefer an explicit `label` with a `coreshop_…` key in the form type; add the key to `studio.en.yaml` and
+`studio.de.yaml` of the bundle. The frontend (`DynamicForm`, the choice widgets) translates a label, tooltip, section
+or tab title again only when it is a key Studio knows (`translateIfExists()` / `useTranslateIfExists()` of
+`@coreshop/studio-form`): calling `t()` with a text that is no key makes Studio report it as missing and, from the
+next render on, show it as its own translation.
+
+```typescript
+import { useTranslateIfExists } from '@coreshop/studio-form'
+
+const translate = useTranslateIfExists()
+translate('coreshop_base_country') // "Base Country"
+translate('Base Country')          // "Base Country", no missing key is created
+```
+
 ### Schema Enrichers
 
 Implement `FormSchemaEnricherInterface` to post-process generated schemas.
@@ -220,6 +248,18 @@ registry.register('coreshop_pimcore_relation', (field) => ({
 
 Resolution follows Symfony semantics: widget resolvers are checked from the most specific block prefix to the least specific one.
 
+In a grid collection (block prefix `grid_collection`, one table row per entry) a cell widget only
+gets its own value. A widget whose options depend on other values of its row returns
+`rowAware: true` and then also receives `row` (the values of the row) and `rowKey` (the key of the
+entry), for example a stock item select that offers only the stock items of the row's product:
+
+```typescript
+registry.register('app_stock_item_choice', () => ({
+    component: StockItemSelect, // gets value, onChange, row, rowKey
+    rowAware: true,
+}))
+```
+
 Widgets that other bundles register for their form types (a selection):
 
 | Block prefix | Bundle | Widget |
@@ -249,7 +289,22 @@ Studio keeps that value everywhere; only the input converts it for display:
   the shop keep sending decimal amounts. The form view tells the widget (`extra.minor_units`); a form
   that sets `minor_units: false` explicitly gets a plain number input.
 
-Use `MoneyInput` for hand-written money fields as well (the quantity price ranges and the store values do).
+Use `MoneyInput` for hand-written money fields as well (the quantity price ranges, the store values and the custom
+price of the order creation do).
+
+Never convert with a hard-coded `100`: the decimal factor is configurable
+(`core_shop_currency.money_decimal_factor`, see [Fraction Digits](../../20_Currency_Fractions/index.md)).
+
+- Components take `decimalFactor` from `useCurrencyConfig()` and convert with `minorUnitsToDecimalString()` /
+  `decimalStringToMinorUnits()`; the hook re-renders once the configuration has been loaded.
+- `formatCurrency(amount, currencyCode, locale = 'de-DE', decimalFactor?)` of `@coreshop/pimcore/src/utils` formats an
+  amount in the smallest unit. Without `decimalFactor` it divides by the configured factor: CurrencyBundle loads it
+  when Studio starts and publishes it with `setMoneyDecimalFactor()`, `getMoneyDecimalFactor()`
+  (`@coreshop/pimcore/src/utils/money`) returns it (100 until it has been loaded). The value is kept on `globalThis`
+  because every Studio bundle inlines its own copy of the PimcoreBundle utilities. Bundles that depend on
+  CurrencyBundle pass `decimalFactor` from `useCurrencyConfig()`, so the amount renders again once the factor is known.
+- Amounts sent to an action that multiplies by the decimal factor itself (the `amount` of
+  `order-payment/add-payment`) are decimal amounts.
 
 The labels of the choices of a `ChoiceType` are treated like field labels: the default `choice` widgets
 (`ChoiceSelect`, `ChoiceRadioGroup`, `ChoiceCheckboxGroup` in `schema-adapter/ChoiceWidgets.tsx`) translate them, so a

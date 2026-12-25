@@ -20,15 +20,21 @@ namespace CoreShop\Behat\Context\Setup;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use CoreShop\Component\Core\Model\CurrencyInterface;
+use CoreShop\Component\Currency\Converter\CurrencyConverter;
+use CoreShop\Component\Currency\Converter\CurrencyConverterInterface;
 use CoreShop\Component\Currency\Model\ExchangeRateInterface;
+use CoreShop\Component\Currency\Repository\ExchangeRateRepositoryInterface;
 use CoreShop\Component\Resource\Factory\FactoryInterface;
 use Doctrine\Persistence\ObjectManager;
+use Webmozart\Assert\Assert;
 
 final class ExchangeRateContext implements Context
 {
     public function __construct(
         private ObjectManager $objectManager,
         private FactoryInterface $exchangeRateFactory,
+        private ?ExchangeRateRepositoryInterface $exchangeRateRepository = null,
+        private ?CurrencyConverterInterface $currencyConverter = null,
     ) {
     }
 
@@ -46,5 +52,29 @@ final class ExchangeRateContext implements Context
 
         $this->objectManager->persist($exchangeRate);
         $this->objectManager->flush();
+    }
+
+    /**
+     * Changes an existing exchange rate, e.g. between placing and cancelling an order. The currency converter keeps
+     * the exchange rates it has read for the lifetime of the container, so they are dropped as well: the next
+     * conversion reads the new rate.
+     */
+    #[Given('/^the exchange-rate of (currency "[^"]+") to (currency "[^"]+") changes to "([^"]+)"$/')]
+    public function theExchangeRateChangesTo(CurrencyInterface $fromCurrency, CurrencyInterface $toCurrency, float $rate): void
+    {
+        Assert::notNull($this->exchangeRateRepository);
+
+        $exchangeRate = $this->exchangeRateRepository->findOneWithCurrencyPair($fromCurrency, $toCurrency);
+
+        Assert::isInstanceOf($exchangeRate, ExchangeRateInterface::class, sprintf('There is no exchange rate from "%s" to "%s".', $fromCurrency->getIsoCode(), $toCurrency->getIsoCode()));
+
+        $exchangeRate->setExchangeRate($rate);
+
+        $this->objectManager->persist($exchangeRate);
+        $this->objectManager->flush();
+
+        if ($this->currencyConverter instanceof CurrencyConverter) {
+            (new \ReflectionProperty(CurrencyConverter::class, 'cache'))->setValue($this->currencyConverter, []);
+        }
     }
 }

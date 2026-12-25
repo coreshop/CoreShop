@@ -13,6 +13,7 @@
  */
 
 import type { AbstractDecorator, AbstractDecoratorProps } from '@pimcore/studio-ui-bundle/modules/element'
+import { getRowElementId } from '../utils/row-element-id'
 
 export interface GridActionsDecoratorConfig {
   listType: string
@@ -49,8 +50,13 @@ export const createGridActionsDecorator = (config: GridActionsDecoratorConfig): 
           return {
             ...baseGridProps,
             // Enable row double-click
+            // The element id is in row.original; row.id is the row index for placeholder rows.
             onRowDoubleClick: (row: any) => {
-              config.openHandler(row.id)
+              const id = getRowElementId(row)
+
+              if (id !== undefined) {
+                config.openHandler(id)
+              }
             },
             // Enable row selection for batch operations
             enableRowSelection: true,

@@ -103,7 +103,7 @@ export const GridCollectionWidget: React.FC<GridCollectionWidgetProps> = ({
         title: t(rawLabel, { defaultValue: rawLabel }),
         dataIndex: protoField.name,
         key: protoField.name,
-        render: (cellValue: unknown, _record: unknown, index: number) => {
+        render: (cellValue: unknown, record: unknown, index: number) => {
           // Render disabled fields as plain text info
           if (protoField.disabled) {
             return <span data-testid={`coreshop-field-${protoField.name}`}>{cellValue != null ? String(cellValue) : ''}</span>
@@ -121,6 +121,12 @@ export const GridCollectionWidget: React.FC<GridCollectionWidgetProps> = ({
             },
             disabled,
             style: { width: '100%', ...baseProps.style },
+          }
+
+          // Widgets that depend on other values of their row opt in.
+          if (resolved.rowAware) {
+            props.row = record
+            props.rowKey = keys[index]
           }
 
           return <div data-testid={`coreshop-field-${protoField.name}`}><Component {...props} /></div>
@@ -150,7 +156,7 @@ export const GridCollectionWidget: React.FC<GridCollectionWidgetProps> = ({
     }
 
     return cols
-  }, [prototype, widgetRegistry, updateItem, removeItem, disabled, allowDelete, t])
+  }, [prototype, widgetRegistry, updateItem, removeItem, disabled, allowDelete, t, keys])
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

@@ -43,7 +43,7 @@ export const ActionItem: React.FC<ActionItemProps> = ({
   currentLocale,
   locales
 }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const handleDataChange = (configuration: Record<string, any>) => {
     onChange({ ...action, configuration })
   }
@@ -57,8 +57,8 @@ export const ActionItem: React.FC<ActionItemProps> = ({
 
   const title = (
     <Space>
-      <span style={{ fontWeight: 600 }}>
-        {formatTypeLabel('Action', action.type, t)}
+      <span style={{ fontWeight: 600 }} data-testid={ruleTestIds.title('action')}>
+        {formatTypeLabel('Action', action.type, t, i18n)}
       </span>
     </Space>
   )
@@ -110,7 +110,7 @@ export const ActionItem: React.FC<ActionItemProps> = ({
         />
       ) : (
         <div style={{ color: '#999', fontStyle: 'italic' }} data-testid={ruleTestIds.unknown('action')}>
-          Unknown action type: {action.type}
+          {t('coreshop_rule_unknown_action_type', { type: action.type, defaultValue: 'Unknown action type: {{type}}', interpolation: { escapeValue: false } })}
         </div>
       )}
     </Card>

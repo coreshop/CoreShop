@@ -23,6 +23,7 @@ use CoreShop\Bundle\TestBundle\Service\SharedStorageInterface;
 use CoreShop\Bundle\WorkflowBundle\Applier\StateMachineApplier;
 use CoreShop\Component\Core\Model\OrderInterface;
 use CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface;
+use CoreShop\Component\Order\Model\PriceRuleItemInterface;
 use CoreShop\Component\Order\OrderInvoiceTransitions;
 use CoreShop\Component\Order\OrderSaleTransitions;
 use CoreShop\Component\Order\OrderShipmentTransitions;
@@ -70,6 +71,23 @@ final class OrderContext implements Context
         $this->stateMachineApplier->apply($cart, OrderSaleTransitions::IDENTIFIER, OrderSaleTransitions::TRANSITION_ORDER);
 
         $this->sharedStorage->set('order', $cart);
+    }
+
+    /**
+     * Makes the order look like one placed before the converted discount was stored on its price rule items: the
+     * migration adding the fields leaves 0 there.
+     */
+    #[Given('/^the price rule items of (my order) have no converted discount$/')]
+    public function thePriceRuleItemsOfMyOrderHaveNoConvertedDiscount(OrderInterface $order): void
+    {
+        foreach ($order->getPriceRuleItems()?->getItems() ?? [] as $item) {
+            if ($item instanceof PriceRuleItemInterface) {
+                $item->setConvertedDiscount(0, true);
+                $item->setConvertedDiscount(0, false);
+            }
+        }
+
+        $order->save();
     }
 
     #[Given('/^I create a quote from (my cart)$/')]

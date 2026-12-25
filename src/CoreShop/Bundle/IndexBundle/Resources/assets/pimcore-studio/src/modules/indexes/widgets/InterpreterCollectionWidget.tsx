@@ -14,6 +14,7 @@ import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import type { FormSchemaField } from '@coreshop/studio-form/src/schema-adapter/types'
 import { InterpreterWidget } from './InterpreterWidget'
 import { useTranslation } from 'react-i18next'
+import { useIndexTypeName } from '../../shared/type-label'
 import { useStableKeys } from '@coreshop/studio-form'
 
 interface InterpreterCollectionWidgetProps {
@@ -30,6 +31,7 @@ export const InterpreterCollectionWidget: React.FC<InterpreterCollectionWidgetPr
   field,
 }) => {
   const { t } = useTranslation()
+  const typeName = useIndexTypeName()
   const items = Array.isArray(value) ? value : []
   // stable keys: a removed interpreter must not hand its form to the next one
   const entryKeys = useStableKeys(items)
@@ -99,7 +101,7 @@ export const InterpreterCollectionWidget: React.FC<InterpreterCollectionWidgetPr
               </Typography.Text>
               {item?.type && (
                 <Tag color="default" style={{ marginInlineEnd: 0 }}>
-                  {String(item.type)}
+                  {typeName('interpreter', String(item.type))}
                 </Tag>
               )}
             </Space>

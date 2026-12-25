@@ -20,6 +20,17 @@ CoreShop has two types of product-related price rules:
 
 Both rule types share the same conditions and actions, but differ in how they're managed.
 
+### Translated Label
+
+Both rule types have a translated `label` (`translations[<locale>].label`). The Product Price Rules panel edits it
+through the language switch of its toolbar (`EntityTabbedManager` with `localizable`). The Product Specific Price Rules
+field of the object editor (`ProductSpecificPriceRulesPanel`) has a language select of its own next to its "add"
+button (`data-testid="coreshop-object-rule-locale"`): it offers the valid languages of Pimcore (`useStudioLanguages()`,
+`validLanguages` of the Studio settings) and starts with the first of them. The choice applies to the forms of all
+rules of the field. The rule keeps the labels of all languages while it is edited, so saving the object stores every
+language that has been edited and keeps the others. A caller that renders the panel itself can pass `locales` and an
+initial `currentLocale`.
+
 ## Schema-Driven Forms (No Custom JS Needed)
 
 **Most product price rule conditions and actions no longer require custom React components.** The configuration forms are rendered automatically from PHP FormTypes via the StudioFormBundle.

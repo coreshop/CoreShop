@@ -22,3 +22,6 @@ coreshop_mail_attachments: 'Attachments'
 coreshop_order_mail_action_description: 'Sends an order-related email notification'
 coreshop_store_mail_action_description: 'Sends a store-based email notification'
 coreshop_store_order_mail_action_description: 'Sends a store-based order email notification'
+
+# Labels of form fields without a label of their own (coreshop_<field name>)
+coreshop_type: 'Type'

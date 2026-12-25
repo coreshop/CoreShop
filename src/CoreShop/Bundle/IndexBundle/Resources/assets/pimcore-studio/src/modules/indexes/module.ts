@@ -22,6 +22,7 @@ import { widgetRegistryServiceId, type WidgetRegistry } from '@coreshop/studio-f
 import { IndexManager } from './IndexManager'
 import { InterpreterWidget } from './widgets/InterpreterWidget'
 import { InterpreterCollectionWidget } from './widgets/InterpreterCollectionWidget'
+import { createTypeChoiceResolver } from '../shared/TypeChoiceSelect'
 
 import { createCoreShopWidget } from '@coreshop/resource/src/entities/widget-state'
 export const IndexesModule: AbstractModule = {
@@ -41,6 +42,11 @@ export const IndexesModule: AbstractModule = {
                 component: InterpreterWidget,
                 props: { field },
             }))
+
+            // The choices of the types show their names (the values stay the identifiers)
+            schemaWidgetRegistry.register('coreshop_index_worker_choice', createTypeChoiceResolver('worker'))
+            schemaWidgetRegistry.register('coreshop_index_interpreter_choice', createTypeChoiceResolver('interpreter'))
+            schemaWidgetRegistry.register('coreshop_index_getter_choice', createTypeChoiceResolver('getter'))
 
             // Interpreter collection widget (nested interpreter lists)
             schemaWidgetRegistry.register('interpreter_collection', (field) => ({

@@ -36,7 +36,12 @@ abstract class AbstractStateTransitionConfigurationType extends AbstractType
             $this->workflow->getDefinition()->getTransitions(),
         );
         $unique = array_values(array_unique($names));
-        $choices = array_combine($unique, $unique);
+        // label => value: the label is the translation key of the transition ("Request Payment")
+        $labels = array_map(
+            fn (string $transition): string => sprintf('coreshop_workflow_transition_%s_%s', $this->workflow->getName(), $transition),
+            $unique,
+        );
+        $choices = array_combine($labels, $unique);
 
         $builder->add('transition', ChoiceType::class, [
             'label' => 'coreshop_select_transition',

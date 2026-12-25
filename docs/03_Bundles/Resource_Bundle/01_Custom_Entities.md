@@ -201,8 +201,24 @@ app_custom_entity:
 ```
 
 It will define the following routes:
-- `GET`: `/admin/app/custom_entity/list`
-- `GET`: `/admin/app/custom_entity/get`
-- `POST`: `/admin/app/custom_entity/add`
-- `POST`: `/admin/app/custom_entity/save`
-- `DELETE`: `/admin/app/custom_entity/delete`
+- `GET`: `/pimcore-studio/api/app/custom_entities/list`
+- `GET`: `/pimcore-studio/api/app/custom_entities/get`
+- `POST`: `/pimcore-studio/api/app/custom_entities/add`
+- `POST`: `/pimcore-studio/api/app/custom_entities/save`
+- `DELETE`: `/pimcore-studio/api/app/custom_entities/delete`
+
+The routes live below `/pimcore-studio/api`, behind the firewall of Pimcore Studio: only a logged-in Pimcore user
+reaches them, and the actions check the permission of the resource (the `permission` parameter of its definition,
+`<application>_permission_<permission>`; without one only administrators pass). Routes of your own for the backend
+belong there as well, and their actions must check a permission themselves, never below `/admin`: since Pimcore 2026 no firewall covers `/admin`, a
+route there can be called without login. Use the parameters CoreShop's own routes use:
+
+```yaml
+app_custom_entity_export:
+  path: /%coreshop.admin.route.base%/custom-entity/export
+  requirements:
+    backend: '%coreshop.admin.route.backend_requirement%'
+  defaults:
+    backend: pimcore-studio/api
+    _controller: App\Controller\CustomEntityExportController::exportAction
+```

@@ -278,6 +278,43 @@ Feature: Managing payment provider rules in Pimcore Studio
             | price    | 3    |
             | currency | EURO |
 
+    Scenario: Saving a payment provider rule again does not change its amounts
+        Given adding a payment-provider-rule named "Card Fee"
+        And the payment-provider-rule has a condition amount from "150" to "1000"
+        And the payment-provider-rule has a action price of 150 in currency "EUR"
+        Then condition 1 of the stored payment provider rule "Card Fee" should be configured with:
+            | minAmount | 15000  |
+            | maxAmount | 100000 |
+        And action 1 of the stored payment provider rule "Card Fee" should be configured with:
+            | price | 15000 |
+        When I open the CoreShop payment provider rules panel
+        And I open "Card Fee" in the CoreShop payment provider rules panel
+        Then condition 1 should be configured with:
+            | minAmount | 150  |
+            | maxAmount | 1000 |
+        And action 1 should be configured with:
+            | price    | 150  |
+            | currency | EURO |
+        When I open the "settings" tab of the form
+        And I set the "name" field to "Credit Card Fee"
+        And I save the opened entry
+        And I reload the opened entry
+        And I open the "settings" tab of the form
+        And I set the "name" field to "Debit Card Fee"
+        And I save the opened entry
+        Then condition 1 of the stored payment provider rule "Debit Card Fee" should be configured with:
+            | minAmount | 15000  |
+            | maxAmount | 100000 |
+        And action 1 of the stored payment provider rule "Debit Card Fee" should be configured with:
+            | price    | 15000 |
+            | currency | EURO  |
+        When I reload the opened entry
+        Then condition 1 should be configured with:
+            | minAmount | 150  |
+            | maxAmount | 1000 |
+        And action 1 should be configured with:
+            | price | 150 |
+
     Scenario: Deleting a payment provider rule
         Given adding a payment-provider-rule named "Card Fee"
         When I open the CoreShop payment provider rules panel

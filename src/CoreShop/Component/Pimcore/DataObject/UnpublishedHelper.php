@@ -34,10 +34,10 @@ class UnpublishedHelper
 
         Concrete::setHideUnpublished($hide);
 
-        $result = $function();
-
-        Concrete::setHideUnpublished($backup);
-
-        return $result;
+        try {
+            return $function();
+        } finally {
+            Concrete::setHideUnpublished($backup);
+        }
     }
 }

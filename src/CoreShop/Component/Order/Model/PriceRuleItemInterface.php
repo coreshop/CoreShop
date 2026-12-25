@@ -34,4 +34,12 @@ interface PriceRuleItemInterface extends ResourceInterface
     public function getDiscount(bool $withTax = true): int;
 
     public function setDiscount(int $discount, bool $withTax = true);
+
+    /**
+     * The discount converted into the currency of the order, with the same conversion as the
+     * converted adjustments of the order.
+     */
+    public function getConvertedDiscount(bool $withTax = true): int;
+
+    public function setConvertedDiscount(int $convertedDiscount, bool $withTax = true);
 }

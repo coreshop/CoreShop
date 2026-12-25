@@ -465,9 +465,12 @@ class MainMenuBuilder implements MenuBuilderInterface
             ->setExtra('order', 1000)
         ;
 
+        // Examples of the StudioFormBundle for developers: only in debug mode and only for administrators (the
+        // permission is never installed, so no other user has it)
         if ($this->debug) {
             $menuItem->addChild('coreshop_studio_form_demos')
                 ->setLabel('coreshop_studio_form_demos')
+                ->setAttribute('permission', 'coreshop_permission_studio_form_demos')
                 ->setAttribute('iconCls', 'coreshop_nav_icon_settings')
                 ->setAttribute('widgetId', 'coreshop-studio-form-demos')
                 ->setExtra('order', 999)

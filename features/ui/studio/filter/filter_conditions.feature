@@ -55,6 +55,18 @@ Feature: Configuring the conditions of a product filter in Pimcore Studio
             | category_multiselect         |
             | search                       |
 
+    # The menus list the types by their identifiers (data-coreshop-type), the titles show their names
+    # (coreshop_filter_condition_type_<type>).
+    Scenario: The filter editor names the conditions instead of showing their identifiers
+        When I open the CoreShop filters panel
+        And I open "Shoes" in the CoreShop filters panel
+        And I add the pre-condition "range"
+        And I add the condition "select"
+        And I add the condition "category_multiselect"
+        Then pre-condition 1 should be titled "Filter: Range"
+        And condition 1 should be titled "Filter: Select"
+        And condition 2 should be titled "Filter: Category Multiselect"
+
     Scenario: The fields of a condition are the columns of the index of the filter
         Given the site has a index "outlet" for class "CoreShopProduct" with type "mysql"
         And the index has following fields:

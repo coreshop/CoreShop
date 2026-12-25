@@ -14,6 +14,18 @@ services:
             - '@CoreShop\Component\Sequence\Generator\SequenceGeneratorInterface'
             - 'quote'
 
+    CoreShop\Component\Order\OrderTokenAccessInterface: '@CoreShop\Component\Order\OrderTokenAccess'
+    CoreShop\Component\Order\OrderTokenAccess:
+        arguments:
+            - '%coreshop.order.token_lifetime%'
+            - '%coreshop.order.allow_payment_of_settled_orders%'
+            - '@CoreShop\Component\Order\OrderTokenAccessGrantStorageInterface'
+
+    CoreShop\Component\Order\OrderTokenAccessGrantStorageInterface: '@CoreShop\Bundle\OrderBundle\Session\SessionOrderTokenAccessGrantStorage'
+    CoreShop\Bundle\OrderBundle\Session\SessionOrderTokenAccessGrantStorage:
+        arguments:
+            - '@request_stack'
+
     CoreShop\Bundle\OrderBundle\Twig\OrderStateExtension:
         arguments:
             - '@CoreShop\Bundle\WorkflowBundle\StateManager\WorkflowStateInfoManagerInterface'

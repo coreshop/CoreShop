@@ -91,6 +91,16 @@ class OrderCreationElement extends Element implements OrderCreationElementInterf
         $this->waitForPreview();
     }
 
+    public function setCustomPrice(string $product, string $price): void
+    {
+        $this->typeIntoItem($product, 'custom-price', $price);
+    }
+
+    public function setCustomDiscount(string $product, string $percentage): void
+    {
+        $this->typeIntoItem($product, 'custom-discount', $percentage);
+    }
+
     public function removeProduct(string $product): void
     {
         $confirm = $this->testId(self::PANEL . '-item-remove-confirm');
@@ -238,6 +248,20 @@ class OrderCreationElement extends Element implements OrderCreationElementInterf
         if ([] !== $errors = $this->getErrors()) {
             throw new \RuntimeException(sprintf('The sale has not been created: "%s".', implode('", "', $errors)));
         }
+    }
+
+    /**
+     * Types into an input of the product's row and leaves it, so the input shows the value as entered
+     * (rounded to its precision) and the preview of the new sale is computed with it.
+     */
+    private function typeIntoItem(string $product, string $field, string $value): void
+    {
+        $cell = $this->waitForVisible('css', $this->testId(self::PANEL . '-item-' . $field), $this->getItemRow($product), self::TIMEOUT);
+        $input = 'input' === strtolower($cell->getTagName()) ? $cell : $this->waitForVisible('css', 'input', $cell, self::TIMEOUT);
+
+        $this->typeInto($input, $value);
+        $this->executeOn($input, 'arguments[0].blur();');
+        $this->waitForPreview();
     }
 
     private function getItemRow(string $product): NodeElement

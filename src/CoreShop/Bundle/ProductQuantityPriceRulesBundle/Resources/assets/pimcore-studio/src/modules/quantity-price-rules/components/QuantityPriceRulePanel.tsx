@@ -100,7 +100,7 @@ export const QuantityPriceRulePanel: React.FC<QuantityPriceRulePanelProps> = ({
         />
       </Form.Item>
 
-      <Form.Item label={t('active', { defaultValue: 'Active' })} valuePropName="checked">
+      <Form.Item label={t('coreshop_active', { defaultValue: 'Active' })} valuePropName="checked">
         <Switch
           checked={rule.active}
           onChange={(checked) => handleFieldChange('active', checked)}
@@ -143,7 +143,7 @@ export const QuantityPriceRulePanel: React.FC<QuantityPriceRulePanelProps> = ({
   const tabItems = [
     {
       key: 'settings',
-      label: t('settings', { defaultValue: 'Settings' }),
+      label: t('coreshop_settings', { defaultValue: 'Settings' }),
       children: settingsContent
     },
     {
@@ -165,7 +165,7 @@ export const QuantityPriceRulePanel: React.FC<QuantityPriceRulePanelProps> = ({
           {rule.name || t('coreshop_new_rule', { defaultValue: 'New Rule' })}
           {!rule.active && (
             <Typography.Text type="secondary" style={{ marginLeft: 8, fontSize: 12 }}>
-              ({t('inactive', { defaultValue: 'Inactive' })})
+              ({t('coreshop_inactive', { defaultValue: 'Inactive' })})
             </Typography.Text>
           )}
           <Typography.Text type="secondary" style={{ marginLeft: 8, fontSize: 12 }}>

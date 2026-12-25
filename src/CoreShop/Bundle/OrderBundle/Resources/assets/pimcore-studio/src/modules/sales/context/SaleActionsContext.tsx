@@ -29,7 +29,16 @@ interface SaleContextType {
   buttonRegistry: ButtonRegistry
 }
 
-const SaleContext = createContext<SaleContextType | null>(null)
+// The context object must be identical for the provider (rendered by the OrderBundle
+// build) and every consumer (other CoreShop bundles and external plugins). Each Studio
+// build that imports this module - directly or through its own fallback copy of the
+// shared '@coreshop/order' module - otherwise creates its own context, and the consumer
+// throws "useSaleContext must be used within SaleContextProvider". Keep one instance
+// per page on globalThis.
+const saleContextKey = '__coreshopSaleContext'
+const globalScope = globalThis as unknown as Record<string, React.Context<SaleContextType | null> | undefined>
+const SaleContext: React.Context<SaleContextType | null> =
+  globalScope[saleContextKey] ?? (globalScope[saleContextKey] = createContext<SaleContextType | null>(null))
 
 export const useSaleContext = (): SaleContextType => {
   const context = useContext(SaleContext)

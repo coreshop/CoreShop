@@ -66,3 +66,20 @@ Feature: The CoreShop UI in German
     Scenario: The reports are German
         When I open the CoreShop reports
         Then the active tab should be translated to "de"
+
+    Scenario: The fields of a store are German
+        When I open "CoreShop > Stores" in the main navigation
+        And I open "Austria" in the CoreShop stores panel
+        Then the "baseCountry" field should be labelled "Standard Land"
+        And the active tab should be translated to "de"
+
+    Scenario: The conditions of a notification rule and the states they offer are German
+        Given the site has a notification rule "Zahlung" for "order"
+        And the notification rule "Zahlung" has a condition "order.orderPaymentState" configured with:
+            | orderPaymentState | awaiting_payment |
+        When I open "CoreShop > Notification Regeln" in the main navigation
+        And I open "Zahlung" in the CoreShop notification rules panel
+        And I open the "conditions" tab of the form
+        Then condition 1 should be titled "Bedingung: Bestellung Zahlungsstatus"
+        And the "orderPaymentState" field of condition 1 should be "Warten auf Zahlung"
+        And the active tab should be translated to "de"

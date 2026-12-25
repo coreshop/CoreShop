@@ -98,13 +98,18 @@ class GridController extends UserAwareController
             $requestedIds = json_decode($requestedIds);
         }
 
-        // An action changes the objects of the grid: the user must be allowed to save every one of them
+        // An action changes the objects of the grid: the user must be allowed to save every one of them,
+        // and there must be at least one (an action without objects would run without any check)
         $user = $this->getPimcoreUser();
 
-        foreach (is_array($requestedIds) ? $requestedIds : [] as $requestedId) {
+        if (null === $user || !is_array($requestedIds) || [] === $requestedIds) {
+            throw $this->createAccessDeniedHttpException();
+        }
+
+        foreach ($requestedIds as $requestedId) {
             $object = is_scalar($requestedId) ? DataObject::getById((int) $requestedId) : null;
 
-            if (null === $user || !$object instanceof DataObject\AbstractObject || !$object->isAllowed('save', $user)) {
+            if (!$object instanceof DataObject\AbstractObject || !$object->isAllowed('save', $user)) {
                 throw $this->createAccessDeniedHttpException();
             }
         }

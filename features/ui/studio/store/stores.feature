@@ -32,6 +32,15 @@ Feature: Managing stores in Pimcore Studio
         And the "countries" field should be "Austria"
         And the "useGrossPrice" field should be switched off
 
+    Scenario: The fields of a store are labelled instead of showing their names
+        When I open the CoreShop stores panel
+        And I open "Austria" in the CoreShop stores panel
+        Then the "template" field should be labelled "Template"
+        And the "currency" field should be labelled "Currency"
+        And the "baseCountry" field should be labelled "Base Country"
+        And the "countries" field should be labelled "Countries"
+        And the "useGrossPrice" field should be labelled "Store Prices with VAT."
+
     Scenario: Editing a store
         When I open the CoreShop stores panel
         And I open "Austria" in the CoreShop stores panel

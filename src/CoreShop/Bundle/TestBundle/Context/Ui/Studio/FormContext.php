@@ -242,6 +242,23 @@ final class FormContext implements Context
         Assert::true($this->form->isDisabled($field), sprintf('The field "%s" can be edited.', $field));
     }
 
+    /**
+     * The label Studio shows for a field, in the language of the user: a field must never show
+     * its name or a translation key.
+     */
+    #[Then('/^the ("[^"]+") field should be labelled ("[^"]+")$/')]
+    public function theFieldShouldBeLabelled(string $field, string $expected): void
+    {
+        $field = $this->unquote($field);
+        $expected = $this->unquote($expected);
+        $label = $this->waitFor(
+            fn (): string => $this->form->getLabel($field),
+            static fn (string $label): bool => $label === $expected,
+        );
+
+        Assert::same($label, $expected, sprintf('The field "%s" should be labelled "%s", it is labelled "%s".', $field, $expected, $label));
+    }
+
     #[Then('/^there should be a ("[^"]+") field$/')]
     public function thereShouldBeAField(string $field): void
     {

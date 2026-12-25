@@ -32,7 +32,12 @@ abstract class AbstractWorkflowPlaceConfigurationType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $places = array_keys($this->workflow->getDefinition()->getPlaces());
-        $choices = array_combine($places, $places);
+        // label => value: the label is the translation key of the state ("Awaiting Payment")
+        $labels = array_map(
+            fn (string $place): string => sprintf('coreshop_workflow_state_%s_%s', $this->workflow->getName(), $place),
+            $places,
+        );
+        $choices = array_combine($labels, $places);
 
         $builder->add($this->getFieldName(), ChoiceType::class, [
             'label' => 'coreshop_select_state',

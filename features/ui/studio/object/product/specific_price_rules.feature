@@ -101,6 +101,102 @@ Feature: Managing the specific price rules of a product in the object editor of 
         And the "stopPropagation" field should be switched on
         And the "priority" field should be "7"
 
+    Scenario: Changing one setting of a specific price rule after another keeps the others
+        Given adding a product specific price rule to product "Shoe" named "VIP"
+        And the specific price rule is active
+        When I open the product "Shoe" in the object editor
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        And I set the "label" field to "VIP price"
+        And I switch off the "active" field
+        And I set the "priority" field to "4"
+        And I set the "name" field to "Gold Members"
+        And I switch on the "inherit" field
+        Then the "label" field should be "VIP price"
+        And the "active" field should be switched off
+        And the "priority" field should be "4"
+        And the "name" field should be "Gold Members"
+        And the "inherit" field should be switched on
+        When I set the "label" field to "Gold price"
+        Then the "name" field should be "Gold Members"
+        And the "active" field should be switched off
+        And the "priority" field should be "4"
+        When I save and publish the object
+        Then the stored product "Shoe" should have the specific price rules "Gold Members"
+        And the stored product specific price rule "Gold Members" should have:
+            | active                 | false      |
+            | inherit                | true       |
+            | priority               | 4          |
+            | translations[en].label | Gold price |
+        When I reload the object
+        And I open the price rule "Gold Members" of the object field "specificPriceRules"
+        Then the "name" field should be "Gold Members"
+        And the "label" field should be "Gold price"
+        And the "active" field should be switched off
+        And the "inherit" field should be switched on
+        And the "priority" field should be "4"
+
+    Scenario: Changing the settings of a new specific price rule one after another keeps the others
+        When I open the product "Shoe" in the object editor
+        And I add the price rule "Summer Sale" to the object field "specificPriceRules"
+        And I set the "priority" field to "6"
+        And I switch off the "active" field
+        And I set the "label" field to "Summer price"
+        And I set the "name" field to "Summer Deals"
+        And I switch on the "stopPropagation" field
+        Then the "priority" field should be "6"
+        And the "active" field should be switched off
+        And the "label" field should be "Summer price"
+        And the "name" field should be "Summer Deals"
+        When I save and publish the object
+        Then the stored product "Shoe" should have the specific price rules "Summer Deals"
+        And the stored product specific price rule "Summer Deals" should have:
+            | active                 | false        |
+            | stopPropagation        | true         |
+            | priority               | 6            |
+            | translations[en].label | Summer price |
+        When I reload the object
+        And I open the price rule "Summer Deals" of the object field "specificPriceRules"
+        Then the "name" field should be "Summer Deals"
+        And the "label" field should be "Summer price"
+        And the "active" field should be switched off
+        And the "stopPropagation" field should be switched on
+        And the "priority" field should be "6"
+
+    Scenario: Editing the label of a specific price rule in every language
+        Given adding a product specific price rule to product "Shoe" named "VIP"
+        When I open the product "Shoe" in the object editor
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        And I set the "label" field to "VIP price"
+        And I switch the editing language of the object field "specificPriceRules" to "de"
+        Then the "label" field should be empty
+        When I set the "label" field to "VIP-Preis"
+        And I switch the editing language of the object field "specificPriceRules" to "en"
+        Then the "label" field should be "VIP price"
+        When I save and publish the object
+        Then the stored product specific price rule "VIP" should have:
+            | translations[en].label | VIP price |
+            | translations[de].label | VIP-Preis |
+        When I reload the object
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        Then the "label" field should be "VIP price"
+        When I switch the editing language of the object field "specificPriceRules" to "de"
+        Then the "label" field should be "VIP-Preis"
+
+    Scenario: Changing the label of a specific price rule in one language keeps the others
+        Given adding a product specific price rule to product "Shoe" named "VIP"
+        When I open the product "Shoe" in the object editor
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        And I switch the editing language of the object field "specificPriceRules" to "de"
+        And I set the "label" field to "VIP-Preis"
+        And I save and publish the object
+        And I reload the object
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        And I set the "label" field to "VIP price"
+        And I save and publish the object
+        Then the stored product specific price rule "VIP" should have:
+            | translations[en].label | VIP price |
+            | translations[de].label | VIP-Preis |
+
     Scenario: Renaming a specific price rule
         Given adding a product specific price rule to product "Shoe" named "VIP"
         When I open the product "Shoe" in the object editor
@@ -263,3 +359,38 @@ Feature: Managing the specific price rules of a product in the object editor of 
         And I reload the object
         And I open the price rule "Ten off" of the object field "specificPriceRules"
         Then the "amount" field of action 1 should be "10"
+
+    Scenario: Saving a specific price rule again does not change its amounts
+        Given adding a product specific price rule to product "Shoe" named "VIP"
+        And the specific price rule has a action price of 150 in currency "EUR"
+        And the specific price rule has a action discount with 10 in currency "EUR" off
+        Then action 1 of the stored product specific price rule "VIP" should be configured with:
+            | price | 15000 |
+        And action 2 of the stored product specific price rule "VIP" should be configured with:
+            | amount | 1000 |
+        When I open the product "Shoe" in the object editor
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        Then the "price" field of action 1 should be "150"
+        And the "amount" field of action 2 should be "10"
+        When I open the "settings" tab of the form
+        And I set the "priority" field to "2"
+        And I save and publish the object
+        Then action 1 of the stored product specific price rule "VIP" should be configured with:
+            | price    | 15000 |
+            | currency | EURO  |
+        And action 2 of the stored product specific price rule "VIP" should be configured with:
+            | amount   | 1000 |
+            | currency | EURO |
+        When I reload the object
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        And I open the "settings" tab of the form
+        And I set the "priority" field to "3"
+        And I save and publish the object
+        Then action 1 of the stored product specific price rule "VIP" should be configured with:
+            | price | 15000 |
+        And action 2 of the stored product specific price rule "VIP" should be configured with:
+            | amount | 1000 |
+        When I reload the object
+        And I open the price rule "VIP" of the object field "specificPriceRules"
+        Then the "price" field of action 1 should be "150"
+        And the "amount" field of action 2 should be "10"

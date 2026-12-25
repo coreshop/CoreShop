@@ -62,6 +62,33 @@ the save fail on the index structures. Rename the column (e.g. `name` of a local
   (`config.fieldTypes[worker]`, from `coreshop_index.worker_mapping_types`): `INTEGER`, `STRING`,
   … for MySQL, `keyword`, `text`, … for OpenSearch.
 
+## Names of the Types
+
+The selects of the workers, getters and interpreters show the names of the types, the stored value
+stays the identifier. The name is the translation of a key in the `studio` domain:
+
+| Type        | Translation key                           | Example                                                   |
+|-------------|-------------------------------------------|-----------------------------------------------------------|
+| Interpreter | `coreshop_index_interpreter_type_<type>`  | `coreshop_index_interpreter_type_objectProperty`: Object Property |
+| Getter      | `coreshop_index_getter_type_<type>`       | `coreshop_index_getter_type_brick`: Object Brick          |
+| Worker      | `coreshop_index_worker_type_<type>`       | `coreshop_index_worker_type_mysql`: MySQL                 |
+
+A type without a translation shows its identifier. To name a custom interpreter (getter, worker),
+add the key to the `studio.<locale>.yaml` translations of your bundle:
+
+```yaml
+# translations/studio.en.yaml
+coreshop_index_interpreter_type_my_interpreter: 'My Interpreter'
+```
+
+`useIndexTypeName()` (`modules/shared/type-label.ts`) returns the name of a type; the column dialog,
+the nested interpreters (`InterpreterWidget`, `InterpreterCollectionWidget`) and the schema form
+fields of the types (`TypeChoiceSelect`, registered for the block prefixes
+`coreshop_index_worker_choice`, `coreshop_index_interpreter_choice` and
+`coreshop_index_getter_choice`) use it. The search of the selects matches names and identifiers.
+The Behat suite `domain_studio_translation` checks that every type CoreShop registers has an
+English and a German name.
+
 ## Worker Configuration
 
 `SettingsForm` renders the form of the worker below the settings (`workers[].blockPrefix`). The

@@ -9,6 +9,7 @@ coreshop_product_quantity: 'Quantity'
 coreshop_product_price: 'Price'
 coreshop_product_specific_price_rules: 'Specific Price'
 coreshop_no_specific_price_rules: 'No price rules defined'
+coreshop_product_specific_price_rule_language: 'Language of the label'
 coreshop_add_price_rule: 'Add Price Rule'
 coreshop_inherit: 'Inherit'
 coreshop_action_price: 'Retail Price'
@@ -119,8 +120,8 @@ coreshop.product.main_variant: 'Main Variant'
 
 # Studio v2
 coreshop_categories: 'Categories'
-coreshop_product_price_rule_select: 'Select product price rule'
-coreshop_product_unit_select: 'Select product unit'
+coreshop_product_price_rule_select: 'Select a product price rule to view details.'
+coreshop_product_unit_select: 'Select a product unit to view details.'
 coreshop_translations: 'Translations'
 
 # Studio class editor (field definitions)
@@ -148,3 +149,4 @@ coreshop_unit_definitions_default_unit_first: 'Please select a default unit firs
 coreshop_unit_definitions_no_additional_units: 'No additional units defined'
 coreshop_unit_definitions_unit: 'Unit'
 coreshop_unit_definitions_conversion_rate: 'Conversion Rate'
+coreshop_inactive: 'Inactive'

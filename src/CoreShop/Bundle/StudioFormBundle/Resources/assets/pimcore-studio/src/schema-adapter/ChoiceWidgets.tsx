@@ -2,7 +2,8 @@
  * CoreShop Schema Adapter - Choice Widgets
  *
  * Ant Design choice components for Symfony ChoiceTypes. The labels of the choices are
- * translation keys (like the labels of the fields), so they are translated before rendering.
+ * translated by the backend or translation keys (like the labels of the fields): keys are translated
+ * before rendering, other texts are shown as they are (translateIfExists).
  *
  * This source file is available under the terms of the
  * CoreShop Commercial License (CCL)
@@ -16,7 +17,7 @@
 import React from 'react'
 import { Checkbox, Radio, Select } from 'antd'
 import type { SelectProps } from 'antd'
-import { useTranslation } from 'react-i18next'
+import { useTranslateIfExists } from '../utils/translateIfExists'
 
 export interface ChoiceOption {
   value: string | number
@@ -29,10 +30,9 @@ export interface ChoiceOptionGroup {
 }
 
 const useTranslatedChoices = <T extends ChoiceOption | ChoiceOptionGroup>(options: T[] | undefined): T[] => {
-  const { t } = useTranslation()
+  const translate = useTranslateIfExists()
 
   return React.useMemo(() => {
-    const translate = (label: string): string => t(label, { defaultValue: label })
 
     return (options ?? []).map((option) => {
       if ('options' in option) {
@@ -45,7 +45,7 @@ const useTranslatedChoices = <T extends ChoiceOption | ChoiceOptionGroup>(option
 
       return { ...option, label: translate(option.label) }
     })
-  }, [options, t])
+  }, [options, translate])
 }
 
 export const ChoiceSelect: React.FC<Omit<SelectProps, 'options'> & { options?: Array<ChoiceOption | ChoiceOptionGroup> }> = ({ options, ...props }) => {

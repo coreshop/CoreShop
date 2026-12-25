@@ -22,6 +22,7 @@ use Symfony\Component\Form\ChoiceList\View\ChoiceGroupView;
 use Symfony\Component\Form\ChoiceList\View\ChoiceView;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class FormSchemaGenerator
@@ -96,26 +97,18 @@ final class FormSchemaGenerator
         // Keep real type prefixes like "number" or "coreshop_*" intact.
         $blockPrefixes = $this->stripUniqueBlockPrefix($blockPrefixes);
 
+        $translationDomain = $childView->vars['translation_domain'] ?? null;
         $label = $childView->vars['label'] ?? null;
-        // Symfony allows label = false (meaning "don't display a label"); treat as null.
-        if (!is_string($label)) {
-            $label = null;
-        }
 
-        // Translate label server-side so the frontend always receives human-readable text
-        if ($label !== null) {
-            $translationDomain = $childView->vars['translation_domain'] ?? null;
-            $translated = $this->translator->trans($label, [], $translationDomain, $this->getLocale());
-            // If the form's own domain didn't resolve, try the 'studio' domain
-            if ($translated === $label && $translationDomain !== 'studio') {
-                $studioTranslated = $this->translator->trans($label, [], 'studio', $this->getLocale());
-                if ($studioTranslated !== $label) {
-                    $translated = $studioTranslated;
-                }
-            }
-            if ($translated !== $label) {
-                $label = $translated;
-            }
+        if (is_string($label)) {
+            // Translate label server-side so the frontend always receives human-readable text
+            $label = $this->translate($label, $translationDomain) ?? $label;
+        } elseif (null === $label) {
+            // No label at all: Studio would show the name of the field ("baseCountry")
+            $label = $this->deriveLabel((string) $childView->vars['name'], $translationDomain);
+        } else {
+            // Symfony allows label = false (meaning "don't display a label"); treat as null.
+            $label = null;
         }
 
         $field = new FieldSchema(
@@ -237,11 +230,70 @@ final class FormSchemaGenerator
 
     private function translateChoiceLabel(string $label, string|false|null $translationDomain): string
     {
-        if ($translationDomain === false) {
-            return $label;
+        return $this->translate($label, $translationDomain) ?? $label;
+    }
+
+    /**
+     * Translates a label in the domain of the form and, when that has no translation, in the
+     * `studio` domain, the domain of the rest of Studio. Returns null when neither has one.
+     *
+     * Only keys the catalogue knows are passed to the translator: Pimcore's translator creates an
+     * empty translation in its database for every unknown key of a Pimcore domain (`messages`).
+     */
+    private function translate(string $key, string|false|null $translationDomain): ?string
+    {
+        if (false === $translationDomain || '' === trim($key)) {
+            return null;
         }
 
-        return $this->translator->trans($label, [], $translationDomain, $this->getLocale());
+        $locale = $this->getLocale();
+
+        foreach (array_unique([$translationDomain ?? 'messages', 'studio']) as $domain) {
+            if (!$this->hasTranslation($key, $domain, $locale)) {
+                continue;
+            }
+
+            $translated = $this->translator->trans($key, [], $domain, $locale);
+
+            if ('' !== $translated && $translated !== $key) {
+                return $translated;
+            }
+        }
+
+        return null;
+    }
+
+    private function hasTranslation(string $key, string $domain, ?string $locale): bool
+    {
+        if (!$this->translator instanceof TranslatorBagInterface) {
+            return true;
+        }
+
+        $catalogue = $this->translator->getCatalogue($locale);
+
+        // Pimcore loads the translations of its domains from the database on first use
+        if (method_exists($this->translator, 'lazyInitialize')) {
+            $this->translator->lazyInitialize($domain, $catalogue->getLocale());
+        }
+
+        return $catalogue->has($key, $domain);
+    }
+
+    /**
+     * The label of a field without one: the translation of `coreshop_<field name in snake case>`
+     * (`baseCountry` => `coreshop_base_country`) or, without a translation, the field name
+     * humanized like Symfony renders it ("Base country").
+     */
+    private function deriveLabel(string $name, string|false|null $translationDomain): ?string
+    {
+        if (1 !== preg_match('/^[a-zA-Z][a-zA-Z0-9_]*$/', $name)) {
+            return null;
+        }
+
+        $snakeCase = strtolower(trim((string) preg_replace('/(?<=[a-z0-9])([A-Z])/', '_$1', $name), '_'));
+
+        return $this->translate('coreshop_' . $snakeCase, $translationDomain)
+            ?? ucfirst(strtolower(trim((string) preg_replace(['/([A-Z])/', '/[_\s]+/'], ['_$1', ' '], $name))));
     }
 
     /**

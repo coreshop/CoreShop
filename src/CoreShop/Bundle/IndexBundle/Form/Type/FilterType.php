@@ -32,8 +32,11 @@ class FilterType extends AbstractResourceType
     {
         $builder
             ->add('name', TextType::class)
-            ->add('orderKey', TextType::class)
+            ->add('orderKey', TextType::class, [
+                'label' => 'coreshop_filters_order_key',
+            ])
             ->add('orderDirection', ChoiceType::class, [
+                'label' => 'coreshop_filters_order_direction',
                 'choices' => [
                     'ASC' => 'asc',
                     'DESC' => 'desc',
@@ -45,8 +48,12 @@ class FilterType extends AbstractResourceType
             ])
             ->add('preConditions', FilterPreConditionCollectionType::class)
             ->add('conditions', FilterUserConditionCollectionType::class)
-            ->add('resultsPerPage', IntegerType::class)
-            ->add('index', IndexChoiceType::class)
+            ->add('resultsPerPage', IntegerType::class, [
+                'label' => 'coreshop_filters_results_per_page',
+            ])
+            ->add('index', IndexChoiceType::class, [
+                'label' => 'coreshop_filters_index',
+            ])
         ;
 
         // Filters used to default to "ASC": accept the direction in any case, the choices are lowercase.

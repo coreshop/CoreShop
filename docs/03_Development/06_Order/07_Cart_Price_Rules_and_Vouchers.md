@@ -31,11 +31,30 @@ This example demonstrates how the discount is proportionally divided among the p
 the total cart value. This proportional allocation ensures that the discount is fairly distributed and that tax
 calculations remain accurate.
 
+## Price Rule Items
+
+Every cart price rule applied to a cart is stored as a price rule item (fieldcollection `CoreShopPriceRuleItem`,
+`PriceRuleItemInterface`) on the cart and, for rules with item actions, on its items. Proposals use
+`CoreShopProposalCartPriceRuleItem` with the same fields.
+
+| Field | Getter | Description |
+|-------|--------|-------------|
+| `cartPriceRule` | `getCartPriceRule()` | The applied rule |
+| `voucherCode` | `getVoucherCode()` | The voucher code the rule was applied with, if any |
+| `discountNet`, `discountGross` | `getDiscount(bool $withTax)` | The discount in the base currency of the cart (the currency of its store) |
+| `convertedDiscountNet`, `convertedDiscountGross` | `getConvertedDiscount(bool $withTax)` | The discount in the currency of the cart |
+
+`CartCurrencyConversionProcessor` fills the converted discount with the same conversion as the other converted values
+and the converted adjustments of the cart. The migration `Version20261205120000` adds the two fields to existing
+installations; price rule items of orders placed before keep `0` there.
+
 ## Credit Vouchers
 
 A voucher code with a credit (`creditAvailable`, `creditUsed`, `creditCurrency`) of a rule with the action
 `voucherCredit` works like a gift card. In the sense of EU VAT it is a **multi-purpose voucher: a means of payment, not
 a price reduction**. The credit pays the order; it does not change its prices, totals or taxes.
+
+`creditAvailable` and `creditUsed` are amounts in the `creditCurrency` of the code.
 
 ### In the cart
 
@@ -101,5 +120,21 @@ once. A refund in Studio does the same.
 
 The default order mails render no totals.
 
+### Credit booked as a discount
+
 Orders placed before 2027.1 booked the credit as a discount on the items; they keep it (see "Credit vouchers are a
-payment, not a discount" in `CHANGELOG-2027.1.x.md`).
+payment, not a discount" in `CHANGELOG-2027.1.x.md`). A custom action can still discount the cart with a credit code. In
+both cases the price rule item has a discount, and `VoucherModifier` books it in the credit currency: placing the order
+adds it to `creditUsed` of the code, cancelling the order gives the same amount back. The amount is taken from what the
+order stores, so cancelling books back exactly what placing the order booked, even if the exchange rate changed in
+between:
+
+- credit currency = base currency of the order: the discount of the price rule item (`getDiscount()`).
+- credit currency = currency of the order: the converted discount of the price rule item (`getConvertedDiscount()`).
+  Orders placed before the converted discount was stored (it is `0` there) use the ratio of the converted to the
+  non-converted subtotal of the order (the total, if the subtotal is `0`), rounded half up. The subtotal comes first
+  since a credit that pays the whole order makes its total `0`.
+- any other credit currency: the discount converted from the base currency with the `CurrencyConverterInterface`, at the
+  current exchange rate, the order does not store a rate into that currency. Placing and cancelling an order can book
+  different amounts here if the rate changed in between. Without a currency converter (constructing `VoucherModifier`
+  without one is deprecated) the discount is booked unconverted.
