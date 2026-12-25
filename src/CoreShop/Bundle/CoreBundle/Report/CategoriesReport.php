@@ -53,9 +53,8 @@ class CategoriesReport implements ReportInterface
             $orderStateFilter = \json_decode($orderStateFilter, true);
         }
 
-        if (!is_array($orderStateFilter) || !$orderStateFilter) {
-            $orderStateFilter = null;
-        }
+        // the keys end up in the names of the SQL placeholders, never use the ones from the request
+        $orderStateFilter = is_array($orderStateFilter) && $orderStateFilter ? array_values($orderStateFilter) : null;
 
         $from = Carbon::createFromTimestamp($fromFilter);
         $to = Carbon::createFromTimestamp($toFilter);
