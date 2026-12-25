@@ -40,7 +40,9 @@ $this->container->get('coreshop.repository.payment')->add($payment);
 unit of `PaymentInterface::getTotalAmount()`. The order payment state compares the payments with it
 (`OrderPaymentStateResolver`: completed payments >= payment total → `paid`). A new payment of the payment provider
 (`OrderPaymentProvider::provideOrderPayment()`) is created for the payment total minus the completed payments of the
-order.
+order. If nothing is left to pay, the payment routes start no payment; with
+`core_shop_order.allow_payment_of_settled_orders: true` they start another one for the payment total minus what credit
+vouchers paid.
 
 ## Payments by credit voucher
 

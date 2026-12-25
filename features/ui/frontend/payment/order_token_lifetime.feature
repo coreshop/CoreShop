@@ -207,3 +207,26 @@ Feature: The pay and thank-you pages of an order are served for a limited time
       | provider | amount | state     |
       | Card     | 11000  | completed |
       | Card     | 11000  | completed |
+
+  Scenario: Paying a settled order again leaves out what a credit voucher paid
+    Given paying settled orders again is allowed
+    And adding a cart price rule named "Gift Card"
+    And the cart rule is active
+    And the cart rule is a voucher rule with code "CREDIT"
+    And the cart rule has a action voucher credit
+    And the voucher code "CREDIT" is a credit voucher with credit "3000" in currency "EUR"
+    And I apply the voucher code "CREDIT"
+    And I go through the checkout up to the step "payment"
+    And I choose the payment provider "Card"
+    And I fill in "paymentSettings.outcome" of the storefront form "coreshop" with "captured"
+    And I submit the payment step
+    And I accept the checkout terms of service
+    And I submit the order
+    And I should see the thank-you page of the order "1"
+    When I open the storefront route "coreshop_payment_token" with "token={order_token_of:john@example.com}"
+    Then I should see the thank-you page of the order "1"
+    And the stored order of "john@example.com" should have the payments:
+      | provider | voucher | amount | state     |
+      |          | CREDIT  | 3000   | completed |
+      | Card     |         | 8000   | completed |
+      | Card     |         | 8000   | completed |

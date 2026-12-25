@@ -79,7 +79,10 @@ class OrderPaymentProvider implements OrderPaymentProviderInterface
 
     /**
      * The payment total minus what completed payments of the order already paid (a credit voucher, a payment added
-     * in Studio).
+     * in Studio). An order nothing is left to pay for only gets here if paying settled orders is allowed
+     * (core_shop_order.allow_payment_of_settled_orders): it is paid again, except for what credit vouchers paid.
+     *
+     * @psalm-suppress DocblockTypeContradiction a voucher payment has no payment provider
      */
     private function getAmountToPay(OrderInterface $order): int
     {
@@ -89,12 +92,21 @@ class OrderPaymentProvider implements OrderPaymentProviderInterface
             return $amount;
         }
 
+        $paid = 0;
+        $paidWithoutProvider = 0;
+
         foreach ($this->paymentRepository->findForPayable($order) as $payment) {
-            if (PaymentInterface::STATE_COMPLETED === $payment->getState()) {
-                $amount -= $payment->getTotalAmount();
+            if (PaymentInterface::STATE_COMPLETED !== $payment->getState()) {
+                continue;
+            }
+
+            $paid += $payment->getTotalAmount();
+
+            if (null === $payment->getPaymentProvider()) {
+                $paidWithoutProvider += $payment->getTotalAmount();
             }
         }
 
-        return max(0, $amount);
+        return max(0, $amount - ($paid < $amount ? $paid : $paidWithoutProvider));
     }
 }
