@@ -24,17 +24,17 @@
         }
     ],
     "require": {
-        "coreshop/address-bundle": "^2026.1",
-        "coreshop/currency-bundle": "^2026.1",
-        "coreshop/customer-bundle": "^2026.1",
-        "coreshop/payment-bundle": "^2026.1",
-        "coreshop/registry": "^2026.1",
-        "coreshop/rule-bundle": "^2026.1",
-        "coreshop/store-bundle": "^2026.1",
-        "coreshop/storage-list-bundle": "^2026.1",
-        "coreshop/money-bundle": "^2026.1",
-        "coreshop/workflow-bundle": "^2026.1",
-        "coreshop/order": "^2026.1",
+        "coreshop/address-bundle": "^2027.1",
+        "coreshop/currency-bundle": "^2027.1",
+        "coreshop/customer-bundle": "^2027.1",
+        "coreshop/payment-bundle": "^2027.1",
+        "coreshop/registry": "^2027.1",
+        "coreshop/rule-bundle": "^2027.1",
+        "coreshop/store-bundle": "^2027.1",
+        "coreshop/storage-list-bundle": "^2027.1",
+        "coreshop/money-bundle": "^2027.1",
+        "coreshop/workflow-bundle": "^2027.1",
+        "coreshop/order": "^2027.1",
         "pimcore/pimcore": "^2026.3"
     },
     "require-dev": {
@@ -58,7 +58,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "2026.x-dev"
+            "dev-main": "2027.x-dev"
         }
     },
     "config": {

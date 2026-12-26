@@ -47,8 +47,6 @@ Feature: The order history of the account
       | 1      | 01.03.2026 |
     And there should be 2 stored orders of "john@example.com"
 
-  # Requires 2027.1 (BC break, see branch 2027.x): credit vouchers are booked as payments, not as discounts
-  @wip
   Scenario: The detail of an order placed in the shop: items, totals, voucher payment and addresses
     Given adding a cart price rule named "Gift Card"
     And the cart rule is active

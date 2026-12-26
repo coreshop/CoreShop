@@ -84,8 +84,6 @@ Feature: Filtering the products of a category with the OpenSearch worker
     Then the listing should be sorted by "Name Descending"
     And the listing should show the products "Sneaker Red, Sneaker Blue, Boot Brown, Boot Black"
 
-  # Requires 2027.1 (BC break, see branch 2027.x): order keys with underscores, default order key name and the filter sort migration
-  @wip
   Scenario: The order key of the filter sorts the products
     Given the filter is sorted by "o_id" "desc"
     And I generate index "behat_filter_os" for products

@@ -128,6 +128,31 @@
                         {{ invoice.getTotal|coreshop_format_money(invoice.order.getCurrency.getIsoCode, invoice.order.localeCode) }}
                     </td>
                 </tr>
+                {#
+                    Credit vouchers paid the order (a means of payment, not a discount: the invoice keeps the full total
+                    and taxes). An invoice of the whole order also shows what is left to pay.
+                #}
+                {% set voucher_payments = invoice.order.adjustments('voucher_credit') %}
+                {% for voucher_payment in voucher_payments %}
+                    <tr>
+                        <td class="col-xs-8 text-right" >
+                            <strong>{{ 'coreshop.ui.paid_with_voucher'|trans({'%code%': voucher_payment.label}) }}:</strong>
+                        </td>
+                        <td class="text-right cart-voucher-payment">
+                            {{ voucher_payment.amount|coreshop_format_money(invoice.order.getCurrency.getIsoCode, invoice.order.localeCode) }}
+                        </td>
+                    </tr>
+                {% endfor %}
+                {% if voucher_payments is not empty and invoice.getTotal == invoice.order.total %}
+                    <tr>
+                        <td class="col-xs-8 text-right" >
+                            <strong>{{ 'coreshop.ui.amount_to_pay'|trans }}:</strong>
+                        </td>
+                        <td class="text-right cart-amount-to-pay">
+                            {{ (invoice.order.total + invoice.order.neutralAdjustmentsTotal('voucher_credit'))|coreshop_format_money(invoice.order.getCurrency.getIsoCode, invoice.order.localeCode) }}
+                        </td>
+                    </tr>
+                {% endif %}
             </table>
         </div>
     </div>

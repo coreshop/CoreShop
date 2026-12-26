@@ -1,12 +1,13 @@
 @domain @order
-Feature: The credit of a voucher code is booked in its credit currency
+Feature: A credit voucher pays an order in any currency and is booked in its credit currency
   In order to spend a credit voucher in any currency the shop sells in
   As a shop owner
-  I want the used credit of a code to be booked in the currency of the code, from the amounts stored with the order
+  I want the credit to pay its value in the currency of the store and to be taken from the code in the currency of the code
 
   # The store sells in EUR (the base currency of the order), the cart is in CHF (the currency of the order).
   # T-Shirt: 100.00 net, 20% tax, 120.00 EUR gross = 240.00 CHF. 1 EUR = 2 CHF = 1.50 USD.
-  # The discount of a credit voucher is its remaining credit converted into EUR, at most the cart total.
+  # A credit voucher pays its remaining credit converted into EUR, at most the order total. It is a payment: the order
+  # keeps its total and the price rule item has no discount.
 
   Background:
     Given the site operates on a store in "Austria"
@@ -35,57 +36,40 @@ Feature: The credit of a voucher code is booked in its credit currency
     And the cart ships to customer "some-customer@something.com" address with postcode "4600"
     And the cart invoices to customer "some-customer@something.com" address with postcode "4600"
 
-  Scenario: A credit in the currency of the order books the converted discount
-    Given the voucher code "CREDIT" is a credit voucher with credit "6000" in currency "CHF" and credit used "1000"
+  Scenario Outline: The credit pays its value in the store currency and is taken in its own currency
+    Given the voucher code "CREDIT" is a credit voucher with credit "<credit>" in currency "<currency>" and credit used "1000"
     And I apply the voucher code "CREDIT" to my cart
     When I create an order from my cart
-    Then the order total should be "9500" including tax
+    Then the order total should be "12000" including tax
     And the latest stored order should have the price rules:
       | rule      | voucherCode | discount | discountNet | convertedDiscount | convertedDiscountNet |
-      | Gift Card | CREDIT      | -2500    | -2083       | -5000             | -4166                |
-    And the voucher code "CREDIT" should have used the credit "6000"
+      | Gift Card | CREDIT      | 0        | 0           | 0                 | 0                    |
+    And the order should have the payments:
+      | voucher | amount | state     |
+      | CREDIT  | <paid> | completed |
+    And the order amount to pay should be "<open>"
+    And the voucher code "CREDIT" should have used the credit "<credit>"
     And the voucher code "CREDIT" should have been used 1 time
-
-  Scenario: Cancelling an order gives back the credit in the currency of the order
-    Given the voucher code "CREDIT" is a credit voucher with credit "6000" in currency "CHF" and credit used "1000"
-    And I apply the voucher code "CREDIT" to my cart
-    And I create an order from my cart
     When I apply transition "cancel" to my order
     Then the voucher code "CREDIT" should have used the credit "1000"
     And the voucher code "CREDIT" should have been used 0 times
 
-  Scenario: A credit in the store currency books the discount
-    Given the voucher code "CREDIT" is a credit voucher with credit "3000" in currency "EUR"
-    And I apply the voucher code "CREDIT" to my cart
-    When I create an order from my cart
-    Then the order total should be "9000" including tax
-    And the latest stored order should have the price rules:
-      | rule      | voucherCode | discount | convertedDiscount |
-      | Gift Card | CREDIT      | -3000    | -6000             |
-    And the voucher code "CREDIT" should have used the credit "3000"
-    When I apply transition "cancel" to my order
-    Then the voucher code "CREDIT" should have used the credit "0"
+    Examples:
+      | currency | credit | paid | open |
+      | EUR      | 4000   | 3000 | 9000 |
+      | CHF      | 6000   | 2500 | 9500 |
+      | USD      | 10000  | 6000 | 6000 |
 
-  Scenario: A credit in a third currency books the discount converted from the store currency
-    Given the voucher code "CREDIT" is a credit voucher with credit "9000" in currency "USD"
-    And I apply the voucher code "CREDIT" to my cart
-    When I create an order from my cart
-    Then the order total should be "6000" including tax
-    And the latest stored order should have the price rules:
-      | rule      | voucherCode | discount | convertedDiscount |
-      | Gift Card | CREDIT      | -6000    | -12000            |
-    And the voucher code "CREDIT" should have used the credit "9000"
-    When I apply transition "cancel" to my order
-    Then the voucher code "CREDIT" should have used the credit "0"
-
-  Scenario Outline: The discount of a credit is at most the cart total, whatever the credit currency
+  Scenario Outline: The credit pays at most the order total, whatever the credit currency
     Given the voucher code "CREDIT" is a credit voucher with credit "50000" in currency "<currency>"
     And I apply the voucher code "CREDIT" to my cart
     When I create an order from my cart
-    Then the order total should be "0" including tax
-    And the latest stored order should have the price rules:
-      | rule      | voucherCode | discount | convertedDiscount |
-      | Gift Card | CREDIT      | -12000   | -24000            |
+    Then the order total should be "12000" including tax
+    And the order should have the payments:
+      | voucher | amount | state     |
+      | CREDIT  | 12000  | completed |
+    And the order amount to pay should be "0"
+    And the order payment state should be "paid"
     And the voucher code "CREDIT" should have used the credit "<creditUsed>"
     When I apply transition "cancel" to my order
     Then the voucher code "CREDIT" should have used the credit "0"
@@ -101,22 +85,12 @@ Feature: The credit of a voucher code is booked in its credit currency
     And I apply the voucher code "CREDIT" to my cart
     And I create an order from my cart
     And the voucher code "CREDIT" should have used the credit "6000"
-    And the exchange-rate of currency "EUR" to currency "CHF" changes to "3"
+    And the exchange-rate of currency "EUR" to currency "<rate>" changes to "3"
     When I apply transition "cancel" to my order
     Then the voucher code "CREDIT" should have used the credit "1000"
 
     Examples:
-      | currency |
-      | EUR      |
-      | CHF      |
-
-  Scenario: An order placed before the converted discount was stored gives back the credit at the rate of the order
-    Given the voucher code "CREDIT" is a credit voucher with credit "50000" in currency "CHF" and credit used "1000"
-    And I apply the voucher code "CREDIT" to my cart
-    And I create an order from my cart
-    And the order total should be "0" including tax
-    And the voucher code "CREDIT" should have used the credit "25000"
-    And the price rule items of my order have no converted discount
-    And the exchange-rate of currency "EUR" to currency "CHF" changes to "3"
-    When I apply transition "cancel" to my order
-    Then the voucher code "CREDIT" should have used the credit "1000"
+      | currency | rate |
+      | EUR      | CHF  |
+      | CHF      | CHF  |
+      | USD      | USD  |

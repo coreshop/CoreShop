@@ -30,10 +30,10 @@
         }
     ],
     "require": {
-        "coreshop/product-quantity-price-rules": "^2026.1",
-        "coreshop/rule-bundle": "^2026.1",
-        "coreshop/currency-bundle": "^2026.1",
-        "coreshop/money-bundle": "^2026.1",
+        "coreshop/product-quantity-price-rules": "^2027.1",
+        "coreshop/rule-bundle": "^2027.1",
+        "coreshop/currency-bundle": "^2027.1",
+        "coreshop/money-bundle": "^2027.1",
         "pimcore/pimcore": "^2026.3"
     },
     "require-dev": {
@@ -57,7 +57,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "2026.x-dev"
+            "dev-main": "2027.x-dev"
         }
     },
     "config": {

@@ -8,10 +8,12 @@ coreshop_cart_remove:
     path:       /cart/remove/{cartItem}
     controller: CoreShop\Bundle\FrontendBundle\Controller\CartController::removeItemAction
     requirements: { cartItem: '\d+' }
+    methods:    [POST]
 
 coreshop_cart_remove_price_rule:
     path:       /cart/remove-price-rule
     controller: CoreShop\Bundle\FrontendBundle\Controller\CartController::removePriceRuleAction
+    methods:    [POST]
 
 coreshop_cart_check_shipment:
     path:       /cart/shipment-calculation
@@ -20,6 +22,7 @@ coreshop_cart_check_shipment:
 coreshop_cart_create_quote:
     path:       /cart/quote
     controller: CoreShop\Bundle\FrontendBundle\Controller\CartController::createQuoteAction
+    methods:    [POST]
 
 coreshop_cart_create_named:
     path:       /cart/create

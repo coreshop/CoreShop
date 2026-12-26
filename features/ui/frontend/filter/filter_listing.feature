@@ -97,8 +97,6 @@ Feature: Filtering together with sorting, paging and the address
 
   # Order keys may contain underscores ("o_id_desc": sorted by "o_id", descending); the sort select offers the order
   # key of the filter and shows the sorting applied.
-  # Requires 2027.1 (BC break, see branch 2027.x): order keys with underscores, default order key name and the filter sort migration
-  @wip
   Scenario: The order key of the filter sorts the products
     Given the filter is sorted by "o_id" "desc"
     When I open the category "Shoes" in the storefront

@@ -358,7 +358,7 @@ final class CartContext implements Context
     {
         $paid = [];
 
-        foreach ($this->cartContext->getCart()->getAdjustments('voucher_credit') as $adjustment) {
+        foreach ($this->cartContext->getCart()->getAdjustments(AdjustmentInterface::VOUCHER_CREDIT) as $adjustment) {
             Assert::true($adjustment->getNeutral(), 'A voucher payment must be a neutral adjustment.');
             $paid[(string) $adjustment->getLabel()] = (string) (-1 * $adjustment->getAmount(true));
         }
@@ -373,7 +373,7 @@ final class CartContext implements Context
     public function theCartAmountToPayShouldBe(string $amount): void
     {
         $cart = $this->cartContext->getCart();
-        $actual = (string) ($cart->getTotal(true) + $cart->getNeutralAdjustmentsTotal('voucher_credit'));
+        $actual = (string) ($cart->getTotal(true) + $cart->getNeutralAdjustmentsTotal(AdjustmentInterface::VOUCHER_CREDIT));
 
         Assert::same($actual, $amount, sprintf('The amount to pay of the cart is %s, expected %s.', $actual, $amount));
     }

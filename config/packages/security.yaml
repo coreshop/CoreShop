@@ -48,6 +48,8 @@ security:
                 path: coreshop_logout
                 target: coreshop_login
                 invalidate_session: false
+                # logging out needs the CSRF token that logout_path() adds to the link
+                enable_csrf: true
 
     access_control:
         - { path: ^/asset/webdav, roles: ROLE_PIMCORE_USER }

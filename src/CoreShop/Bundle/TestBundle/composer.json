@@ -27,7 +27,7 @@
         "behat/behat": "^3.17",
         "behat/gherkin": "^4.11",
         "behat/mink": "^1.8",
-        "coreshop/pimcore": "^2026.1",
+        "coreshop/pimcore": "^2027.1",
         "dbrekelmans/bdi": "^1.0.0",
         "doctrine/data-fixtures": "^1.5",
         "doctrine/dbal": "^4.2",
@@ -80,7 +80,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "2026.x-dev"
+            "dev-main": "2027.x-dev"
         }
     },
     "config": {

@@ -167,8 +167,6 @@ Feature: Every cart price rule condition and action as the customer sees it in t
     # A credit voucher is a payment, not a discount (decision of 2026-11-29): the totals stay, the credit pays the
     # gross total (items, shipping, payment fee) up to its value; the cart shows what it pays and the amount to pay
     # below the total (checkout/credit_voucher.feature).
-    # Requires 2027.1 (BC break, see branch 2027.x): credit vouchers are booked as payments, not as discounts
-    @wip
     Scenario Outline: The voucher action "<type>" pays the cart with the credit of the code
         Given the cart rule is a voucher rule with code "CREDIT"
         And the cart rule has these conditions and actions:

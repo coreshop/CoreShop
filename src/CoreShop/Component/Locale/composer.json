@@ -25,7 +25,7 @@
     ],
     "require": {
         "pimcore/pimcore": "^2026.3",
-        "coreshop/pimcore": "^2026.1"
+        "coreshop/pimcore": "^2027.1"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.0",
@@ -47,7 +47,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "2026.x-dev"
+            "dev-main": "2027.x-dev"
         }
     },
     "config": {

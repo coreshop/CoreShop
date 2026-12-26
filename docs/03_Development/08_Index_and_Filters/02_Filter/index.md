@@ -20,7 +20,7 @@ Configure the basic settings of your filter:
 | Name             | The name of the filter set.                                                                        |
 | Index            | The index to be used for filtering.                                                                |
 | Order            | The default order in which products are displayed (`asc`, `desc`).                                 |
-| Order Key        | The index field used for sorting products (default for new filters: `o_id`).                       |
+| Order Key        | The index field used for sorting products (default for new filters: `name`).                       |
 | Results per Page | Number of products displayed per page. This can be set using shop settings or overridden manually. |
 
 ### Pre-Conditions
@@ -98,14 +98,15 @@ starts again on the first page.
 ### Sorting
 
 The category page sorts by the `sort` parameter (`<name>_<direction>`, e.g. `name_desc`), or by the order key and
-order of the filter. The sort select offers the names of `core_shop_frontend.category.valid_sort_options` and shows the
-sorting actually applied (an unknown `sort` falls back to `name_asc`). Labels: `coreshop.ui.sort.<name>_<direction>`
-(`name_asc`, `price_desc`, ...).
+order of the filter. The direction follows the last underscore, so order keys with underscores work (`o_id_desc` sorts
+by `o_id`). The sort select offers the names of `core_shop_frontend.category.valid_sort_options` and the order key of
+the filter, and shows the sorting actually applied (an unknown `sort` falls back to `name_asc`). Labels:
+`coreshop.ui.sort.<name>_<direction>` (`name_asc`, `o_id_desc`, ...).
 
-The sort name and the direction are split at the first underscore: an order key with an underscore (such as the
-default order key `o_id` of a filter) is not applied, the listing is sorted by the name. CoreShop 2027.1 splits at the
-last underscore, offers the order key of the filter in the sort select and changes the order key of existing filters
-from `o_id` to `name` with a migration (see the branch `2027.x`).
+Filters had the order key `o_id` by default, which the storefront ignored before 2026.x (it split `o_id_asc` at every
+underscore and fell back to the name). New filters default to `name`, and the migration
+`CoreShop\Bundle\IndexBundle\Migrations\Version20261129100000` changes existing filters with `o_id` to `name`, so
+their order stays as it was. To sort a category by id on purpose, set the order key `o_id` again after the migration.
 
 With these filter configurations, customers can easily navigate and discover products in your store, enhancing their
 shopping experience.

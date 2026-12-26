@@ -26,8 +26,6 @@ Feature: Only the customer changes the account, only with the pages of the shop
     And I am logged in as "john@example.com"
     And I opened the storefront route "coreshop_customer_addresses"
 
-  # Requires 2027.1 (BC break, see branch 2027.x): deleting an address is a POST form with a CSRF token, the address form is CSRF protected
-  @wip
   Scenario: A link to delete an address is not allowed
     When I send a GET request to the storefront route "coreshop_customer_address_delete" with "address={address_of:john@example.com:Freiung}"
     Then the storefront should have answered the request with status 405
@@ -35,8 +33,6 @@ Feature: Only the customer changes the account, only with the pages of the shop
       | street  |
       | Freiung |
 
-  # Requires 2027.1 (BC break, see branch 2027.x): deleting an address is a POST form with a CSRF token, the address form is CSRF protected
-  @wip
   Scenario Outline: Deleting an address without the token of the page changes nothing
     When I send a POST request to the storefront route "coreshop_customer_address_delete" with "address={address_of:john@example.com:Freiung}" and the form data "<form data>"
     Then the storefront should have redirected the request to the storefront route "coreshop_customer_addresses"
@@ -71,8 +67,6 @@ Feature: Only the customer changes the account, only with the pages of the shop
       | street |
       | Ring   |
 
-  # Requires 2027.1 (BC break, see branch 2027.x): deleting an address is a POST form with a CSRF token, the address form is CSRF protected
-  @wip
   Scenario: The address form needs its token
     Given I opened the storefront route "coreshop_customer_address_new"
     When I post the storefront form "coreshop" directly with "_token=wrong&firstname=Jane&lastname=Roe&street=Ring&number=1&postcode=1010&city=Wien"

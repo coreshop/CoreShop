@@ -6,6 +6,7 @@ coreshop_switch_currency:
     path:       /switch-currency/{currencyCode}
     controller: CoreShop\Bundle\FrontendBundle\Controller\CurrencyController::switchAction
     requirements: { currencyCode: '.+' }
+    methods:    [POST]
 
 coreshop_index:
     path:       ''

@@ -46,6 +46,9 @@ final class SummaryType extends AbstractResourceType
     public function configureOptions(OptionsResolver $resolver): void
     {
         parent::configureOptions($resolver);
+
+        // a storefront form that changes the cart or the order (AbstractResourceType disables CSRF for the API)
+        $resolver->setDefault('csrf_protection', true);
     }
 
     public function getBlockPrefix(): string

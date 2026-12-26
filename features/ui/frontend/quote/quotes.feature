@@ -6,7 +6,7 @@ Feature: Requesting a quote instead of ordering
 
   # A quote is the cart in the sale state "quote" with a quote number (QuoteCommitter: copies of the addresses, the
   # cart is gone afterwards). The cart page has a "Request a quote" button (POST with the token
-  # coreshop_cart_create_quote, since 2027.1; a form without token in 2026.x); visitors are sent to the login page first and come back to the cart,
+  # coreshop_cart_create_quote, since 2027.1); visitors are sent to the login page first and come back to the cart,
   # an empty cart and a customer without address get a message (before 2026.3.2 a visitor's cart turned into a quote
   # nobody could open, and a cart without address failed with 500). The quote page shows the quote to its customer
   # only (others are sent to the homepage, visitors to the login page) with addresses, items, quantities and totals

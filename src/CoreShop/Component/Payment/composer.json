@@ -25,9 +25,9 @@
     ],
     "require": {
         "php": "~8.4.0 || ~8.5.0",
-        "coreshop/resource": "^2026.1",
-        "coreshop/registry": "^2026.1",
-        "coreshop/rule": "^2026.1"
+        "coreshop/resource": "^2027.1",
+        "coreshop/registry": "^2027.1",
+        "coreshop/rule": "^2027.1"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.0",
@@ -49,7 +49,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "2026.x-dev"
+            "dev-main": "2027.x-dev"
         }
     },
     "config": {

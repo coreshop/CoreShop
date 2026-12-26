@@ -135,8 +135,6 @@ Feature: The customer step: logging in or checking out as a guest
     And the field "termsAccepted" of the storefront form "guest" should show the error "This value should be true."
     And there should be no stored customer "max@example.com"
 
-  # Requires 2027.1 (BC break, see branch 2027.x): the guest form rejects the email of a registered customer
-  @wip
   Scenario: The email of a registered customer cannot be used as a guest
     Given configuration guest checkout is enabled
     When I open the checkout step "customer"

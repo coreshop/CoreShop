@@ -21,6 +21,7 @@ use CoreShop\Bundle\CoreBundle\Form\Type\Order\PaymentType;
 use CoreShop\Bundle\WorkflowBundle\Manager\StateMachineManagerInterface;
 use CoreShop\Component\Core\Model\OrderInterface;
 use CoreShop\Component\Core\Model\OrderItemInterface;
+use CoreShop\Component\Core\Payment\VoucherCreditPaymentManagerInterface;
 use CoreShop\Component\Order\Cart\CartModifierInterface;
 use CoreShop\Component\Order\Context\CartContextInterface;
 use CoreShop\Component\Order\Factory\OrderItemFactoryInterface;
@@ -60,7 +61,8 @@ class OrderController extends FrontendController
         $paymentId = $request->query->get('paymentId');
 
         foreach ($this->getPaymentRepository()->findForPayable($order) as $orderPayment) {
-            if ($orderPayment->getState() === PaymentInterface::STATE_COMPLETED) {
+            // a completed voucher payment (credit voucher) paid a part of the order only, the rest is paid here
+            if ($orderPayment->getState() === PaymentInterface::STATE_COMPLETED && !$this->container->get(VoucherCreditPaymentManagerInterface::class)->isVoucherCreditPayment($orderPayment)) {
                 $this->addFlash('error', $this->container->get('translator')->trans('coreshop.ui.error.order_already_paid'));
 
                 return $this->redirectToRoute('coreshop_index');
@@ -173,6 +175,7 @@ class OrderController extends FrontendController
                 'coreshop.repository.order' => OrderRepositoryInterface::class,
                 'coreshop.repository.payment' => PaymentRepositoryInterface::class,
                 StateMachineManagerInterface::class => StateMachineManagerInterface::class,
+                VoucherCreditPaymentManagerInterface::class => VoucherCreditPaymentManagerInterface::class,
                 CartModifierInterface::class => CartModifierInterface::class,
                 CartManagerInterface::class => CartManagerInterface::class,
                 OrderTokenAccessInterface::class => OrderTokenAccessInterface::class,

@@ -2,7 +2,7 @@
 Feature: The used credit of a credit voucher code adds up over orders
   In order to let a customer spend the credit of a voucher code over several orders
   As a shop owner
-  I want every order to add its discount to the used credit of the code and a cancelled order to give it back
+  I want every order to add what the credit pays to the used credit of the code and a cancelled order to give it back
 
   # T-Shirt: 100.00 net, 20% tax, 120.00 gross. The voucher code CREDIT has a credit of 200.00.
 
@@ -28,8 +28,9 @@ Feature: The used credit of a credit voucher code adds up over orders
     And I apply the voucher code "CREDIT" to my cart
     And I create an order from my cart
 
-  Scenario: Every order adds its discount to the used credit until the credit is spent
-    Then the order total should be "0" including tax
+  Scenario: Every order adds what the credit pays to the used credit until the credit is spent
+    Then the order total should be "12000" including tax
+    And the order amount to pay should be "0"
     And the voucher code "CREDIT" should have used the credit "12000"
     When I start a new cart
     And I add the product "T-Shirt" to my cart
@@ -38,7 +39,8 @@ Feature: The used credit of a credit voucher code adds up over orders
     And the cart invoices to customer "some-customer@something.com" address with postcode "4600"
     And I apply the voucher code "CREDIT" to my cart
     And I create an order from my cart
-    Then the order total should be "4000" including tax
+    Then the order total should be "12000" including tax
+    And the order amount to pay should be "4000"
     And the voucher code "CREDIT" should have used the credit "20000"
     When I start a new cart
     And I add the product "T-Shirt" to my cart
@@ -48,6 +50,7 @@ Feature: The used credit of a credit voucher code adds up over orders
     Then the voucher code "CREDIT" should not apply to my cart
     When I create an order from my cart
     Then the order total should be "12000" including tax
+    And the order amount to pay should be "12000"
     And the voucher code "CREDIT" should have used the credit "20000"
 
   Scenario: Cancelling an order gives its credit back to the code
@@ -68,5 +71,6 @@ Feature: The used credit of a credit voucher code adds up over orders
     And the cart invoices to customer "some-customer@something.com" address with postcode "4600"
     And I apply the voucher code "CREDIT" to my cart
     And I create an order from my cart
-    Then the order total should be "4000" including tax
+    Then the order total should be "12000" including tax
+    And the order amount to pay should be "4000"
     And the voucher code "CREDIT" should have used the credit "20000"

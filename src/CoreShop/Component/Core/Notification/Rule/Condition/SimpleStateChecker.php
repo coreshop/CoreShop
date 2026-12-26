@@ -37,7 +37,9 @@ final class SimpleStateChecker extends AbstractConditionChecker
     {
         Assert::isInstanceOf($subject, $this->interface);
 
-        $state = PropertyAccess::createPropertyAccessor()->getValue($subject, $this->stateField);
+        // the state when the event happened (the listeners pass it, the rules run later in a messenger handler),
+        // else the current one
+        $state = $params['states'][$this->stateField] ?? PropertyAccess::createPropertyAccessor()->getValue($subject, $this->stateField);
 
         return $state === $configuration[$this->configurationField];
     }

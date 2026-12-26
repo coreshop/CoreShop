@@ -24,7 +24,7 @@
         }
     ],
     "require": {
-        "coreshop/resource": "^2026.1",
+        "coreshop/resource": "^2027.1",
         "pimcore/pimcore": "^2026.3",
         "symfony/security-core": "^6.4.14 || ^7.2"
     },
@@ -48,7 +48,7 @@
     "prefer-stable": true,
     "extra": {
         "branch-alias": {
-            "dev-main": "2026.x-dev"
+            "dev-main": "2027.x-dev"
         }
     },
     "config": {
